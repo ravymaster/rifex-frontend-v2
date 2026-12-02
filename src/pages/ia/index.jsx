@@ -1,6 +1,6 @@
 // src/pages/ia/index.jsx
 // «Warp IA» — panel privado de operación, independiente de /admin.
-// Tres vistas: Clientes y sitios, Recargas y Consumo. Todo se lee de la API
+// Vistas: Clientes y sitios, Recargas, Consumo e Instalaciones. Todo se lee de la API
 // de operación de Warp a través del servidor de Rifex (/api/ia/[vista]); Rifex
 // no guarda ni duplica saldos y no procesa cobros. Un dato que Warp no
 // entrega se muestra como «No disponible», nunca como cero.
@@ -14,6 +14,9 @@ import { useRouter } from 'next/router';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 import { NO_DISPONIBLE, formatCell } from '@/lib/warpIaFormat';
+import {
+  CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, groupInstallations, installationCounters, normalizeInstallation,
+} from '@/lib/warpIaInstallations';
 import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
 export async function getServerSideProps(ctx) {
@@ -65,7 +68,19 @@ const VIEWS = [
       ['charged_clp', 'Monto descontado al cliente', 'clp'], ['wallet_billing', 'Billetera activa', 'bool'],
     ],
   },
+  {
+    key: 'instalaciones',
+    label: 'Instalaciones',
+    columns: [
+      ['site_name', 'Sitio'], ['domain', 'Dominio'], ['last_signal_at', 'Última señal recibida', 'date'], ['chat_enabled', 'Chat habilitado', 'bool'],
+    ],
+  },
 ];
+
+function demoInstallationsState() {
+  const items = DEMO_INSTALLATIONS_SITES.map(normalizeInstallation);
+  return { status: 'ok', items, available: true, demo: true, meta: { counters: installationCounters(items) } };
+}
 
 const card = { background: '#fff', border: '1px solid #E5E7EB', borderRadius: 16, padding: 16 };
 const th = { textAlign: 'left', padding: '10px 12px', fontSize: 12, color: '#6B7280', borderBottom: '1px solid #E5E7EB', whiteSpace: 'nowrap' };
@@ -81,11 +96,16 @@ async function authHeaders() {
 export default function WarpIaPanel() {
   const router = useRouter();
   const current = VIEWS.find((v) => v.key === router.query.vista) || VIEWS[0];
+  const demo = current.key === 'instalaciones' && router.query.demo === '1';
   const [state, setState] = useState({ status: 'loading', items: [], available: false });
 
   useEffect(() => {
     if (!router.isReady) return undefined;
     let cancelled = false;
+    if (demo) {
+      setState(demoInstallationsState());
+      return undefined;
+    }
     setState({ status: 'loading', items: [], available: false });
     (async () => {
       try {
@@ -100,7 +120,7 @@ export default function WarpIaPanel() {
       }
     })();
     return () => { cancelled = true; };
-  }, [router.isReady, current.key]);
+  }, [router.isReady, current.key, demo]);
 
   return (
     <>
@@ -132,6 +152,15 @@ export default function WarpIaPanel() {
             {state.status === 'loading' && <p style={muted}>Cargando…</p>}
             {state.status === 'denied' && <p>No tienes acceso a este panel.</p>}
             {state.status === 'error' && <p>{NO_DISPONIBLE}: no se pudo consultar el panel.</p>}
+            {current.key === 'instalaciones' && (
+              <p style={{ margin: '0 0 12px', fontSize: 13 }}>
+                {demo ? (
+                  <Link href={{ pathname: '/ia', query: { vista: 'instalaciones' } }}>Volver a los datos reales de Warp</Link>
+                ) : (
+                  <Link href={{ pathname: '/ia', query: { vista: 'instalaciones', demo: '1' } }}>Ver demostración con datos ficticios</Link>
+                )}
+              </p>
+            )}
             {state.status === 'ok' && !state.available && (
               <p data-testid="ia-no-disponible">{NO_DISPONIBLE}: Warp todavía no entrega estos datos.</p>
             )}
@@ -147,7 +176,10 @@ export default function WarpIaPanel() {
               </p>
             )}
             {state.status === 'ok' && state.available && state.items.length === 0 && <p style={muted}>Warp no informa registros.</p>}
-            {state.status === 'ok' && state.available && state.items.length > 0 && (
+            {state.status === 'ok' && state.available && current.key === 'instalaciones' && state.items.length > 0 && (
+              <InstallationsView items={state.items} counters={state.meta?.counters} demo={Boolean(state.demo)} />
+            )}
+            {state.status === 'ok' && state.available && current.key !== 'instalaciones' && state.items.length > 0 && (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead><tr>{current.columns.map((c) => <th key={c[0]} style={th}>{c[1]}</th>)}</tr></thead>
@@ -168,5 +200,79 @@ export default function WarpIaPanel() {
         </div>
       </main>
     </>
+  );
+}
+
+function Counter({ label, value, note }) {
+  return (
+    <div style={{ ...card, flex: '1 1 220px' }}>
+      <div style={{ fontSize: 13, color: '#6B7280' }}>{label}</div>
+      <div style={{ fontSize: 28, fontWeight: 800, marginTop: 4, ...(typeof value === 'number' ? null : { fontSize: 18, color: '#9CA3AF' }) }}>
+        {typeof value === 'number' ? value.toLocaleString('es-CL') : NO_DISPONIBLE}
+      </div>
+      {note && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{note}</div>}
+    </div>
+  );
+}
+
+function InstallationTable({ rows, columns }) {
+  return (
+    <div style={{ overflowX: 'auto' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <thead><tr>{columns.map((c) => <th key={c[0]} style={th}>{c[1]}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.site_id || row.site_name}>
+              {columns.map((c) => {
+                const text = formatCell(row, c);
+                return <td key={c[0]} style={{ ...td, ...(text === NO_DISPONIBLE ? muted : null) }}>{text}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// Warp decide el estado de conexión; Rifex solo lo muestra. Los sitios sin
+// estado informado van aparte y nunca se cuentan como activos.
+function InstallationsView({ items, counters, demo }) {
+  const columns = VIEWS.find((v) => v.key === 'instalaciones').columns;
+  const { groups, unknown } = groupInstallations(items);
+  const c = counters || {};
+  return (
+    <div data-testid={demo ? 'ia-instalaciones-demo' : 'ia-instalaciones'}>
+      {demo && (
+        <p role="note" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEF3C7', color: '#92400E', fontWeight: 700, fontSize: 13 }}>
+          DATOS FICTICIOS — demostración de la interfaz. No vienen de Warp y no representan instalaciones reales.
+        </p>
+      )}
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+        <Counter
+          label="Instalaciones activas"
+          value={c.active}
+          note={c.active !== null && c.without_connection ? `${c.without_connection} sitio(s) sin estado de conexión informado por Warp` : null}
+        />
+        <Counter
+          label="De ellas, con chat habilitado"
+          value={c.active_with_chat}
+          note={c.active_with_chat !== null && c.active_without_chat_data ? `${c.active_without_chat_data} activa(s) sin dato de chat` : null}
+        />
+      </div>
+      {CONNECTION_GROUPS.map((g) => (
+        <section key={g.key} style={{ marginBottom: 16 }} aria-label={g.label}>
+          <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>{g.label} <span style={muted}>({groups[g.key].length})</span></h3>
+          {groups[g.key].length ? <InstallationTable rows={groups[g.key]} columns={columns} /> : <p style={{ ...muted, margin: 0, fontSize: 13 }}>Ninguna.</p>}
+        </section>
+      ))}
+      {unknown.length > 0 && (
+        <section aria-label="Sin dato de conexión">
+          <h3 style={{ margin: '0 0 4px', fontSize: 15 }}>Estado de conexión: {NO_DISPONIBLE} <span style={muted}>({unknown.length})</span></h3>
+          <p style={{ ...muted, margin: '0 0 8px', fontSize: 12 }}>Warp todavía no informa la conexión de estos sitios. No se infiere por tener siteId, saldo o consumo.</p>
+          <InstallationTable rows={unknown} columns={columns} />
+        </section>
+      )}
+    </div>
   );
 }

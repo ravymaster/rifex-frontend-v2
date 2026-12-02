@@ -16,6 +16,8 @@
 //   WARP_BILLING_API_URL     — base de Warp DEV
 //   WARP_BILLING_READ_TOKEN  — credencial de solo lectura (Bearer)
 
+import { normalizeInstallation, installationCounters } from './warpIaInstallations.js';
+
 const ROUTES = Object.freeze({
   sites: '/api/v1/admin/billing/sites',
   recharges: '/api/v1/admin/billing/recharges',
@@ -26,6 +28,7 @@ export const WARP_IA_VIEWS = Object.freeze({
   clientes: { title: 'Clientes y sitios' },
   recargas: { title: 'Recargas' },
   consumo: { title: 'Consumo' },
+  instalaciones: { title: 'Instalaciones' },
 });
 
 const TIMEOUT_MS = 8000;
@@ -144,6 +147,14 @@ export function normalizeConsumption(site, c) {
 }
 
 async function readView(view, env, fetchImpl) {
+  if (view === 'instalaciones') {
+    // Mismo GET de sitios; solo se leen los campos de `installation` que
+    // entregue Warp (ver src/lib/warpIaInstallations.js). Sin inferencias.
+    const j = await getJson(env, fetchImpl, ROUTES.sites);
+    if (!Array.isArray(j.sites)) throw new WarpIaError('formato_no_reconocido');
+    const items = j.sites.slice(0, MAX_ROWS).map(normalizeInstallation);
+    return { items, meta: { counters: installationCounters(items) } };
+  }
   if (view === 'clientes') {
     const j = await getJson(env, fetchImpl, ROUTES.sites);
     if (!Array.isArray(j.sites)) throw new WarpIaError('formato_no_reconocido');
