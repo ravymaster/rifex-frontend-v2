@@ -39,9 +39,9 @@ function fakeWarp(routes) {
   return { impl, calls };
 }
 
-test('IA 1: tres vistas exactas', () => {
-  assert.deepEqual(Object.keys(WARP_IA_VIEWS), ['clientes', 'recargas', 'consumo']);
-  assert.deepEqual(Object.values(WARP_IA_VIEWS).map((v) => v.title), ['Clientes y sitios', 'Recargas', 'Consumo']);
+test('IA 1: vistas exactas', () => {
+  assert.deepEqual(Object.keys(WARP_IA_VIEWS), ['clientes', 'recargas', 'consumo', 'instalaciones']);
+  assert.deepEqual(Object.values(WARP_IA_VIEWS).map((v) => v.title), ['Clientes y sitios', 'Recargas', 'Consumo', 'Instalaciones']);
 });
 
 test('IA 2: sin variables → no disponible y sin llamadas a la red', async () => {
