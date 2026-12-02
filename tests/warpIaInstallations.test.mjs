@@ -8,7 +8,7 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const { fetchWarpIaView } = await import('../src/lib/warpIaPanel.js');
 const {
-  normalizeInstallation, groupInstallations, installationCounters, DEMO_INSTALLATIONS_SITES, CONNECTION_GROUPS,
+  normalizeInstallation, groupInstallations, installationCounters, activeCounterText, DEMO_INSTALLATIONS_SITES, CONNECTION_GROUPS,
 } = await import('../src/lib/warpIaInstallations.js');
 
 const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
@@ -67,4 +67,40 @@ test('INST 4: los datos ficticios están claramente marcados y separados de Warp
   for (const label of ['Instalaciones activas', 'De ellas, con chat habilitado', 'Última señal recibida', 'Dominio']) assert.ok(page.includes(label), label);
   const inst = read('src/lib/warpIaInstallations.js');
   assert.doesNotMatch(inst, /balance|consumption|Consumption|Date\.now\(\)/, 'sin inferir por saldo, consumo ni antigüedad de la señal');
+});
+
+const viewWith = (sites) => fetchWarpIaView('instalaciones', {
+  env: ENV,
+  fetchImpl: async () => new Response(JSON.stringify({ ok: true, sites })),
+});
+
+test('INST 5: caso mixto (Warp informa algunos sitios y otros no) → «X activas confirmadas · Y sin datos»', async () => {
+  const r = await viewWith([
+    { ...SITE_HOY, siteId: 's1', installation: { connection: 'conectada', chatEnabled: true } },
+    { ...SITE_HOY, siteId: 's2', installation: { connection: 'conectada', chatEnabled: false } },
+    { ...SITE_HOY, siteId: 's3', installation: { connection: 'desconectada' } },
+    { ...SITE_HOY, siteId: 's4' },
+    { ...SITE_HOY, siteId: 's5', installation: { connection: 'activa' } },
+  ]);
+  assert.equal(r.meta.counters.active, 2);
+  assert.equal(r.meta.counters.without_connection, 2);
+  assert.equal(activeCounterText(r.meta.counters), '2 activas confirmadas · 2 sin datos');
+  assert.equal(activeCounterText({ active: 1, without_connection: 3 }), '1 activa confirmada · 3 sin datos');
+  assert.equal(activeCounterText({ active: 0, without_connection: 1 }), '0 activas confirmadas · 1 sin datos');
+  // La demostración ficticia también es mixta (4 informados, 1 sin dato).
+  assert.equal(activeCounterText(installationCounters(DEMO_INSTALLATIONS_SITES.map(normalizeInstallation))), '2 activas confirmadas · 1 sin datos');
+  const page = read('src/pages/ia/index.jsx');
+  assert.match(page, /text=\{activeCounterText\(c\)\}/);
+});
+
+test('INST 6: ningún sitio informa estado → «No disponible», nunca 0; todos informados → solo el número', async () => {
+  const none = await viewWith([{ ...SITE_HOY, siteId: 'a' }, { ...SITE_HOY, siteId: 'b' }]);
+  assert.equal(none.meta.counters.active, null);
+  assert.equal(activeCounterText(none.meta.counters), null, 'la UI muestra «No disponible»');
+  assert.equal(activeCounterText(installationCounters([])), null);
+  const all = await viewWith([
+    { ...SITE_HOY, siteId: 'a', installation: { connection: 'conectada' } },
+    { ...SITE_HOY, siteId: 'b', installation: { connection: 'sin_senal' } },
+  ]);
+  assert.equal(activeCounterText(all.meta.counters), '1');
 });
