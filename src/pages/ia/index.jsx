@@ -15,7 +15,7 @@ import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 import { NO_DISPONIBLE, formatCell } from '@/lib/warpIaFormat';
 import {
-  CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, groupInstallations, installationCounters, normalizeInstallation,
+  CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, activeCounterText, groupInstallations, installationCounters, normalizeInstallation,
 } from '@/lib/warpIaInstallations';
 import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
@@ -203,12 +203,14 @@ export default function WarpIaPanel() {
   );
 }
 
-function Counter({ label, value, note }) {
+function Counter({ label, value, text, note, testId }) {
+  const shown = text ?? (typeof value === 'number' ? value.toLocaleString('es-CL') : null);
+  const big = typeof value === 'number' && !text;
   return (
     <div style={{ ...card, flex: '1 1 220px' }}>
       <div style={{ fontSize: 13, color: '#6B7280' }}>{label}</div>
-      <div style={{ fontSize: 28, fontWeight: 800, marginTop: 4, ...(typeof value === 'number' ? null : { fontSize: 18, color: '#9CA3AF' }) }}>
-        {typeof value === 'number' ? value.toLocaleString('es-CL') : NO_DISPONIBLE}
+      <div data-testid={testId} style={{ fontSize: 28, fontWeight: 800, marginTop: 4, ...(big ? null : shown ? { fontSize: 18 } : { fontSize: 18, color: '#9CA3AF' }) }}>
+        {shown ?? NO_DISPONIBLE}
       </div>
       {note && <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>{note}</div>}
     </div>
@@ -252,7 +254,9 @@ function InstallationsView({ items, counters, demo }) {
         <Counter
           label="Instalaciones activas"
           value={c.active}
-          note={c.active !== null && c.without_connection ? `${c.without_connection} sitio(s) sin estado de conexión informado por Warp` : null}
+          text={activeCounterText(c)}
+          testId="ia-contador-activas"
+          note={typeof c.active === 'number' && c.without_connection ? 'Conteo parcial: Warp aún no informa el estado de todos los sitios.' : null}
         />
         <Counter
           label="De ellas, con chat habilitado"

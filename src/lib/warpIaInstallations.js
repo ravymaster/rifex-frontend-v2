@@ -69,6 +69,19 @@ export function installationCounters(rows) {
   };
 }
 
+// Texto del contador «Instalaciones activas».
+// - Ningún sitio con estado informado por Warp → null («No disponible», nunca 0).
+// - Algunos sí y otros no → «X activas confirmadas · Y sin datos», para que el
+//   parcial no parezca el total real.
+// - Todos informados → solo el número.
+export function activeCounterText(c) {
+  if (!c || typeof c.active !== 'number') return null;
+  const missing = typeof c.without_connection === 'number' ? c.without_connection : 0;
+  if (missing <= 0) return String(c.active);
+  const confirmed = c.active === 1 ? '1 activa confirmada' : `${c.active} activas confirmadas`;
+  return `${confirmed} · ${missing} sin datos`;
+}
+
 // Datos FICTICIOS para probar la interfaz (/ia?vista=instalaciones&demo=1).
 // No vienen de Warp, no se mezclan con la respuesta real y la página los
 // muestra con un aviso visible. Dominios reservados .example (RFC 2606).
