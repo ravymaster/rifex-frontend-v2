@@ -147,3 +147,38 @@ test('FIN 5: permisos — página y API solo admin; ?sitio= validado; finanzas n
   assert.doesNotMatch(lib, /method: '(POST|PUT|PATCH|DELETE)'|ADMIN_TOKEN|NEXT_PUBLIC_WARP/);
   assert.match(lib, /finance: '\/api\/v1\/admin\/billing\/finance'/);
 });
+
+// Forma real de /recharges en Warp DEV (04-12) para la recarga de Sandbox de
+// US$5 del sitio site_ccb28ef4a2e592a8; Warp aún no informa paymentEnvironment.
+const RECARGA_DEV = {
+  topupId: 'tp_74e932a75e37c1da563803fc', siteId: 'site_ccb28ef4a2e592a8', siteName: 'lavender-camel-381310.hostingersite.com',
+  provider: 'paypal', currency: 'USD', requestedAmount: 5, creditExpected: { currency: 'USD', amount: 5 },
+  creditExpectedClp: null, fxClpPerUsd: null, createdAt: 1796423608082, status: 'credited', reversedAmount: null, failureCode: null,
+  providerStatus: 'COMPLETED', paymentConfirmed: true, confirmedAt: 1796423637073, balanceCredited: true, creditedAt: 1796423637073, note: null,
+  grossPaid: { currency: 'USD', amount: 5 }, providerFee: { currency: 'USD', amount: 0.57 }, netReceived: { currency: 'USD', amount: 4.43 }, feeStatus: 'known',
+};
+
+test('FIN 6: recarga de Sandbox bajo su sitio — acreditada, US$5 / US$0,57 / US$4,43; entorno solo si Warp lo informa', async () => {
+  const w = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: [RECARGA_DEV] } });
+  const r = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w.impl, siteId: 'site_ccb28ef4a2e592a8' });
+  assert.match(w.calls[0].url, /siteId=site_ccb28ef4a2e592a8/);
+  const x = r.items[0];
+  assert.equal(x.topup_id, 'tp_74e932a75e37c1da563803fc');
+  assert.equal(x.site_id, 'site_ccb28ef4a2e592a8');
+  assert.equal(cell(x, 'status', 'rstatus'), 'Acreditada');
+  assert.equal(cell(x, 'gross_paid', 'money'), 'US$5,00');
+  assert.equal(cell(x, 'provider_fee', 'money'), 'US$0,57');
+  assert.equal(cell(x, 'net_received', 'money'), 'US$4,43');
+  assert.equal(cell(x, 'fee_status', 'fee_status'), 'Conocida');
+  // Sin el campo en Warp no se adivina el entorno.
+  assert.equal(cell(x, 'payment_environment', 'payenv'), NO_DISPONIBLE);
+  const w2 = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: [{ ...RECARGA_DEV, paymentEnvironment: 'sandbox' }, { ...RECARGA_DEV, paymentEnvironment: 'live' }] } });
+  const r2 = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w2.impl });
+  assert.equal(cell(r2.items[0], 'payment_environment', 'payenv'), 'Sandbox');
+  assert.equal(cell(r2.items[1], 'payment_environment', 'payenv'), 'Live');
+  const page = read('src/pages/ia/index.jsx');
+  assert.match(page, /\['payment_environment', 'Entorno de pago', 'payenv'\]/);
+  assert.match(page, /\['topup_id', 'Recarga'\]/);
+  // El valor «Sandbox» no queda fijo en el código: viene de Warp.
+  assert.doesNotMatch(page + read('src/lib/warpIaPanel.js'), /tp_74e932|site_ccb28ef4/);
+});

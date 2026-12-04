@@ -29,6 +29,8 @@ const RECHARGE_STATUS = {
   confirmed_not_credited: 'Pago confirmado, sin abono',
   failed: 'Fallida',
 };
+// Entorno del pago en el proveedor, según Warp.
+const PAYMENT_ENVIRONMENT = { sandbox: 'Sandbox', live: 'Live' };
 // Si Warp ya tiene la comisión real de PayPal de esa captura.
 const FEE_STATUS = { known: 'Conocida', pending: 'Pendiente', 'n/a': 'No aplica' };
 
@@ -70,6 +72,8 @@ export function formatCell(row, [field, , kind, pendingField]) {
       return typeof v === 'number' ? `${v.toLocaleString('es-CL')}× sobre el costo de IA` : NO_DISPONIBLE;
     case 'rstatus':
       return RECHARGE_STATUS[v] || String(v);
+    case 'payenv':
+      return PAYMENT_ENVIRONMENT[v] || String(v);
     case 'fee_status':
       return FEE_STATUS[v] || String(v);
     case 'int':

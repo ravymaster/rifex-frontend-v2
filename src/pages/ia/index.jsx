@@ -55,7 +55,8 @@ const VIEWS = [
     key: 'recargas',
     label: 'Recargas',
     columns: [
-      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['provider', 'Proveedor', 'provider'], ['status', 'Estado de la recarga', 'rstatus'],
+      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['topup_id', 'Recarga'], ['provider', 'Proveedor', 'provider'],
+      ['payment_environment', 'Entorno de pago', 'payenv'], ['status', 'Estado de la recarga', 'rstatus'],
       ['requested_amount', 'Monto pedido', 'money'], ['credit_expected', 'Crédito esperado', 'money'],
       ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
       ['balance_credited', 'Saldo acreditado', 'bool'], ['credited_at', 'Acreditado el', 'date'],

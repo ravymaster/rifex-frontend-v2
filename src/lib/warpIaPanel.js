@@ -143,6 +143,9 @@ export function normalizeRecharge(r) {
     site_id: str(r?.siteId),
     site_name: str(r?.siteName),
     provider: str(r?.provider),
+    // Entorno del pago en el proveedor ('sandbox' | 'live'), tal como lo informe
+    // Warp. Sin el campo queda null («No disponible»): no se deduce del sitio.
+    payment_environment: str(r?.paymentEnvironment),
     status: str(r?.status),
     failure_code: str(r?.failureCode),
     requested_amount: moneyOf(r?.currency, r?.requestedAmount),
