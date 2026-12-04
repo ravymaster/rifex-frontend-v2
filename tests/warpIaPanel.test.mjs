@@ -40,8 +40,8 @@ function fakeWarp(routes) {
 }
 
 test('IA 1: vistas exactas', () => {
-  assert.deepEqual(Object.keys(WARP_IA_VIEWS), ['clientes', 'recargas', 'consumo', 'instalaciones']);
-  assert.deepEqual(Object.values(WARP_IA_VIEWS).map((v) => v.title), ['Clientes y sitios', 'Recargas', 'Consumo', 'Instalaciones']);
+  assert.deepEqual(Object.keys(WARP_IA_VIEWS), ['clientes', 'recargas', 'consumo', 'finanzas', 'instalaciones']);
+  assert.deepEqual(Object.values(WARP_IA_VIEWS).map((v) => v.title), ['Clientes y sitios', 'Recargas', 'Consumo', 'Finanzas (interno)', 'Instalaciones']);
 });
 
 test('IA 2: sin variables → no disponible y sin llamadas a la red', async () => {
@@ -136,7 +136,7 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   assert.match(page, /noindex, nofollow/);
   assert.doesNotMatch(page, /WARP_BILLING|warpIaPanel/, 'la página no toca la API de Warp');
   assert.doesNotMatch(page, /<button|method: 'POST'/, 'sin controles para cambiar la facturación');
-  for (const label of ['Pago confirmado', 'Saldo acreditado', 'Costo de OpenAI', 'Monto descontado al cliente']) assert.ok(page.includes(label), label);
+  for (const label of ['Pago confirmado', 'Saldo acreditado', 'Costo de IA (OpenAI)', 'Consumo cobrado al cliente']) assert.ok(page.includes(label), label);
   const api = read('src/pages/api/ia/[vista].js');
   assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
   assert.match(api, /req\.method !== 'GET'/);
@@ -224,5 +224,5 @@ test('IA 12: consumo USD — cobrado en USD y costo de OpenAI por separado; sin 
 test('IA 13: la página usa montos con moneda; no quedan columnas en pesos fijos', () => {
   const page = read('src/pages/ia/index.jsx');
   assert.doesNotMatch(page, /_clp'|'clp'\]/);
-  for (const k of ["['balance', 'Saldo', 'money']", "['credit_expected', 'Crédito esperado', 'money']", "['charged', 'Monto descontado al cliente', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
+  for (const k of ["['balance', 'Saldo disponible', 'money']", "['credit_expected', 'Crédito esperado', 'money']", "['charged', 'Consumo cobrado al cliente', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
 });

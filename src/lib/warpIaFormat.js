@@ -21,6 +21,16 @@ const NOTAS = {
   intencion_ya_acreditada: 'Intención ya acreditada',
 };
 const PROVIDERS = { mercadopago: 'Mercado Pago', paypal: 'PayPal' };
+// Estado de la recarga según Warp (contrato 04-12).
+const RECHARGE_STATUS = {
+  pending: 'Pendiente',
+  credited: 'Acreditada',
+  reversed: 'Revertida',
+  confirmed_not_credited: 'Pago confirmado, sin abono',
+  failed: 'Fallida',
+};
+// Si Warp ya tiene la comisión real de PayPal de esa captura.
+const FEE_STATUS = { known: 'Conocida', pending: 'Pendiente', 'n/a': 'No aplica' };
 
 const clp = (v) => `$${Math.round(v).toLocaleString('es-CL')} CLP`;
 const usd = (v) => `US$${v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
@@ -34,9 +44,14 @@ function formatMoney(v) {
   return `${v.amount.toLocaleString('es-CL')} ${v.currency}`;
 }
 
-export function formatCell(row, [field, , kind]) {
+// Columna: [campo, etiqueta, tipo, campoPendientes?]. Con campoPendientes, un
+// dato ausente dice cuántos pagos le faltan a Warp (sin inventar el valor).
+export function formatCell(row, [field, , kind, pendingField]) {
   const v = row?.[field];
-  if (v === null || v === undefined || v === '') return NO_DISPONIBLE;
+  if (v === null || v === undefined || v === '') {
+    const n = pendingField ? row?.[pendingField] : null;
+    return typeof n === 'number' && n > 0 ? `${NO_DISPONIBLE} (${n} pago${n === 1 ? '' : 's'} sin dato)` : NO_DISPONIBLE;
+  }
   switch (kind) {
     case 'date': {
       const d = new Date(v);
@@ -51,6 +66,12 @@ export function formatCell(row, [field, , kind]) {
       return typeof v === 'number' ? usd(v) : NO_DISPONIBLE;
     case 'money':
       return formatMoney(v);
+    case 'markup':
+      return typeof v === 'number' ? `${v.toLocaleString('es-CL')}× sobre el costo de IA` : NO_DISPONIBLE;
+    case 'rstatus':
+      return RECHARGE_STATUS[v] || String(v);
+    case 'fee_status':
+      return FEE_STATUS[v] || String(v);
     case 'int':
       return typeof v === 'number' ? v.toLocaleString('es-CL') : NO_DISPONIBLE;
     case 'estado':

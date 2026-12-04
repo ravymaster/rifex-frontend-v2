@@ -44,9 +44,9 @@ const VIEWS = [
     key: 'clientes',
     label: 'Clientes y sitios',
     columns: [
-      ['site_name', 'Sitio'], ['site_id', 'Id del sitio'], ['estado', 'Estado', 'estado'], ['billing_enabled', 'Facturación activa', 'bool'],
+      ['site_name', 'Sitio', 'site_link'], ['site_id', 'Id del sitio'], ['estado', 'Estado', 'estado'], ['billing_enabled', 'Facturación activa', 'bool'],
       ['wallet_currency', 'Moneda de la billetera'],
-      ['balance', 'Saldo', 'money'], ['reserved', 'Reservado', 'money'], ['day_consumption', 'Consumo hoy', 'money'],
+      ['balance', 'Saldo disponible', 'money'], ['reserved', 'Reservado', 'money'], ['day_consumption', 'Consumo hoy', 'money'],
       ['month_consumption', 'Consumo del mes', 'money'], ['daily_cap', 'Tope diario', 'money'], ['monthly_cap', 'Tope mensual', 'money'],
       ['min_balance', 'Saldo mínimo', 'money'], ['providers', 'Medios de pago'],
     ],
@@ -55,18 +55,32 @@ const VIEWS = [
     key: 'recargas',
     label: 'Recargas',
     columns: [
-      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['provider', 'Proveedor', 'provider'], ['requested_amount', 'Monto pedido', 'money'],
-      ['credit_expected', 'Crédito esperado', 'money'], ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
-      ['balance_credited', 'Saldo acreditado', 'bool'], ['credited_at', 'Acreditado el', 'date'], ['provider_status', 'Estado del proveedor'],
-      ['note', 'Observación', 'note'],
+      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['provider', 'Proveedor', 'provider'], ['status', 'Estado de la recarga', 'rstatus'],
+      ['requested_amount', 'Monto pedido', 'money'], ['credit_expected', 'Crédito esperado', 'money'],
+      ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
+      ['balance_credited', 'Saldo acreditado', 'bool'], ['credited_at', 'Acreditado el', 'date'],
+      ['gross_paid', 'Bruto cobrado', 'money'], ['provider_fee', 'Comisión real de PayPal', 'money'], ['net_received', 'Neto recibido', 'money'],
+      ['fee_status', 'Dato de comisión', 'fee_status'], ['reversed_amount', 'Revertido', 'money'],
+      ['provider_status', 'Estado del proveedor'], ['failure_code', 'Código de falla'], ['note', 'Observación', 'note'],
     ],
   },
   {
     key: 'consumo',
     label: 'Consumo',
     columns: [
-      ['site_name', 'Sitio'], ['kind', 'Tipo'], ['period', 'Período'], ['openai_cost_usd', 'Costo de OpenAI', 'usd'],
-      ['charged', 'Monto descontado al cliente', 'money'], ['wallet_billing', 'Billetera activa', 'bool'],
+      ['site_name', 'Sitio'], ['kind', 'Tipo'], ['period', 'Período'], ['charged', 'Consumo cobrado al cliente', 'money'],
+      ['openai_cost_usd', 'Costo de IA (OpenAI)', 'usd'], ['wallet_billing', 'Billetera activa', 'bool'],
+    ],
+  },
+  {
+    key: 'finanzas',
+    label: 'Finanzas (interno)',
+    columns: [
+      ['site_name', 'Sitio'], ['gross_collected', 'Bruto cobrado', 'money'], ['payments_credited', 'Pagos acreditados', 'int'],
+      ['reversed', 'Revertido', 'money'], ['provider_fee', 'Comisión real de PayPal', 'money', 'provider_fee_pending'],
+      ['net_received', 'Neto recibido', 'money', 'net_received_pending'], ['charged_consumption', 'Consumo cobrado', 'money'],
+      ['ai_cost', 'Costo de IA', 'money'], ['consumption_margin', 'Margen sobre consumo', 'money'],
+      ['unconsumed_balance', 'Saldo sin consumir (del cliente)', 'money'], ['markup', 'Tarifa', 'markup'],
     ],
   },
   {
@@ -98,6 +112,7 @@ export default function WarpIaPanel() {
   const router = useRouter();
   const current = VIEWS.find((v) => v.key === router.query.vista) || VIEWS[0];
   const demo = current.key === 'instalaciones' && router.query.demo === '1';
+  const sitio = (current.key === 'recargas' || current.key === 'finanzas') && typeof router.query.sitio === 'string' ? router.query.sitio : null;
   const [state, setState] = useState({ status: 'loading', items: [], available: false });
 
   useEffect(() => {
@@ -110,7 +125,8 @@ export default function WarpIaPanel() {
     setState({ status: 'loading', items: [], available: false });
     (async () => {
       try {
-        const res = await fetch(`/api/ia/${current.key}`, { headers: await authHeaders() });
+        const qs = sitio ? `?sitio=${encodeURIComponent(sitio)}` : '';
+        const res = await fetch(`/api/ia/${current.key}${qs}`, { headers: await authHeaders() });
         const json = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (res.status === 401 || res.status === 403) return setState({ status: 'denied', items: [], available: false });
@@ -121,7 +137,7 @@ export default function WarpIaPanel() {
       }
     })();
     return () => { cancelled = true; };
-  }, [router.isReady, current.key, demo]);
+  }, [router.isReady, current.key, demo, sitio]);
 
   return (
     <>
@@ -165,6 +181,24 @@ export default function WarpIaPanel() {
             {state.status === 'ok' && !state.available && (
               <p data-testid="ia-no-disponible">{NO_DISPONIBLE}: Warp todavía no entrega estos datos.</p>
             )}
+            {sitio && (
+              <p style={{ margin: '0 0 12px', fontSize: 13 }} data-testid="ia-filtro-sitio">
+                Filtrado por el sitio <code>{sitio}</code> ·{' '}
+                <Link href={{ pathname: '/ia', query: { vista: current.key } }}>Ver todos los sitios</Link>
+              </p>
+            )}
+            {state.status === 'ok' && state.available && current.key === 'finanzas' && (
+              <div style={{ margin: '0 0 12px', fontSize: 13, color: '#374151' }} data-testid="ia-finanzas-nota">
+                <p style={{ margin: '0 0 4px' }}>
+                  <strong>El saldo sin consumir es dinero del cliente por un servicio aún no entregado: es un pasivo, no ganancia.</strong>{' '}
+                  No se suma al margen.
+                </p>
+                <p style={{ margin: 0 }}>
+                  «Margen sobre consumo» = consumo cobrado − costo de IA, calculado por Warp. La comisión de PayPal se muestra aparte y solo cuando Warp la tiene.
+                  {state.meta?.as_of ? ` Datos de Warp al ${formatCell(state.meta, ['as_of', '', 'date'])}.` : ''}
+                </p>
+              </div>
+            )}
             {state.status === 'ok' && state.available && current.key === 'recargas' && (
               <p style={{ margin: '0 0 12px', fontSize: 13 }}>
                 Pagos sin recarga asociada:{' '}
@@ -173,7 +207,7 @@ export default function WarpIaPanel() {
             )}
             {state.status === 'ok' && state.available && current.key === 'consumo' && (
               <p style={{ margin: '0 0 12px', fontSize: 13, color: '#6B7280' }}>
-                El costo de OpenAI y el monto descontado al cliente se muestran por separado. Sin billetera activa, Warp solo observa el costo y el descuento queda «No disponible».
+                El consumo cobrado al cliente y el costo de IA (OpenAI) se muestran por separado. Sin billetera activa, Warp solo observa el costo y el cobro queda «No disponible».
               </p>
             )}
             {state.status === 'ok' && state.available && state.items.length === 0 && <p style={muted}>Warp no informa registros.</p>}
@@ -189,10 +223,29 @@ export default function WarpIaPanel() {
                       <tr key={i}>
                         {current.columns.map((c) => {
                           const text = formatCell(row, c);
-                          return <td key={c[0]} style={{ ...td, ...(text === NO_DISPONIBLE ? muted : null) }}>{text}</td>;
+                          if (c[2] === 'site_link' && row.site_id && text !== NO_DISPONIBLE) {
+                            return (
+                              <td key={c[0]} style={td}>
+                                {text}
+                                <br />
+                                <Link href={{ pathname: '/ia', query: { vista: 'recargas', sitio: row.site_id } }} style={{ fontSize: 12 }}>
+                                  Ver recargas
+                                </Link>
+                              </td>
+                            );
+                          }
+                          return <td key={c[0]} style={{ ...td, ...(text.startsWith(NO_DISPONIBLE) ? muted : null) }}>{text}</td>;
                         })}
                       </tr>
                     ))}
+                    {current.key === 'finanzas' && !sitio && state.meta?.totals && (
+                      <tr data-testid="ia-finanzas-total">
+                        {current.columns.map((c) => {
+                          const text = c[0] === 'markup' || c[0] === 'payments_credited' ? '' : formatCell(state.meta.totals, c);
+                          return <td key={c[0]} style={{ ...td, fontWeight: 700, borderTop: '2px solid #E5E7EB', ...(text.startsWith(NO_DISPONIBLE) ? muted : null) }}>{text}</td>;
+                        })}
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>

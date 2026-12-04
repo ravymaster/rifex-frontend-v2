@@ -23,12 +23,17 @@ const ROUTES = Object.freeze({
   sites: '/api/v1/admin/billing/sites',
   recharges: '/api/v1/admin/billing/recharges',
   consumption: '/api/v1/admin/billing/consumption',
+  finance: '/api/v1/admin/billing/finance',
 });
+
+// Id de sitio aceptado como filtro (se reenvía a Warp como `siteId`).
+export const SITE_ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
 
 export const WARP_IA_VIEWS = Object.freeze({
   clientes: { title: 'Clientes y sitios' },
   recargas: { title: 'Recargas' },
   consumo: { title: 'Consumo' },
+  finanzas: { title: 'Finanzas (interno)' },
   instalaciones: { title: 'Instalaciones' },
 });
 
@@ -138,6 +143,8 @@ export function normalizeRecharge(r) {
     site_id: str(r?.siteId),
     site_name: str(r?.siteName),
     provider: str(r?.provider),
+    status: str(r?.status),
+    failure_code: str(r?.failureCode),
     requested_amount: moneyOf(r?.currency, r?.requestedAmount),
     // Lo que se acredita, en la moneda de la billetera. `creditExpectedClp`
     // solo cuenta si Warp no manda el objeto (recargas CLP anteriores al 28-11).
@@ -149,6 +156,36 @@ export function normalizeRecharge(r) {
     balance_credited: bool(r?.balanceCredited),
     credited_at: num(r?.creditedAt),
     note: str(r?.note),
+    // Captura PayPal (contrato Warp 04-12): bruto, comisión real y neto, cada
+    // uno {currency, amount} o null mientras Warp no lo tenga.
+    gross_paid: money(r?.grossPaid),
+    provider_fee: money(r?.providerFee),
+    net_received: money(r?.netReceived),
+    fee_status: str(r?.feeStatus),
+    reversed_amount: money(r?.reversedAmount),
+  };
+}
+
+// Vista interna de finanzas (GET /finance). Los campos *Usd son números en
+// USD; un null de Warp queda null («No disponible»). El saldo sin consumir es
+// un pasivo con el cliente, no ganancia: se muestra aparte y nunca se suma.
+export function normalizeFinance(x) {
+  const usd = (k) => moneyOf('USD', x?.[k]);
+  return {
+    site_id: str(x?.siteId),
+    site_name: str(x?.siteName),
+    gross_collected: usd('grossCollectedUsd'),
+    payments_credited: num(x?.paymentsCredited),
+    reversed: usd('reversedUsd'),
+    provider_fee: usd('providerFeeUsd'),
+    provider_fee_pending: num(x?.providerFeePendingPayments),
+    net_received: usd('netReceivedUsd'),
+    net_received_pending: num(x?.netReceivedPendingPayments),
+    charged_consumption: usd('chargedConsumptionUsd'),
+    ai_cost: usd('aiCostUsd'),
+    consumption_margin: usd('consumptionMarginUsd'),
+    unconsumed_balance: usd('unconsumedBalanceUsd'),
+    markup: num(x?.markup),
   };
 }
 
@@ -180,7 +217,20 @@ export function normalizeConsumption(site, c) {
   return rows;
 }
 
-async function readView(view, env, fetchImpl) {
+async function readView(view, env, fetchImpl, siteId) {
+  if (view === 'finanzas') {
+    const j = await getJson(env, fetchImpl, ROUTES.finance, { siteId });
+    const f = j.finance;
+    if (!f || !Array.isArray(f.sites)) throw new WarpIaError('formato_no_reconocido');
+    return {
+      items: f.sites.slice(0, MAX_ROWS).map(normalizeFinance),
+      meta: {
+        totals: f.totals && typeof f.totals === 'object' ? { ...normalizeFinance(f.totals), site_name: 'Total' } : null,
+        as_of: str(f.asOf),
+        site_id: siteId || null,
+      },
+    };
+  }
   if (view === 'instalaciones') {
     // Mismo GET de sitios; solo se leen los campos de `installation` que
     // entregue Warp (ver src/lib/warpIaInstallations.js). Sin inferencias.
@@ -195,11 +245,11 @@ async function readView(view, env, fetchImpl) {
     return { items: j.sites.slice(0, MAX_ROWS).map(normalizeSite), meta: {} };
   }
   if (view === 'recargas') {
-    const j = await getJson(env, fetchImpl, ROUTES.recharges, { limit: MAX_ROWS });
+    const j = await getJson(env, fetchImpl, ROUTES.recharges, { siteId, limit: MAX_ROWS });
     if (!Array.isArray(j.recharges)) throw new WarpIaError('formato_no_reconocido');
     return {
       items: j.recharges.slice(0, MAX_ROWS).map(normalizeRecharge),
-      meta: { unmatched_payments: num(j.unmatchedPayments) },
+      meta: { unmatched_payments: num(j.unmatchedPayments), site_id: siteId || null },
     };
   }
   // consumo: siteId es obligatorio en Warp → se leen los sitios y luego cada uno.
@@ -219,13 +269,16 @@ async function readView(view, env, fetchImpl) {
   return { items: parts.flat().slice(0, MAX_ROWS), meta: {} };
 }
 
-export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch } = {}) {
+// `siteId` (opcional) filtra Recargas y Finanzas por sitio; se ignora en las
+// demás vistas y solo se acepta si cumple SITE_ID_RE.
+export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null } = {}) {
   if (!Object.prototype.hasOwnProperty.call(WARP_IA_VIEWS, view)) {
     return { available: false, reason: 'vista_desconocida', items: [], meta: {} };
   }
+  const site = (view === 'recargas' || view === 'finanzas') && typeof siteId === 'string' && SITE_ID_RE.test(siteId) ? siteId : null;
   if (!warpIaConfigured(env)) return { available: false, reason: 'api_no_configurada', items: [], meta: {} };
   try {
-    const out = await readView(view, env, fetchImpl);
+    const out = await readView(view, env, fetchImpl, site);
     return { available: true, reason: null, ...out };
   } catch (e) {
     return { available: false, reason: e?.reason || 'warp_no_responde', items: [], meta: {} };
