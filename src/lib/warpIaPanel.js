@@ -138,7 +138,7 @@ export function normalizeSite(s) {
 }
 
 export function normalizeRecharge(r) {
-  return {
+  const out = {
     topup_id: str(r?.topupId),
     site_id: str(r?.siteId),
     site_name: str(r?.siteName),
@@ -167,6 +167,59 @@ export function normalizeRecharge(r) {
     fee_status: str(r?.feeStatus),
     reversed_amount: money(r?.reversedAmount),
   };
+  out.payment_env = paymentEnvironmentOf(out);
+  out.counts_as_payment = isCollected(out);
+  return out;
+}
+
+// Entorno del pago en el proveedor. Solo 'live' y 'sandbox' identifican un
+// pago; null, ausente o un valor desconocido queda «sin identificar» y nunca
+// entra en el total Live. Que la fuente sea Warp DEV no dice nada del entorno.
+export const PAYMENT_ENVIRONMENTS = Object.freeze(['live', 'sandbox', 'unknown']);
+export function paymentEnvironmentOf(r) {
+  const v = r?.payment_environment;
+  return v === 'live' || v === 'sandbox' ? v : 'unknown';
+}
+
+// Cobro = pago confirmado por el proveedor, no revertido ni fallido. Los
+// intentos pendientes siguen en el historial pero no suman.
+export function isCollected(r) {
+  return r?.payment_confirmed === true && r?.status !== 'reversed' && r?.status !== 'failed';
+}
+
+// Totales de pagos por entorno, por moneda y sin convertir. Si a un cobro le
+// falta el dato, el total de ese campo es null con el conteo de pagos sin dato
+// (nunca una suma parcial ni un cero). El neto es lo que informa PayPal
+// después de su comisión: no es saldo bancario ni ganancia.
+export function summarizePayments(items) {
+  const out = {};
+  for (const env of PAYMENT_ENVIRONMENTS) {
+    out[env] = { environment: env, collected: 0, not_collected: 0, gross_paid: [], provider_fee: [], net_received: [], missing: { gross_paid: 0, provider_fee: 0, net_received: 0 } };
+  }
+  for (const r of Array.isArray(items) ? items : []) {
+    const g = out[r?.payment_env || paymentEnvironmentOf(r)];
+    if (!isCollected(r)) {
+      g.not_collected += 1;
+      continue;
+    }
+    g.collected += 1;
+    for (const k of ['gross_paid', 'provider_fee', 'net_received']) {
+      const m = money(r[k]);
+      if (!m) {
+        g.missing[k] += 1;
+        continue;
+      }
+      let e = g[k].find((x) => x.currency === m.currency);
+      if (!e) g[k].push((e = { currency: m.currency, units: 0 }));
+      e.units += Math.round(m.amount * 1e6);
+    }
+  }
+  for (const g of Object.values(out)) {
+    for (const k of ['gross_paid', 'provider_fee', 'net_received']) {
+      g[k] = g.missing[k] > 0 ? null : g[k].map((e) => ({ currency: e.currency, amount: e.units / 1e6 }));
+    }
+  }
+  return out;
 }
 
 // Vista interna de finanzas (GET /finance). Los campos *Usd son números en
@@ -250,9 +303,15 @@ async function readView(view, env, fetchImpl, siteId) {
   if (view === 'recargas') {
     const j = await getJson(env, fetchImpl, ROUTES.recharges, { siteId, limit: MAX_ROWS });
     if (!Array.isArray(j.recharges)) throw new WarpIaError('formato_no_reconocido');
+    const items = j.recharges.slice(0, MAX_ROWS).map(normalizeRecharge);
     return {
-      items: j.recharges.slice(0, MAX_ROWS).map(normalizeRecharge),
-      meta: { unmatched_payments: num(j.unmatchedPayments), site_id: siteId || null },
+      items,
+      meta: {
+        unmatched_payments: num(j.unmatchedPayments),
+        site_id: siteId || null,
+        rows_read: items.length,
+        payment_totals: summarizePayments(items),
+      },
     };
   }
   // consumo: siteId es obligatorio en Warp → se leen los sitios y luego cada uno.

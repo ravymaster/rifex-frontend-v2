@@ -142,7 +142,7 @@ test('FIN 5: permisos — página y API solo admin; ?sitio= validado; finanzas n
   assert.match(page, /destination: '\/login\?next=\/ia'/);
   assert.doesNotMatch(page, /WARP_BILLING|warpIaPanel|<button|method: 'POST'/);
   assert.match(page, /es un pasivo, no ganancia/);
-  for (const l of ['Bruto cobrado', 'Comisión real de PayPal', 'Neto recibido', 'Consumo cobrado', 'Costo de IA', 'Saldo sin consumir (del cliente)', 'Estado de la recarga']) assert.ok(page.includes(l), l);
+  for (const l of ['Bruto cobrado', 'Comisión real de PayPal', 'Neto PayPal', 'Consumo cobrado', 'Costo de IA', 'Saldo sin consumir (del cliente)', 'Estado de la recarga']) assert.ok(page.includes(l), l);
   const lib = read('src/lib/warpIaPanel.js');
   assert.doesNotMatch(lib, /method: '(POST|PUT|PATCH|DELETE)'|ADMIN_TOKEN|NEXT_PUBLIC_WARP/);
   assert.match(lib, /finance: '\/api\/v1\/admin\/billing\/finance'/);
@@ -171,14 +171,91 @@ test('FIN 6: recarga de Sandbox bajo su sitio — acreditada, US$5 / US$0,57 / U
   assert.equal(cell(x, 'net_received', 'money'), 'US$4,43');
   assert.equal(cell(x, 'fee_status', 'fee_status'), 'Conocida');
   // Sin el campo en Warp no se adivina el entorno.
-  assert.equal(cell(x, 'payment_environment', 'payenv'), NO_DISPONIBLE);
+  assert.equal(cell(x, 'payment_environment', 'payenv'), 'Sin identificar');
+  assert.equal(x.payment_env, 'unknown');
   const w2 = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: [{ ...RECARGA_DEV, paymentEnvironment: 'sandbox' }, { ...RECARGA_DEV, paymentEnvironment: 'live' }] } });
   const r2 = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w2.impl });
   assert.equal(cell(r2.items[0], 'payment_environment', 'payenv'), 'Sandbox');
   assert.equal(cell(r2.items[1], 'payment_environment', 'payenv'), 'Live');
   const page = read('src/pages/ia/index.jsx');
-  assert.match(page, /\['payment_environment', 'Entorno de pago', 'payenv'\]/);
-  assert.match(page, /\['topup_id', 'Recarga'\]/);
+  assert.match(page, /\['payment_environment', 'Entorno del pago', 'payenv'\]/);
+  assert.match(page, /\['topup_id', 'ID de recarga'\]/);
   // El valor «Sandbox» no queda fijo en el código: viene de Warp.
   assert.doesNotMatch(page + read('src/lib/warpIaPanel.js'), /tp_74e932|site_ccb28ef4/);
+});
+
+test('FIN 7: casos de prueba de paymentEnvironment (Notebook) — Live, Sandbox y Sin identificar por separado; intentos sin cobro no suman', async () => {
+  const { formatTotal } = await import('../src/lib/warpIaFormat.js');
+  const casos = JSON.parse(read('tests/fixtures/warp-payment-environment-cases.json'));
+  const w = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: casos.recharges } });
+  const r = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w.impl });
+  assert.equal(r.items.length, casos.recharges.length, 'todo el historial se muestra, también los intentos');
+  const t = r.meta.payment_totals;
+  const map = { live: 'live', sandbox: 'sandbox', sin_identificar: 'unknown' };
+  for (const [k, env] of Object.entries(map)) {
+    const e = casos.esperado_en_rifex[k];
+    const g = t[env];
+    assert.equal(g.collected, e.cobros, `${k} cobros`);
+    assert.equal(g.not_collected, e.intentos_sin_cobro, `${k} intentos`);
+    assert.equal(formatTotal(g.gross_paid, g.missing.gross_paid, g.collected), e.bruto, `${k} bruto`);
+    assert.equal(formatTotal(g.provider_fee, g.missing.provider_fee, g.collected), e.comision, `${k} comisión`);
+    assert.equal(formatTotal(g.net_received, g.missing.net_received, g.collected), e.neto, `${k} neto`);
+  }
+  // Un valor desconocido («LIVE » con espacio) nunca entra en Live.
+  const raro = r.items.find((x) => x.topup_id === 'tp_caso_valor_raro');
+  assert.equal(raro.payment_env, 'unknown');
+  assert.equal(cell(raro, 'payment_environment', 'payenv'), 'Sin identificar (LIVE )');
+  const pend = r.items.find((x) => x.topup_id === 'tp_caso_sandbox_pendiente');
+  assert.equal(pend.counts_as_payment, false);
+  assert.equal(cell(pend, 'payment_environment', 'payenv'), 'Sandbox');
+  // Sin cobros en un entorno: «Sin cobros», no US$0.
+  assert.equal(formatTotal([], 0, 0), 'Sin cobros');
+});
+
+test('FIN 8: aceptación lavender — recarga acreditada en el total «Sin identificar» hasta que Warp informe el entorno; consumo aparte', async () => {
+  const pend = { ...RECARGA_DEV, topupId: 'tp_pend', status: 'pending', paymentConfirmed: false, balanceCredited: false, grossPaid: null, providerFee: null, netReceived: null, feeStatus: 'n/a' };
+  const w = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: [RECARGA_DEV, pend, { ...pend, topupId: 'tp_pend2' }] } });
+  const r = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w.impl, siteId: 'site_ccb28ef4a2e592a8' });
+  const t = r.meta.payment_totals;
+  assert.equal(t.live.collected, 0, 'nada entra en Live sin entorno identificado');
+  assert.equal(t.sandbox.collected, 0);
+  assert.equal(t.unknown.collected, 1);
+  assert.equal(t.unknown.not_collected, 2, 'los dos intentos pendientes siguen en el historial pero no suman');
+  assert.deepEqual(t.unknown.gross_paid, [{ currency: 'USD', amount: 5 }]);
+  assert.deepEqual(t.unknown.provider_fee, [{ currency: 'USD', amount: 0.57 }]);
+  assert.deepEqual(t.unknown.net_received, [{ currency: 'USD', amount: 4.43 }]);
+  // Cuando Warp entregue paymentEnvironment: 'sandbox', pasa a Sandbox.
+  const w2 = fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, recharges: [{ ...RECARGA_DEV, paymentEnvironment: 'sandbox' }] } });
+  const r2 = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w2.impl });
+  assert.equal(r2.meta.payment_totals.sandbox.collected, 1);
+  assert.equal(r2.meta.payment_totals.live.collected, 0);
+  // Consumo (forma real de Warp DEV, 04-12): cobrado US$0,0208, costo de IA US$0,0166; Día y Mes por separado.
+  const site = { siteId: 'site_ccb28ef4a2e592a8', name: 'lavender-camel-381310.hostingersite.com', walletCurrency: 'USD' };
+  const cons = { siteId: site.siteId, source: 'wallet', walletBilling: true, walletCurrency: 'USD',
+    months: [{ month: '2026-12', openaiCostUsd: 0.016619, charged: { currency: 'USD', amount: 0.020774 } }],
+    days: [{ day: '2026-12-04', openaiCostUsd: 0.016619, charged: { currency: 'USD', amount: 0.020774 } }] };
+  const w3 = fakeWarp({ '/api/v1/admin/billing/sites': { ok: true, sites: [site] }, '/api/v1/admin/billing/consumption': { ok: true, consumption: cons } });
+  const c = await fetchWarpIaView('consumo', { env: ENV, fetchImpl: w3.impl });
+  assert.deepEqual(c.items.map((x) => x.kind), ['Mes', 'Día']);
+  for (const x of c.items) {
+    assert.equal(cell(x, 'charged', 'money'), 'US$0,0208');
+    assert.equal(cell(x, 'openai_cost_usd', 'usd'), 'US$0,0166');
+  }
+  assert.match(read('src/pages/ia/index.jsx'), /Día y Mes no se suman entre sí/);
+});
+
+test('FIN 9: sin accesos alternativos — /ia y su API no tienen atajos por variable de entorno; neto no se presenta como ganancia', () => {
+  const page = read('src/pages/ia/index.jsx');
+  const api = read('src/pages/api/ia/[vista].js');
+  for (const src of [page, api]) {
+    assert.doesNotMatch(src, /RIFEX_IA_LOCAL_PREVIEW|NODE_ENV|process\.env\.[A-Z_]*(PREVIEW|BYPASS|SKIP)/);
+  }
+  // La única rama sin Bearer es la puerta DEV, que exige su variable, el proyecto Vercel DEV y la etapa DEV.
+  const door = read('src/lib/devAdminDoor.js');
+  assert.match(door, /RIFEX_DEV_ADMIN_DOOR !== "on"\) return false/);
+  assert.match(door, /if \(!projectIdentityCheck\(\)\) return false/);
+  assert.match(door, /if \(!isDevStage\(\)\) return false/);
+  assert.match(page, /no es saldo bancario/);
+  assert.match(page, /ni ganancia/);
+  assert.doesNotMatch(page, /<button|<form|method: 'POST'|retirar|transferir/i);
 });

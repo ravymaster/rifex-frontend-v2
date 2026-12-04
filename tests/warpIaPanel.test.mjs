@@ -224,5 +224,5 @@ test('IA 12: consumo USD — cobrado en USD y costo de OpenAI por separado; sin 
 test('IA 13: la página usa montos con moneda; no quedan columnas en pesos fijos', () => {
   const page = read('src/pages/ia/index.jsx');
   assert.doesNotMatch(page, /_clp'|'clp'\]/);
-  for (const k of ["['balance', 'Saldo disponible', 'money']", "['credit_expected', 'Crédito esperado', 'money']", "['charged', 'Consumo cobrado al cliente', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
+  for (const k of ["['balance', 'Saldo disponible', 'money']", "['credit_expected', 'Crédito al saldo del cliente', 'money']", "['charged', 'Consumo cobrado al cliente (descontado del saldo)', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
 });

@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { NO_DISPONIBLE, formatCell } from '@/lib/warpIaFormat';
+import { NO_DISPONIBLE, SIN_IDENTIFICAR, formatCell, formatTotal } from '@/lib/warpIaFormat';
 import {
   CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, groupInstallations, installationCounters, normalizeInstallation,
 } from '@/lib/warpIaInstallations';
@@ -54,13 +54,17 @@ const VIEWS = [
   {
     key: 'recargas',
     label: 'Recargas',
+    // Columnas principales: caben sin desplazamiento horizontal. El resto va al detalle de cada recarga.
     columns: [
-      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['topup_id', 'Recarga'], ['provider', 'Proveedor', 'provider'],
-      ['payment_environment', 'Entorno de pago', 'payenv'], ['status', 'Estado de la recarga', 'rstatus'],
-      ['requested_amount', 'Monto pedido', 'money'], ['credit_expected', 'Crédito esperado', 'money'],
+      ['created_at', 'Fecha', 'date'], ['site_name', 'Sitio'], ['status', 'Estado de la recarga', 'rstatus'],
+      ['payment_environment', 'Entorno del pago', 'payenv'], ['gross_paid', 'Bruto cobrado', 'money'],
+      ['provider_fee', 'Comisión real de PayPal', 'money'], ['net_received', 'Neto PayPal', 'money'],
+    ],
+    detail: [
+      ['topup_id', 'ID de recarga'], ['site_id', 'Id del sitio'], ['provider', 'Proveedor', 'provider'],
+      ['requested_amount', 'Monto pedido', 'money'], ['credit_expected', 'Crédito al saldo del cliente', 'money'],
       ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
       ['balance_credited', 'Saldo acreditado', 'bool'], ['credited_at', 'Acreditado el', 'date'],
-      ['gross_paid', 'Bruto cobrado', 'money'], ['provider_fee', 'Comisión real de PayPal', 'money'], ['net_received', 'Neto recibido', 'money'],
       ['fee_status', 'Dato de comisión', 'fee_status'], ['reversed_amount', 'Revertido', 'money'],
       ['provider_status', 'Estado del proveedor'], ['failure_code', 'Código de falla'], ['note', 'Observación', 'note'],
     ],
@@ -69,7 +73,7 @@ const VIEWS = [
     key: 'consumo',
     label: 'Consumo',
     columns: [
-      ['site_name', 'Sitio'], ['kind', 'Tipo'], ['period', 'Período'], ['charged', 'Consumo cobrado al cliente', 'money'],
+      ['site_name', 'Sitio'], ['kind', 'Ventana'], ['period', 'Período'], ['charged', 'Consumo cobrado al cliente (descontado del saldo)', 'money'],
       ['openai_cost_usd', 'Costo de IA (OpenAI)', 'usd'], ['wallet_billing', 'Billetera activa', 'bool'],
     ],
   },
@@ -79,7 +83,7 @@ const VIEWS = [
     columns: [
       ['site_name', 'Sitio'], ['gross_collected', 'Bruto cobrado', 'money'], ['payments_credited', 'Pagos acreditados', 'int'],
       ['reversed', 'Revertido', 'money'], ['provider_fee', 'Comisión real de PayPal', 'money', 'provider_fee_pending'],
-      ['net_received', 'Neto recibido', 'money', 'net_received_pending'], ['charged_consumption', 'Consumo cobrado', 'money'],
+      ['net_received', 'Neto PayPal', 'money', 'net_received_pending'], ['charged_consumption', 'Consumo cobrado', 'money'],
       ['ai_cost', 'Costo de IA', 'money'], ['consumption_margin', 'Margen sobre consumo', 'money'],
       ['unconsumed_balance', 'Saldo sin consumir (del cliente)', 'money'], ['markup', 'Tarifa', 'markup'],
     ],
@@ -147,7 +151,8 @@ export default function WarpIaPanel() {
         <div style={{ maxWidth: 1180, margin: '0 auto' }}>
           <h1 style={{ margin: '0 0 4px', fontSize: 26 }}>Warp IA</h1>
           <p style={{ margin: '0 0 20px', color: '#6B7280', fontSize: 14 }}>
-            Datos de facturación leídos de Warp DEV (solo lectura). Rifex no guarda saldos, no procesa cobros y no cambia la facturación desde este panel.
+            <strong>Fuente: Warp DEV</strong> (solo lectura). Es el servidor del que Rifex lee los datos, no el entorno de los pagos: cada pago dice si es
+            Sandbox, Live o «{SIN_IDENTIFICAR}». Rifex no guarda saldos, no procesa cobros y no mueve dinero desde este panel.
           </p>
           <nav aria-label="Vistas de Warp IA" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
             {VIEWS.map((v) => (
@@ -196,29 +201,30 @@ export default function WarpIaPanel() {
                 </p>
                 <p style={{ margin: 0 }}>
                   «Margen sobre consumo» = consumo cobrado − costo de IA, calculado por Warp. La comisión de PayPal se muestra aparte y solo cuando Warp la tiene.
-                  {state.meta?.as_of ? ` Datos de Warp al ${formatCell(state.meta, ['as_of', '', 'date'])}.` : ''}
+                  «Neto PayPal» es lo que PayPal informa después de su comisión: no es saldo bancario ni ganancia.
+                  Warp no separa estos totales por entorno de pago (mezclan Sandbox, Live y {SIN_IDENTIFICAR.toLowerCase()}): no son un total Live; para eso, ver Recargas.
+                  {state.meta?.as_of ? ` Datos de Warp al ${formatCell(state.meta, ['as_of', '', 'date'])}` : ''}
                 </p>
               </div>
             )}
             {state.status === 'ok' && state.available && current.key === 'recargas' && (
-              <p style={{ margin: '0 0 12px', fontSize: 13 }}>
-                Pagos sin recarga asociada:{' '}
-                <strong>{typeof state.meta?.unmatched_payments === 'number' ? state.meta.unmatched_payments.toLocaleString('es-CL') : NO_DISPONIBLE}</strong>
-              </p>
+              <RechargesView items={state.items} meta={state.meta || {}} filtered={Boolean(sitio)} view={current} />
             )}
             {state.status === 'ok' && state.available && current.key === 'consumo' && (
               <p style={{ margin: '0 0 12px', fontSize: 13, color: '#6B7280' }}>
-                El consumo cobrado al cliente y el costo de IA (OpenAI) se muestran por separado. Sin billetera activa, Warp solo observa el costo y el cobro queda «No disponible».
+                El consumo cobrado al cliente (lo que se descuenta de su saldo) y el costo de IA (OpenAI) se muestran por separado. Sin billetera activa, Warp solo observa el costo y el cobro queda «No disponible».
+                <br />
+                <strong>Día y Mes no se suman entre sí:</strong> son dos ventanas sobre el mismo consumo y el día ya está incluido en el mes.
               </p>
             )}
             {state.status === 'ok' && state.available && state.items.length === 0 && <p style={muted}>Warp no informa registros.</p>}
             {state.status === 'ok' && state.available && current.key === 'instalaciones' && state.items.length > 0 && (
               <InstallationsView items={state.items} counters={state.meta?.counters} demo={Boolean(state.demo)} />
             )}
-            {state.status === 'ok' && state.available && current.key !== 'instalaciones' && state.items.length > 0 && (
+            {state.status === 'ok' && state.available && current.key !== 'instalaciones' && current.key !== 'recargas' && state.items.length > 0 && (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead><tr>{current.columns.map((c) => <th key={c[0]} style={th}>{c[1]}</th>)}</tr></thead>
+                <table style={{ width: '100%', borderCollapse: 'collapse', ...(current.key === 'consumo' ? { tableLayout: 'fixed' } : null) }}>
+                  <thead><tr>{current.columns.map((c) => <th key={c[0]} style={current.key === 'consumo' ? { ...th, whiteSpace: 'normal' } : th}>{c[1]}</th>)}</tr></thead>
                   <tbody>
                     {state.items.map((row, i) => (
                       <tr key={i}>
@@ -235,7 +241,7 @@ export default function WarpIaPanel() {
                               </td>
                             );
                           }
-                          return <td key={c[0]} style={{ ...td, ...(text.startsWith(NO_DISPONIBLE) ? muted : null) }}>{text}</td>;
+                          return <td key={c[0]} style={{ ...td, ...(current.key === 'consumo' ? { overflowWrap: 'anywhere' } : null), ...(text.startsWith(NO_DISPONIBLE) ? muted : null) }}>{text}</td>;
                         })}
                       </tr>
                     ))}
@@ -255,6 +261,100 @@ export default function WarpIaPanel() {
         </div>
       </main>
     </>
+  );
+}
+
+const ENV_CARDS = [
+  { key: 'live', title: 'Live', note: 'Pagos con dinero real, identificados por Warp como Live.' },
+  { key: 'sandbox', title: 'Sandbox', note: 'Pagos de prueba de PayPal: no es dinero real.' },
+  { key: 'unknown', title: SIN_IDENTIFICAR, note: 'Warp no informa el entorno de estos pagos. No entran en el total Live.' },
+];
+
+// Recargas: historial completo (los intentos pendientes también) y totales de
+// cobros por entorno. Solo los pagos identificados como Live suman en Live.
+function RechargesView({ items, meta, filtered, view }) {
+  const totals = meta.payment_totals || {};
+  const columns = view.columns.filter((c) => !(filtered && c[0] === 'site_name'));
+  return (
+    <div data-testid="ia-recargas">
+      <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Pagos cobrados por entorno</h3>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
+        {ENV_CARDS.map((e) => {
+          const t = totals[e.key];
+          const line = (label, k) => {
+            const text = t ? formatTotal(t[k], t.missing?.[k], t.collected) : NO_DISPONIBLE;
+            return (
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, padding: '2px 0' }}>
+                <span style={{ color: '#6B7280' }}>{label}</span>
+                <strong style={text.startsWith(NO_DISPONIBLE) || text === 'Sin cobros' ? { ...muted, fontWeight: 600 } : null}>{text}</strong>
+              </div>
+            );
+          };
+          return (
+            <div key={e.key} style={{ ...card, padding: 12, flex: '1 1 200px' }} data-testid={`ia-total-${e.key}`}>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>{e.title}</div>
+              <div style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 6px' }}>{e.note}</div>
+              <div style={{ fontSize: 13, padding: '2px 0' }}>
+                Cobros confirmados: <strong>{t ? t.collected.toLocaleString('es-CL') : NO_DISPONIBLE}</strong>
+              </div>
+              {line('Bruto cobrado', 'gross_paid')}
+              {line('Comisión PayPal', 'provider_fee')}
+              {line('Neto PayPal', 'net_received')}
+              {t && t.not_collected > 0 && (
+                <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+                  {t.not_collected} intento(s) sin cobro en el historial: no suman.
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p style={{ margin: '0 0 12px', fontSize: 12, color: '#6B7280' }} data-testid="ia-recargas-nota">
+        Cobro = pago confirmado por el proveedor, sin revertir. «Neto PayPal» es lo que PayPal informa después de su comisión: no es saldo bancario
+        (no incluye retiros ni conversión) ni ganancia (el saldo acreditado es del cliente hasta que lo consume).
+        Pagos sin recarga asociada:{' '}
+        <strong>{typeof meta.unmatched_payments === 'number' ? meta.unmatched_payments.toLocaleString('es-CL') : NO_DISPONIBLE}</strong>.
+        {meta.rows_read >= 500 ? ' Totales calculados sobre las últimas 500 recargas leídas.' : ''}
+      </p>
+      <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+        <thead>
+          <tr>{columns.map((c) => <th key={c[0]} style={{ ...th, whiteSpace: 'normal' }}>{c[1]}</th>)}</tr>
+        </thead>
+        {items.map((row, i) => (
+          <tbody key={row.topup_id || i}>
+            <tr>
+              {columns.map((c) => {
+                const text = formatCell(row, c);
+                const dim = text.startsWith(NO_DISPONIBLE) || text.startsWith(SIN_IDENTIFICAR);
+                return (
+                  <td key={c[0]} style={{ ...td, borderBottom: 'none', overflowWrap: 'anywhere', ...(dim ? muted : null) }}>
+                    {text}
+                    {c[0] === 'status' && !row.counts_as_payment && (
+                      <div style={{ fontSize: 11, color: '#9CA3AF' }}>Intento sin cobro: no suma</div>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+            <tr>
+              <td colSpan={columns.length} style={{ ...td, paddingTop: 0 }}>
+                <details>
+                  <summary style={{ cursor: 'pointer', fontSize: 12, color: '#1E3A8A' }}>Detalle</summary>
+                  <dl style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '6px 16px', margin: '8px 0 0', fontSize: 12 }}>
+                    {view.detail.map((c) => (
+                      <div key={c[0]}>
+                        <dt style={{ color: '#6B7280' }}>{c[1]}</dt>
+                        <dd style={{ margin: 0, overflowWrap: 'anywhere' }}>{formatCell(row, c)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              </td>
+            </tr>
+          </tbody>
+        ))}
+      </table>
+    </div>
   );
 }
 

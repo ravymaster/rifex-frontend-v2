@@ -29,7 +29,9 @@ const RECHARGE_STATUS = {
   confirmed_not_credited: 'Pago confirmado, sin abono',
   failed: 'Fallida',
 };
-// Entorno del pago en el proveedor, según Warp.
+// Entorno del pago en el proveedor, según Warp. Sin dato o con un valor
+// desconocido, el pago queda «Sin identificar» (nunca se supone Live).
+export const SIN_IDENTIFICAR = 'Sin identificar';
 const PAYMENT_ENVIRONMENT = { sandbox: 'Sandbox', live: 'Live' };
 // Si Warp ya tiene la comisión real de PayPal de esa captura.
 const FEE_STATUS = { known: 'Conocida', pending: 'Pendiente', 'n/a': 'No aplica' };
@@ -46,10 +48,19 @@ function formatMoney(v) {
   return `${v.amount.toLocaleString('es-CL')} ${v.currency}`;
 }
 
+// Total por moneda (lista de {currency, amount}) de summarizePayments: null =
+// faltan datos (con el conteo), lista vacía = no hay cobros.
+export function formatTotal(list, missing, collected) {
+  if (!collected) return 'Sin cobros';
+  if (!Array.isArray(list)) return missing > 0 ? `${NO_DISPONIBLE} (${missing} pago${missing === 1 ? '' : 's'} sin dato)` : NO_DISPONIBLE;
+  return list.map(formatMoney).join(' · ');
+}
+
 // Columna: [campo, etiqueta, tipo, campoPendientes?]. Con campoPendientes, un
 // dato ausente dice cuántos pagos le faltan a Warp (sin inventar el valor).
 export function formatCell(row, [field, , kind, pendingField]) {
   const v = row?.[field];
+  if (kind === 'payenv') return PAYMENT_ENVIRONMENT[v] || (v ? `${SIN_IDENTIFICAR} (${String(v)})` : SIN_IDENTIFICAR);
   if (v === null || v === undefined || v === '') {
     const n = pendingField ? row?.[pendingField] : null;
     return typeof n === 'number' && n > 0 ? `${NO_DISPONIBLE} (${n} pago${n === 1 ? '' : 's'} sin dato)` : NO_DISPONIBLE;
@@ -72,8 +83,6 @@ export function formatCell(row, [field, , kind, pendingField]) {
       return typeof v === 'number' ? `${v.toLocaleString('es-CL')}× sobre el costo de IA` : NO_DISPONIBLE;
     case 'rstatus':
       return RECHARGE_STATUS[v] || String(v);
-    case 'payenv':
-      return PAYMENT_ENVIRONMENT[v] || String(v);
     case 'fee_status':
       return FEE_STATUS[v] || String(v);
     case 'int':
