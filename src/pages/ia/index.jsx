@@ -45,17 +45,18 @@ const VIEWS = [
     label: 'Clientes y sitios',
     columns: [
       ['site_name', 'Sitio'], ['site_id', 'Id del sitio'], ['estado', 'Estado', 'estado'], ['billing_enabled', 'Facturación activa', 'bool'],
-      ['balance_clp', 'Saldo', 'clp'], ['reserved_clp', 'Reservado', 'clp'], ['day_consumption_clp', 'Consumo hoy', 'clp'],
-      ['month_consumption_clp', 'Consumo del mes', 'clp'], ['daily_cap_clp', 'Tope diario', 'clp'], ['monthly_cap_clp', 'Tope mensual', 'clp'],
-      ['min_balance_clp', 'Saldo mínimo', 'clp'], ['providers', 'Medios de pago'],
+      ['wallet_currency', 'Moneda de la billetera'],
+      ['balance', 'Saldo', 'money'], ['reserved', 'Reservado', 'money'], ['day_consumption', 'Consumo hoy', 'money'],
+      ['month_consumption', 'Consumo del mes', 'money'], ['daily_cap', 'Tope diario', 'money'], ['monthly_cap', 'Tope mensual', 'money'],
+      ['min_balance', 'Saldo mínimo', 'money'], ['providers', 'Medios de pago'],
     ],
   },
   {
     key: 'recargas',
     label: 'Recargas',
     columns: [
-      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['provider', 'Proveedor', 'provider'], ['requested_amount', 'Monto pedido', 'amount'],
-      ['credit_expected_clp', 'Crédito esperado', 'clp'], ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
+      ['created_at', 'Creada', 'date'], ['site_name', 'Sitio'], ['provider', 'Proveedor', 'provider'], ['requested_amount', 'Monto pedido', 'money'],
+      ['credit_expected', 'Crédito esperado', 'money'], ['payment_confirmed', 'Pago confirmado', 'bool'], ['confirmed_at', 'Confirmado el', 'date'],
       ['balance_credited', 'Saldo acreditado', 'bool'], ['credited_at', 'Acreditado el', 'date'], ['provider_status', 'Estado del proveedor'],
       ['note', 'Observación', 'note'],
     ],
@@ -65,7 +66,7 @@ const VIEWS = [
     label: 'Consumo',
     columns: [
       ['site_name', 'Sitio'], ['kind', 'Tipo'], ['period', 'Período'], ['openai_cost_usd', 'Costo de OpenAI', 'usd'],
-      ['charged_clp', 'Monto descontado al cliente', 'clp'], ['wallet_billing', 'Billetera activa', 'bool'],
+      ['charged', 'Monto descontado al cliente', 'money'], ['wallet_billing', 'Billetera activa', 'bool'],
     ],
   },
   {

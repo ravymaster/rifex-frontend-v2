@@ -12,7 +12,7 @@ process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||= 'prueba';
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const { WARP_IA_VIEWS, fetchWarpIaView, warpIaConfigured } = await import('../src/lib/warpIaPanel.js');
-const { formatCell, NO_DISPONIBLE } = await import('../src/lib/warpIaFormat.js');
+const { formatCell, NO_DISPONIBLE, SIN_TOPE } = await import('../src/lib/warpIaFormat.js');
 
 const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid/', WARP_BILLING_READ_TOKEN: 'lectura' };
 const SITE = {
@@ -62,7 +62,11 @@ test('IA 3: Clientes y sitios — GET /api/v1/admin/billing/sites con Bearer de 
   assert.equal(r.available, true);
   const s = r.items[0];
   assert.equal(s.site_name, 'Huevos Doña Paz DEV');
-  assert.equal(s.balance_clp, 0, 'el cero real de Warp se respeta');
+  assert.deepEqual(s.balance, { currency: 'CLP', amount: 0 }, 'el cero real de Warp se respeta');
+  assert.equal(s.wallet_currency, 'CLP');
+  assert.equal(formatCell(s, ['balance', '', 'money']), '$0 CLP');
+  assert.equal(formatCell(s, ['daily_cap', '', 'money']), '$238 CLP', 'billetera CLP: se conserva el tope en pesos');
+  assert.equal(formatCell(s, ['month_consumption', '', 'money']), '$55 CLP');
   assert.equal(s.estado, 'sin_facturacion');
   assert.equal(s.providers, 'Ninguno configurado');
   assert.ok(!('detalle' in s));
@@ -76,6 +80,8 @@ test('IA 4: Recargas — pago confirmado y saldo acreditado por separado; ids de
   assert.equal(x.payment_confirmed, true);
   assert.equal(x.balance_credited, false);
   assert.equal(x.credited_at, null);
+  assert.deepEqual(x.requested_amount, { currency: 'USD', amount: 20 });
+  assert.deepEqual(x.credit_expected, { currency: 'CLP', amount: 19000 }, 'recarga histórica a billetera CLP');
   assert.equal(r.meta.unmatched_payments, 2);
   assert.doesNotMatch(JSON.stringify(r), /SECRETA/);
   assert.equal(formatCell(x, ['credited_at', '', 'date']), NO_DISPONIBLE);
@@ -99,9 +105,9 @@ test('IA 5: Consumo — sitios y luego consumo por siteId; OpenAI (USD) y descon
   assert.ok(consumptionCalls.every((c) => /siteId=site_[a-z_]+&days=30$/.test(c.url)));
   const gov = r.items.find((i) => i.site_id === 'site_donapaz_dev');
   assert.equal(gov.openai_cost_usd, 0.0575);
-  assert.equal(gov.charged_clp, null, 'sin billetera: descontado no disponible, no cero');
+  assert.equal(gov.charged, null, 'sin billetera: descontado no disponible, no cero');
   const wallet = r.items.filter((i) => i.site_id === 'site_b');
-  assert.deepEqual(wallet.map((i) => [i.kind, i.openai_cost_usd, i.charged_clp]), [['Mes', 0.12, 120], ['Día', 0.04, 40]]);
+  assert.deepEqual(wallet.map((i) => [i.kind, i.openai_cost_usd, formatCell(i, ['charged', '', 'money'])]), [['Mes', 0.12, '$120 CLP'], ['Día', 0.04, '$40 CLP']]);
 });
 
 test('IA 6: errores de Warp → no disponible (credencial rechazada, caída, formato)', async () => {
@@ -138,4 +144,85 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   assert.equal((admin.match(/href="\/ia"/g) || []).length, 1, 'un solo enlace en /admin');
   assert.doesNotMatch(admin, /api\/ia|warpIaPanel/);
   assert.match(read('public/robots.txt'), /Disallow: \/ia\n/);
+});
+
+// ── Billeteras USD (contrato del 28-11): montos con moneda, sin convertir ──
+const SITE_USD = {
+  siteId: 'site_paypal_test_dev', name: 'PayPal Sandbox TEST (aislado)', billingEnabled: true, walletCurrency: 'USD',
+  balance: { currency: 'USD', amount: 10 }, reserved: { currency: 'USD', amount: 0 },
+  dayConsumption: { currency: 'USD', amount: 0.0163 }, monthConsumption: { currency: 'USD', amount: 0.0163 },
+  dailyCapUsd: 0.25, monthlyCapUsd: 2, minBalance: { currency: 'USD', amount: 0.1 },
+  currency: 'USD', balanceUsd: 10, balanceClp: null, reservedClp: null, dayConsumptionClp: null, monthConsumptionClp: null,
+  dailyCapClp: 238, monthlyCapClp: 1900, minBalanceClp: 95, providers: ['paypal'], estado: 'ok',
+};
+
+test('IA 9: sitio USD — saldo, consumo y topes en USD; nunca topes ni montos en CLP', async () => {
+  const w = fakeWarp({ '/api/v1/admin/billing/sites': { ok: true, sites: [SITE_USD] } });
+  const r = await fetchWarpIaView('clientes', { env: ENV, fetchImpl: w.impl });
+  const s = r.items[0];
+  assert.equal(s.wallet_currency, 'USD');
+  const f = (k) => formatCell(s, [k, '', 'money']);
+  assert.equal(f('balance'), 'US$10,00');
+  assert.equal(f('reserved'), 'US$0,00');
+  assert.equal(f('day_consumption'), 'US$0,0163');
+  assert.equal(f('daily_cap'), 'US$0,25');
+  assert.equal(f('monthly_cap'), 'US$2,00');
+  assert.equal(f('min_balance'), 'US$0,10');
+  assert.doesNotMatch(JSON.stringify(s), /CLP|238|1900|"amount":95/, 'la referencia en pesos de Warp no se muestra');
+  // Tope null explícito = sin tope; tope ausente = no disponible.
+  const sinTope = (await fetchWarpIaView('clientes', { env: ENV, fetchImpl: fakeWarp({ '/api/v1/admin/billing/sites': { ok: true, sites: [{ ...SITE_USD, dailyCapUsd: null }] } }).impl })).items[0];
+  assert.equal(sinTope.daily_cap, SIN_TOPE);
+  assert.equal(formatCell(sinTope, ['daily_cap', '', 'money']), 'Sin tope');
+  const { monthlyCapUsd, ...sinCampo } = SITE_USD;
+  const ausente = (await fetchWarpIaView('clientes', { env: ENV, fetchImpl: fakeWarp({ '/api/v1/admin/billing/sites': { ok: true, sites: [sinCampo] } }).impl })).items[0];
+  assert.equal(formatCell(ausente, ['monthly_cap', '', 'money']), NO_DISPONIBLE, 'sin el campo: no disponible, no CLP');
+});
+
+test('IA 10: sitio USD sin objetos de monto → «No disponible», no cero ni pesos', async () => {
+  const bare = { siteId: 'site_usd_vacio', name: 'USD vacío', walletCurrency: 'USD', balanceClp: 5000, reservedClp: 0, dayConsumptionClp: 12, monthConsumptionClp: 0, minBalanceClp: 100, dailyCapClp: 238 };
+  const r = await fetchWarpIaView('clientes', { env: ENV, fetchImpl: fakeWarp({ '/api/v1/admin/billing/sites': { ok: true, sites: [bare] } }).impl });
+  const s = r.items[0];
+  for (const k of ['balance', 'reserved', 'day_consumption', 'month_consumption', 'min_balance', 'daily_cap', 'monthly_cap']) {
+    assert.equal(s[k], null, k);
+    assert.equal(formatCell(s, [k, '', 'money']), NO_DISPONIBLE, k);
+  }
+  // Objeto con moneda pero sin monto numérico → no disponible.
+  assert.equal(formatCell({ balance: { currency: 'USD', amount: null } }, ['balance', '', 'money']), NO_DISPONIBLE);
+});
+
+test('IA 11: recarga PayPal USD — crédito esperado US$5 exacto; sin crédito informado → «No disponible»', async () => {
+  const usd = { ...RECHARGE, topupId: 'tp_usd', currency: 'USD', requestedAmount: 5, creditExpected: { currency: 'USD', amount: 5 }, creditExpectedClp: null, fxClpPerUsd: null, balanceCredited: true, creditedAt: 1795000101000, note: null };
+  const sinCredito = { ...usd, topupId: 'tp_sin', creditExpected: undefined };
+  const mp = { ...RECHARGE, topupId: 'tp_mp', provider: 'mercadopago', currency: 'CLP', requestedAmount: 5000, creditExpectedClp: 5000, fxClpPerUsd: null };
+  const r = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: fakeWarp({ '/api/v1/admin/billing/recharges': { ok: true, unmatchedPayments: 0, recharges: [usd, sinCredito, mp] } }).impl });
+  const [a, b, c] = r.items;
+  assert.equal(formatCell(a, ['requested_amount', '', 'money']), 'US$5,00');
+  assert.equal(formatCell(a, ['credit_expected', '', 'money']), 'US$5,00', 'se acredita lo pagado, sin conversión');
+  assert.equal(formatCell(b, ['credit_expected', '', 'money']), NO_DISPONIBLE);
+  assert.equal(formatCell(c, ['requested_amount', '', 'money']), '$5.000 CLP', 'Mercado Pago CLP se conserva');
+  assert.equal(formatCell(c, ['credit_expected', '', 'money']), '$5.000 CLP');
+  assert.ok(!('fx_clp_per_usd' in a), 'el panel no usa tipo de cambio');
+});
+
+test('IA 12: consumo USD — cobrado en USD y costo de OpenAI por separado; sin `charged` → «No disponible»', async () => {
+  const w = fakeWarp({
+    '/api/v1/admin/billing/sites': { ok: true, sites: [SITE_USD] },
+    '/api/v1/admin/billing/consumption': () => new Response(JSON.stringify({ ok: true, consumption: {
+      siteId: 'site_paypal_test_dev', walletCurrency: 'USD', currency: 'USD', source: 'wallet', walletBilling: true,
+      months: [{ month: '2026-12', charged: { currency: 'USD', amount: 0.0204 }, chargedClp: null, openaiCostUsd: 0.0163 }],
+      days: [{ day: '2026-12-04', chargedClp: 19, openaiCostUsd: 0.0163 }],
+    } })),
+  });
+  const r = await fetchWarpIaView('consumo', { env: ENV, fetchImpl: w.impl });
+  const [mes, dia] = r.items;
+  assert.equal(formatCell(mes, ['charged', '', 'money']), 'US$0,0204');
+  assert.equal(formatCell(mes, ['openai_cost_usd', '', 'usd']), 'US$0,0163');
+  assert.equal(dia.charged, null, 'billetera USD: chargedClp se ignora');
+  assert.equal(formatCell(dia, ['charged', '', 'money']), NO_DISPONIBLE);
+});
+
+test('IA 13: la página usa montos con moneda; no quedan columnas en pesos fijos', () => {
+  const page = read('src/pages/ia/index.jsx');
+  assert.doesNotMatch(page, /_clp'|'clp'\]/);
+  for (const k of ["['balance', 'Saldo', 'money']", "['credit_expected', 'Crédito esperado', 'money']", "['charged', 'Monto descontado al cliente', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
 });

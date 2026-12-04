@@ -2,6 +2,8 @@
 // Formato de celdas del panel «Warp IA» (/ia). Un dato ausente se muestra como
 // «No disponible», nunca como cero.
 export const NO_DISPONIBLE = 'No disponible';
+// Marca de Warp para «sin tope» (null explícito en dailyCapUsd/monthlyCapUsd).
+export const SIN_TOPE = 'sin_tope';
 
 const ESTADOS = {
   ok: 'OK',
@@ -21,6 +23,16 @@ const NOTAS = {
 const PROVIDERS = { mercadopago: 'Mercado Pago', paypal: 'PayPal' };
 
 const clp = (v) => `$${Math.round(v).toLocaleString('es-CL')} CLP`;
+const usd = (v) => `US$${v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+
+// Monto con su moneda, sin convertir. CLP conserva el formato anterior.
+function formatMoney(v) {
+  if (v === SIN_TOPE) return 'Sin tope';
+  if (!v || typeof v !== 'object' || typeof v.amount !== 'number' || !Number.isFinite(v.amount) || !v.currency) return NO_DISPONIBLE;
+  if (v.currency === 'CLP') return clp(v.amount);
+  if (v.currency === 'USD') return usd(v.amount);
+  return `${v.amount.toLocaleString('es-CL')} ${v.currency}`;
+}
 
 export function formatCell(row, [field, , kind]) {
   const v = row?.[field];
@@ -36,12 +48,9 @@ export function formatCell(row, [field, , kind]) {
     case 'clp':
       return typeof v === 'number' ? clp(v) : NO_DISPONIBLE;
     case 'usd':
-      return typeof v === 'number'
-        ? `US$${v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
-        : NO_DISPONIBLE;
-    case 'amount':
-      if (typeof v !== 'number') return NO_DISPONIBLE;
-      return row.currency === 'CLP' ? clp(v) : `${v.toLocaleString('es-CL')}${row.currency ? ` ${row.currency}` : ''}`;
+      return typeof v === 'number' ? usd(v) : NO_DISPONIBLE;
+    case 'money':
+      return formatMoney(v);
     case 'int':
       return typeof v === 'number' ? v.toLocaleString('es-CL') : NO_DISPONIBLE;
     case 'estado':

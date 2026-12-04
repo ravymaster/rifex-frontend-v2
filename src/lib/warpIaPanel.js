@@ -17,6 +17,7 @@
 //   WARP_BILLING_READ_TOKEN  — credencial de solo lectura (Bearer)
 
 import { normalizeInstallation, installationCounters } from './warpIaInstallations.js';
+import { SIN_TOPE } from './warpIaFormat.js';
 
 const ROUTES = Object.freeze({
   sites: '/api/v1/admin/billing/sites',
@@ -43,6 +44,33 @@ export function warpIaConfigured(env = process.env) {
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v) => (v === undefined || v === null || v === '' ? null : String(v).slice(0, 200));
 const bool = (v) => (typeof v === 'boolean' ? v : null);
+
+// Montos con moneda explícita (contrato USD del 28-11): { currency, amount }.
+// Rifex nunca convierte: cada monto se muestra en la moneda que trae Warp.
+// Los campos antiguos `*Clp` solo se leen en billeteras CLP; en billeteras USD
+// se ignoran (Warp los manda en null o como referencia que no se muestra).
+const CURRENCY = /^[A-Z]{3}$/;
+const cur = (v) => (typeof v === 'string' && CURRENCY.test(v) ? v : null);
+const moneyOf = (currency, amount) => (cur(currency) && num(amount) !== null ? { currency, amount } : null);
+const money = (o) => (o && typeof o === 'object' ? moneyOf(o.currency, o.amount) : null);
+const has = (o, k) => Boolean(o) && Object.prototype.hasOwnProperty.call(o, k);
+
+// Moneda de la billetera: `walletCurrency`; en la forma anterior al 28-11
+// solo existía `currency` (siempre CLP).
+export function walletCurrencyOf(x) {
+  return cur(x?.walletCurrency) || cur(x?.currency);
+}
+
+// Tope de gasto: en USD, `null` explícito de Warp = sin tope; campo ausente =
+// no disponible. En CLP se conserva el comportamiento anterior.
+function capOf(s, wallet, usdKey, clpKey) {
+  if (wallet === 'USD') {
+    if (!has(s, usdKey)) return null;
+    return s[usdKey] === null ? SIN_TOPE : moneyOf('USD', s[usdKey]);
+  }
+  if (wallet === 'CLP') return moneyOf('CLP', s?.[clpKey]);
+  return null;
+}
 
 class WarpIaError extends Error {
   constructor(reason) {
@@ -84,19 +112,22 @@ export function normalizeSite(s) {
   const providers = Array.isArray(s?.providers)
     ? s.providers.map((p) => str(typeof p === 'string' ? p : p?.provider || p?.name)).filter(Boolean)
     : null;
+  const wallet = walletCurrencyOf(s);
+  const clp = wallet === 'CLP';
+  const amountOf = (key, legacyClpKey) => money(s?.[key]) || (clp ? moneyOf('CLP', s?.[legacyClpKey]) : null);
   return {
     site_id: str(s?.siteId),
     site_name: str(s?.name),
     estado: str(s?.estado),
     billing_enabled: bool(s?.billingEnabled),
-    currency: str(s?.currency),
-    balance_clp: num(s?.balanceClp),
-    reserved_clp: num(s?.reservedClp),
-    day_consumption_clp: num(s?.dayConsumptionClp),
-    month_consumption_clp: num(s?.monthConsumptionClp),
-    daily_cap_clp: num(s?.dailyCapClp),
-    monthly_cap_clp: num(s?.monthlyCapClp),
-    min_balance_clp: num(s?.minBalanceClp),
+    wallet_currency: wallet,
+    balance: amountOf('balance', 'balanceClp'),
+    reserved: amountOf('reserved', 'reservedClp'),
+    day_consumption: amountOf('dayConsumption', 'dayConsumptionClp'),
+    month_consumption: amountOf('monthConsumption', 'monthConsumptionClp'),
+    daily_cap: capOf(s, wallet, 'dailyCapUsd', 'dailyCapClp'),
+    monthly_cap: capOf(s, wallet, 'monthlyCapUsd', 'monthlyCapClp'),
+    min_balance: amountOf('minBalance', 'minBalanceClp'),
     providers: providers === null ? null : providers.length ? providers.join(', ') : 'Ninguno configurado',
   };
 }
@@ -107,10 +138,10 @@ export function normalizeRecharge(r) {
     site_id: str(r?.siteId),
     site_name: str(r?.siteName),
     provider: str(r?.provider),
-    currency: str(r?.currency),
-    requested_amount: num(r?.requestedAmount),
-    credit_expected_clp: num(r?.creditExpectedClp),
-    fx_clp_per_usd: num(r?.fxClpPerUsd),
+    requested_amount: moneyOf(r?.currency, r?.requestedAmount),
+    // Lo que se acredita, en la moneda de la billetera. `creditExpectedClp`
+    // solo cuenta si Warp no manda el objeto (recargas CLP anteriores al 28-11).
+    credit_expected: money(r?.creditExpected) || moneyOf('CLP', r?.creditExpectedClp),
     created_at: num(r?.createdAt),
     provider_status: str(r?.providerStatus),
     payment_confirmed: bool(r?.paymentConfirmed),
@@ -125,24 +156,27 @@ export function normalizeRecharge(r) {
 // (source governor_only, sin billetera), el costo de OpenAI del mes viene de
 // observedByGovernor y el monto descontado queda «No disponible».
 export function normalizeConsumption(site, c) {
+  const wallet = walletCurrencyOf(c) || site.wallet_currency;
   const base = {
     site_id: str(c?.siteId) || site.site_id,
     site_name: site.site_name,
     source: str(c?.source),
     wallet_billing: bool(c?.walletBilling),
+    wallet_currency: wallet,
   };
+  const charged = (x) => money(x?.charged) || (wallet === 'CLP' ? moneyOf('CLP', x?.chargedClp) : null);
   const rows = [];
   for (const m of Array.isArray(c?.months) ? c.months : []) {
-    rows.push({ ...base, kind: 'Mes', period: str(m?.month), openai_cost_usd: num(m?.openaiCostUsd), charged_clp: num(m?.chargedClp) });
+    rows.push({ ...base, kind: 'Mes', period: str(m?.month), openai_cost_usd: num(m?.openaiCostUsd), charged: charged(m) });
   }
   for (const d of Array.isArray(c?.days) ? c.days : []) {
-    rows.push({ ...base, kind: 'Día', period: str(d?.day), openai_cost_usd: num(d?.openaiCostUsd), charged_clp: num(d?.chargedClp) });
+    rows.push({ ...base, kind: 'Día', period: str(d?.day), openai_cost_usd: num(d?.openaiCostUsd), charged: charged(d) });
   }
   const g = c?.observedByGovernor;
   if (!rows.length && g) {
-    rows.push({ ...base, kind: 'Mes (observado)', period: str(g.month), openai_cost_usd: num(g.monthSpentUsd), charged_clp: null });
+    rows.push({ ...base, kind: 'Mes (observado)', period: str(g.month), openai_cost_usd: num(g.monthSpentUsd), charged: null });
   }
-  if (!rows.length) rows.push({ ...base, kind: null, period: null, openai_cost_usd: null, charged_clp: null });
+  if (!rows.length) rows.push({ ...base, kind: null, period: null, openai_cost_usd: null, charged: null });
   return rows;
 }
 
