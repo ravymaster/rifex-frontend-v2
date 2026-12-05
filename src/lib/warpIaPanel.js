@@ -18,6 +18,7 @@
 
 import { normalizeInstallation, installationCounters } from './warpIaInstallations.js';
 import { SIN_TOPE } from './warpIaFormat.js';
+import { computeEarnings, isValidPeriod, monthOf } from './warpIaEarnings.js';
 
 const ROUTES = Object.freeze({
   sites: '/api/v1/admin/billing/sites',
@@ -34,6 +35,7 @@ export const WARP_IA_VIEWS = Object.freeze({
   recargas: { title: 'Recargas' },
   consumo: { title: 'Consumo' },
   finanzas: { title: 'Finanzas (interno)' },
+  ganancias: { title: 'Ganancias (interno)' },
   instalaciones: { title: 'Instalaciones' },
 });
 
@@ -146,6 +148,11 @@ export function normalizeRecharge(r) {
     // Entorno del pago en el proveedor ('sandbox' | 'live'), tal como lo informe
     // Warp. Sin el campo queda null («No disponible»): no se deduce del sitio.
     payment_environment: str(r?.paymentEnvironment),
+    // Propósito del pago ('commercial' | 'test'), registrado por Warp al crear
+    // la orden (decisión de Doris, 05-12). null = sin evidencia. Mientras Warp
+    // no exponga la clave, `payment_purpose_reported` es false.
+    payment_purpose: str(r?.paymentPurpose),
+    payment_purpose_reported: has(r, 'paymentPurpose'),
     status: str(r?.status),
     failure_code: str(r?.failureCode),
     requested_amount: moneyOf(r?.currency, r?.requestedAmount),
@@ -273,7 +280,84 @@ export function normalizeConsumption(site, c) {
   return rows;
 }
 
-async function readView(view, env, fetchImpl, siteId) {
+// Consumo de /consumption reducido a lo que usa Ganancias (USD).
+export function earningsConsumption(c) {
+  if (!c || typeof c !== 'object') return { ok: false };
+  const usdAmount = (x) => {
+    const m = money(x?.charged);
+    return m && m.currency === 'USD' ? m.amount : null;
+  };
+  const g = c.observedByGovernor;
+  return {
+    ok: true,
+    wallet_billing: bool(c.walletBilling),
+    months: Array.isArray(c.months)
+      ? c.months.map((m) => ({ month: str(m?.month), charged_usd: usdAmount(m), ai_cost_usd: num(m?.openaiCostUsd) }))
+      : null,
+    observed: g ? { month: str(g.month), spent_usd: num(g.monthSpentUsd) } : null,
+  };
+}
+
+// Libro de un sitio: solo los campos que usa Ganancias.
+export function earningsLedger(site) {
+  const l = site?.ledger;
+  if (!Array.isArray(l)) return null;
+  return l.map((mv) => ({ type: str(mv?.type), at: num(mv?.at), shortfallUsd: num(mv?.shortfallUsd), openaiCostUsd: num(mv?.openaiCostUsd) }));
+}
+
+async function readEarnings(env, fetchImpl, period) {
+  const [s, r, f] = await Promise.all([
+    getJson(env, fetchImpl, ROUTES.sites),
+    // Fila por fila desde /recharges, solo PayPal (contrato de ganancias 05-12).
+    getJson(env, fetchImpl, ROUTES.recharges, { provider: 'paypal', limit: MAX_ROWS }),
+    getJson(env, fetchImpl, ROUTES.finance).catch(() => null),
+  ]);
+  if (!Array.isArray(s.sites) || !Array.isArray(r.recharges)) throw new WarpIaError('formato_no_reconocido');
+  const sites = s.sites.slice(0, MAX_SITES_CONSUMPTION).map(normalizeSite).filter((x) => x.site_id);
+  const recharges = r.recharges.slice(0, MAX_ROWS).map(normalizeRecharge);
+  const consumption = {};
+  const ledgers = {};
+  await Promise.all(
+    sites.map(async (site) => {
+      const [c, one] = await Promise.all([
+        getJson(env, fetchImpl, ROUTES.consumption, { siteId: site.site_id, days: CONSUMPTION_DAYS }).catch(() => null),
+        getJson(env, fetchImpl, ROUTES.sites, { siteId: site.site_id }).catch(() => null),
+      ]);
+      consumption[site.site_id] = earningsConsumption(c?.consumption);
+      ledgers[site.site_id] = earningsLedger(one?.site);
+    })
+  );
+  const unconsumed = {};
+  const absorbed = {};
+  for (const x of Array.isArray(f?.finance?.sites) ? f.finance.sites : []) {
+    const id = str(x?.siteId);
+    if (!id) continue;
+    unconsumed[id] = num(x?.unconsumedBalanceUsd);
+    absorbed[id] = num(x?.absorbedAiCostUsd);
+  }
+  const out = computeEarnings({ sites, recharges, consumption, ledgers, unconsumed, absorbed, period, rowsRead: recharges.length, rowsLimit: MAX_ROWS });
+  return {
+    items: out.sites,
+    meta: {
+      period: out.period,
+      periods: out.periods,
+      segments: out.segments,
+      mixed: out.mixed,
+      purpose_reported: out.purpose_reported,
+      undated_payments: out.undated_payments,
+      recharges_partial: out.recharges_partial,
+      finance_available: Boolean(f),
+      as_of: str(f?.finance?.asOf),
+    },
+  };
+}
+
+export function defaultEarningsPeriod(now = Date.now()) {
+  return monthOf(now);
+}
+
+async function readView(view, env, fetchImpl, siteId, period) {
+  if (view === 'ganancias') return readEarnings(env, fetchImpl, period);
   if (view === 'finanzas') {
     const j = await getJson(env, fetchImpl, ROUTES.finance, { siteId });
     const f = j.finance;
@@ -333,14 +417,15 @@ async function readView(view, env, fetchImpl, siteId) {
 
 // `siteId` (opcional) filtra Recargas y Finanzas por sitio; se ignora en las
 // demás vistas y solo se acepta si cumple SITE_ID_RE.
-export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null } = {}) {
+export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null, period = null } = {}) {
   if (!Object.prototype.hasOwnProperty.call(WARP_IA_VIEWS, view)) {
     return { available: false, reason: 'vista_desconocida', items: [], meta: {} };
   }
   const site = (view === 'recargas' || view === 'finanzas') && typeof siteId === 'string' && SITE_ID_RE.test(siteId) ? siteId : null;
   if (!warpIaConfigured(env)) return { available: false, reason: 'api_no_configurada', items: [], meta: {} };
   try {
-    const out = await readView(view, env, fetchImpl, site);
+    const per = view === 'ganancias' ? (isValidPeriod(period) ? period : defaultEarningsPeriod()) : null;
+    const out = await readView(view, env, fetchImpl, site, per);
     return { available: true, reason: null, ...out };
   } catch (e) {
     return { available: false, reason: e?.reason || 'warp_no_responde', items: [], meta: {} };
