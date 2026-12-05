@@ -89,3 +89,28 @@ test('WP 9: no toca el Asistente de IA existente ni el mapa de Warp', () => {
   assert.match(home, /key: 'warp-conversacional',[\s\S]{0,500}href: '\/warp-conversacional'/);
   assert.doesNotMatch(read('src/lib/warp/site-map.json'), /\/wordpress/);
 });
+
+test('WP 10: guía de instalación verificada con capturas reales y sin datos internos', async () => {
+  const { existsSync, readdirSync } = await import('node:fs');
+  for (const t of ['Sube e instala el ZIP', 'Conecta tu sitio', 'Elige qué puede consultar', 'Prueba en privado', 'Configura WhatsApp y las acciones', 'Activa el chat']) {
+    assert.match(page, new RegExp(`title: '${t}'`), t);
+  }
+  assert.match(page, /todo empieza apagado/);
+  assert.match(page, /dirección https pública/);
+  assert.match(page, /Captura real de una instalación de prueba/);
+  const shots = [...page.matchAll(/\$\{SHOT\}\/([a-z-]+\.webp)/g)].map((m) => m[1]);
+  assert.ok(shots.length >= 9);
+  for (const f of shots) assert.ok(existsSync(new URL(`../public/images/wordpress/${f}`, import.meta.url)), f);
+  assert.deepEqual(readdirSync(new URL('../public/images/wordpress/', import.meta.url)).sort(), [...new Set(shots)].sort());
+  assert.doesNotMatch(page, /site_|sbx|siteId|apiKey/i);
+});
+
+test('WP 11: el panel distingue atendidas, acciones mostradas y clics; WhatsApp es derivación', () => {
+  for (const t of ['Conversaciones atendidas', 'Acciones mostradas', 'Clics']) {
+    assert.match(page, new RegExp(`title: '${t}'`), t);
+  }
+  assert.match(page, /Un clic en WhatsApp mide una derivación: no es una venta confirmada/);
+  assert.match(page, /WhatsApp nunca aparece como «confirmada»/);
+  assert.match(page, /una sola vez por tipo de acción/);
+  assert.match(page, /pruebas como administrador se guardan aparte/);
+});

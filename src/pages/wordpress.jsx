@@ -5,8 +5,10 @@
 // - Descarga: el bloque #descarga lee src/lib/wordpressPlugin.js. Sin URL
 //   oficial muestra «Descarga gratuita próximamente» y lleva a la guía
 //   (#instalacion); con URL oficial muestra «Descargar ZIP gratis».
-// - Las conversaciones de esta página son ejemplos ilustrativos, no
-//   capturas del producto.
+// - Las conversaciones dibujadas son ejemplos ilustrativos. Las capturas
+//   (public/images/wordpress/) son reales, de la instalación de prueba
+//   verificada por el Notebook (entrega 2026-12-05), sin claves ni IDs.
+// - Métricas y saldo describen solo lo verificado en esa entrega.
 // - No se publica precio de la instalación asistida.
 import Head from 'next/head';
 import Link from 'next/link';
@@ -15,7 +17,6 @@ import {
   ProductPage,
   ProductHero,
   ProductFeatureGrid,
-  ProductSteps,
   ProductFaq,
   ProductFinalCta,
 } from '@/components/product/ProductSections';
@@ -36,33 +37,77 @@ export const GUIDE_HREF = '#instalacion';
 export const SUPPORT_FEATURES = [
   { icon: '💬', title: 'Responde preguntas frecuentes', desc: 'Horarios, despachos, formas de pago, garantías: contesta al instante con la información que tú autorizas.' },
   { icon: '🧭', title: 'Orienta a tus visitantes', desc: 'Lleva a cada persona a la página, el servicio o la sección correcta de tu sitio.' },
-  { icon: '✅', title: 'Solo información autorizada', desc: 'Tú eliges qué páginas, servicios e información puede consultar. No inventa datos de tu negocio.' },
+  { icon: '✅', title: 'Solo información autorizada', desc: 'Todo empieza apagado: tú eliges qué páginas y secciones puede leer. Es solo lectura y no inventa datos de tu negocio.' },
 ];
 
 export const WOO_FEATURES = [
   { icon: '🛍️', title: 'Encuentra productos', desc: 'Guía al cliente hacia los productos del catálogo que habilitaste para el asistente.' },
   { icon: '🔗', title: 'Comparte enlaces', desc: 'Entrega el enlace directo a cada producto para que el cliente lo vea en tu tienda.' },
-  { icon: '⚖️', title: 'Compara opciones', desc: 'Ayuda a comparar productos según la información publicada: características, precios y disponibilidad que muestra tu tienda.' },
+  { icon: '⚖️', title: 'Precios y stock, si los habilitas', desc: 'Catálogo, precios y disponibilidad se habilitan por separado. Si no activas los precios, el asistente no los informa. Nunca ve pedidos, pagos ni datos de clientes.' },
 ];
 
 export const WHATSAPP_FLOW = [
   { who: 'Visitante', text: '¿La mochila urbana viene en negro? Quiero cotizar 20 unidades para mi empresa.' },
   { who: 'Asistente', text: 'Sí, la Mochila Urbana 20 L aparece en negro en el catálogo. Aquí tienes el producto. Para cotizar 20 unidades, te dejo con el encargado por WhatsApp.' },
-  { who: 'Acción', text: 'Hablar con el encargado por WhatsApp' },
+  { who: 'Acción', text: 'Escribir por WhatsApp' },
 ];
 
-export const CONVERSION_NOTES = [
-  { title: 'Derivación a WhatsApp', desc: 'Cuenta cuándo un visitante toca el enlace para hablar con tu equipo por WhatsApp desde el asistente.' },
-  { title: 'Venta confirmada', desc: 'La confirma tu equipo cuando el cliente compra. El asistente no la registra por sí solo.' },
+export const CONVERSION_METRICS = [
+  { title: 'Conversaciones atendidas', desc: 'Conversaciones en las que el asistente dio una respuesta real.' },
+  { title: 'Acciones mostradas', desc: 'Conversaciones en las que el asistente presentó una acción, como WhatsApp o un formulario.' },
+  { title: 'Clics', desc: 'Conversaciones en las que el visitante pulsó esa acción. El panel calcula la tasa de clics sobre las conversaciones atendidas.' },
 ];
 
+export const METRICS_RULES = [
+  'Cada conversación se cuenta una sola vez por tipo de acción, aunque el visitante pulse varias veces o cambie de página.',
+  'Tus pruebas como administrador se guardan aparte y no suman a los datos reales.',
+  'Para estas métricas no se guarda el texto del chat, teléfonos ni datos de formularios.',
+];
+
+const SHOT = '/images/wordpress';
+
+// Guía verificada en la instalación de prueba del Notebook (2026-12-05).
 export const INSTALL_STEPS = [
-  { title: 'Sube el ZIP', desc: 'En el administrador de WordPress, entra a Plugins › Añadir nuevo › Subir plugin, elige el archivo ZIP e instálalo.' },
-  { title: 'Actívalo y conecta tu sitio', desc: 'Activa el plugin y, desde sus ajustes, conecta tu sitio con tu cuenta.' },
-  { title: 'Elige qué puede consultar', desc: 'Marca las páginas, los servicios y los productos de WooCommerce que el asistente puede usar para responder.' },
-  { title: 'Configura WhatsApp', desc: 'Indica el número del encargado que recibirá a los clientes que quieran cotizar o comprar.' },
-  { title: 'Prueba en privado y activa', desc: 'Pruébalo tú antes de mostrarlo. Cuando estés conforme, actívalo para tus visitantes.' },
+  {
+    title: 'Sube e instala el ZIP',
+    desc: 'En el administrador de WordPress entra a Plugins › Añadir nuevo › Subir plugin, elige el ZIP, pulsa «Instalar ahora» y luego «Activar plugin».',
+    shots: [{ src: `${SHOT}/instalar-zip.webp`, width: 730, height: 210, alt: 'WordPress confirma que el plugin se instaló desde el archivo ZIP.' }],
+  },
+  {
+    title: 'Conecta tu sitio',
+    desc: 'Abre el menú del plugin, pestaña «1 · Conexión». Recién instalado aparece desconectado y con el chat apagado: instalar no publica nada en tu sitio. Conectar no consume IA.',
+    note: 'La conexión con un botón requiere que tu sitio tenga una dirección https pública. También se puede conectar con una clave entregada por nuestro equipo.',
+    shots: [{ src: `${SHOT}/conexion-inicial.webp`, width: 1055, height: 435, alt: 'Pestaña Conexión del plugin: sitio desconectado, chat apagado y WooCommerce detectado.' }],
+  },
+  {
+    title: 'Elige qué puede consultar',
+    desc: 'En «2 · Qué puede consultar» todo empieza apagado. Marca lo que el asistente puede leer: navegación y páginas públicas y, si usas WooCommerce, catálogo, precios y disponibilidad por separado. Es solo lectura.',
+    shots: [{ src: `${SHOT}/que-puede-consultar.webp`, width: 1055, height: 650, alt: 'Pestaña Qué puede consultar con navegación, páginas públicas y catálogo marcados; precios y stock apagados.' }],
+  },
+  {
+    title: 'Prueba en privado',
+    desc: 'En «3 · Vista previa», «Verificar conexión» comprueba que tu sitio está reconocido sin usar IA. «Abrir vista previa en mi sitio» muestra el asistente solo a ti, como administrador, con respuestas de simulación: no envía nada ni consume saldo, y tus visitantes no lo ven.',
+    shots: [
+      { src: `${SHOT}/vista-previa-privada.webp`, width: 1055, height: 635, alt: 'Pestaña Vista previa con los botones Verificar conexión y Abrir vista previa en mi sitio.' },
+      { src: `${SHOT}/vista-previa-widget.webp`, width: 354, height: 470, alt: 'Widget en vista previa privada, visible solo para el administrador, con respuestas de simulación.', narrow: true },
+    ],
+  },
+  {
+    title: 'Configura WhatsApp y las acciones',
+    desc: 'En «4 · Activar chat» escribe el WhatsApp de atención con código de país. En «Acciones» decides qué ofrece el asistente: una acción detectada no se ofrece hasta que la habilitas.',
+    shots: [
+      { src: `${SHOT}/whatsapp-atencion.webp`, width: 1055, height: 690, alt: 'Campo WhatsApp de atención con un número de ejemplo y su enlace de prueba.' },
+      { src: `${SHOT}/acciones.webp`, width: 1055, height: 660, alt: 'Pestaña Acciones con WhatsApp marcado como Ofrecer.' },
+    ],
+  },
+  {
+    title: 'Activa el chat',
+    desc: 'Cuando estés conforme, marca «Mostrar el asistente en el sitio» y pulsa «Activar chat». Cada cambio se confirma antes de publicarse: si no se confirma, el widget no aparece.',
+    shots: [{ src: `${SHOT}/widget-visitante.webp`, width: 354, height: 470, alt: 'Widget del asistente abierto, como lo ve un visitante.', narrow: true }],
+  },
 ];
+
+export const CONVERSIONS_SHOT = { src: `${SHOT}/panel-conversiones.webp`, width: 1055, height: 695, alt: 'Panel Conversiones: conversaciones atendidas, conversaciones con clic, tasa de clics y desglose por acción, con las pruebas del administrador aparte.' };
 
 export const ASSISTED_INSTALL = [
   'Instalamos el plugin en tu WordPress.',
@@ -73,15 +118,19 @@ export const ASSISTED_INSTALL = [
 
 export const BALANCE_POINTS = [
   'La descarga del plugin es gratuita.',
-  'El consumo de inteligencia artificial se cubre con saldo prepago: recargas cuando lo necesitas.',
-  'Las recargas se cobran en dólares (USD). Si tu tarjeta usa otra moneda, el importe en tu moneda depende del tipo de cambio aplicado al pago.',
+  'El consumo de inteligencia artificial se cubre con saldo prepago en dólares (USD). En la pestaña «Saldo» del plugin ves el saldo disponible, el consumo de hoy y del mes, y los topes diario y mensual.',
+  'Recargas desde esa misma pestaña con un monto entero en dólares. El saldo se acredita cuando se verifica el pago; volver a la página no lo cambia.',
+  'Los topes diario y mensual se definen para tu sitio y recargar no los modifica.',
+  'Si tu tarjeta usa otra moneda, el importe en tu moneda depende del tipo de cambio aplicado al pago.',
 ];
 
 export const FAQ = [
   { q: '¿Qué es el Asistente IA para WordPress?', a: 'Es un plugin que agrega a tu sitio WordPress un asistente de inteligencia artificial. Responde preguntas sobre tu negocio y tus productos con la información que autorizas, y lleva al WhatsApp de tu equipo a quien quiere cotizar o comprar.' },
   { q: '¿Funciona con WooCommerce?', a: 'Sí. Puede orientar a tus clientes hacia los productos del catálogo que habilites, compartir sus enlaces y ayudar a comparar opciones con la información publicada.' },
   { q: '¿El asistente vende o cierra compras?', a: 'No. Informa, orienta y deriva. La cotización y la venta las maneja tu equipo, por ejemplo por WhatsApp.' },
-  { q: '¿Cuánto cuesta?', a: 'La descarga del plugin es gratuita. El consumo de inteligencia artificial se paga con saldo prepago, que recargas con tu tarjeta en dólares (USD).' },
+  { q: '¿Qué mide el panel de Conversiones?', a: 'Cuántas conversaciones atendió el asistente, en cuántas mostró una acción, como WhatsApp, y en cuántas el visitante hizo clic. Un clic en WhatsApp mide una derivación, no una venta confirmada.' },
+  { q: '¿Mis visitantes ven el asistente mientras lo pruebo?', a: 'No. La vista previa es solo para ti, como administrador, y no consume saldo. El asistente aparece en tu sitio cuando activas el chat.' },
+  { q: '¿Cuánto cuesta?', a: 'La descarga del plugin es gratuita. El consumo de inteligencia artificial se paga con saldo prepago, que recargas con tu tarjeta en dólares (USD) desde la pestaña «Saldo» del plugin.' },
   { q: '¿Me ayudan a instalarlo?', a: 'Sí. Podemos instalarlo, configurar la información autorizada y la derivación a WhatsApp, y hacer una prueba privada contigo. Escríbenos desde Contacto.' },
 ];
 
@@ -105,6 +154,51 @@ function ExampleChat({ label, children }) {
       <div className={styles.mockBody}>{children}</div>
       <figcaption className={styles.mockCaption}>Ejemplo ilustrativo</figcaption>
     </figure>
+  );
+}
+
+function Shot({ shot }) {
+  return (
+    <figure className={`${styles.shot} ${shot.narrow ? styles.shotNarrow : ''}`}>
+      <a href={shot.src} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar: ${shot.alt}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={shot.src} width={shot.width} height={shot.height} alt={shot.alt} loading="lazy" decoding="async" />
+      </a>
+      <figcaption className={styles.shotCaption}>Captura real de una instalación de prueba</figcaption>
+    </figure>
+  );
+}
+
+function InstallGuide() {
+  return (
+    <section id="instalacion" className={`${landing.section} ${styles.anchor}`} aria-labelledby="instalacion-title">
+      <div className={landing.sectionHead}>
+        <h2 id="instalacion-title" className={landing.sectionTitle}>Instalación</h2>
+        <p className={landing.sectionSubtitle}>
+          Se instala como cualquier plugin, desde el administrador de WordPress. En el menú aparece como «Warp Assistant».
+        </p>
+      </div>
+      <p className={styles.requirements}>
+        Requisitos del plugin: WordPress 6.0 o superior y PHP 7.4 o superior. WooCommerce es opcional.
+      </p>
+      <ol className={styles.guide}>
+        {INSTALL_STEPS.map((step, i) => (
+          <li key={step.title} className={styles.guideStep}>
+            <div className={styles.guideText}>
+              <span className={styles.guideNum} aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 className={styles.guideTitle}>{step.title}</h3>
+                <p className={styles.guideDesc}>{step.desc}</p>
+                {step.note && <p className={styles.guideNote}>{step.note}</p>}
+              </div>
+            </div>
+            <div className={styles.guideShots}>
+              {step.shots.map((shot) => <Shot key={shot.src} shot={shot} />)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -219,7 +313,7 @@ export default function WordpressLanding() {
           <div className={landing.sectionHead}>
             <h2 id="whatsapp-title" className={landing.sectionTitle}>WhatsApp y conversiones</h2>
             <p className={landing.sectionSubtitle}>
-              Cuando un cliente quiere cotizar o seguir con la compra, el asistente lo lleva al WhatsApp del encargado de tu equipo.
+              Cuando el visitante pide WhatsApp o atención humana, o el asistente no tiene el dato, la respuesta muestra «Escribir por WhatsApp». El enlace solo abre la conversación con tu equipo: no envía ni copia mensajes.
             </p>
           </div>
           <div className={styles.split}>
@@ -228,27 +322,27 @@ export default function WordpressLanding() {
               <span className={styles.whatsappButton} aria-hidden="true">{WHATSAPP_FLOW[2].text}</span>
             </ExampleChat>
             <div className={styles.metrics}>
-              <p className={styles.metricsTitle}>Qué se mide</p>
-              {CONVERSION_NOTES.map((n) => (
+              <p className={styles.metricsTitle}>Qué distingue el panel de Conversiones</p>
+              {CONVERSION_METRICS.map((n) => (
                 <div key={n.title} className={styles.metricItem}>
                   <p className={landing.cardTitle}>{n.title}</p>
                   <p className={landing.cardDesc}>{n.desc}</p>
                 </div>
               ))}
               <p className={styles.metricsNote}>
-                Un clic o una derivación a WhatsApp no es una venta confirmada: indica que el cliente quiso hablar con tu equipo.
+                Un clic en WhatsApp mide una derivación: no es una venta confirmada. Por eso WhatsApp nunca aparece como «confirmada» en el panel.
               </p>
             </div>
           </div>
+          <div className={styles.conversions}>
+            <ul className={styles.checkList}>
+              {METRICS_RULES.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <Shot shot={CONVERSIONS_SHOT} />
+          </div>
         </section>
 
-        <div id="instalacion" className={styles.anchor}>
-          <ProductSteps
-            title="Instalación"
-            subtitle="Se instala como cualquier plugin de WordPress, desde el administrador de tu sitio."
-            steps={INSTALL_STEPS}
-          />
-        </div>
+        <InstallGuide />
 
         <section id="instalacion-asistida" className={landing.section} aria-labelledby="asistida-title">
           <div className={styles.assisted}>
