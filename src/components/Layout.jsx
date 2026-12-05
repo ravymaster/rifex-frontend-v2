@@ -370,6 +370,7 @@ export default function Layout({
               <Link href="/inscripciones">Cómo funcionan las Inscripciones</Link>
               <Link href="/medidor-qr">Cómo funciona Medidor QR</Link>
               <Link href="/warp-conversacional">Cómo funciona el Asistente de IA</Link>
+              <Link href="/wordpress">Asistente IA para WordPress</Link>
               {user && <Link href="/soluciones/rifas">Cómo funcionan las Rifas</Link>}
               <Link href="/planes">Comisión</Link>
               <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>
