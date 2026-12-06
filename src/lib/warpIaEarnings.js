@@ -23,12 +23,15 @@
 // - Cobro = pago confirmado y no fallido. Un reverso (`reversed`, puede ser
 //   parcial) sigue en el bruto, como en /finance, y su monto va en «Reversos».
 // - Clasificación de cada cobro (solo con datos de Warp, nada se deduce del
-//   sitio): live + commercial → Live comercial; live + test → Pruebas Live;
-//   live + null u otro valor → Live sin clasificar; sandbox → Sandbox;
-//   entorno null u otro valor → Sin entorno identificado.
-// - Mientras Warp no exponga `paymentPurpose` (ninguna recarga trae la clave),
-//   Live comercial y Pruebas Live son «No disponible» y todo lo Live va a
-//   «Live sin clasificar».
+//   sitio): live + test → Pruebas Live; live + null u otro valor → Live sin
+//   clasificar (instrucción de Rodrigo, 05-12); live + commercial → Live
+//   comercial; sandbox → Sandbox; entorno null u otro → Sin entorno identificado.
+// - Contrato v2 de Warp (05-12): `paymentPurpose` = "test" | null, sin valor
+//   comercial explícito. Por eso:
+//   · Pruebas Live existe en cuanto Warp expone la clave `paymentPurpose`.
+//   · Live comercial queda «No disponible» hasta que alguna recarga traiga
+//     "commercial" (no se trata null como comercial).
+//   · Sin la clave, todo lo Live va a «Live sin clasificar».
 // - Consumo, saldo y margen son por sitio. Van a un segmento solo si todos los
 //   cobros del sitio son de ese segmento; si el sitio mezcla segmentos o no hay
 //   evidencia (sin cobros), van a «Mixto / sin atribución».
@@ -215,9 +218,14 @@ function serviceTotals(rows) {
 //   ledgers:     { [siteId]: ledger[] | null }
 //   unconsumed:  { [siteId]: USD | null } (de /finance)
 //   absorbed:    { [siteId]: USD | null } (absorbedAiCostUsd de /finance)
-export function computeEarnings({ sites = [], recharges = [], consumption = {}, ledgers = {}, unconsumed = {}, absorbed = {}, period = PERIOD_ALL, rowsRead = 0, rowsLimit = 500 } = {}) {
+//   financeService: { [siteId]: { charged, ai_cost } } (chargedConsumptionUsd y
+//                aiCostUsd de /finance): en «todo» se usan en lugar de sumar los
+//                meses de /consumption (opción A del Notebook, 05-12).
+export function computeEarnings({ sites = [], recharges = [], consumption = {}, ledgers = {}, unconsumed = {}, absorbed = {}, financeService = {}, period = PERIOD_ALL, rowsRead = 0, rowsLimit = 500 } = {}) {
   // ¿Warp ya expone paymentPurpose? Basta que una recarga traiga la clave.
   const purposeReported = recharges.some((r) => r?.payment_purpose_reported === true);
+  // ¿Warp marca pagos comerciales de forma explícita? (contrato v2: todavía no)
+  const commercialReported = recharges.some((r) => r?.payment_purpose === 'commercial');
   const collected = recharges.filter(earningsCollected);
   const periodPayments = collected.filter((r) => period === PERIOD_ALL || paymentMonth(r) === period);
   const undated = collected.filter((r) => paymentMonth(r) === null).length;
@@ -240,7 +248,11 @@ export function computeEarnings({ sites = [], recharges = [], consumption = {}, 
     const { segment, reason } = siteSegment(s.site_id, collected);
     const pay = paymentTotals(periodPayments.filter((r) => r.site_id === s.site_id));
     const c = consumption[s.site_id];
-    const cons = siteConsumption(c, period);
+    // Historial completo con billetera: acumulados de /finance (el absorbido ya
+    // viene aparte, en `absorbed`). Por mes: /consumption (solo turnos cobrados).
+    const fs = financeService[s.site_id];
+    const useFinance = period === PERIOD_ALL && fs && !(c?.ok === true && c.wallet_billing === false);
+    const cons = useFinance ? { charged: num(fs.charged), ai_cost: num(fs.ai_cost) } : siteConsumption(c, period);
     // Sin billetera, el costo observado ya es el gasto total: no se suma absorbido.
     const ab = c?.ok === true && c.wallet_billing === false
       ? { absorbed: 0, partial: false }
@@ -272,8 +284,9 @@ export function computeEarnings({ sites = [], recharges = [], consumption = {}, 
   });
 
   const segments = EARNINGS_SEGMENTS.map(({ key, label }) => {
-    if (!purposeReported && (key === 'live_commercial' || key === 'live_test')) {
-      return { key, label, available: false, reason: 'proposito_no_informado' };
+    if (key === 'live_test' && !purposeReported) return { key, label, available: false, reason: 'proposito_no_informado' };
+    if (key === 'live_commercial' && !commercialReported) {
+      return { key, label, available: false, reason: purposeReported ? 'comercial_no_registrado' : 'proposito_no_informado' };
     }
     const pay = paymentTotals(periodPayments.filter((r) => paymentSegment(r) === key));
     const rows = siteRows.filter((s) => s.segment === key);
@@ -289,6 +302,7 @@ export function computeEarnings({ sites = [], recharges = [], consumption = {}, 
     mixed,
     sites: siteRows.sort((a, b) => String(a.site_name || a.site_id).localeCompare(String(b.site_name || b.site_id), 'es')),
     purpose_reported: purposeReported,
+    commercial_reported: commercialReported,
     undated_payments: undated,
     recharges_partial: rowsRead >= rowsLimit,
   };

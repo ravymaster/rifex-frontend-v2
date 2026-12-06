@@ -316,9 +316,9 @@ const SERVICE_LINES = [
 ];
 
 const SEGMENT_NOTES = {
-  live_commercial: 'Pagos Live que Warp registró como comerciales.',
-  live_test: 'Pagos Live que Warp registró como prueba, desde un flujo autorizado.',
-  live_unclassified: 'Pagos Live sin propósito registrado en Warp (incluye los históricos). No se suman a Live comercial.',
+  live_commercial: 'Pagos Live que Warp registró explícitamente como comerciales.',
+  live_test: 'Pagos Live que Warp registró como prueba (paymentPurpose «test», sitio autorizado por el operador).',
+  live_unclassified: 'Pagos Live con propósito null: recarga normal o histórico sin evidencia. No se suman a Live comercial.',
   sandbox: 'Pagos de prueba de PayPal: no es dinero real.',
   unknown: `Warp no informa el entorno del pago («${SIN_IDENTIFICAR}»).`,
   mixed: 'Sitios con cobros de varios segmentos o sin cobros que permitan atribuirlos. Solo consumo, saldo y margen.',
@@ -398,6 +398,12 @@ export function EarningsView({ items, meta }) {
           {meta.finance_available === false ? ' La vista interna de Warp no respondió: el saldo actual se toma del saldo de cada sitio.' : ''}
         </p>
       </div>
+      {meta.purpose_reported === true && meta.commercial_reported === false && (
+        <p role="note" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEF3C7', color: '#92400E', fontSize: 13 }} data-testid="ia-ganancias-comercial-pendiente">
+          <strong>Warp solo marca las pruebas (paymentPurpose «test»).</strong> Los pagos Live con propósito null quedan en «Live sin clasificar»
+          y «Live comercial» queda como «{NO_DISPONIBLE}» hasta que Warp registre un propósito comercial explícito.
+        </p>
+      )}
       {meta.purpose_reported === false && (
         <p role="note" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEF3C7', color: '#92400E', fontSize: 13 }} data-testid="ia-ganancias-proposito-pendiente">
           <strong>Warp todavía no informa el propósito del pago (paymentPurpose).</strong> Todo lo Live aparece en «Live sin clasificar», y las cifras de
@@ -411,7 +417,9 @@ export function EarningsView({ items, meta }) {
             <div style={{ fontWeight: 800, fontSize: 15 }}>{g.label}</div>
             <div style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 6px' }}>{SEGMENT_NOTES[g.key]}</div>
             {g.available === false ? (
-              <p style={{ ...muted, margin: 0, fontSize: 13 }}>{NO_DISPONIBLE}: Warp aún no informa el propósito del pago.</p>
+              <p style={{ ...muted, margin: 0, fontSize: 13 }}>
+                {NO_DISPONIBLE}: {g.reason === 'comercial_no_registrado' ? 'Warp no registra un propósito comercial explícito; los pagos Live con propósito null están en «Live sin clasificar».' : 'Warp aún no informa el propósito del pago.'}
+              </p>
             ) : (
               <>
                 <div style={{ fontSize: 13, padding: '2px 0' }}>

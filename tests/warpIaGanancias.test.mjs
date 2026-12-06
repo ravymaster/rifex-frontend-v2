@@ -256,6 +256,7 @@ test('GAN 12: acceso solo admin, período validado, rótulos y sin credenciales 
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
   assert.match(page, /key: 'ganancias'/);
   assert.match(page, /'Saldo actual'/);
+  assert.match(page, /Warp no registra un propósito comercial explícito/);
   assert.match(page, /if \(!sites\) return 'Sin sitios atribuidos';/, 'un segmento sin sitios no muestra US$0');
   assert.match(page, /Margen del servicio antes de comisiones/);
   assert.match(page, /Comisiones de PayPal \(aparte\)/);
@@ -292,20 +293,23 @@ test('GAN 13: costo absorbido por Warp — entra una sola vez en el costo real d
   assert.equal(site(g, 'site_g').ai_cost, 0.05);
 });
 
-test('GAN 14: ejemplos reales del Notebook (anonimizados) — /recharges y /finance', () => {
+test('GAN 14: ejemplos v2 del Notebook (anonimizados) — /recharges y /finance', () => {
   const fx = (f) => JSON.parse(read(`tests/fixtures/warpGanancias/${f}`)).respuesta;
   const rec = fx('ejemplo_recargas.json').recharges.map(normalizeRecharge);
   const fin = fx('ejemplo_finanzas.json').finance;
   const unconsumed = Object.fromEntries(fin.sites.map((x) => [x.siteId, x.unconsumedBalanceUsd]));
   const absorbed = Object.fromEntries(fin.sites.map((x) => [x.siteId, x.absorbedAiCostUsd]));
-  const consumption = Object.fromEntries(fin.sites.map((x) => [x.siteId, { ok: true, wallet_billing: true, months: [{ month: '2023-11', charged_usd: x.chargedConsumptionUsd, ai_cost_usd: x.aiCostUsd }] }]));
-  const out = computeEarnings({ period: PERIOD_ALL, recharges: rec, unconsumed, absorbed, consumption });
-  // Los ejemplos no traen paymentPurpose: Live va a «sin clasificar».
-  assert.equal(out.purpose_reported, false);
-  assert.equal(seg(out, 'live_commercial').available, false);
-  const live = seg(out, 'live_unclassified');
-  assert.equal(live.payments, 1, 'solo la fila sintética Live');
-  assert.equal(live.net.usd, 4.43);
+  const financeService = Object.fromEntries(fin.sites.map((x) => [x.siteId, { charged: x.chargedConsumptionUsd, ai_cost: x.aiCostUsd }]));
+  const out = computeEarnings({ period: PERIOD_ALL, recharges: rec, unconsumed, absorbed, financeService });
+  // v2: la clave paymentPurpose viene en todas las filas; solo emite "test" o null.
+  assert.equal(out.purpose_reported, true);
+  assert.equal(out.commercial_reported, false);
+  assert.equal(seg(out, 'live_test').available, true);
+  assert.equal(seg(out, 'live_test').payments, 1, 'fila sintética live + test');
+  assert.equal(seg(out, 'live_unclassified').payments, 1, 'live + null se conserva en «Live sin clasificar»');
+  assert.equal(seg(out, 'live_unclassified').net.usd, 4.43);
+  assert.equal(seg(out, 'live_commercial').available, false, 'sin valor comercial explícito, no se inventa');
+  assert.equal(seg(out, 'live_commercial').reason, 'comercial_no_registrado');
   const sin = seg(out, 'unknown');
   assert.equal(sin.payments, 3, 'dos acreditadas y una revertida parcial; la pendiente no suma');
   assert.equal(sin.gross.usd, 20);
@@ -314,6 +318,37 @@ test('GAN 14: ejemplos reales del Notebook (anonimizados) — /recharges y /fina
   // Por sitio, el margen coincide con marginAfterAbsorbedUsd de Warp.
   for (const x of fin.sites) assert.equal(site(out, x.siteId).margin, x.marginAfterAbsorbedUsd, x.siteId);
   assert.equal(site(out, 'site_ejemplo_01').unconsumed_balance, 8.9);
-  // site_ejemplo_02 tiene un cobro sin entorno y uno Live → «Mixto / sin atribución».
   assert.equal(site(out, 'site_ejemplo_02').segment, 'mixed');
+});
+
+test('GAN 15: respuesta del Notebook al PR #56 — absorbido una sola vez (ejemplo 0,15 / 0,10 / 0,03 → 0,02)', () => {
+  // Mes: /consumption trae solo turnos cobrados; el absorbido sale del libro.
+  const mes = computeEarnings({
+    period: '2026-12',
+    sites: [{ site_id: 'site_a' }],
+    consumption: { site_a: { ok: true, wallet_billing: true, months: [{ month: '2026-12', charged_usd: 0.15, ai_cost_usd: 0.1 }] } },
+    ledgers: { site_a: [
+      { type: 'debit', at: DIC, openaiCostUsd: 0.04 }, { type: 'debit', at: DIC, openaiCostUsd: 0.06 },
+      { type: 'absorbed', at: DIC, openaiCostUsd: 0.03 },
+    ] },
+    absorbed: { site_a: 0.03 },
+  });
+  const m = site(mes, 'site_a');
+  assert.equal(m.ai_cost_billed, 0.1, 'los débitos del libro no se vuelven a sumar');
+  assert.equal(m.absorbed, 0.03);
+  assert.equal(m.ai_cost, 0.13);
+  assert.equal(m.margin, 0.02);
+  assert.notEqual(m.margin, -0.01, 'error típico: absorbido contado dos veces');
+  // Todo el historial: acumulados de /finance (opción A), sin sumar meses.
+  const todo = computeEarnings({
+    period: PERIOD_ALL,
+    sites: [{ site_id: 'site_a' }],
+    consumption: { site_a: { ok: true, wallet_billing: true, months: [{ month: '2026-12', charged_usd: 0.15, ai_cost_usd: 0.1 }] } },
+    financeService: { site_a: { charged: 0.15, ai_cost: 0.1 } },
+    absorbed: { site_a: 0.03 },
+  });
+  assert.equal(site(todo, 'site_a').margin, 0.02);
+  // aiCostUsd null en /finance (débitos antiguos sin costo) → no disponible, nunca 0.
+  const pend = computeEarnings({ period: PERIOD_ALL, sites: [{ site_id: 'site_a' }], financeService: { site_a: { charged: 0.15, ai_cost: null } }, absorbed: { site_a: 0 } });
+  assert.equal(site(pend, 'site_a').margin, null);
 });

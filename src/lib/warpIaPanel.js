@@ -148,9 +148,9 @@ export function normalizeRecharge(r) {
     // Entorno del pago en el proveedor ('sandbox' | 'live'), tal como lo informe
     // Warp. Sin el campo queda null («No disponible»): no se deduce del sitio.
     payment_environment: str(r?.paymentEnvironment),
-    // Propósito del pago ('commercial' | 'test'), registrado por Warp al crear
-    // la orden (decisión de Doris, 05-12). null = sin evidencia. Mientras Warp
-    // no exponga la clave, `payment_purpose_reported` es false.
+    // Propósito del pago, registrado por Warp al crear la orden (contrato v2,
+    // 05-12: "test" | null; null = recarga normal o histórico sin evidencia).
+    // Mientras Warp no exponga la clave, `payment_purpose_reported` es false.
     payment_purpose: str(r?.paymentPurpose),
     payment_purpose_reported: has(r, 'paymentPurpose'),
     status: str(r?.status),
@@ -329,13 +329,15 @@ async function readEarnings(env, fetchImpl, period) {
   );
   const unconsumed = {};
   const absorbed = {};
+  const financeService = {};
   for (const x of Array.isArray(f?.finance?.sites) ? f.finance.sites : []) {
     const id = str(x?.siteId);
     if (!id) continue;
     unconsumed[id] = num(x?.unconsumedBalanceUsd);
     absorbed[id] = num(x?.absorbedAiCostUsd);
+    financeService[id] = { charged: num(x?.chargedConsumptionUsd), ai_cost: num(x?.aiCostUsd) };
   }
-  const out = computeEarnings({ sites, recharges, consumption, ledgers, unconsumed, absorbed, period, rowsRead: recharges.length, rowsLimit: MAX_ROWS });
+  const out = computeEarnings({ sites, recharges, consumption, ledgers, unconsumed, absorbed, financeService, period, rowsRead: recharges.length, rowsLimit: MAX_ROWS });
   return {
     items: out.sites,
     meta: {
@@ -344,6 +346,7 @@ async function readEarnings(env, fetchImpl, period) {
       segments: out.segments,
       mixed: out.mixed,
       purpose_reported: out.purpose_reported,
+      commercial_reported: out.commercial_reported,
       undated_payments: out.undated_payments,
       recharges_partial: out.recharges_partial,
       finance_available: Boolean(f),

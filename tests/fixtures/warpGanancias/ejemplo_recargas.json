@@ -1,5 +1,5 @@
 {
- "nota": "Forma real de GET /api/v1/admin/billing/recharges?provider=paypal (Sandbox de Warp DEV, ids anonimizados; la ultima fila es sintetica y esta marcada).",
+ "nota": "Forma de GET /api/v1/admin/billing/recharges?provider=paypal. Filas 1-4: Sandbox real de Warp DEV, ids anonimizados, paymentPurpose null (historico sin evidencia). Las dos ultimas son SINTETICAS y estan marcadas.",
  "respuesta": {
   "ok": true,
   "recharges": [
@@ -18,6 +18,7 @@
     "fxClpPerUsd": null,
     "createdAt": 1700000000000,
     "paymentEnvironment": null,
+    "paymentPurpose": null,
     "status": "credited",
     "reversedAmount": null,
     "failureCode": null,
@@ -58,6 +59,7 @@
     "fxClpPerUsd": null,
     "createdAt": 1700000000000,
     "paymentEnvironment": null,
+    "paymentPurpose": null,
     "status": "reversed",
     "reversedAmount": {
      "currency": "USD",
@@ -95,6 +97,7 @@
     "fxClpPerUsd": null,
     "createdAt": 1700000000000,
     "paymentEnvironment": null,
+    "paymentPurpose": null,
     "status": "pending",
     "failureCode": null,
     "providerPaymentId": null,
@@ -121,6 +124,7 @@
     "fxClpPerUsd": null,
     "createdAt": 1700000000000,
     "paymentEnvironment": null,
+    "paymentPurpose": null,
     "status": "credited",
     "reversedAmount": null,
     "failureCode": null,
@@ -155,6 +159,7 @@
     "fxClpPerUsd": null,
     "createdAt": 1700000000000,
     "paymentEnvironment": "live",
+    "paymentPurpose": "test",
     "status": "credited",
     "reversedAmount": null,
     "failureCode": null,
@@ -179,7 +184,49 @@
      "amount": 4.43
     },
     "feeStatus": "known",
-    "_nota": "FILA SINTETICA: ilustra como se veria una recarga creada en Live. No es un pago real."
+    "_nota": "FILA SINTETICA: ilustra una recarga creada en Live en un sitio autorizado como prueba (paymentPurpose \"test\"). No es un pago real."
+   },
+   {
+    "topupId": "topup_ejemplo_SINTETICO_2",
+    "siteId": "site_ejemplo_02",
+    "siteName": "Sitio de ejemplo",
+    "provider": "paypal",
+    "currency": "USD",
+    "requestedAmount": 5,
+    "creditExpected": {
+     "currency": "USD",
+     "amount": 5
+    },
+    "creditExpectedClp": null,
+    "fxClpPerUsd": null,
+    "createdAt": 1700000000000,
+    "paymentEnvironment": "live",
+    "paymentPurpose": null,
+    "status": "credited",
+    "reversedAmount": null,
+    "failureCode": null,
+    "providerPaymentId": "pago_ejemplo_SINTETICO_2",
+    "providerOrderId": "orden_ejemplo_SINTETICO_2",
+    "providerStatus": "COMPLETED",
+    "paymentConfirmed": true,
+    "confirmedAt": 1700000000000,
+    "balanceCredited": true,
+    "creditedAt": 1700000000000,
+    "note": null,
+    "grossPaid": {
+     "currency": "USD",
+     "amount": 5
+    },
+    "providerFee": {
+     "currency": "USD",
+     "amount": 0.57
+    },
+    "netReceived": {
+     "currency": "USD",
+     "amount": 4.43
+    },
+    "feeStatus": "known",
+    "_nota": "FILA SINTETICA: recarga Live normal (paymentPurpose null = no es una prueba autorizada)."
    }
   ],
   "unmatchedPayments": 0
