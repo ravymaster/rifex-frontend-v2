@@ -6,12 +6,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const { fetchWarpIaView, resolveSourceEnv, isValidSource, WARP_IA_SOURCES, DEFAULT_SOURCE } = await import('../src/lib/warpIaPanel.js');
+const { fetchWarpIaView, resolveSourceEnv, isValidSource, sourceForView, WARP_IA_SOURCES, DEFAULT_SOURCE } = await import('../src/lib/warpIaPanel.js');
+const { sourceModeOf } = await import('../src/lib/warpIaSourceMode.js');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const DIC = Date.UTC(2026, 11, 5, 12);
 const usd = (amount) => ({ currency: 'USD', amount });
 const ENV = {
+  WARP_IA_SOURCE_MODE: 'selector',
   WARP_BILLING_API_URL: 'https://warp-dev.invalid',
   WARP_BILLING_READ_TOKEN: 'lectura-dev',
   WARP_PROD_BILLING_API_URL: 'https://warp-prod.invalid/',
@@ -168,8 +170,8 @@ test('FUE 9: API — admin antes de leer; `fuente` validada contra la lista cerr
   assert.ok(authAt > 0);
   assert.ok(authAt < api.indexOf('req.query.fuente'), 'admin antes de mirar la fuente');
   assert.ok(api.indexOf("error: 'fuente_invalida'") < api.indexOf('fetchWarpIaView(vista'));
-  assert.match(api, /if \(!isValidSource\(fuente\)\) return res\.status\(400\)/);
-  assert.match(api, /vista !== 'ganancias' && fuente !== DEFAULT_SOURCE/);
+  assert.match(api, /if \(sourceForView\(vista, fuente, mode\) === null\) return res\.status\(400\)/);
+  assert.match(api, /const mode = sourceModeOf\(\);/);
   assert.doesNotMatch(api, /new URL\(|req\.query\.(url|base|host)/);
 });
 
@@ -181,4 +183,62 @@ test('FUE 10: página — selector, rótulo del motor, «Warp PROD no disponible
   assert.doesNotMatch(page, /WARP_PROD|WARP_BILLING|NEXT_PUBLIC_WARP|https:\/\/[^'"\s]*warp/i);
   const lib = read('src/lib/warpIaPanel.js');
   assert.doesNotMatch(lib, /NEXT_PUBLIC_WARP|console\.(log|info|error|warn)/);
+});
+
+// ── rifex.pro: Warp PROD es la única fuente de todas las pestañas ──
+const ENV_PRO = { WARP_PROD_BILLING_API_URL: ENV.WARP_PROD_BILLING_API_URL, WARP_PROD_BILLING_READ_TOKEN: ENV.WARP_PROD_BILLING_READ_TOKEN };
+
+test('FUE 11: modo — solo «selector» habilita DEV; ausente o cualquier otro valor = solo PROD', () => {
+  assert.equal(sourceModeOf({ WARP_IA_SOURCE_MODE: 'selector' }), 'selector');
+  for (const v of [undefined, '', 'SELECTOR', 'dev', 'dev,prod', 'on']) assert.equal(sourceModeOf({ WARP_IA_SOURCE_MODE: v }), 'prod', String(v));
+  for (const v of ['clientes', 'recargas', 'consumo', 'finanzas', 'ganancias', 'instalaciones']) {
+    assert.equal(sourceForView(v, null, 'prod'), 'prod', v);
+    assert.equal(sourceForView(v, 'prod', 'prod'), 'prod', v);
+    assert.equal(sourceForView(v, 'dev', 'prod'), null, `${v}: dev rechazado en rifex.pro`);
+    assert.equal(sourceForView(v, 'https://evil.example', 'prod'), null);
+  }
+  assert.equal(sourceForView('ganancias', null, 'selector'), 'dev');
+  assert.equal(sourceForView('ganancias', 'prod', 'selector'), 'prod');
+  assert.equal(sourceForView('recargas', 'prod', 'selector'), null);
+  assert.equal(sourceForView('recargas', null, 'selector'), 'dev');
+});
+
+test('FUE 12: rifex.pro — todas las pestañas leen solo el host de Warp PROD, aunque existan variables de DEV', async () => {
+  const full = { ...PROD_RENACAR, '/api/v1/admin/billing/sites': (u) => (u.searchParams.get('siteId') ? { ok: true, site: { siteId: 'renacar', ledger: [] } } : { ok: true, sites: [{ siteId: 'renacar', name: 'Renacar', walletCurrency: 'USD', balance: usd(4.8) }] }) };
+  for (const view of ['clientes', 'recargas', 'consumo', 'finanzas', 'ganancias', 'instalaciones']) {
+    const { calls, fetchImpl } = engine({ 'warp-dev.invalid': DEV, 'warp-prod.invalid': full });
+    const envConDev = { ...ENV }; delete envConDev.WARP_IA_SOURCE_MODE;
+    const r = await fetchWarpIaView(view, { env: envConDev, fetchImpl, period: '2026-12' });
+    assert.equal(r.source, 'prod', view);
+    assert.equal(r.source_mode, 'prod', view);
+    assert.ok(calls.length > 0, view);
+    for (const c of calls) {
+      assert.equal(new URL(c.url).host, 'warp-prod.invalid', view);
+      assert.equal(c.init.headers.Authorization, 'Bearer lectura-prod', view);
+    }
+    assert.doesNotMatch(JSON.stringify(r), /sitio_dev/, view);
+  }
+});
+
+test('FUE 13: rifex.pro — sin variables de PROD → «no disponible» en todas las pestañas, sin consultar nada; dev pedido → rechazado', async () => {
+  const { calls, fetchImpl } = engine({ 'warp-dev.invalid': DEV });
+  const soloDev = { WARP_BILLING_API_URL: ENV.WARP_BILLING_API_URL, WARP_BILLING_READ_TOKEN: ENV.WARP_BILLING_READ_TOKEN };
+  for (const view of ['clientes', 'recargas', 'consumo', 'finanzas', 'ganancias', 'instalaciones']) {
+    const r = await fetchWarpIaView(view, { env: soloDev, fetchImpl });
+    assert.deepEqual([r.available, r.reason, r.source, r.items.length], [false, 'prod_no_configurado', 'prod', 0], view);
+    const d = await fetchWarpIaView(view, { env: { ...ENV_PRO, ...soloDev }, fetchImpl, source: 'dev' });
+    assert.deepEqual([d.available, d.reason], [false, 'fuente_desconocida'], view);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('FUE 14: página — rifex.pro sin selector y con «Warp PROD» en todas las pestañas; el modo llega desde el servidor', () => {
+  const page = read('src/pages/ia/index.jsx');
+  assert.match(page, /return \{ props: \{ sourceMode: sourceModeOf\(\) \} \}/);
+  assert.match(page, /export default function WarpIaPanel\(\{ sourceMode = 'prod' \}\)/, 'por defecto, PROD');
+  assert.match(page, /const fuente = !selector \? 'prod'/);
+  assert.match(page, /\{selector && current\.key === 'ganancias' && state\.status !== 'denied' && <SourceSelector/);
+  assert.match(page, /if \(selector && fuente !== 'dev'\) params\.set\('fuente', fuente\)/);
+  const mode = read('src/lib/warpIaSourceMode.js');
+  assert.doesNotMatch(mode, /TOKEN|API_URL|NEXT_PUBLIC/);
 });

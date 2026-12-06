@@ -11,7 +11,7 @@ const { computeEarnings, siteConsumption, siteShortfall, siteAbsorbed, isValidPe
 const { fetchWarpIaView, normalizeRecharge } = await import('../src/lib/warpIaPanel.js');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
-const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
+const ENV = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
 const DIC = Date.UTC(2026, 11, 4, 12); // 2026-12
 const NOV = Date.UTC(2026, 10, 20, 12); // 2026-11
 const usd = (amount) => ({ currency: 'USD', amount });
@@ -244,7 +244,7 @@ test('GAN 11: fetchWarpIaView(ganancias) — solo GET con la credencial de lectu
   assert.equal(r.meta.purpose_reported, true);
   assert.equal(r.meta.segments.find((g) => g.key === 'live_commercial').net.usd, 4.43);
   assert.doesNotMatch(JSON.stringify(r), /SECRETO|lectura/);
-  const sinEnv = await fetchWarpIaView('ganancias', { env: {}, fetchImpl });
+  const sinEnv = await fetchWarpIaView('ganancias', { env: { WARP_IA_SOURCE_MODE: 'selector' }, fetchImpl });
   assert.equal(sinEnv.reason, 'api_no_configurada');
 });
 

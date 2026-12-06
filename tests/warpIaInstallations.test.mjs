@@ -11,7 +11,7 @@ const {
   normalizeInstallation, groupInstallations, installationCounters, DEMO_INSTALLATIONS_SITES, CONNECTION_GROUPS,
 } = await import('../src/lib/warpIaInstallations.js');
 
-const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
+const ENV = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
 // Forma real de hoy: sitios con saldo y consumo, sin `installation`.
 const SITE_HOY = { siteId: 'site_rifex_dev', name: 'Rifex DEV', billingEnabled: true, balanceClp: 5000, monthConsumptionClp: 548, dayConsumptionClp: 12, estado: 'ok', providers: ['paypal'] };
 

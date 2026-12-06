@@ -12,7 +12,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const { fetchWarpIaView, normalizeFinance, SITE_ID_RE } = await import('../src/lib/warpIaPanel.js');
 const { formatCell, NO_DISPONIBLE } = await import('../src/lib/warpIaFormat.js');
 
-const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
+const ENV = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
 const cell = (row, field, kind, pending) => formatCell(row, [field, '', kind, pending]);
 
 function fakeWarp(routes) {
