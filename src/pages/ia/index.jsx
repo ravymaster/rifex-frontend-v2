@@ -1,6 +1,6 @@
 // src/pages/ia/index.jsx
 // «Warp IA» — panel privado de operación, independiente de /admin.
-// Vistas: Clientes y sitios, Recargas, Consumo e Instalaciones. Todo se lee de la API
+// Vistas: Clientes y sitios, Recargas, Consumo, Finanzas, Ganancias e Instalaciones. Todo se lee de la API
 // de operación de Warp a través del servidor de Rifex (/api/ia/[vista]); Rifex
 // no guarda ni duplica saldos y no procesa cobros. Un dato que Warp no
 // entrega se muestra como «No disponible», nunca como cero.
@@ -17,6 +17,7 @@ import { NO_DISPONIBLE, SIN_IDENTIFICAR, formatCell, formatTotal } from '@/lib/w
 import {
   CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, groupInstallations, installationCounters, normalizeInstallation,
 } from '@/lib/warpIaInstallations';
+import { PERIOD_ALL } from '@/lib/warpIaEarnings';
 import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
 export async function getServerSideProps(ctx) {
@@ -89,6 +90,11 @@ const VIEWS = [
     ],
   },
   {
+    key: 'ganancias',
+    label: 'Ganancias',
+    columns: [],
+  },
+  {
     key: 'instalaciones',
     label: 'Instalaciones',
     columns: [
@@ -118,6 +124,7 @@ export default function WarpIaPanel() {
   const current = VIEWS.find((v) => v.key === router.query.vista) || VIEWS[0];
   const demo = current.key === 'instalaciones' && router.query.demo === '1';
   const sitio = (current.key === 'recargas' || current.key === 'finanzas') && typeof router.query.sitio === 'string' ? router.query.sitio : null;
+  const periodo = current.key === 'ganancias' && typeof router.query.periodo === 'string' ? router.query.periodo : null;
   const [state, setState] = useState({ status: 'loading', items: [], available: false });
 
   useEffect(() => {
@@ -130,7 +137,10 @@ export default function WarpIaPanel() {
     setState({ status: 'loading', items: [], available: false });
     (async () => {
       try {
-        const qs = sitio ? `?sitio=${encodeURIComponent(sitio)}` : '';
+        const params = new URLSearchParams();
+        if (sitio) params.set('sitio', sitio);
+        if (periodo) params.set('periodo', periodo);
+        const qs = params.toString() ? `?${params}` : '';
         const res = await fetch(`/api/ia/${current.key}${qs}`, { headers: await authHeaders() });
         const json = await res.json().catch(() => ({}));
         if (cancelled) return;
@@ -142,7 +152,7 @@ export default function WarpIaPanel() {
       }
     })();
     return () => { cancelled = true; };
-  }, [router.isReady, current.key, demo, sitio]);
+  }, [router.isReady, current.key, demo, sitio, periodo]);
 
   return (
     <>
@@ -207,6 +217,9 @@ export default function WarpIaPanel() {
                 </p>
               </div>
             )}
+            {state.status === 'ok' && state.available && current.key === 'ganancias' && (
+              <EarningsView items={state.items} meta={state.meta || {}} />
+            )}
             {state.status === 'ok' && state.available && current.key === 'recargas' && (
               <RechargesView items={state.items} meta={state.meta || {}} filtered={Boolean(sitio)} view={current} />
             )}
@@ -217,11 +230,11 @@ export default function WarpIaPanel() {
                 <strong>Día y Mes no se suman entre sí:</strong> son dos ventanas sobre el mismo consumo y el día ya está incluido en el mes.
               </p>
             )}
-            {state.status === 'ok' && state.available && state.items.length === 0 && <p style={muted}>Warp no informa registros.</p>}
+            {state.status === 'ok' && state.available && current.key !== 'ganancias' && state.items.length === 0 && <p style={muted}>Warp no informa registros.</p>}
             {state.status === 'ok' && state.available && current.key === 'instalaciones' && state.items.length > 0 && (
               <InstallationsView items={state.items} counters={state.meta?.counters} demo={Boolean(state.demo)} />
             )}
-            {state.status === 'ok' && state.available && current.key !== 'instalaciones' && current.key !== 'recargas' && state.items.length > 0 && (
+            {state.status === 'ok' && state.available && !['instalaciones', 'recargas', 'ganancias'].includes(current.key) && state.items.length > 0 && (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', ...(current.key === 'consumo' ? { tableLayout: 'fixed' } : null) }}>
                   <thead><tr>{current.columns.map((c) => <th key={c[0]} style={current.key === 'consumo' ? { ...th, whiteSpace: 'normal' } : th}>{c[1]}</th>)}</tr></thead>
@@ -261,6 +274,211 @@ export default function WarpIaPanel() {
         </div>
       </main>
     </>
+  );
+}
+
+// ---------- Ganancias ----------
+function usd(v) {
+  const sign = v < 0 ? '−' : '';
+  return `${sign}US$${Math.abs(v).toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
+}
+// Total de cobros {usd, known, missing}: si falta algún dato no hay total;
+// se dice qué parte de los pagos del período tiene el dato.
+function paymentTotalText(t, payments) {
+  if (!payments) return 'Sin cobros';
+  if (!t) return NO_DISPONIBLE;
+  if (typeof t.usd === 'number') return usd(t.usd);
+  return `${NO_DISPONIBLE}: con dato ${t.known} de ${payments} pago${payments === 1 ? '' : 's'}`;
+}
+// Total por sitio {usd, known, missing}: los sitios sin dato se cuentan.
+function siteTotalText(t, sites) {
+  if (!sites) return 'Sin sitios atribuidos';
+  if (!t) return NO_DISPONIBLE;
+  if (typeof t.usd === 'number') return usd(t.usd);
+  return `${NO_DISPONIBLE}: falta en ${t.missing} de ${sites} sitio${sites === 1 ? '' : 's'}`;
+}
+const valueText = (v) => (typeof v === 'number' && Number.isFinite(v) ? usd(v) : NO_DISPONIBLE);
+const periodLabel = (p) => {
+  if (p === PERIOD_ALL) return 'Todo el historial disponible';
+  const [y, m] = String(p).split('-').map(Number);
+  if (!y || !m) return String(p);
+  const name = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('es-CL', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} (UTC)`;
+};
+
+const PAYMENT_LINES = [['gross', 'Recargas brutas'], ['reversed', 'Reversos'], ['fee', 'Comisiones de PayPal (aparte)'], ['net', 'Neto recibido']];
+const SERVICE_LINES = [
+  ['unconsumed_balance', 'Saldo actual (prepago pendiente de consumir)'],
+  ['charged', 'Consumo cobrado'],
+  ['ai_cost', 'Costo real de IA'],
+  ['absorbed', '· de lo cual, costo absorbido por Warp'],
+  ['margin', 'Margen del servicio antes de comisiones'],
+];
+
+const SEGMENT_NOTES = {
+  live_commercial: 'Pagos Live que Warp registró explícitamente como comerciales.',
+  live_test: 'Pagos Live que Warp registró como prueba (paymentPurpose «test», sitio autorizado por el operador).',
+  live_unclassified: 'Pagos Live con propósito null: recarga normal o histórico sin evidencia. No se suman a Live comercial.',
+  sandbox: 'Pagos de prueba de PayPal: no es dinero real.',
+  unknown: `Warp no informa el entorno del pago («${SIN_IDENTIFICAR}»).`,
+  mixed: 'Sitios con cobros de varios segmentos o sin cobros que permitan atribuirlos. Solo consumo, saldo y margen.',
+};
+const SITE_REASON = { segmentos_mezclados: 'cobros de varios segmentos', sin_evidencia: 'sin cobros que lo atribuyan' };
+
+function Line({ label, text, strong }) {
+  const off = text.startsWith(NO_DISPONIBLE) || text === 'Sin cobros' || text === 'Sin sitios atribuidos';
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 13, padding: '2px 0', ...(strong ? { borderTop: '1px solid #E5E7EB', marginTop: 4, paddingTop: 6 } : null) }}>
+      <span style={{ color: '#6B7280' }}>{label}</span>
+      <strong style={{ textAlign: 'right', ...(off ? { ...muted, fontWeight: 600 } : null) }}>{text}</strong>
+    </div>
+  );
+}
+
+function ServiceLines({ g }) {
+  return (
+    <>
+      {SERVICE_LINES.map(([k, label]) => <Line key={k} label={label} text={siteTotalText(g[k], g.sites)} strong={k === 'margin'} />)}
+      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 4 }}>
+        {g.absorbed_partial && (
+          <div><strong style={{ color: '#92400E' }}>Costo absorbido de este mes: dato parcial (solo los últimos 50 movimientos por sitio); el costo real y el margen quedan no disponibles.</strong></div>
+        )}
+        shortfallUsd (saldo insuficiente; su costo ya está en el costo real de IA): {siteTotalText(g.shortfall, g.sites)}
+        {g.shortfall_partial && <strong style={{ color: '#92400E' }}> · dato parcial: solo los últimos 50 movimientos por sitio</strong>}
+      </div>
+    </>
+  );
+}
+
+export function EarningsView({ items, meta }) {
+  const periods = Array.isArray(meta.periods) ? meta.periods : [];
+  const options = [...new Set([meta.period, ...periods].filter((p) => p && p !== PERIOD_ALL))].sort().reverse();
+  const segLabel = Object.fromEntries([...(meta.segments || []), meta.mixed || {}].map((g) => [g.key, g.label]));
+  const siteCols = [
+    ['site', 'Sitio'], ['segment', 'Segmento'], ['payments', 'Cobros'],
+    ['gross', 'Recargas brutas'], ['reversed', 'Reversos'], ['fee', 'Comisión PayPal'], ['net', 'Neto recibido'],
+    ['unconsumed_balance', 'Saldo actual'], ['charged', 'Consumo cobrado'], ['ai_cost', 'Costo real de IA'], ['absorbed', 'De lo cual, absorbido'],
+    ['margin', 'Margen antes de comisiones'], ['shortfall', 'shortfallUsd'],
+  ];
+  return (
+    <div data-testid="ia-ganancias">
+      <nav aria-label="Período" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 12px' }}>
+        {[...options, PERIOD_ALL].map((p) => (
+          <Link
+            key={p}
+            href={{ pathname: '/ia', query: { vista: 'ganancias', periodo: p } }}
+            aria-current={p === meta.period ? 'page' : undefined}
+            style={{
+              padding: '6px 12px', borderRadius: 999, fontSize: 13, fontWeight: 700, textDecoration: 'none',
+              border: '1px solid #1E3A8A', background: p === meta.period ? '#1E3A8A' : '#fff', color: p === meta.period ? '#fff' : '#1E3A8A',
+            }}
+          >
+            {periodLabel(p)}
+          </Link>
+        ))}
+      </nav>
+      <div style={{ margin: '0 0 12px', fontSize: 13, color: '#374151' }} data-testid="ia-ganancias-nota">
+        <p style={{ margin: '0 0 4px' }}>
+          <strong>Margen del servicio antes de comisiones = consumo cobrado − costo real de IA.</strong> El costo real de IA incluye una sola vez el costo
+          absorbido por Warp (turnos de piloto cortados por el tope, que no se cobran); coincide con «margen después de absorbido» de Warp.
+          shortfallUsd (cuando el saldo no alcanzó y se cobró menos) ya está dentro del costo real: se muestra aparte y no se resta otra vez.
+          Un sitio sin billetera cobra US$0 y su costo observado entra completo, solo en los meses que Warp informa.
+        </p>
+        <p style={{ margin: '0 0 4px' }}>
+          Las <strong>comisiones de PayPal</strong> van separadas y no se descuentan del margen. Si a algún pago le falta la comisión, no se muestra un total:
+          se indica cuántos pagos del período tienen el dato. El <strong>saldo actual</strong> es dinero del cliente por un servicio aún no entregado
+          (pasivo, no ganancia) y es el de hoy, no el del período.
+        </p>
+        <p style={{ margin: 0 }}>
+          Recargas de PayPal leídas fila por fila; un reverso sigue en el bruto y su monto se muestra en «Reversos». Meses en UTC; las recargas se ubican
+          por la fecha de confirmación del pago. Consumo, saldo y margen son por sitio y van a un segmento solo si todos
+          los cobros del sitio son de ese segmento. No hay un total que mezcle segmentos.
+          {meta.undated_payments > 0 ? ` ${meta.undated_payments} cobro(s) sin fecha de confirmación: solo cuentan en «Todo el historial».` : ''}
+          {meta.recharges_partial ? ' Cobros calculados sobre las últimas 500 recargas leídas.' : ''}
+          {meta.finance_available === false ? ' La vista interna de Warp no respondió: el saldo actual se toma del saldo de cada sitio.' : ''}
+        </p>
+      </div>
+      {meta.purpose_reported === true && meta.commercial_reported === false && (
+        <p role="note" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEF3C7', color: '#92400E', fontSize: 13 }} data-testid="ia-ganancias-comercial-pendiente">
+          <strong>Warp solo marca las pruebas (paymentPurpose «test»).</strong> Los pagos Live con propósito null quedan en «Live sin clasificar»
+          y «Live comercial» queda como «{NO_DISPONIBLE}» hasta que Warp registre un propósito comercial explícito.
+        </p>
+      )}
+      {meta.purpose_reported === false && (
+        <p role="note" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEF3C7', color: '#92400E', fontSize: 13 }} data-testid="ia-ganancias-proposito-pendiente">
+          <strong>Warp todavía no informa el propósito del pago (paymentPurpose).</strong> Todo lo Live aparece en «Live sin clasificar», y las cifras de
+          «Live comercial» y «Pruebas Live» quedan como «{NO_DISPONIBLE}».
+        </p>
+      )}
+      <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>{periodLabel(meta.period)} por segmento</h3>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
+        {(meta.segments || []).map((g) => (
+          <div key={g.key} style={{ ...card, padding: 12, flex: '1 1 250px' }} data-testid={`ia-ganancias-${g.key}`}>
+            <div style={{ fontWeight: 800, fontSize: 15 }}>{g.label}</div>
+            <div style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 6px' }}>{SEGMENT_NOTES[g.key]}</div>
+            {g.available === false ? (
+              <p style={{ ...muted, margin: 0, fontSize: 13 }}>
+                {NO_DISPONIBLE}: {g.reason === 'comercial_no_registrado' ? 'Warp no registra un propósito comercial explícito; los pagos Live con propósito null están en «Live sin clasificar».' : 'Warp aún no informa el propósito del pago.'}
+              </p>
+            ) : (
+              <>
+                <div style={{ fontSize: 13, padding: '2px 0' }}>
+                  Cobros en el período: <strong>{g.payments.toLocaleString('es-CL')}</strong> · Sitios atribuidos: <strong>{g.sites.toLocaleString('es-CL')}</strong>
+                </div>
+                {PAYMENT_LINES.map(([k, label]) => <Line key={k} label={label} text={paymentTotalText(g[k], g.payments)} />)}
+                <ServiceLines g={g} />
+              </>
+            )}
+          </div>
+        ))}
+        {meta.mixed && (
+          <div style={{ ...card, padding: 12, flex: '1 1 250px', borderStyle: 'dashed' }} data-testid="ia-ganancias-mixed">
+            <div style={{ fontWeight: 800, fontSize: 15 }}>{meta.mixed.label}</div>
+            <div style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 6px' }}>{SEGMENT_NOTES.mixed}</div>
+            <div style={{ fontSize: 13, padding: '2px 0' }}>Sitios: <strong>{meta.mixed.sites.toLocaleString('es-CL')}</strong></div>
+            <ServiceLines g={meta.mixed} />
+          </div>
+        )}
+      </div>
+      <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Por sitio</h3>
+      {items.length === 0 ? (
+        <p style={muted}>Warp no informa sitios.</p>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <thead><tr>{siteCols.map((c) => <th key={c[0]} style={{ ...th, whiteSpace: 'normal' }}>{c[1]}</th>)}</tr></thead>
+            <tbody>
+              {items.map((r) => (
+                <tr key={r.site_id}>
+                  {siteCols.map(([k]) => {
+                    if (k === 'site') {
+                      return (
+                        <td key={k} style={td}>
+                          {r.site_name || r.site_id}
+                          <div style={{ fontSize: 11, color: '#9CA3AF', overflowWrap: 'anywhere' }}>{r.site_id}</div>
+                        </td>
+                      );
+                    }
+                    if (k === 'segment') {
+                      const why = SITE_REASON[r.segment_reason];
+                      return <td key={k} style={td}>{segLabel[r.segment] || r.segment}{why && <div style={{ fontSize: 11, color: '#9CA3AF' }}>{why}</div>}</td>;
+                    }
+                    let text;
+                    if (k === 'payments') text = r.payments.toLocaleString('es-CL');
+                    else if (k === 'gross' || k === 'reversed' || k === 'fee' || k === 'net') text = paymentTotalText(r[k], r.payments);
+                    else text = valueText(r[k]);
+                    if (k === 'shortfall' && r.shortfall_partial && !text.startsWith(NO_DISPONIBLE)) text += ' (parcial)';
+                    if (k === 'absorbed' && r.absorbed_partial) text = `${NO_DISPONIBLE} (libro parcial)`;
+                    const off = text.startsWith(NO_DISPONIBLE) || text === 'Sin cobros';
+                    return <td key={k} style={{ ...td, ...(off ? muted : null) }}>{text}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
   );
 }
 
