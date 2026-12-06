@@ -114,6 +114,15 @@ function ChatSparkIcon() {
     </svg>
   );
 }
+function PluginIcon() {
+  return (
+    <svg {...ICON_PROPS} aria-hidden="true">
+      <path d="M9 3v4M15 3v4" />
+      <path d="M6 7h12v4a6 6 0 0 1-12 0V7Z" />
+      <path d="M12 17v4" />
+    </svg>
+  );
+}
 function QrIcon() {
   return (
     <svg {...ICON_PROPS} aria-hidden="true">
@@ -219,6 +228,22 @@ const CAPABILITIES = [
     accent: '#4f8ef7',
     accentSoft: 'rgba(79, 142, 247, 0.16)',
     accentBorder: 'rgba(79, 142, 247, 0.4)',
+  },
+  // ASISTENTE IA PARA WORDPRESS — inmediatamente después de «Asistente de
+  // IA»: cuarto espacio de la segunda fila en escritorio (grilla de 4) y
+  // siguiente card en móvil. Lleva a la landing pública /wordpress.
+  {
+    key: 'wordpress',
+    icon: <PluginIcon />,
+    category: 'Plugin para WordPress y WooCommerce',
+    title: 'Asistente IA para WordPress',
+    text: 'Responde preguntas sobre tu negocio y tus productos. Cuando un cliente quiera cotizar o comprar, guíalo al WhatsApp de tu equipo.',
+    detail: 'WordPress · WooCommerce',
+    cta: 'Conocer el plugin',
+    href: '/wordpress',
+    accent: '#2271b1',
+    accentSoft: 'rgba(34, 113, 177, 0.18)',
+    accentBorder: 'rgba(34, 113, 177, 0.45)',
   },
 ];
 

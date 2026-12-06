@@ -90,6 +90,12 @@ export const PSCG_REGISTRY = [
     category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
     notes: "WARP CONVERSACIONAL (Sprint 1) — landing comercial del piloto asistido, misma anatomía ProductSections. El formulario es público pero el envío exige sesión (API con Bearer + RLS). Service+FAQPage JSON-LD.",
   },
+  {
+    path: "/wordpress",
+    file: "src/pages/wordpress.jsx",
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
+    notes: "ASISTENTE IA PARA WORDPRESS — landing pública del plugin, anatomía ProductSections. Solo frontend: sin pagos, APIs ni datos. Descarga «próximamente» hasta que src/lib/wordpressPlugin.js tenga la URL del ZIP oficial. Service+FAQPage JSON-LD.",
+  },
   { path: "/planes", file: "src/pages/planes.js", category: PSCG_CATEGORY.PUBLIC_INDEXABLE },
   { path: "/seguridad", file: "src/pages/seguridad.js", category: PSCG_CATEGORY.PUBLIC_INDEXABLE },
   { path: "/confianza", file: "src/pages/confianza.js", category: PSCG_CATEGORY.PUBLIC_INDEXABLE },
