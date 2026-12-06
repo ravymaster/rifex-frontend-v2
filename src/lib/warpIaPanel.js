@@ -13,8 +13,15 @@
 //   resto de la respuesta se descartan.
 //
 // Variables privadas del servidor (nunca NEXT_PUBLIC_*):
-//   WARP_BILLING_API_URL     — base de Warp DEV
-//   WARP_BILLING_READ_TOKEN  — credencial de solo lectura (Bearer)
+//   WARP_BILLING_API_URL          — base de Warp DEV
+//   WARP_BILLING_READ_TOKEN       — credencial de solo lectura (Bearer)
+//   WARP_PROD_BILLING_API_URL     — base de Warp PROD (solo Ganancias, https)
+//   WARP_PROD_BILLING_READ_TOKEN  — credencial de solo lectura de Warp PROD
+//
+// Fuentes (solo Ganancias): 'dev' (predeterminada) y 'prod'. Cada fuente usa
+// únicamente sus propias variables; nunca hay respaldo de una a otra. Si PROD
+// no está configurado, apunta a la misma base o usa la misma credencial que
+// DEV, se responde «no disponible» en vez de mostrar datos de DEV como PROD.
 
 import { normalizeInstallation, installationCounters } from './warpIaInstallations.js';
 import { SIN_TOPE } from './warpIaFormat.js';
@@ -46,6 +53,38 @@ const CONSUMPTION_DAYS = 30;
 
 export function warpIaConfigured(env = process.env) {
   return Boolean(env.WARP_BILLING_API_URL && env.WARP_BILLING_READ_TOKEN);
+}
+
+// Lista cerrada de fuentes. El navegador solo elige una clave; la URL y la
+// credencial salen siempre de variables del servidor.
+export const WARP_IA_SOURCES = Object.freeze({
+  dev: { key: 'dev', label: 'Warp DEV' },
+  prod: { key: 'prod', label: 'Warp PROD · solo lectura' },
+});
+export const DEFAULT_SOURCE = 'dev';
+export function isValidSource(v) {
+  return typeof v === 'string' && Object.prototype.hasOwnProperty.call(WARP_IA_SOURCES, v);
+}
+
+const baseOf = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+
+// Devuelve { env } con la forma que usa getJson, o { reason } si la fuente
+// no puede leerse. PROD exige https y no puede coincidir con DEV.
+export function resolveSourceEnv(source, env = process.env) {
+  if (source === 'dev') {
+    return warpIaConfigured(env)
+      ? { env: { WARP_BILLING_API_URL: env.WARP_BILLING_API_URL, WARP_BILLING_READ_TOKEN: env.WARP_BILLING_READ_TOKEN } }
+      : { reason: 'api_no_configurada' };
+  }
+  if (source === 'prod') {
+    const url = env.WARP_PROD_BILLING_API_URL;
+    const token = env.WARP_PROD_BILLING_READ_TOKEN;
+    if (!url || !token) return { reason: 'prod_no_configurado' };
+    if (!/^https:\/\//i.test(String(url).trim())) return { reason: 'prod_no_configurado' };
+    if (baseOf(url) === baseOf(env.WARP_BILLING_API_URL) || token === env.WARP_BILLING_READ_TOKEN) return { reason: 'prod_igual_a_dev' };
+    return { env: { WARP_BILLING_API_URL: String(url).trim(), WARP_BILLING_READ_TOKEN: token } };
+  }
+  return { reason: 'fuente_desconocida' };
 }
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -420,17 +459,28 @@ async function readView(view, env, fetchImpl, siteId, period) {
 
 // `siteId` (opcional) filtra Recargas y Finanzas por sitio; se ignora en las
 // demás vistas y solo se acepta si cumple SITE_ID_RE.
-export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null, period = null } = {}) {
+// `source` solo aplica a Ganancias ('dev' | 'prod'); las demás vistas leen
+// siempre Warp DEV. La respuesta lleva `source` para que la UI rotule el motor.
+export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null, period = null, source = DEFAULT_SOURCE } = {}) {
+  const src = view === 'ganancias' && isValidSource(source) ? source : DEFAULT_SOURCE;
+  const base = { source: src, source_label: WARP_IA_SOURCES[src].label };
   if (!Object.prototype.hasOwnProperty.call(WARP_IA_VIEWS, view)) {
-    return { available: false, reason: 'vista_desconocida', items: [], meta: {} };
+    return { ...base, available: false, reason: 'vista_desconocida', items: [], meta: {} };
+  }
+  if (view !== 'ganancias' && source !== DEFAULT_SOURCE && source !== null && source !== undefined) {
+    return { ...base, available: false, reason: 'fuente_desconocida', items: [], meta: {} };
+  }
+  if (view === 'ganancias' && source !== null && source !== undefined && !isValidSource(source)) {
+    return { ...base, available: false, reason: 'fuente_desconocida', items: [], meta: {} };
   }
   const site = (view === 'recargas' || view === 'finanzas') && typeof siteId === 'string' && SITE_ID_RE.test(siteId) ? siteId : null;
-  if (!warpIaConfigured(env)) return { available: false, reason: 'api_no_configurada', items: [], meta: {} };
+  const resolved = resolveSourceEnv(src, env);
+  if (!resolved.env) return { ...base, available: false, reason: resolved.reason, items: [], meta: {} };
   try {
     const per = view === 'ganancias' ? (isValidPeriod(period) ? period : defaultEarningsPeriod()) : null;
-    const out = await readView(view, env, fetchImpl, site, per);
-    return { available: true, reason: null, ...out };
+    const out = await readView(view, resolved.env, fetchImpl, site, per);
+    return { ...base, available: true, reason: null, ...out };
   } catch (e) {
-    return { available: false, reason: e?.reason || 'warp_no_responde', items: [], meta: {} };
+    return { ...base, available: false, reason: e?.reason || 'warp_no_responde', items: [], meta: {} };
   }
 }
