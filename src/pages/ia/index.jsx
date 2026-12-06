@@ -125,6 +125,8 @@ export default function WarpIaPanel() {
   const demo = current.key === 'instalaciones' && router.query.demo === '1';
   const sitio = (current.key === 'recargas' || current.key === 'finanzas') && typeof router.query.sitio === 'string' ? router.query.sitio : null;
   const periodo = current.key === 'ganancias' && typeof router.query.periodo === 'string' ? router.query.periodo : null;
+  // Fuente de Ganancias: solo las claves de EARNINGS_SOURCES; cualquier otro valor vuelve a Warp DEV.
+  const fuente = current.key === 'ganancias' && EARNINGS_SOURCES.some((x) => x.key === router.query.fuente) ? router.query.fuente : 'dev';
   const [state, setState] = useState({ status: 'loading', items: [], available: false });
 
   useEffect(() => {
@@ -134,25 +136,30 @@ export default function WarpIaPanel() {
       setState(demoInstallationsState());
       return undefined;
     }
-    setState({ status: 'loading', items: [], available: false });
+    setState({ status: 'loading', items: [], available: false, source: fuente });
     (async () => {
       try {
         const params = new URLSearchParams();
         if (sitio) params.set('sitio', sitio);
         if (periodo) params.set('periodo', periodo);
+        if (fuente !== 'dev') params.set('fuente', fuente);
         const qs = params.toString() ? `?${params}` : '';
         const res = await fetch(`/api/ia/${current.key}${qs}`, { headers: await authHeaders() });
         const json = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (res.status === 401 || res.status === 403) return setState({ status: 'denied', items: [], available: false });
-        if (!res.ok || !json?.ok) return setState({ status: 'error', items: [], available: false });
-        setState({ status: 'ok', items: json.items || [], available: Boolean(json.available), meta: json.meta || {}, fetchedAt: json.fetched_at });
+        if (!res.ok || !json?.ok) return setState({ status: 'error', items: [], available: false, source: fuente });
+        // Nunca se muestran datos de un motor bajo el rótulo de otro.
+        if ((json.source || 'dev') !== fuente) return setState({ status: 'error', items: [], available: false, source: fuente });
+        setState({ status: 'ok', items: json.items || [], available: Boolean(json.available), reason: json.reason || null, source: fuente, meta: json.meta || {}, fetchedAt: json.fetched_at });
       } catch {
         if (!cancelled) setState({ status: 'error', items: [], available: false });
       }
     })();
     return () => { cancelled = true; };
-  }, [router.isReady, current.key, demo, sitio, periodo]);
+  }, [router.isReady, current.key, demo, sitio, periodo, fuente]);
+  const sourceLabel = (EARNINGS_SOURCES.find((x) => x.key === fuente) || EARNINGS_SOURCES[0]).label;
+  const prodDown = current.key === 'ganancias' && fuente === 'prod' && (state.status === 'error' || (state.status === 'ok' && !state.available));
 
   return (
     <>
@@ -161,7 +168,7 @@ export default function WarpIaPanel() {
         <div style={{ maxWidth: 1180, margin: '0 auto' }}>
           <h1 style={{ margin: '0 0 4px', fontSize: 26 }}>Warp IA</h1>
           <p style={{ margin: '0 0 20px', color: '#6B7280', fontSize: 14 }}>
-            <strong>Fuente: Warp DEV</strong> (solo lectura). Es el servidor del que Rifex lee los datos, no el entorno de los pagos: cada pago dice si es
+            <strong data-testid="ia-fuente-actual">Fuente: {sourceLabel}</strong>{fuente === 'dev' ? ' (solo lectura)' : ''}. Es el servidor del que Rifex lee los datos, no el entorno de los pagos: cada pago dice si es
             Sandbox, Live o «{SIN_IDENTIFICAR}». Rifex no guarda saldos, no procesa cobros y no mueve dinero desde este panel.
           </p>
           <nav aria-label="Vistas de Warp IA" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
@@ -182,9 +189,15 @@ export default function WarpIaPanel() {
           </nav>
           <section style={card} aria-live="polite">
             <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>{current.label}</h2>
+            {current.key === 'ganancias' && state.status !== 'denied' && <SourceSelector fuente={fuente} periodo={periodo} />}
             {state.status === 'loading' && <p style={muted}>Cargando…</p>}
             {state.status === 'denied' && <p>No tienes acceso a este panel.</p>}
-            {state.status === 'error' && <p>{NO_DISPONIBLE}: no se pudo consultar el panel.</p>}
+            {prodDown && (
+              <p role="alert" data-testid="ia-prod-no-disponible" style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: 10, background: '#FEE2E2', color: '#991B1B', fontSize: 14 }}>
+                <strong>Warp PROD no disponible.</strong> {PROD_REASON[state.reason] || 'La fuente no respondió.'} No se muestran datos de Warp DEV en su lugar.
+              </p>
+            )}
+            {state.status === 'error' && !prodDown && <p>{NO_DISPONIBLE}: no se pudo consultar el panel.</p>}
             {current.key === 'instalaciones' && (
               <p style={{ margin: '0 0 12px', fontSize: 13 }}>
                 {demo ? (
@@ -194,7 +207,7 @@ export default function WarpIaPanel() {
                 )}
               </p>
             )}
-            {state.status === 'ok' && !state.available && (
+            {state.status === 'ok' && !state.available && !prodDown && (
               <p data-testid="ia-no-disponible">{NO_DISPONIBLE}: Warp todavía no entrega estos datos.</p>
             )}
             {sitio && (
@@ -218,7 +231,7 @@ export default function WarpIaPanel() {
               </div>
             )}
             {state.status === 'ok' && state.available && current.key === 'ganancias' && (
-              <EarningsView items={state.items} meta={state.meta || {}} />
+              <EarningsView items={state.items} meta={state.meta || {}} source={fuente} />
             )}
             {state.status === 'ok' && state.available && current.key === 'recargas' && (
               <RechargesView items={state.items} meta={state.meta || {}} filtered={Boolean(sitio)} view={current} />
@@ -350,7 +363,44 @@ function ServiceLines({ g }) {
   );
 }
 
-export function EarningsView({ items, meta }) {
+// Fuentes de Ganancias. El navegador solo envía la clave; la URL y la
+// credencial de cada motor viven en variables privadas del servidor.
+export const EARNINGS_SOURCES = [
+  { key: 'dev', label: 'Warp DEV' },
+  { key: 'prod', label: 'Warp PROD · solo lectura' },
+];
+const PROD_REASON = {
+  prod_no_configurado: 'Falta configurar su lectura en el servidor de Rifex DEV.',
+  prod_igual_a_dev: 'Su configuración coincide con la de Warp DEV y se bloqueó para no mezclar motores.',
+  warp_rechaza_credencial: 'Warp PROD rechazó la credencial de lectura.',
+  warp_no_responde: 'Warp PROD no respondió.',
+  formato_no_reconocido: 'Warp PROD respondió con un formato no reconocido.',
+};
+
+export function SourceSelector({ fuente, periodo }) {
+  return (
+    <nav aria-label="Motor de Warp" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 12px' }} data-testid="ia-fuente-selector">
+      {EARNINGS_SOURCES.map((x) => (
+        <Link
+          key={x.key}
+          href={{ pathname: '/ia', query: { vista: 'ganancias', ...(x.key !== 'dev' ? { fuente: x.key } : null), ...(periodo ? { periodo } : null) } }}
+          aria-current={x.key === fuente ? 'page' : undefined}
+          style={{
+            padding: '6px 12px', borderRadius: 8, fontSize: 13, fontWeight: 700, textDecoration: 'none',
+            border: `1px solid ${x.key === 'prod' ? '#7C2D12' : '#1E3A8A'}`,
+            background: x.key === fuente ? (x.key === 'prod' ? '#7C2D12' : '#1E3A8A') : '#fff',
+            color: x.key === fuente ? '#fff' : (x.key === 'prod' ? '#7C2D12' : '#1E3A8A'),
+          }}
+        >
+          {x.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function EarningsView({ items, meta, source = 'dev' }) {
+  const engine = (EARNINGS_SOURCES.find((x) => x.key === source) || EARNINGS_SOURCES[0]).label;
   const periods = Array.isArray(meta.periods) ? meta.periods : [];
   const options = [...new Set([meta.period, ...periods].filter((p) => p && p !== PERIOD_ALL))].sort().reverse();
   const segLabel = Object.fromEntries([...(meta.segments || []), meta.mixed || {}].map((g) => [g.key, g.label]));
@@ -361,12 +411,15 @@ export function EarningsView({ items, meta }) {
     ['margin', 'Margen antes de comisiones'], ['shortfall', 'shortfallUsd'],
   ];
   return (
-    <div data-testid="ia-ganancias">
+    <div data-testid="ia-ganancias" data-fuente={source}>
+      <p style={{ margin: '0 0 10px', padding: '8px 12px', borderRadius: 10, fontSize: 13, background: source === 'prod' ? '#FFF7ED' : '#EFF6FF', color: source === 'prod' ? '#7C2D12' : '#1E3A8A' }} data-testid="ia-ganancias-motor">
+        <strong>Motor: {engine}.</strong> Todas las cifras de esta vista salen solo de ese motor; no se suman ni se mezclan con el otro.
+      </p>
       <nav aria-label="Período" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '0 0 12px' }}>
         {[...options, PERIOD_ALL].map((p) => (
           <Link
             key={p}
-            href={{ pathname: '/ia', query: { vista: 'ganancias', periodo: p } }}
+            href={{ pathname: '/ia', query: { vista: 'ganancias', ...(source !== 'dev' ? { fuente: source } : null), periodo: p } }}
             aria-current={p === meta.period ? 'page' : undefined}
             style={{
               padding: '6px 12px', borderRadius: 999, fontSize: 13, fontWeight: 700, textDecoration: 'none',
@@ -442,7 +495,10 @@ export function EarningsView({ items, meta }) {
       </div>
       <h3 style={{ margin: '0 0 8px', fontSize: 15 }}>Por sitio</h3>
       {items.length === 0 ? (
-        <p style={muted}>Warp no informa sitios.</p>
+        <p style={muted} data-testid="ia-ganancias-vacio">
+          {engine} no informa sitios.
+          {source === 'prod' ? ' La prueba de Renacar (recarga Live de US$5 marcada como «Prueba Live») aparecerá aquí cuando Warp PROD la registre.' : ''}
+        </p>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
