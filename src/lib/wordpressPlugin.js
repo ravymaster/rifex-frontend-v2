@@ -10,16 +10,21 @@
 //
 // Reglas:
 // - Solo el ZIP oficial, publicado con https y terminado en .zip.
-// - Nunca el ZIP de trabajo (1.0.27 está en preparación) ni un enlace
-//   ficticio. Mientras `url` sea null, no se muestra ningún enlace de
-//   descarga.
+// - Nunca un ZIP de trabajo ni un enlace ficticio. Con `url` null, no se
+//   muestra ningún enlace de descarga.
+//
+// ZIP oficial actual: warp-assistant 1.0.30 (entrega corregida del Notebook,
+// commit del plugin b834fc2), publicado en Supabase Storage de Rifex PROD,
+// bucket público «descargas», ruta versionada e inmutable. Para una versión
+// nueva se sube otra ruta y se cambian url, version y sha256 aquí.
 // ─────────────────────────────────────────────────────────────────────────
 // Import relativo y sin JSX: este módulo se importa en
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: null,
-  version: null,
+  url: 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.30/warp-assistant-1.0.30.zip',
+  version: '1.0.30',
+  sha256: '2c80a35cd81c4c73fab76ed21fec773d043a38dd2ce851e488cd86dd41d131e0',
 });
 
 // Devuelve la URL de descarga solo si es una URL https válida que termina
