@@ -60,12 +60,12 @@ test('WP 5: sin precio, sin flujo de pago, sin API ni recarga automática', () =
   assert.match(page, /no es una venta confirmada/);
 });
 
-test('WP 6: descarga del ZIP oficial 1.0.30 desde Storage PROD (bucket descargas)', () => {
-  const url = 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.30/warp-assistant-1.0.30.zip';
+test('WP 6: descarga del ZIP oficial 1.0.32 desde Storage PROD (bucket descargas)', () => {
+  const url = 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.32/warp-assistant-1.0.32.zip';
   assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.url, url);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.0.30');
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '2c80a35cd81c4c73fab76ed21fec773d043a38dd2ce851e488cd86dd41d131e0');
-  assert.deepEqual(resolvePluginDownload(), { url, version: '1.0.30' });
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.0.32');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '85c52d8bfa4c349d6a93a564cd1ae017b8caf84bdb348b739a1143457a705261');
+  assert.deepEqual(resolvePluginDownload(), { url, version: '1.0.32' });
   assert.match(page, />Descargar ZIP gratis</);
   assert.match(page, /Ver cómo se instala/);
   assert.match(page, /'Descarga gratuita próximamente'/); // respaldo si se retira la URL

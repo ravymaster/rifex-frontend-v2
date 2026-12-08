@@ -13,18 +13,21 @@
 // - Nunca un ZIP de trabajo ni un enlace ficticio. Con `url` null, no se
 //   muestra ningún enlace de descarga.
 //
-// ZIP oficial actual: warp-assistant 1.0.30 (entrega corregida del Notebook,
-// commit del plugin b834fc2), publicado en Supabase Storage de Rifex PROD,
-// bucket público «descargas», ruta versionada e inmutable. Para una versión
-// nueva se sube otra ruta y se cambian url, version y sha256 aquí.
+// ZIP oficial actual: warp-assistant 1.0.32 (entrega ENTREGA_CANAL_ACTUALIZACION
+// del Notebook: chat de 1.0.30 + canal oficial de actualizaciones), publicado
+// en Supabase Storage de Rifex PROD, bucket público «descargas», ruta
+// versionada e inmutable. Es la instalación inicial; las versiones siguientes
+// llegan por el canal (/api/warp-plugin/manifest, bucket privado warp-plugin).
+// Para cambiar la descarga inicial: subir otra ruta y cambiar url, version y
+// sha256 aquí.
 // ─────────────────────────────────────────────────────────────────────────
 // Import relativo y sin JSX: este módulo se importa en
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.30/warp-assistant-1.0.30.zip',
-  version: '1.0.30',
-  sha256: '2c80a35cd81c4c73fab76ed21fec773d043a38dd2ce851e488cd86dd41d131e0',
+  url: 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.32/warp-assistant-1.0.32.zip',
+  version: '1.0.32',
+  sha256: '85c52d8bfa4c349d6a93a564cd1ae017b8caf84bdb348b739a1143457a705261',
 });
 
 // Devuelve la URL de descarga solo si es una URL https válida que termina
