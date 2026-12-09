@@ -1,309 +1,278 @@
-/* PUBLIC HOME V1 — identidad Eventos/Entradas/Campañas, nunca rifas.
-   Paleta: navy oscuro (--homeNavy) + acentos verde (--trebol) / turquesa
-   (--turquesa) / violeta (--homeViolet, local a este módulo — no se toca
-   la paleta global de globals.css). Mobile-first: bloques base son la
-   versión mobile, min-width:768px ajusta tablet, min-width:1024px arma
-   el layout de dos columnas del Hero. */
+/* src/styles/index.module.css
+   HOME EDITORIAL (2026-12-09) — estilos SOLO de la portada (`/`).
+   Fondo blanco, azul tinta para texto y estructura, naranjo únicamente para
+   la acción principal. Sin brillos, sin gráficos flotantes y sin grilla de
+   tarjetas oscuras: filas con reglas finas y títulos alineados a la
+   izquierda. */
 
 .page {
-  --homeNavy: #0b1330;
-  --homeNavy2: #10193d;
-  --homeViolet: #7c6fe8;
-}
-
-/* =========================================================
-   HERO
-   ========================================================= */
-/* FIX DESKTOP CROSS-BROWSER, segunda pasada (2026-09-09/10): Layout.jsx
-   envuelve TODA página en `<main className="container">` (max-width:1200px,
-   margin:0 auto) — un dato que la primera pasada de este fix pasó por
-   alto (solo se auditó el JSX de index.js, no el de Layout.jsx). Por lo
-   tanto `.hero` SÍ vive dentro de un contenedor angosto y necesita
-   escapar de él para lograr "casi todo el ancho de pantalla". El breakout
-   real correcto vive acá (a nivel de sección, no en `.heroPictureWrap`
-   como antes): técnica estándar `width:100vw` + `margin-left/right:
-   calc(50% - 50vw)` (sin `left`/`transform`, evita crear un desfase
-   extra) — funciona porque `.container` está centrado (`margin:0 auto`)
-   en el viewport, así que el centro de `.hero` coincide con el centro
-   real del viewport. Antes, el breakout vivía en `.heroPictureWrap`
-   (hijo de `.hero`) — pero como `.hero` mismo NUNCA rompía su propio
-   contenedor y tiene `overflow:hidden`, ese breakout interno quedaba
-   recortado por los propios límites (angostos) de `.hero`, cortando
-   ~266px de cada lado del asset en pantallas anchas: la causa real de
-   las letras perdidas en Firefox y del ajuste "muy justo" en Chrome/Edge
-   — no una discrepancia de cálculo de `vw`. Con el breakout ahora en
-   `.hero`, `.heroPictureWrap` ya no necesita escapar nada — ver su
-   propio comentario más abajo. */
-.hero {
-  position: relative;
+  --ink: #0b1b3f;
+  --ink2: #3b4763;
+  --muted: #5d6781;
+  --rule: #e3e6ee;
+  --soft: #f4f6fa;
+  --orange: #c2410c;
+  --orangeHover: #9a3412;
+  /* La portada ocupa el ancho completo en blanco aunque Layout la envuelva
+     en `.container` (max-width + padding). */
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
-  background: linear-gradient(180deg, var(--homeNavy) 0%, var(--homeNavy2) 100%);
-  overflow: hidden;
-  padding: 24px 0 0;
+  margin-top: -24px;
+  margin-bottom: -48px;
+  background: #fff;
+  color: var(--ink);
 }
 
-/* Utilidad estándar "visualmente oculto, accesible a lectores de
-   pantalla" — el <h1> real vive acá para SEO/estructura semántica sin
-   duplicar visualmente el mensaje que ya está en el asset del Hero. */
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-/* =========================================================
-   HERO — RIFEX HOME HERO 2026. `.heroPictureWrap` es hijo directo de
-   `.hero`, que ahora sí rompe su propio contenedor (ver el comentario
-   junto a `.hero` arriba) y ocupa el viewport casi completo — así que
-   `.heroPictureWrap` NO necesita ningún breakout propio, solo centrarse
-   dentro del `.hero` ya ancho: `width:min(95%,1700px)` con tope en
-   1700px para no agrandar la imagen mucho más allá de su resolución
-   nativa (1672px) en monitores ultra anchos.
-   FIX DESKTOP CROSS-BROWSER, primera pasada (2026-09-09): esta clase
-   solía llevar el breakout completo (`left:50%; transform:
-   translateX(-50%); width:95vw`) que hoy vive en `.hero`. Se retiró de
-   acá porque, anidado dentro de `.hero{overflow:hidden}` sin que `.hero`
-   mismo escapara su contenedor, ese breakout quedaba recortado por los
-   límites (angostos) del propio `.hero` — cortando ~266px de cada lado
-   del asset en pantallas anchas. Esa es la causa real de las letras
-   perdidas en Firefox y del ajuste "muy justo" en Chrome/Edge; la
-   primera pasada de este fix diagnosticó mal la causa (atribuyéndola a
-   un desfase de cálculo `vw`-vs-scrollbar) y, al solo remover el
-   breakout sin moverlo a `.hero`, arregló el corte pero introdujo una
-   regresión real: el Hero quedaba angosto (~1200px) en pantallas
-   anchas, violando el requisito de "casi todo el ancho de pantalla".
-   Esta segunda pasada mueve el breakout a `.hero` (su lugar
-   arquitectónicamente correcto) y deja esta clase simple. */
-.heroPictureWrap {
-  width: min(95%, 1700px);
-  margin: 0 auto 8px;
-}
+.arrow { display: inline-block; margin-left: 4px; transition: transform 0.15s ease; }
 
-/* Proporción por breakpoint: el <img> de fallback declara las
-   dimensiones del asset mobile (941×1672, mobile-first) — a partir de
-   1024px el <source> desktop (1672×941) es el que realmente carga, así
-   que el aspect-ratio se redeclara acá para reservar el alto correcto
-   y evitar layout shift en ambos sentidos. object-fit no hace falta:
-   el contenedor siempre respeta la proporción real del asset activo,
-   nunca recorta ni deforma. */
-.heroImg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 16px;
-}
-@media (min-width: 1024px) {
-  .heroImg {
-    aspect-ratio: 1672 / 941;
-    border-radius: 20px;
-  }
-}
+/* ---------- Primera pantalla ---------- */
+.hero { padding: 56px 0 0; border-bottom: 1px solid var(--rule); }
 
-/* =========================================================
-   TRUST STRIP
-   ========================================================= */
-/* FIX (stacking, permitido explícitamente sin rediseñar el bloque):
-   .heroPhotoWrap es position:absolute en desktop — por las reglas de
-   stacking de CSS2.1 (§E.2), un elemento posicionado con z-index:auto
-   SIEMPRE pinta después del contenido no-posicionado en flujo normal,
-   sin importar el orden en el DOM. Sin position+z-index acá, la foto
-   taparía los 5 ítems del trust strip en desktop. Nunca se tocó el
-   contenido/diseño del bloque, solo su stacking context. */
-.trust {
-  position: relative;
-  z-index: 2;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin-top: 40px;
-  padding-top: 28px;
-}
-@media (min-width: 1024px) {
-  .trust { margin-top: 88px; }
-}
-.trustGrid {
+.heroGrid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-@media (min-width: 640px) {
-  .trustGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .trustGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}
-.trustItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.trustIcon {
-  width: 30px; height: 30px; flex-shrink: 0;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.08);
-  display: grid; place-items: center;
-  font-size: 14px;
-}
-.trustLabel { margin: 0; font-size: 13.5px; font-weight: 600; color: rgba(255, 255, 255, 0.82); line-height: 1.4; }
-
-/* =========================================================
-   SECCIÓN "TODO LO QUE NECESITAS" — capability cards premium.
-   Fondo gris azulado (nunca blanco puro) para hacer de transición entre
-   el navy del Hero y el navy del footer; las cards INVIERTEN ese
-   contraste (navy oscuro sobre fondo claro) para seguir el lenguaje
-   visual del Hero sin repetirlo literalmente. Cada card recibe su
-   accent (turquesa/violeta/verde/azul) vía custom properties inline
-   (--accent/--accentSoft/--accentBorder, ver CAPABILITIES en index.js)
-   — un solo bloque de CSS para las cuatro, nunca cuatro copias.
-   ========================================================= */
-.capabilities {
-  --capBg: #eef1f8;
-  background: var(--capBg);
-  padding: 64px 0 16px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 56px;
+  align-items: center;
 }
 
-.sectionHead { max-width: 620px; margin: 0 0 36px; }
-.capEyebrow {
+.eyebrow {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.lead {
+  margin: 20px 0 0;
+  max-width: 54ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+
+.heroActions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-top: 28px; }
+
+.btnPrimary {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--ultramar);
-}
-.capEyebrow::before {
-  content: '';
-  width: 18px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--turquesa);
-}
-.sectionTitle {
-  margin: 0 0 10px;
-  font-weight: 800;
-  font-size: clamp(24px, 3.2vw, 32px);
-  color: var(--oscuro);
-  letter-spacing: -0.5px;
-  line-height: 1.15;
-}
-.sectionSub { margin: 0; color: var(--gris); font-size: 15.5px; line-height: 1.6; }
-
-.capGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 18px;
-  align-items: stretch;
-}
-@media (min-width: 640px) {
-  .capGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 1024px) {
-  .capGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
-}
-
-.capCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: linear-gradient(160deg, #131c46 0%, #0c1534 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 20px;
-  padding: 28px 24px;
-  overflow: hidden;
-  box-shadow: 0 18px 40px rgba(11, 19, 48, 0.16);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  /* RIFEX FINAL PUBLIC SURFACE CLOSURE — el card de Inscripciones se
-     renderiza como <a> (next/link) en vez de <div>; sin esto heredaría
-     el subrayado/color azul de enlace por defecto del navegador. */
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  background: var(--orange);
+  color: #fff;
+  font-weight: 700;
+  font-size: 16px;
   text-decoration: none;
-  color: inherit;
+  transition: background 0.15s ease;
 }
-.capCard::before {
-  /* borde superior — el accent diferenciador de cada capacidad */
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 22px;
-  right: 22px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
-  opacity: 0.9;
-}
-.capCard:hover {
-  transform: translateY(-3px);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 22px 46px rgba(11, 19, 48, 0.24);
-}
-/* Card con enlace: foco visible por teclado con el accent de la card. */
-.capCard:focus-visible {
-  outline: 3px solid var(--accent);
+.btnPrimary:hover { background: var(--orangeHover); }
+.btnPrimary:focus-visible, .btnLink:focus-visible, .indexLink:focus-visible,
+.action:focus-visible, .actionPrimary:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
-/* Card informativa (sin enlace): sin señales de clic. */
-.capCardStatic { cursor: default; }
-.capCardStatic:hover {
-  transform: none;
-  border-color: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 18px 40px rgba(11, 19, 48, 0.16);
-}
 
-.capIconBox {
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  margin-bottom: 18px;
-  border-radius: 14px;
-  color: var(--accent);
-  background: var(--accentSoft);
-  border: 1px solid var(--accentBorder);
-  box-shadow: 0 0 0 6px var(--accentSoft);
+.btnLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
 }
-.capIconBox svg { width: 23px; height: 23px; }
+.btnLink:hover { border-bottom-color: var(--ink); }
+.btnLink:hover .arrow, .indexLink:hover .arrow, .action:hover .arrow, .actionPrimary:hover .arrow { transform: translateX(3px); }
 
-.capTitle { margin: 0 0 8px; font-weight: 800; font-size: 17px; color: #fff; letter-spacing: -0.2px; }
-.capText { margin: 0; color: rgba(255, 255, 255, 0.72); font-size: 14px; line-height: 1.55; flex-grow: 1; }
-.capDetail {
+/* Entrada de ejemplo: mismo formato que /t/[token]. */
+.heroVisual { display: flex; justify-content: flex-end; }
+.ticket { margin: 0; width: 100%; max-width: 300px; }
+.ticketTag {
   display: inline-block;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  font-size: 11.5px;
+  margin-bottom: 8px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.4px;
+  color: var(--muted);
   text-transform: uppercase;
-  color: var(--accent);
+  letter-spacing: 0.06em;
 }
-
-/* WARP CONVERSACIONAL — campos opcionales de la card (categoría y CTA). */
-.capCategory {
-  margin: 0 0 6px;
-  font-size: 11px;
+.ticketBody {
+  border: 2px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  background: #fff;
+}
+.ticketBrand { margin: 0; font-size: 13px; font-weight: 700; color: #1e3a8a; }
+.ticketTitle { margin: 8px 0 4px; font-size: 19px; font-weight: 800; color: #0f172a; }
+.ticketMeta { margin: 0; font-size: 13.5px; color: #64748b; }
+.ticketQr { display: block; width: 132px; height: 132px; margin: 16px auto 14px; }
+.ticketValid {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
   font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
-}
-.capCta {
-  margin-top: 10px;
   font-size: 13.5px;
-  font-weight: 800;
-  color: #fff;
+}
+.ticketType { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+.ticketNumber { margin: 2px 0 0; font-size: 13px; color: #94a3b8; font-family: monospace; }
+.ticketCaption { margin-top: 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+/* Índice visible con las cuatro áreas. */
+.index { margin-top: 48px; border-top: 2px solid var(--ink); }
+.indexList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.indexList li + li .indexLink { border-left: 1px solid var(--rule); }
+.indexLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  height: 100%;
+  padding: 18px 16px 22px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.indexLink:hover { background: var(--soft); }
+.indexNumber { font-size: 13px; font-weight: 800; color: var(--orange); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.indexText { display: flex; flex-direction: column; gap: 4px; }
+.indexTitle { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.indexSummary { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.indexLink .arrow { color: var(--ink2); padding-top: 1px; }
+
+/* ---------- Áreas ---------- */
+.area { padding: 72px 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 64px; }
+.area:last-child { border-bottom: none; padding-bottom: 96px; }
+
+.areaGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: start;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .capCard { transition: none; }
-  .capCard:hover { transform: none; }
+.areaNumber { display: block; font-size: 14px; font-weight: 800; color: var(--orange); font-variant-numeric: tabular-nums; }
+.areaTitle { margin: 8px 0 12px; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; }
+.areaIntro { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink2); max-width: 40ch; }
+
+.assistantShot {
+  display: block;
+  margin-top: 28px;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+
+.items { display: flex; flex-direction: column; border-top: 1px solid var(--ink); }
+.item { padding: 24px 0 28px; border-bottom: 1px solid var(--rule); }
+
+.itemHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.itemTitle { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.status {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink2);
+  padding: 3px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.itemText { margin: 10px 0 0; font-size: 16px; line-height: 1.6; color: var(--ink2); max-width: 62ch; }
+
+.bullets { margin: 10px 0 0; padding-left: 20px; color: var(--ink2); font-size: 15.5px; line-height: 1.6; }
+.bullets li + li { margin-top: 4px; }
+
+.features {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+}
+.feature { padding-left: 12px; border-left: 2px solid var(--ink); }
+.feature dt { font-size: 14.5px; font-weight: 800; }
+.feature dd { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
+
+.itemActions { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
+.actionPrimary, .action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.actionPrimary { color: var(--orange); }
+.actionPrimary:hover { color: var(--orangeHover); text-decoration: underline; text-underline-offset: 3px; }
+.action { color: var(--ink); }
+.action:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.areaNote { margin: 20px 0 0; font-size: 14.5px; color: var(--muted); line-height: 1.55; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1023px) {
+  .heroGrid { grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; }
+  .indexList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .indexList li:nth-child(3) .indexLink { border-left: none; }
+  .indexList li:nth-child(n + 3) .indexLink { border-top: 1px solid var(--rule); }
+  .areaGrid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+/* ---------- Móvil: las cuatro áreas quedan en la primera pantalla ---------- */
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .hero { padding-top: 28px; }
+  /* Orden móvil: texto y acción, índice de áreas, entrada de ejemplo. */
+  .heroWrap { display: flex; flex-direction: column; }
+  .heroGrid { display: contents; }
+  .heroText { order: 1; }
+  .eyebrow { font-size: 11.5px; margin-bottom: 10px; }
+  .title { font-size: 31px; max-width: none; }
+  .lead { display: none; }
+  .heroActions { margin-top: 18px; gap: 4px 20px; }
+  .btnPrimary { min-height: 46px; padding: 0 20px; }
+  /* El índice va justo después de la acción principal; la entrada de
+     ejemplo baja al final de la primera sección. */
+  .heroVisual { order: 3; justify-content: flex-start; margin: 28px 0 36px; }
+  .ticket { max-width: 260px; }
+  .index { margin-top: 22px; order: 2; }
+  .indexList { grid-template-columns: minmax(0, 1fr); }
+  .indexList li + li .indexLink { border-left: none; border-top: 1px solid var(--rule); }
+  .indexList li:nth-child(n + 3) .indexLink { border-top: 1px solid var(--rule); }
+  .indexLink { padding: 11px 2px; align-items: center; }
+  .indexTitle { font-size: 15.5px; }
+  .indexSummary { font-size: 13px; }
+  .area { padding: 48px 0; }
+  .itemTitle { font-size: 20px; }
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .assistantShot { max-width: 200px; margin-top: 20px; }
 }

@@ -1,0 +1,148 @@
+// tests/homeEditorial.test.mjs
+// HOME EDITORIAL (2026-12-09) — reemplaza a homeHero2026 y
+// portadaTarjetasEnlaces: la portada ya no usa la foto grande del Hero ni la
+// grilla de tarjetas oscuras. Certifica el diseño editorial, el encabezado
+// claro SOLO en la portada, las cuatro áreas, que todo enlace apunte a una
+// ruta existente, que Rifas siga fuera y que SEO/PSCG no cambien.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PSCG_CATEGORY, findPscgEntry } from '../src/lib/publicSurfaceClassification.js';
+
+const ROOT = process.cwd();
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const exists = (p) => fs.existsSync(path.join(ROOT, p));
+const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+const HOME_SRC = read('src/pages/index.js');
+const HOME_CSS = read('src/styles/index.module.css');
+const LAYOUT = read('src/components/Layout.jsx');
+
+// Resuelve una ruta interna a su archivo en src/pages (sin ancla ni query).
+function pageExists(href) {
+  const p = href.split('#')[0].split('?')[0];
+  if (p === '/' || p === '') return exists('src/pages/index.js');
+  return ['.js', '.jsx'].some((ext) => exists(`src/pages${p}${ext}`) || exists(`src/pages${p}/index${ext}`));
+}
+
+test('EDITORIAL 1: la foto grande del Hero ya no está en la portada', () => {
+  assert.doesNotMatch(HOME_SRC, /hero-rifex-(desktop|mobile)|<picture>/);
+  assert.doesNotMatch(HOME_CSS, /heroPictureWrap|heroImg/);
+});
+
+test('EDITORIAL 2: primera pantalla con h1 visible, acción principal naranjo e índice con las cuatro áreas en orden', () => {
+  assert.match(HOME_SRC, /<h1 id="home-title" className=\{styles\.title\}>\{HERO_TITLE\}<\/h1>/);
+  assert.doesNotMatch(HOME_SRC, /srOnly/);
+  assert.match(HOME_CSS, /--orange: #c2410c;/);
+  assert.match(HOME_CSS, /\.btnPrimary \{[\s\S]*?background: var\(--orange\);/);
+  assert.match(HOME_SRC, /<nav className=\{styles\.index\} aria-label="Áreas de Rifex">/);
+  const ids = [...HOME_SRC.matchAll(/\n    id: '([a-z]+)',\n    number: '(\d\d)',\n    title: '([^']+)'/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(ids, [
+    ['recaudacion', '01', 'Recaudación y eventos'],
+    ['inteligencia', '02', 'Inteligencia comercial'],
+    ['asistente', '03', 'Asistente IA'],
+    ['integraciones', '04', 'WordPress e integraciones'],
+  ]);
+});
+
+test('EDITORIAL 3: sin brillos, gradientes, gráficos flotantes ni fondos oscuros en la portada', () => {
+  const css = stripComments(HOME_CSS);
+  assert.doesNotMatch(css, /gradient|box-shadow|backdrop-filter|filter:\s*blur|animation|@keyframes/);
+  assert.doesNotMatch(css, /capCard|capGrid|homeNavy/);
+  assert.match(css, /\.page \{[\s\S]*?background: #fff;/);
+});
+
+test('EDITORIAL 4: Recaudación agrupa Colectas, Eventos e Inscripciones; control de acceso y reportes son funciones de Eventos', () => {
+  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'recaudacion'"), HOME_SRC.indexOf("id: 'inteligencia'"));
+  const keys = [...area.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['colectas', 'eventos', 'inscripciones']);
+  const eventos = area.slice(area.indexOf("key: 'eventos'"), area.indexOf("key: 'inscripciones'"));
+  assert.match(eventos, /features: \[[\s\S]*title: 'Control de acceso'[\s\S]*title: 'Reportes'/);
+});
+
+test('EDITORIAL 5: Inteligencia comercial muestra solo Medidor QR como disponible', () => {
+  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'inteligencia'"), HOME_SRC.indexOf("id: 'asistente'"));
+  assert.deepEqual([...area.matchAll(/key: '([^']+)'/g)].map((m) => m[1]), ['medidor-qr']);
+  assert.match(area, /status: 'Gratis · 10\/mes'/);
+});
+
+test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menciona Warp y lleva a /warp-conversacional', () => {
+  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'asistente'"), HOME_SRC.indexOf("id: 'integraciones'"));
+  assert.match(area, /title: 'Asistente de IA',[\s\S]{0,400}href: '\/warp-conversacional'/);
+  assert.match(area, /Funciona con Warp\./);
+  assert.match(HOME_SRC, /src="\/images\/wordpress\/widget-visitante\.webp"/);
+});
+
+test('EDITORIAL 7: Integraciones: WordPress disponible, Contratos solo en DEV como versión de prueba, embebidos según disponibilidad real', () => {
+  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"));
+  assert.match(area, /label: 'Instalar en WordPress', href: '\/wordpress#instalacion'/);
+  assert.match(area, /key: 'contratos',\n\s*devOnly: true,[\s\S]{0,120}status: 'Versión de prueba'/);
+  assert.match(area, /todavía no están disponibles/);
+  assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);
+  assert.match(HOME_SRC, /return \{ props: \{ dev: isDevStage\(\) \} \};/);
+});
+
+test('EDITORIAL 8: todo enlace interno de la portada apunta a una página que existe y ningún destino es Rifas, admin o panel', () => {
+  const hrefs = [...HOME_SRC.matchAll(/href[:=] ?['"](\/[^'"]*)['"]/g)].map((m) => m[1]);
+  assert.ok(hrefs.length >= 15, `pocos enlaces: ${hrefs.length}`);
+  for (const h of hrefs) {
+    assert.ok(pageExists(h), `ruta inexistente: ${h}`);
+    assert.doesNotMatch(h, /rifa|sorteo|\/admin|\/panel|\/login/i, h);
+  }
+  const anchors = [...HOME_SRC.matchAll(/href: '\/([a-z-]+)#([a-z-]+)'/g)];
+  for (const [, page, id] of anchors) {
+    const file = ['.jsx', '.js'].map((e) => `src/pages/${page}${e}`).find(exists);
+    assert.ok(file && read(file).includes(`id="${id}"`), `ancla inexistente: /${page}#${id}`);
+  }
+});
+
+test('EDITORIAL 9: sin Rifas en ningún texto de la portada (comentarios excluidos)', () => {
+  const code = stripComments(HOME_SRC);
+  assert.doesNotMatch(code, /\brifas?\b|\bsorteos?\b|\bpremios?\b/i);
+});
+
+test('HEADER 1: Layout aplica el encabezado editorial solo con headerVariant="editorial"; las demás páginas siguen con el de siempre', () => {
+  assert.match(LAYOUT, /headerVariant = 'default',/);
+  assert.match(LAYOUT, /const shownNavItems = editorial \? homeAreaItems : navItems;/);
+  assert.match(HOME_SRC, /headerVariant="editorial"/);
+  const pages = fs.readdirSync(path.join(ROOT, 'src/pages'), { recursive: true }).filter((f) => /\.jsx?$/.test(f) && f !== 'index.js');
+  for (const f of pages) assert.doesNotMatch(read(`src/pages/${f}`), /headerVariant/, f);
+  for (const item of ["{ label: 'Eventos',        href: '/eventos' }", "{ label: 'Asistente de IA', href: '/warp-conversacional' }"]) {
+    assert.ok(LAYOUT.includes(item), item);
+  }
+});
+
+test('HEADER 2: el menú de la portada son las cuatro áreas como anclas y sigue sin Rifas', () => {
+  const block = LAYOUT.slice(LAYOUT.indexOf('const homeAreaItems'), LAYOUT.indexOf('const shownNavItems'));
+  assert.deepEqual([...block.matchAll(/href: '([^']+)'/g)].map((m) => m[1]), ['/#recaudacion', '/#inteligencia', '/#asistente', '/#integraciones']);
+  assert.doesNotMatch(block, /rifa/i);
+  for (const id of ['recaudacion', 'inteligencia', 'asistente', 'integraciones']) assert.match(HOME_SRC, new RegExp(`id: '${id}'`));
+});
+
+test('HEADER 3: acceso a la cuenta, menú móvil y preferencias de cookies siguen en Layout; el widget global sigue en _app', () => {
+  assert.match(LAYOUT, /<Link href="\/login" className="rf-btn-primary">Ingresar<\/Link>/);
+  assert.match(LAYOUT, /accountItems\.map/);
+  assert.match(LAYOUT, /rifex:open-cookie-preferences/);
+  const app = read('src/pages/_app.js');
+  assert.match(app, /<WarpAssistantGlobal \/>/);
+  assert.match(app, /ConsentBanner/);
+});
+
+test('SEO 1: SEO/PSCG de Home sin cambios: PUBLIC_INDEXABLE, sitemap, robots, title/description/canonical, JSON-LD Organization+WebSite', () => {
+  const entry = findPscgEntry('/');
+  assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
+  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
+  assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
+  assert.match(HOME_SRC, /title="Rifex — Eventos, entradas y recaudación en línea"/);
+  assert.match(HOME_SRC, /description="Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma\."/);
+  assert.match(HOME_SRC, /canonicalPath="\/"/);
+  assert.match(HOME_SRC, /ld-organization/);
+  assert.match(HOME_SRC, /ld-website/);
+  assert.doesNotMatch(HOME_SRC, /noindex/);
+});
+
+test('SEO 2: DEV banner sigue siendo infraestructura de _app.js', () => {
+  assert.match(read('src/pages/_app.js'), /DevBanner|entorno de desarrollo/i);
+  assert.doesNotMatch(HOME_SRC, /entorno de desarrollo/i);
+});

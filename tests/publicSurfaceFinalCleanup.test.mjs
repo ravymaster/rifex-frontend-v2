@@ -132,10 +132,10 @@ test("ninguna página pública ni Layout.jsx bifurca contenido según User-Agent
 // ---------- 10. Home sin identidad pública de rifas ----------
 test("index.js (Home): sin rifa/rifas/sorteo/sorteos/premio/premios en el contenido renderizado (comentarios de código excluidos)", () => {
   const src = read("src/pages/index.js");
-  const start = src.indexOf("export default function Home()");
-  const end = src.indexOf("Home.getLayout");
-  assert.ok(start !== -1 && end !== -1 && end > start, "no se pudo acotar el componente Home");
-  const rendered = src.slice(start, end);
+  // HOME EDITORIAL (2026-12-09): el contenido visible vive en AREAS, fuera
+  // del componente; se revisa todo el archivo sin comentarios.
+  const rendered = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+  assert.ok(rendered.includes("export default function Home("), "no se encontró el componente Home");
   assert.doesNotMatch(rendered, /\brifas?\b/i);
   assert.doesNotMatch(rendered, /\bsorteos?\b/i);
   assert.doesNotMatch(rendered, /\bpremios?\b/i);
@@ -203,7 +203,7 @@ test("todas las páginas públicas con canonicalPath usan rutas relativas resuel
 test("index.js: JSON-LD Organization + WebSite con solo hechos verificables (nombre, url, logo real), sin aggregateRating/review/address/sameAs/foundingDate inventados", () => {
   const src = read("src/pages/index.js");
   const start = src.indexOf("const ORGANIZATION_JSON_LD");
-  const end = src.indexOf("const TRUST_ITEMS");
+  const end = src.indexOf("export const HERO_TITLE");
   assert.ok(start !== -1 && end !== -1 && end > start, "no se pudo acotar los objetos JSON-LD");
   const jsonLd = src.slice(start, end);
   assert.match(jsonLd, /'@type':\s*'Organization'/);

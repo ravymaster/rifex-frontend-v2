@@ -1,42 +1,34 @@
 // src/pages/index.js
-// PUBLIC HOME V1 — identidad pública: Eventos / Entradas digitales /
-// Campañas de recaudación. Nunca promociona Rifas acá (Rifas sigue
-// intacto dentro del área autenticada — ver Layout.jsx footer
-// autenticado y /mis-iniciativas).
-// RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) — Inscripciones se
-// suma a la identidad pública de Home (eyebrow del hero + card propio en
-// CAPABILITIES con link real a /inscripciones): hasta esta misión no
-// tenía peso visible acá pese a ser un producto público real desde
-// INSCRIPCIONES V1.
+// HOME EDITORIAL (2026-12-09) — portada editorial: fondo blanco, azul tinta
+// y naranjo solo para la acción principal. Reemplaza al Hero de imagen
+// (RIFEX HOME HERO 2026) y a la grilla de tarjetas oscuras.
 //
-// RIFEX HOME HERO 2026 (2026-09-09) — el Hero es ahora un asset
-// aprobado por el usuario (composición desktop/mobile deliberadamente
-// distinta, no un mismo archivo escalado), que ya incluye visualmente
-// el headline completo ("Recauda. Vende entradas. Gestiona
-// inscripciones. Mide respuestas."), el eyebrow de capacidades, las
-// métricas de ejemplo y la fila de capacidades — por eso este archivo
-// NUNCA debe volver a agregar ese texto como HTML visible, ni cards
-// duplicadas, ni CTAs (decisión de producto final: el Hero ya no
-// lleva botones — los accesos viven en Navbar/cards/landings/Mis
-// iniciativas). Selección responsive real vía <picture>/<source> —
-// dos assets distintos (public/images/hero/hero-rifex-{desktop,
-// mobile}.{webp,png}), nunca el mismo archivo escalado — el navegador
-// descarga solo el que corresponde, sin JS. Breakpoint: 1024px (ver
-// comentario junto al <picture> más abajo). Un <h1> visualmente oculto
-// (sr-only) preserva la estructura semántica/SEO sin duplicar el
-// mensaje en pantalla.
+// Reglas que se mantienen:
+// - Rifas NUNCA se promociona acá (ni en el menú ni en enlaces). Rifas sigue
+//   intacto dentro del área autenticada (footer con sesión, /mis-iniciativas).
+// - Solo se enlaza a destinos que ya existen. Si un área no tiene página
+//   propia, el destino es un ancla dentro de esta portada.
+// - Contratos Universales es una versión de prueba que solo existe en DEV:
+//   se muestra únicamente cuando isDevStage() (NEXT_PUBLIC_STAGE, fijo en
+//   el build).
+// - El encabezado claro con las cuatro áreas vive en Layout
+//   (headerVariant="editorial") y SOLO lo usa esta página.
+// - Las piezas visuales son reales: el formato de la entrada de
+//   /t/[token] (rotulada como ejemplo) y la captura del widget del
+//   Asistente de IA.
+// - Título, descripción y canonical de la portada no cambian.
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import styles from '@/styles/index.module.css';
 import { SITE_URL } from '@/lib/publicMetadata';
+import { isDevStage } from '@/lib/environmentPolicy';
 
 // PUBLIC SURFACE FINAL CLEANUP — JSON-LD mínimo, solo en Home (entidad
 // canónica, no se repite por página). Contiene únicamente hechos
 // verificables desde este repositorio (nombre, URL, logo real en
 // public/); nunca legalName no certificado, aggregateRating, review,
-// address, teléfono ni sameAs sin verificar — ver sección 12 de la
-// misión PUBLIC SURFACE FINAL CLEANUP.
+// address, teléfono ni sameAs sin verificar.
 const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -52,202 +44,174 @@ const WEBSITE_JSON_LD = {
   url: SITE_URL,
 };
 
-const TRUST_ITEMS = [
-  { icon: '🪪', label: 'Titularidad contrastada' },
-  { icon: '💳', label: 'Pagos mediante proveedor conectado' },
-  { icon: '🎫', label: 'Tickets digitales con QR' },
-  { icon: '🚪', label: 'Control de acceso' },
-  { icon: '📊', label: 'Soporte y reportes' },
-];
+export const HERO_TITLE = 'Recauda, vende entradas y atiende a tus clientes desde un solo lugar.';
 
-// Iconos propios en SVG inline (sin librería nueva) — line-icons livianos,
-// stroke="currentColor" para heredar el accent de cada card vía CSS.
-const ICON_PROPS = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
-
-function TicketIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" />
-      <path d="M13 6v2M13 11v2M13 16v2" />
-    </svg>
-  );
-}
-function DeviceCheckIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <rect x="5" y="3" width="14" height="18" rx="2.5" />
-      <path d="M9 12l2.2 2.2L15.5 9.5" />
-    </svg>
-  );
-}
-function ClipboardCheckIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <rect x="6" y="4" width="12" height="17" rx="2" />
-      <path d="M9 3.5h6a1 1 0 0 1 1 1V6H8V4.5a1 1 0 0 1 1-1Z" />
-      <path d="M9 13l2 2 4-4.5" />
-    </svg>
-  );
-}
-function HeartIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <path d="M12 19.2s-7-4.6-7-9.7a4.3 4.3 0 0 1 7-3.3 4.3 4.3 0 0 1 7 3.3c0 5.1-7 9.7-7 9.7Z" />
-    </svg>
-  );
-}
-function BarsIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <path d="M4 21V11" />
-      <path d="M10.5 21V6" />
-      <path d="M17 21v-8" />
-      <path d="M3 21h18" />
-    </svg>
-  );
-}
-function ChatSparkIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9Z" />
-      <path d="M12 6.8l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9.9-2Z" />
-    </svg>
-  );
-}
-function PluginIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <path d="M9 3v4M15 3v4" />
-      <path d="M6 7h12v4a6 6 0 0 1-12 0V7Z" />
-      <path d="M12 17v4" />
-    </svg>
-  );
-}
-function QrIcon() {
-  return (
-    <svg {...ICON_PROPS} aria-hidden="true">
-      <rect x="3" y="3" width="7" height="7" rx="1" />
-      <rect x="14" y="3" width="7" height="7" rx="1" />
-      <rect x="3" y="14" width="7" height="7" rx="1" />
-      <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM19 19h2v2h-2z" />
-    </svg>
-  );
-}
-
-const CAPABILITIES = [
+// Cada área tiene un ancla en esta portada (#id) y ítems con acciones
+// concretas hacia rutas que ya existen. `status` describe la
+// disponibilidad real; `devOnly` se omite fuera de DEV.
+export const AREAS = [
   {
-    key: 'entradas',
-    icon: <TicketIcon />,
-    title: 'Entradas digitales',
-    text: 'Vende entradas y genera códigos QR.',
-    detail: 'Venta + QR',
-    href: '/eventos',
-    accent: '#23B6C6',
-    accentSoft: 'rgba(35, 182, 198, 0.16)',
-    accentBorder: 'rgba(35, 182, 198, 0.4)',
+    id: 'recaudacion',
+    number: '01',
+    title: 'Recaudación y eventos',
+    summary: 'Colectas, Eventos e Inscripciones',
+    intro: 'Recibe aportes, vende entradas con QR y gestiona cupos. Los pagos se reciben mediante tu proveedor conectado.',
+    items: [
+      {
+        key: 'colectas',
+        title: 'Colectas',
+        status: 'Disponible',
+        text: 'Crea una campaña de recaudación con meta y recibe aportes mediante tu proveedor de pagos conectado.',
+        actions: [
+          { label: 'Crear colecta', href: '/crear-colecta', primary: true },
+          { label: 'Cómo funcionan', href: '/campanas' },
+        ],
+      },
+      {
+        key: 'eventos',
+        title: 'Eventos',
+        status: 'Disponible',
+        text: 'Publica tu evento y vende entradas digitales con código QR.',
+        features: [
+          { title: 'Control de acceso', text: 'Valida las entradas desde el celular en la entrada del evento.' },
+          { title: 'Reportes', text: 'Revisa ventas, entradas emitidas y validaciones de cada evento.' },
+        ],
+        actions: [
+          { label: 'Ver eventos', href: '/eventos', primary: true },
+          { label: 'Crear evento', href: '/crear-evento' },
+        ],
+      },
+      {
+        key: 'inscripciones',
+        title: 'Inscripciones',
+        status: 'Gratis',
+        text: 'Talleres, cursos y actividades gratuitas con cupos, QR y lista de asistentes.',
+        actions: [
+          { label: 'Crear inscripción', href: '/crear-inscripcion', primary: true },
+          { label: 'Cómo funcionan', href: '/inscripciones' },
+        ],
+      },
+    ],
   },
   {
-    key: 'acceso',
-    icon: <DeviceCheckIcon />,
-    title: 'Control de acceso',
-    text: 'Valida entradas desde el celular.',
-    detail: 'Validación móvil',
-    // La landing pública /eventos explica el control de acceso (hero
-    // «…controla el acceso a tu evento», scanner y personal de acceso).
-    href: '/eventos',
-    accent: '#7c6fe8',
-    accentSoft: 'rgba(124, 111, 232, 0.16)',
-    accentBorder: 'rgba(124, 111, 232, 0.4)',
+    id: 'inteligencia',
+    number: '02',
+    title: 'Inteligencia comercial',
+    summary: 'Medidor QR',
+    intro: 'Herramientas para medir el interés real de tu público antes de invertir.',
+    items: [
+      {
+        key: 'medidor-qr',
+        title: 'Medidor QR',
+        status: 'Gratis · 10/mes',
+        text: 'Crea una pregunta, genera tu QR y mide las respuestas de tu público donde lo pongas.',
+        actions: [
+          { label: 'Crear medidor QR', href: '/crear-medidor-qr', primary: true },
+          { label: 'Cómo funciona', href: '/medidor-qr' },
+        ],
+      },
+    ],
+    note: 'Sumaremos más herramientas a esta área cuando cada una tenga una experiencia pública lista.',
   },
   {
-    key: 'campanas',
-    icon: <HeartIcon />,
-    title: 'Campañas de recaudación',
-    text: 'Recibe aportes mediante tu proveedor conectado.',
-    detail: 'Aportes',
-    href: '/campanas',
-    accent: '#18A957',
-    accentSoft: 'rgba(24, 169, 87, 0.16)',
-    accentBorder: 'rgba(24, 169, 87, 0.4)',
+    id: 'asistente',
+    number: '03',
+    title: 'Asistente IA',
+    summary: 'Asistente de IA para tu sitio',
+    intro: 'Un asistente para el sitio web de tu negocio. Funciona con Warp.',
+    items: [
+      {
+        key: 'warp-conversacional',
+        title: 'Asistente de IA',
+        status: 'Piloto asistido',
+        href: '/warp-conversacional',
+        text: 'Lo que hace en el sitio de tu negocio:',
+        bullets: [
+          'Responde solo con la información que tu negocio autoriza.',
+          'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
+          'Lleva a tus formularios de contacto, cotización o inscripción.',
+          'Trabaja con límites de uso y un presupuesto de consumo controlado.',
+        ],
+        actions: [
+          { label: 'Ver el asistente', href: '/warp-conversacional', primary: true },
+          { label: 'Solicitar piloto', href: '/warp-conversacional#solicitar' },
+        ],
+      },
+    ],
+    visual: true,
   },
   {
-    key: 'reportes',
-    icon: <BarsIcon />,
-    title: 'Reportes',
-    text: 'Consulta ventas, entradas y actividad de tus iniciativas.',
-    detail: 'Actividad',
-    // Sin página pública que explique los reportes: card informativa (sin
-    // href, sin hover ni cursor de enlace).
-    accent: '#4f8ef7',
-    accentSoft: 'rgba(79, 142, 247, 0.16)',
-    accentBorder: 'rgba(79, 142, 247, 0.4)',
-  },
-  // RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) — Inscripciones
-  // todavía no figuraba en Home con peso propio. Lleva a la landing real
-  // /inscripciones (Product Landings V1). Toda card con `href` es un
-  // enlace real completo (next/link); sin `href` queda informativa.
-  {
-    key: 'inscripciones',
-    icon: <ClipboardCheckIcon />,
-    title: 'Inscripciones y cupos',
-    text: 'Gestiona talleres, cursos y actividades gratuitas con QR y lista de asistentes.',
-    detail: 'Gratis · QR',
-    href: '/inscripciones',
-    accent: '#1E3A8A',
-    accentSoft: 'rgba(30, 58, 138, 0.16)',
-    accentBorder: 'rgba(30, 58, 138, 0.4)',
-  },
-  // MEDIDOR QR V1 — mismo criterio que la card de Inscripciones: link
-  // real a /medidor-qr. Eventos/Campañas son transaccionales; Inscripciones
-  // y Medidor QR son herramientas gratuitas de adquisición (sección 17
-  // del mandato) — se representan con el mismo lenguaje visual de card,
-  // sin convertir el hero en una fila de botones.
-  {
-    key: 'medidor-qr',
-    icon: <QrIcon />,
-    title: 'Medidor QR',
-    text: 'Crea una pregunta, genera tu QR gratis y mide el interés real de tu público donde quieras.',
-    detail: 'Gratis · 10/mes',
-    href: '/medidor-qr',
-    accent: '#18A957',
-    accentSoft: 'rgba(24, 169, 87, 0.16)',
-    accentBorder: 'rgba(24, 169, 87, 0.4)',
-  },
-  // WARP CONVERSACIONAL (Sprint 1) — módulo comercial en piloto asistido.
-  // Misma card del catálogo; `category` y `cta` son opcionales y solo los
-  // usa esta card.
-  {
-    key: 'warp-conversacional',
-    icon: <ChatSparkIcon />,
-    category: 'Inteligencia artificial para negocios',
-    title: 'Asistente de IA',
-    text: 'Asistente de inteligencia artificial para sitios web que conoce la información autorizada del negocio, orienta visitantes y mantiene controlados el consumo y los costos.',
-    detail: 'Piloto asistido',
-    cta: 'Ver demostración',
-    href: '/warp-conversacional',
-    accent: '#4f8ef7',
-    accentSoft: 'rgba(79, 142, 247, 0.16)',
-    accentBorder: 'rgba(79, 142, 247, 0.4)',
-  },
-  // ASISTENTE IA PARA WORDPRESS — inmediatamente después de «Asistente de
-  // IA»: cuarto espacio de la segunda fila en escritorio (grilla de 4) y
-  // siguiente card en móvil. Lleva a la landing pública /wordpress.
-  {
-    key: 'wordpress',
-    icon: <PluginIcon />,
-    category: 'Plugin para WordPress y WooCommerce',
-    title: 'Asistente IA para WordPress',
-    text: 'Responde preguntas sobre tu negocio y tus productos. Cuando un cliente quiera cotizar o comprar, guíalo al WhatsApp de tu equipo.',
-    detail: 'WordPress · WooCommerce',
-    cta: 'Conocer el plugin',
-    href: '/wordpress',
-    accent: '#2271b1',
-    accentSoft: 'rgba(34, 113, 177, 0.18)',
-    accentBorder: 'rgba(34, 113, 177, 0.45)',
+    id: 'integraciones',
+    number: '04',
+    title: 'WordPress e integraciones',
+    summary: 'Plugins para WordPress',
+    intro: 'Lleva Rifex a tu propio sitio. Cada integración indica su disponibilidad real.',
+    items: [
+      {
+        key: 'wordpress',
+        title: 'Asistente de IA para WordPress',
+        status: 'Disponible · plugin gratuito',
+        text: 'Instala el plugin en WordPress o WooCommerce: responde preguntas sobre tu negocio y tus productos y lleva al cliente al WhatsApp de tu equipo.',
+        actions: [
+          { label: 'Instalar en WordPress', href: '/wordpress#instalacion', primary: true },
+          { label: 'Conocer el plugin', href: '/wordpress' },
+        ],
+      },
+      {
+        key: 'contratos',
+        devOnly: true,
+        title: 'Contratos Universales',
+        status: 'Versión de prueba',
+        text: 'Plugin de WordPress para contratos de arriendo con folio, PDF y firma. Módulo disponible: Arriendo de vehículos.',
+        actions: [
+          { label: 'Descargar versión de prueba', href: '/contratos#descarga', primary: true },
+        ],
+      },
+      {
+        key: 'embebidos',
+        title: 'Otros sitios web',
+        status: 'Instalación asistida',
+        text: 'El Asistente de IA también se integra en sitios Next.js, PHP y otras plataformas mediante instalación asistida. Los widgets de eventos y colectas para insertar en otros sitios todavía no están disponibles.',
+        actions: [
+          { label: 'Ver compatibilidad', href: '/warp-conversacional' },
+        ],
+      },
+    ],
   },
 ];
 
-export default function Home() {
+export function visibleAreas(dev) {
+  return AREAS.map((a) => ({ ...a, items: a.items.filter((it) => dev || !it.devOnly) }));
+}
+
+function Arrow() {
+  return <span aria-hidden="true" className={styles.arrow}>→</span>;
+}
+
+// Pieza real del producto: mismo formato que la entrada de /t/[token]
+// (Rifex Eventos · título · fecha · lugar · estado · tipo · número),
+// rotulada como ejemplo. El QR apunta a la cartelera pública /eventos.
+function TicketSample() {
+  return (
+    <figure className={styles.ticket}>
+      <span className={styles.ticketTag}>Ejemplo de entrada</span>
+      <div className={styles.ticketBody}>
+        <p className={styles.ticketBrand}>Rifex Eventos</p>
+        <p className={styles.ticketTitle}>Concierto de primavera</p>
+        <p className={styles.ticketMeta}>sábado 10 de octubre · 20:00</p>
+        <p className={styles.ticketMeta}>Teatro Municipal</p>
+        <img className={styles.ticketQr} src="/images/home/entrada-ejemplo-qr.svg" alt="Código QR de ejemplo" width={148} height={148} />
+        <span className={styles.ticketValid}>✓ Entrada válida</span>
+        <p className={styles.ticketType}>General</p>
+        <p className={styles.ticketNumber}>EV-000142</p>
+      </div>
+      <figcaption className={styles.ticketCaption}>Cada entrada lleva su QR y se valida desde el celular.</figcaption>
+    </figure>
+  );
+}
+
+export default function Home({ dev = false }) {
+  const areas = visibleAreas(dev);
   return (
     <div className={styles.page}>
       <Head>
@@ -262,96 +226,109 @@ export default function Home() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
         />
       </Head>
-      {/* HERO — RIFEX HOME HERO 2026: pura imagen, sin CTAs, sin texto
-          HTML duplicado (ver comentario del import más arriba). */}
-      <section className={styles.hero}>
-        {/* h1 real para estructura semántica/SEO — visualmente oculto
-            (sr-only), nunca duplicado en pantalla; el mensaje visible
-            vive únicamente en el asset. */}
-        <h1 className={styles.srOnly}>
-          Recauda. Vende entradas. Gestiona inscripciones. Mide respuestas. Todo desde Rifex.pro.
-        </h1>
 
-        {/* Breakout deliberado del ancho de `.container` (mismo patrón
-            de escape ya certificado en la misión VISUAL-LOCK para otra
-            ficha pública del catálogo): el Hero debe aprovechar casi
-            todo el ancho de pantalla, nunca quedar limitado a
-            max-width:1200px como el resto del contenido de Home. */}
-        <div className={styles.heroPictureWrap}>
-          {/*
-            Breakpoint elegido: 1024px (no 768px). Motivo verificado
-            contra la composición real de ambos assets, no por nombre
-            de archivo: el asset mobile es un cartel vertical (941×1672)
-            con grilla 2×2 de capacidades — a 1024px de ancho (tablet
-            landscape) esa proporción produciría un Hero de ~1820px de
-            alto, absurdamente largo. El asset desktop es horizontal
-            (1672×941) — a 768/820px (tablet portrait) el texto ya
-            compuesto para 1672px de ancho quedaría demasiado pequeño
-            para leerse. 1024px es el punto donde el asset desktop
-            (paisaje) empieza a lucir mejor que forzar el vertical en
-            una pantalla ancha, y coincide con el breakpoint "lg"
-            convencional del resto del proyecto.
-          */}
-          <picture>
-            <source media="(max-width: 1023px)" type="image/webp" srcSet="/images/hero/hero-rifex-mobile.webp" />
-            <source media="(max-width: 1023px)" type="image/png" srcSet="/images/hero/hero-rifex-mobile.png" />
-            <source type="image/webp" srcSet="/images/hero/hero-rifex-desktop.webp" />
-            <img
-              src="/images/hero/hero-rifex-desktop.png"
-              alt="Rifex: recauda fondos, vende entradas para eventos, gestiona inscripciones y mide respuestas con Medidor QR — todo desde Rifex.pro"
-              width={941}
-              height={1672}
-              fetchpriority="high"
-              className={styles.heroImg}
-            />
-          </picture>
-        </div>
-
-        <div className="container">
-          {/* TRUST STRIP */}
-          <div className={styles.trust}>
-            <div className={styles.trustGrid}>
-              {TRUST_ITEMS.map((it) => (
-                <div key={it.label} className={styles.trustItem}>
-                  <span className={styles.trustIcon} aria-hidden="true">{it.icon}</span>
-                  <p className={styles.trustLabel}>{it.label}</p>
-                </div>
-              ))}
+      {/* PRIMERA PANTALLA — título a la izquierda, acción principal en
+          naranjo e índice visible con las cuatro áreas. */}
+      <section className={styles.hero} aria-labelledby="home-title">
+        <div className={`${styles.wrap} ${styles.heroWrap}`}>
+          <div className={styles.heroGrid}>
+            <div className={styles.heroText}>
+              <p className={styles.eyebrow}>Rifex · Plataforma para organizaciones y negocios</p>
+              <h1 id="home-title" className={styles.title}>{HERO_TITLE}</h1>
+              <p className={styles.lead}>
+                Colectas, eventos con entradas QR, inscripciones, medición de interés y un asistente de IA para tu sitio web.
+              </p>
+              <div className={styles.heroActions}>
+                <Link href="/register" className={styles.btnPrimary}>Crear cuenta gratis</Link>
+                <Link href="/eventos" className={styles.btnLink}>Ver eventos <Arrow /></Link>
+              </div>
+            </div>
+            <div className={styles.heroVisual}>
+              <TicketSample />
             </div>
           </div>
+
+          <nav className={styles.index} aria-label="Áreas de Rifex">
+            <ol className={styles.indexList}>
+              {areas.map((a) => (
+                <li key={a.id}>
+                  <a href={`#${a.id}`} className={styles.indexLink}>
+                    <span className={styles.indexNumber}>{a.number}</span>
+                    <span className={styles.indexText}>
+                      <span className={styles.indexTitle}>{a.title}</span>
+                      <span className={styles.indexSummary}>{a.summary}</span>
+                    </span>
+                    <Arrow />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </div>
       </section>
 
-      {/* CAPACIDADES */}
-      <section className={styles.capabilities}>
-        <div className="container">
-          <div className={styles.sectionHead}>
-            <span className={styles.capEyebrow}>Herramientas para tu iniciativa</span>
-            <h2 className={styles.sectionTitle}>Todo lo que necesitas para gestionar tu iniciativa</h2>
-            <p className={styles.sectionSub}>Desde vender la primera entrada hasta revisar el último reporte.</p>
+      {areas.map((a) => (
+        <section key={a.id} id={a.id} className={styles.area} aria-labelledby={`${a.id}-title`}>
+          <div className={`${styles.wrap} ${styles.areaGrid}`}>
+            <header className={styles.areaHead}>
+              <span className={styles.areaNumber}>{a.number}</span>
+              <h2 id={`${a.id}-title`} className={styles.areaTitle}>{a.title}</h2>
+              <p className={styles.areaIntro}>{a.intro}</p>
+              {a.visual && (
+                <img
+                  className={styles.assistantShot}
+                  src="/images/wordpress/widget-visitante.webp"
+                  alt="Ventana del Asistente de IA en un sitio web: saludo inicial y campo para escribir la consulta"
+                  width={354}
+                  height={470}
+                  loading="lazy"
+                />
+              )}
+            </header>
+            <div className={styles.items}>
+              {a.items.map((it) => (
+                <article key={it.key} className={styles.item}>
+                  <div className={styles.itemHead}>
+                    <h3 className={styles.itemTitle}>{it.title}</h3>
+                    <span className={styles.status}>{it.status}</span>
+                  </div>
+                  <p className={styles.itemText}>{it.text}</p>
+                  {it.bullets && (
+                    <ul className={styles.bullets}>
+                      {it.bullets.map((b) => <li key={b}>{b}</li>)}
+                    </ul>
+                  )}
+                  {it.features && (
+                    <dl className={styles.features}>
+                      {it.features.map((f) => (
+                        <div key={f.title} className={styles.feature}>
+                          <dt>{f.title}</dt>
+                          <dd>{f.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  <div className={styles.itemActions}>
+                    {it.actions.map((ac) => (
+                      <Link key={ac.href + ac.label} href={ac.href} className={ac.primary ? styles.actionPrimary : styles.action}>
+                        {ac.label} <Arrow />
+                      </Link>
+                    ))}
+                  </div>
+                </article>
+              ))}
+              {a.note && <p className={styles.areaNote}>{a.note}</p>}
+            </div>
           </div>
-          <div className={styles.capGrid}>
-            {CAPABILITIES.map((c) => {
-              const CardTag = c.href ? Link : 'div';
-              const cardProps = c.href
-                ? { href: c.href, className: styles.capCard, style: { '--accent': c.accent, '--accentSoft': c.accentSoft, '--accentBorder': c.accentBorder } }
-                : { className: `${styles.capCard} ${styles.capCardStatic}`, style: { '--accent': c.accent, '--accentSoft': c.accentSoft, '--accentBorder': c.accentBorder } };
-              return (
-                <CardTag key={c.key} {...cardProps}>
-                  <div className={styles.capIconBox}>{c.icon}</div>
-                  {c.category && <span className={styles.capCategory}>{c.category}</span>}
-                  <h3 className={styles.capTitle}>{c.title}</h3>
-                  <p className={styles.capText}>{c.text}</p>
-                  {c.detail && <span className={styles.capDetail}>{c.detail}</span>}
-                  {c.cta && <span className={styles.capCta}>{c.cta} <span aria-hidden="true">→</span></span>}
-                </CardTag>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+        </section>
+      ))}
     </div>
   );
+}
+
+// Estático: la única variación es la etapa (DEV/PROD), fija en el build.
+export async function getStaticProps() {
+  return { props: { dev: isDevStage() } };
 }
 
 Home.getLayout = function getLayout(page) {
@@ -360,6 +337,7 @@ Home.getLayout = function getLayout(page) {
       title="Rifex — Eventos, entradas y recaudación en línea"
       description="Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma."
       canonicalPath="/"
+      headerVariant="editorial"
     >
       {page}
     </Layout>
