@@ -55,16 +55,17 @@ function fakeRes() {
 
 // ---------------- Catálogo y landing ----------------
 
-test('MÓDULO 1: la tarjeta Warp Conversacional está en el catálogo con nombre, descripción, estado, categoría, CTA y ruta', () => {
+// HOME EDITORIAL (2026-12-09): el módulo vive en el área «Asistente IA» de la
+// portada (nombre, estado, qué hace, acciones y ruta).
+test('MÓDULO 1: el Asistente de IA está en la portada con nombre, estado, descripción, acciones y ruta', () => {
   const home = read('src/pages/index.js');
   for (const s of [
-    "key: 'warp-conversacional'", "title: 'Asistente de IA'",
-    "text: 'Asistente de inteligencia artificial para sitios web que conoce la información autorizada del negocio, orienta visitantes y mantiene controlados el consumo y los costos.'",
-    "detail: 'Piloto asistido'", "category: 'Inteligencia artificial para negocios'", "cta: 'Ver demostración'", "href: '/warp-conversacional'",
+    "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Piloto asistido'",
+    "'Responde solo con la información que tu negocio autoriza.'",
+    "'Trabaja con límites de uso y un presupuesto de consumo controlado.'",
+    "{ label: 'Ver el asistente', href: '/warp-conversacional', primary: true }", "href: '/warp-conversacional'",
   ]) assert.ok(home.includes(s), s);
-  assert.match(home, /\{c\.category && <span className=\{styles\.capCategory\}>/);
-  assert.match(home, /\{c\.cta && <span className=\{styles\.capCta\}>/);
-  assert.match(read('src/styles/index.module.css'), /\.capCategory \{[\s\S]*\.capCta \{/);
+  assert.match(home, /\{item\.bullets\.map\(\(b\) => <li key=\{b\}><Check \/>\{b\}<\/li>\)\}/);
 });
 
 test('PÁGINA 1: secciones obligatorias, hero exacto, precios y aviso de precio de lanzamiento', async () => {
