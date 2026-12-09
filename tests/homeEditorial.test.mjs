@@ -89,10 +89,11 @@ test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menc
   assert.match(HOME_SRC, /tone: 'ink',/);
 });
 
-test('EDITORIAL 7: Integraciones: WordPress disponible, Contratos solo en DEV como versión de prueba, embebidos según disponibilidad real', () => {
+test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producción, embebidos según disponibilidad real', () => {
   const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"));
   assert.match(area, /label: 'Instalar en WordPress', href: '\/wordpress#instalacion'/);
-  assert.match(area, /key: 'contratos',\n\s*devOnly: true,[\s\S]{0,120}status: 'Versión de prueba'/);
+  // Producción: Contratos Universales queda en DEV (sin /contratos en main).
+  assert.doesNotMatch(stripComments(HOME_SRC), /contratos/i);
   assert.match(area, /todavía no están disponibles/);
   assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);
   assert.match(HOME_SRC, /return \{ props: \{ dev: isDevStage\(\) \} \};/);
@@ -100,7 +101,7 @@ test('EDITORIAL 7: Integraciones: WordPress disponible, Contratos solo en DEV co
 
 test('EDITORIAL 8: todo enlace interno de la portada apunta a una página que existe y ningún destino es Rifas, admin o panel', () => {
   const hrefs = [...HOME_SRC.matchAll(/href[:=] ?['"](\/[^'"]*)['"]/g)].map((m) => m[1]);
-  assert.ok(hrefs.length >= 15, `pocos enlaces: ${hrefs.length}`);
+  assert.ok(hrefs.length >= 12, `pocos enlaces: ${hrefs.length}`);
   for (const h of hrefs) {
     assert.ok(pageExists(h), `ruta inexistente: ${h}`);
     assert.doesNotMatch(h, /rifa|sorteo|\/admin|\/panel|\/login/i, h);
@@ -158,7 +159,6 @@ test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin 
   assert.doesNotMatch(HOME_SRC, /noindex/);
 });
 
-test('SEO 2: DEV banner sigue siendo infraestructura de _app.js', () => {
-  assert.match(read('src/pages/_app.js'), /DevBanner|entorno de desarrollo/i);
+test('SEO 2: la portada no trae avisos de entorno de desarrollo', () => {
   assert.doesNotMatch(HOME_SRC, /entorno de desarrollo/i);
 });

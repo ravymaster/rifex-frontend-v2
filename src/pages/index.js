@@ -14,8 +14,8 @@
 // - Solo se enlaza a destinos que ya existen. Si un área no tiene página
 //   propia, el destino es un ancla dentro de esta portada.
 // - Contratos Universales es una versión de prueba que solo existe en DEV:
-//   se muestra únicamente cuando isDevStage() (NEXT_PUBLIC_STAGE, fijo en
-//   el build).
+//   en producción no se incluye (la rama de DEV lo muestra con
+//   isDevStage()). `devOnly` sigue disponible para ítems de solo DEV.
 // - El encabezado claro con las cuatro áreas vive en Layout
 //   (headerVariant="editorial") y SOLO lo usa esta página.
 // - Sin degradados, brillos ni sombras. La vista del asistente reproduce el
@@ -158,16 +158,6 @@ export const AREAS = [
         actions: [
           { label: 'Instalar en WordPress', href: '/wordpress#instalacion', primary: true },
           { label: 'Ver el plugin', href: '/wordpress' },
-        ],
-      },
-      {
-        key: 'contratos',
-        devOnly: true,
-        title: 'Contratos Universales',
-        status: 'Versión de prueba',
-        text: 'Contratos de arriendo con folio, PDF y firma dentro de WordPress. Módulo disponible: Arriendo de vehículos.',
-        actions: [
-          { label: 'Descargar versión de prueba', href: '/contratos#descarga', primary: true },
         ],
       },
       {
