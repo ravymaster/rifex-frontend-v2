@@ -154,12 +154,25 @@ test("CU 12: estado y vencimiento del panel", () => {
   assert.equal(statusView({ status: "sin_estado" }, now).ends, null);
 });
 
-test("CU 13: /contratos muestra el precio acordado, rotula la descarga como prueba y no ofrece compra", () => {
+test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula la descarga según la versión", async () => {
   const page = read("src/pages/contratos.jsx");
   assert.match(page, /30 días gratis\. Después, \$99\.000 CLP al año por sitio, pagados en USD con PayPal\./);
-  assert.match(page, /Versión de prueba/);
+  // Estado de la compra: una sola fuente (src/lib/contratosCompra.js), sin botón de compra en Rifex.
+  const { CONTRATOS_COMPRA, compraView, isOfficialVersion } = await import("../src/lib/contratosCompra.js");
+  assert.ok(["no_disponible", "disponible"].includes(CONTRATOS_COMPRA.estado));
+  assert.match(page, /const COMPRA = compraView\(\);/);
+  assert.match(page, /\{COMPRA\.aviso\} Esta página no procesa pagos\./);
+  assert.match(page, /a: COMPRA\.faq/);
+  assert.equal(compraView({ estado: "no_disponible" }).disponible, false);
+  assert.match(compraView({ estado: "no_disponible" }).aviso, /todavía no está disponible/);
+  assert.equal(compraView({ estado: "disponible" }).disponible, true);
+  assert.match(compraView({ estado: "disponible" }).aviso, /dentro del plugin.*PayPal/);
+  assert.equal(compraView({ estado: "otro" }).estado, "no_disponible", "valor desconocido = no disponible");
+  // Descarga: X.Y.Z es oficial; con sufijo es de prueba.
+  assert.equal(isOfficialVersion("0.7.1"), true);
+  assert.equal(isOfficialVersion("0.7.1-TEST"), false);
+  assert.match(page, /Descargar ZIP gratis/);
   assert.match(page, /Descargar versión de prueba/);
-  assert.match(page, /La activación de la suscripción todavía no está disponible/);
   assert.match(page, /Arriendo de vehículos/);
   for (const m of ["Maquinaria y herramientas", "Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos"]) assert.match(page, new RegExp(m));
   assert.match(page, /Contratos Universales › Módulos/);

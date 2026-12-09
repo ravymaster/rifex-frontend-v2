@@ -1,8 +1,8 @@
 // src/pages/contratos.jsx
 // CONTRATOS UNIVERSALES — página pública del plugin de WordPress para contratos de arriendo.
-// PSCG: PUBLIC_NOINDEX mientras la descarga sea una VERSIÓN DE PRUEBA y el servicio de licencias y
-// pagos (Notebook) esté pendiente. No hay checkout ni cobros en Rifex: la prueba de 30 días y el pago
-// se gestionan dentro del plugin con el servicio de licencias.
+// PSCG: PUBLIC_NOINDEX hasta que Rodrigo decida indexarla. No hay checkout ni cobros en Rifex: la
+// prueba de 30 días y la compra de la licencia ocurren dentro del plugin, con el servicio de licencias
+// del Notebook. El estado REAL de la compra viene de src/lib/contratosCompra.js.
 // - La descarga es la versión publicada más alta del canal propio de Contratos
 //   (public.contratos_plugin_releases, bucket privado contratos-plugin), servida por
 //   /api/contratos-universales/package?v=<versión>: los mismos bytes que recibe el actualizador.
@@ -10,6 +10,7 @@
 // - Los contratos, firmas, PDF, flota y Finanzas quedan en el WordPress de cada cliente.
 import Link from 'next/link';
 import Layout from '@/components/Layout';
+import { compraView, isOfficialVersion } from '@/lib/contratosCompra';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/wordpressPlugin.module.css';
@@ -20,7 +21,8 @@ export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
 export const PAGE_DESCRIPTION = 'Plugin de WordPress para emitir contratos de arriendo con PDF y firma. Módulo disponible: Arriendo de vehículos. 30 días gratis.';
 export const CANONICAL_PATH = '/contratos';
 export const PRICE_TEXT = '30 días gratis. Después, $99.000 CLP al año por sitio, pagados en USD con PayPal.';
-export const TEST_NOTICE = 'Versión de prueba. La activación de la suscripción todavía no está disponible: el servicio de licencias y pagos está en preparación.';
+export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';
+const COMPRA = compraView();
 
 export const MODULES = [
   { icon: '🚗', title: 'Arriendo de vehículos', desc: 'Disponible. Contratos con folio, PDF, firma, flota y Finanzas.', available: true },
@@ -53,7 +55,7 @@ export const REQUIREMENTS = [
 
 export const FAQ = [
   { q: '¿Cuánto cuesta?', a: PRICE_TEXT + ' El precio es por sitio y por módulo.' },
-  { q: '¿Ya puedo pagar la suscripción?', a: 'Todavía no. Esta es una versión de prueba y la activación de la suscripción no está disponible aún. Te avisaremos cuando lo esté.' },
+  { q: '¿Ya puedo comprar la licencia?', a: COMPRA.faq },
   { q: '¿Rifex guarda mis contratos?', a: 'No. Los contratos, documentos, firmas, la flota y los datos de Finanzas quedan en tu WordPress. Rifex solo distribuye el plugin y muestra el estado de la prueba o la licencia de cada instalación.' },
   { q: '¿Cómo se actualiza?', a: 'Cuando haya una versión nueva, WordPress mostrará el aviso en Plugins y podrás actualizar con un clic. Se conservan tus contratos y ajustes.' },
 ];
@@ -63,15 +65,17 @@ function fmtBytes(n) {
   return `${(n / 1024).toFixed(0)} KB`;
 }
 
-// Bloque de descarga: versión publicada más alta del canal de Contratos, rotulada como prueba.
+// Bloque de descarga: versión publicada más alta del canal de Contratos. Una versión con sufijo
+// (X.Y.Z-TEST) se rotula como prueba; X.Y.Z es la versión oficial.
 export function ContratosDownload({ release }) {
+  const official = release && isOfficialVersion(release.version);
   return (
     <section id="descarga" className={styles.download} aria-labelledby="descarga-title" data-testid="contratos-descarga">
       <div>
         <h2 id="descarga-title" className={styles.downloadTitle}>
-          {release ? `Descarga de prueba · versión ${release.version}` : 'Descarga no disponible por ahora'}
+          {!release ? 'Descarga no disponible por ahora' : official ? `Descarga gratuita · versión ${release.version}` : `Descarga de prueba · versión ${release.version}`}
         </h2>
-        <p className={styles.downloadText}>{TEST_NOTICE}</p>
+        <p className={styles.downloadText}>{release && !official ? TEST_NOTICE : COMPRA.aviso}</p>
         {release && (
           <p className={styles.downloadText} style={{ wordBreak: 'break-all', fontSize: 13 }}>
             SHA-256: <code data-testid="contratos-sha256">{release.sha256}</code>
@@ -82,7 +86,7 @@ export function ContratosDownload({ release }) {
       <div className={styles.downloadActions}>
         {release ? (
           <a href={release.packageUrl} className={landing.btnPrimary} download={`contratos-universales-${release.version}.zip`}>
-            Descargar versión de prueba
+            {official ? 'Descargar ZIP gratis' : 'Descargar versión de prueba'}
           </a>
         ) : null}
         <a href="#instalacion" className={landing.btnSecondary}>Ver cómo se instala</a>
@@ -118,7 +122,7 @@ export default function ContratosLanding({ release }) {
           chips={[
             { value: '30 días', label: 'Gratis' },
             { value: '$99.000', label: 'CLP al año por sitio y módulo' },
-            { value: 'Prueba', label: 'Versión de prueba' },
+            { value: 'Vehículos', label: 'Módulo disponible' },
           ]}
         />
 
@@ -149,8 +153,8 @@ export default function ContratosLanding({ release }) {
               <li>La prueba de 30 días empieza al instalar el módulo.</li>
               <li>El cobro se hace en USD; el monto exacto se muestra en el plugin antes de pagar.</li>
             </ul>
-            <p className={styles.secondaryNote} data-testid="contratos-compra-pendiente">
-              La activación de la suscripción todavía no está disponible. Esta página no procesa pagos.
+            <p className={styles.secondaryNote} data-testid="contratos-compra-estado">
+              {COMPRA.aviso} Esta página no procesa pagos.
             </p>
           </div>
         </section>
