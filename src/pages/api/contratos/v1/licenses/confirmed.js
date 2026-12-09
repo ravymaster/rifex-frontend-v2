@@ -6,8 +6,8 @@
 // 2. Firma HMAC-SHA256 de "<timestamp>.<cuerpo>" con CONTRATOS_LICENSING_SECRET → si no, 401.
 // 3. Vigencia: |ahora − x-warp-timestamp| ≤ 300 s → si no, 401.
 // 4. Valida el aviso → si no, 400.
-// 5. Idempotente por paymentRef: un pago = una fila. Si ya existe, 200 sin duplicar (solo puede
-//    moverse el vencimiento si el nuevo es posterior).
+// 5. Idempotente por paymentRef: un pago = una fila. Si ya existe, 200 sin duplicar y sin cambiar el
+//    pago (tampoco el vencimiento); solo se anota la entrega. La base lo refuerza con un trigger.
 // Sin secreto configurado (o < 32 caracteres): 503 y no se procesa nada.
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import {
@@ -80,10 +80,10 @@ export default async function handler(req, res) {
   if (insErr) return res.status(503).json({ ok: false, error: 'no_disponible' });
   if (inserted && inserted.length) return res.status(200).json({ ok: true, payment_ref: n.payment_ref, duplicate: false });
 
-  // Repetido: no se duplica. Solo se registra la entrega y, si corresponde, el vencimiento nuevo.
+  // Repetido: no se duplica ni cambia el pago (tampoco el vencimiento). Solo se anota la entrega.
   const { data: existing, error: selErr } = await supabaseAdmin
     .from('contracts_license_payments')
-    .select('payment_ref,expires_at,deliveries,site_host,module')
+    .select('payment_ref,deliveries,site_host,module')
     .eq('payment_ref', n.payment_ref)
     .maybeSingle();
   if (selErr || !existing) return res.status(503).json({ ok: false, error: 'no_disponible' });
