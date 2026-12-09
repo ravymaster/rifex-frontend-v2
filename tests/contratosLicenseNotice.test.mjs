@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   signatureFor, verifySignature, checkTimestamp, validateNotice, duplicateUpdate,
-  licensePaymentView, licenseEnds, httpsOrigin, SERVICE_MODULES, MAX_SKEW_SECONDS, MIN_SECRET_LENGTH,
+  licensePaymentView, licenseEnds, httpsOrigin, SERVICE_MODULES, MAX_SKEW_SECONDS, MIN_SECRET_LENGTH, DUPLICATE_UPDATABLE,
 } from "../src/lib/contratosLicenseNotice.js";
 import { mergeSites } from "../src/lib/contratosPanel.js";
 
@@ -71,12 +71,25 @@ test("AVISO 3: validación del cuerpo y del idempotency-key", () => {
   assert.equal(httpsOrigin("https://u:p@rentadora-ejemplo.cl"), null);
 });
 
-test("AVISO 4: un paymentRef repetido no duplica; solo puede mover el vencimiento hacia adelante", () => {
+test("AVISO 4: un paymentRef repetido no duplica ni cambia el vencimiento (ni ningún dato del pago)", () => {
   const n = validateNotice(JSON.parse(BODY), KEY).notice;
   const now = new Date(NOW);
   assert.deepEqual(duplicateUpdate({ expires_at: n.expires_at, deliveries: 1 }, n, now), { last_received_at: now.toISOString(), deliveries: 2 });
-  assert.equal(duplicateUpdate({ expires_at: "2027-06-01T00:00:00.000Z", deliveries: 3 }, n, now).expires_at, n.expires_at);
-  assert.equal("expires_at" in duplicateUpdate({ expires_at: "2028-01-01T00:00:00.000Z" }, n, now), false);
+  // Aunque el reenvío traiga un vencimiento mayor o menor, el pago registrado no cambia.
+  for (const existing of [{ expires_at: "2027-06-01T00:00:00.000Z", deliveries: 3 }, { expires_at: "2028-01-01T00:00:00.000Z", deliveries: 1 }]) {
+    const later = { ...n, expires_at: "2030-01-01T00:00:00.000Z", amount_usd: "99.00", confirmed_at: "2029-01-01T00:00:00.000Z" };
+    const upd = duplicateUpdate(existing, later, now);
+    assert.deepEqual(Object.keys(upd).sort(), [...DUPLICATE_UPDATABLE].sort());
+    assert.equal("expires_at" in upd, false);
+  }
+  const ep = read("src/pages/api/contratos/v1/licenses/confirmed.js");
+  assert.doesNotMatch(ep.slice(ep.indexOf("// Repetido")), /expires_at/);
+  // La base también lo impide: el trigger solo deja cambiar last_received_at y deliveries.
+  const guard = read("db/migrations/2026-12-09c_contratos_license_payments_inmutable.sql");
+  assert.match(guard, /create trigger contracts_license_payments_inmutable/);
+  for (const col of ["payment_ref", "checkout_id", "installation_id", "site_url", "site_host", "module", "service_module", "state", "expires_at", "amount_usd", "currency", "confirmed_at", "received_at"]) {
+    assert.match(guard, new RegExp(`new\\.${col} is distinct from old\\.${col}`), col);
+  }
   const sql = read("db/migrations/2026-12-09b_contratos_license_payments.sql");
   assert.match(sql, /payment_ref\s+text primary key/);
   assert.match(sql, /alter table public\.contracts_license_payments enable row level security/);

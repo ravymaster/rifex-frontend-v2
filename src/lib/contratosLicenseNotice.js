@@ -108,12 +108,12 @@ export function validateNotice(body, idempotencyKey) {
   };
 }
 
-// Qué hacer con un aviso cuyo paymentRef ya existe: nunca duplicar; solo mover el vencimiento si el
-// nuevo es posterior. Devuelve los campos a actualizar.
-export function duplicateUpdate(existing, notice, now = new Date()) {
-  const upd = { last_received_at: now.toISOString(), deliveries: (Number(existing?.deliveries) || 1) + 1 };
-  if (Date.parse(notice.expires_at) > Date.parse(existing?.expires_at || 0)) upd.expires_at = notice.expires_at;
-  return upd;
+// Aviso con un paymentRef ya registrado: no se duplica y NO cambia nada del pago (ni el vencimiento,
+// ni el importe, ni las fechas). Solo se anota que llegó otra entrega. Un pago nuevo trae un paymentRef
+// nuevo y crea su propia fila; el vencimiento vigente del panel es el mayor de los pagos.
+export const DUPLICATE_UPDATABLE = Object.freeze(["last_received_at", "deliveries"]);
+export function duplicateUpdate(existing, _notice, now = new Date()) {
+  return { last_received_at: now.toISOString(), deliveries: (Number(existing?.deliveries) || 1) + 1 };
 }
 
 // Vista del pago para el panel: el pago confirmado más reciente del sitio y módulo.
