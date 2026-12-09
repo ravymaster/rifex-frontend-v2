@@ -1,8 +1,8 @@
 // src/pages/admin/contratos.jsx
 // CONTRATOS UNIVERSALES — instalaciones del plugin (admin). Solo lectura: muestra el último reporte de
 // cada sitio y módulo (sitio, versión, módulo, prueba o licencia, vencimiento). Rifex no guarda
-// contratos, firmas, PDF ni Finanzas, no crea pagos y no cobra: el pago se muestra solo cuando lo
-// confirma el servicio de licencias del Notebook; si no, «Sin informar».
+// contratos, firmas, PDF ni Finanzas, no crea pagos y no cobra: el pago viene SOLO del aviso firmado
+// license.confirmed del servicio de licencias (contracts_license_payments); si no, «Sin informar».
 // Boundary SSR idéntico a /admin/warp (app_metadata.role = 'admin', más la puerta temporal DEV, que es
 // código muerto en PROD). La autoridad real vive en /api/admin/contratos/sitios vía resolveAdmin.
 import Head from 'next/head';
@@ -80,20 +80,21 @@ export function ContratosTable({ sites }) {
             <th style={th}>Estado</th>
             <th style={th}>Vencimiento</th>
             <th style={th}>Pago</th>
-            <th style={th}>Último reporte</th>
+            <th style={th}>Última actividad</th>
           </tr>
         </thead>
         <tbody>
           {sites.map((s) => {
             const [bg, fg] = STATUS_COLORS[s.status] || STATUS_COLORS.sin_estado;
             return (
-              <tr key={`${s.site_id}|${s.module}`}>
+              <tr key={`${s.site_url}|${s.module}`}>
                 <td style={td}>
                   <a href={s.site_url} target="_blank" rel="noopener noreferrer nofollow">{s.site_url}</a>
-                  <div style={{ fontSize: 11, color: '#9CA3AF', fontFamily: 'monospace' }}>{s.site_id}</div>
+                  {s.site_name && <div style={{ fontSize: 12, color: '#4B5563' }}>{s.site_name}</div>}
+                  <div style={{ fontSize: 11, color: '#9CA3AF', fontFamily: 'monospace' }}>{s.installation_id || s.site_id}</div>
                   {s.simulated && <span style={{ ...badge('#FEF3C7', '#92400E'), marginTop: 4 }}>Datos simulados</span>}
                 </td>
-                <td style={td}>{s.plugin_version}</td>
+                <td style={td}>{s.plugin_version || <span style={{ color: '#6B7280' }}>Sin informar</span>}</td>
                 <td style={td}>{s.module_label}</td>
                 <td style={td}><span style={badge(bg, fg)}>{s.status_view.label}</span></td>
                 <td style={td}>
@@ -102,15 +103,17 @@ export function ContratosTable({ sites }) {
                 </td>
                 <td style={td}>
                   {s.payment.informed ? (
-                    <>
-                      <span>{s.payment.label}</span>
-                      <div style={{ fontSize: 11, color: '#9CA3AF', fontFamily: 'monospace' }}>{s.payment.ref}</div>
-                    </>
+                    <div data-testid="contratos-pago-confirmado">
+                      <span style={badge('#DCFCE7', '#166534')}>{s.payment.label}</span>
+                      <div style={{ fontSize: 11, color: '#4B5563', fontFamily: 'monospace', marginTop: 4 }}>{s.payment.ref}</div>
+                      <div style={{ fontSize: 12, color: '#4B5563' }}>USD {s.payment.amount_usd} · {fmtDate(s.payment.confirmed_at)}</div>
+                      {s.payment.count > 1 && <div style={{ fontSize: 11, color: '#6B7280' }}>{s.payment.count} pagos confirmados</div>}
+                    </div>
                   ) : (
                     <span style={{ color: '#6B7280' }}>Sin informar</span>
                   )}
                 </td>
-                <td style={td}>{fmtDate(s.received_at)}</td>
+                <td style={td}>{fmtDate(s.last_activity)}</td>
               </tr>
             );
           })}
@@ -152,7 +155,7 @@ export default function AdminContratos() {
         <p style={{ margin: 0 }}><Link href="/admin">← Admin</Link></p>
         <h1 style={{ margin: '8px 0 4px', fontSize: 24 }}>Contratos Universales · Instalaciones</h1>
         <p style={{ margin: '0 0 16px', color: '#4B5563', fontSize: 14 }}>
-          Último estado reportado por cada sitio y módulo. Los contratos, firmas, PDF y Finanzas quedan en el WordPress del cliente. El pago se muestra solo cuando lo confirma el servicio de licencias.
+          Instalaciones por sitio y módulo. El pago y el vencimiento de la licencia vienen del aviso firmado del servicio de licencias; la versión, del reporte del plugin. Los contratos, firmas, PDF y Finanzas quedan en el WordPress del cliente.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
           <span style={badge('#E0F2FE', '#075985')}>Prueba: {counts.trial || 0}</span>
