@@ -144,13 +144,14 @@ test('HEADER 3: acceso a la cuenta, menú móvil y preferencias de cookies sigue
   assert.match(app, /ConsentBanner/);
 });
 
-test('SEO 1: SEO/PSCG de Home sin cambios: PUBLIC_INDEXABLE, sitemap, robots, title/description/canonical, JSON-LD Organization+WebSite', () => {
+test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin cambios; title, description y pie con el mensaje aprobado', () => {
   const entry = findPscgEntry('/');
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
-  assert.match(HOME_SRC, /title="Rifex — Eventos, entradas y recaudación en línea"/);
-  assert.match(HOME_SRC, /description="Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma\."/);
+  assert.match(HOME_SRC, /title="Rifex — Software para tu negocio"/);
+  assert.match(HOME_SRC, /description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\."/);
+  assert.match(LAYOUT, /<p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio\.<\/p>/);
   assert.match(HOME_SRC, /canonicalPath="\/"/);
   assert.match(HOME_SRC, /ld-organization/);
   assert.match(HOME_SRC, /ld-website/);

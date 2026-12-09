@@ -365,7 +365,7 @@ export default function Layout({
               <img src="/rifex-logo.png" alt="" width={22} height={22} />
               <span>Rifex</span>
             </div>
-            <p>La forma más simple de crear eventos, vender entradas y recaudar fondos.</p>
+            <p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio.</p>
           </div>
           <div className="rf-foot__cols">
             <div className="rf-foot__col">
