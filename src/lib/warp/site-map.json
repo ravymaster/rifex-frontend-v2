@@ -1,7 +1,7 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex.pro",
-  "generatedAt": "2026-11-18T23:33:56.082Z",
+  "generatedAt": "2026-12-09T13:02:59.409Z",
   "navigation": [
     {
       "kind": "navigation",
@@ -198,6 +198,26 @@
     },
     {
       "kind": "navigation",
+      "id": "page-contratos",
+      "label": "Contratos Universales",
+      "href": "/contratos",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "contratos universales",
+        "plugin de contratos",
+        "contratos de arriendo",
+        "arriendo de vehículos",
+        "contratos para wordpress",
+        "contrato de arriendo con firma y pdf"
+      ],
+      "contentId": null,
+      "contentHash": "3b7807aba7a422f97002c6cec713e7518c2046af133e8af52cfd06e386857b70",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
       "id": "page-planes",
       "label": "Comisión",
       "href": "/planes",
@@ -256,7 +276,7 @@
       "contentHash": "48b3dbc0d5255c8b8780a318671df87ed59175c5871220b061d65a8217c06591",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -301,7 +321,7 @@
       "contentHash": "cce7752ff5fbfa55963a63ca09560cb38541b76cf28f3b01b7a9e8fa0805d374",
       "effectiveDate": null,
       "updatedAt": "2026-09-01",
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -341,7 +361,7 @@
       "contentHash": "8f88cad78c27a05939abf405cc55997130eabc4794b266bb01e524bdac03fcf0",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -391,7 +411,7 @@
       "contentHash": "1aebbab04b8f63e608595d38aa345ecb12352d5c06dd43783d0a6bd3e9b6ff32",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -436,7 +456,7 @@
       "contentHash": "b0d6dd3430c2278e1b4522588033d6c02d4bed675cc81d66b3ffc0e9de3ab5eb",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -491,7 +511,7 @@
       "contentHash": "566065333b9cc5c81ed7c208eb06b4b5a3ee0c4648461c083f4e4f3003ef4e0c",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -574,7 +594,7 @@
       "contentHash": "bf05d446ed3fb58f4daa9b95d16c08cb6a38867cf051a152991bd0676c02898e",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -619,7 +639,7 @@
       "contentHash": "1fc9899750dc32c0b16c8ead2d6001d18b4542e196f6a215b7abbe7e217dd449",
       "effectiveDate": null,
       "updatedAt": "2026-08-27",
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -697,7 +717,7 @@
       "contentHash": "b5de9ddfc32347fd736994dd8fdeb21593de026f8df27f9c6865c4612d79eb07",
       "effectiveDate": null,
       "updatedAt": "2026-09-01",
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -776,7 +796,7 @@
       "contentHash": "6f3717d507b3ef9b17df6d3c96c684953df579d66bf8b563309222aa17c3ef65",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-11-18",
+      "scannedAt": "2026-12-09",
       "sections": [
         {
           "id": "s1",
@@ -797,5 +817,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "dd5a534cf05b8944eea11cf6f44c394ee937c5ff9648e31043b0022d7795111b"
+  "mapHash": "0e7e5972c96423fc7a70ba70f4efe670f83209bd6787f3d8a77dc4c6cb0f57ca"
 }
