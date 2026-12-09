@@ -20,7 +20,8 @@
 //   (headerVariant="editorial") y SOLO lo usa esta página.
 // - Sin degradados, brillos ni sombras. La vista del asistente reproduce el
 //   widget real (mismo saludo) con una conversación rotulada como ejemplo.
-// - Título, descripción y canonical de la portada no cambian.
+// - Título y descripción con el mensaje aprobado (GO 2026-12-09); el
+//   canonical no cambia.
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
@@ -368,8 +369,8 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Eventos, entradas y recaudación en línea"
-      description="Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma."
+      title="Rifex — Software para tu negocio"
+      description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio."
       canonicalPath="/"
       headerVariant="editorial"
     >

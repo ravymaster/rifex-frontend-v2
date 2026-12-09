@@ -3,27 +3,38 @@
 // plugin. Solo frontend: no hay API, cobros ni datos.
 //
 // ─── DÓNDE SE CONECTA EL ZIP OFICIAL ────────────────────────────────────
-// Cuando exista el ZIP oficial, completar `url` (y opcionalmente `version`)
-// en WORDPRESS_PLUGIN_DOWNLOAD. La página /wordpress mostrará entonces
-// «Descargar ZIP gratis» en el mismo bloque donde hoy dice «Descarga
-// gratuita próximamente». No hay que tocar nada más.
+// WORDPRESS_PLUGIN_DOWNLOAD define la descarga inicial de /wordpress
+// («Descargar ZIP gratis»). Con `url` null la página muestra «Descarga
+// gratuita próximamente».
 //
 // Reglas:
-// - Solo el ZIP oficial, publicado con https y terminado en .zip.
-// - Nunca el ZIP de trabajo (1.0.27 está en preparación) ni un enlace
-//   ficticio. Mientras `url` sea null, no se muestra ningún enlace de
-//   descarga.
+// - Solo el ZIP oficial: una URL https terminada en .zip, o el paquete del
+//   canal estable de Warp en rifex.pro (/api/warp-plugin/package?v=X.Y.Z),
+//   que sirve exactamente el ZIP publicado y verifica su SHA-256 antes de
+//   entregarlo.
+// - Nunca un ZIP de trabajo ni un enlace ficticio.
+//
+// ZIP oficial actual: warp-assistant 1.0.33, publicado en el canal estable de
+// Rifex PROD el 2026-12-09 (bucket privado warp-plugin). La descarga inicial
+// apunta al mismo paquete que anuncia https://rifex.pro/api/warp-plugin/manifest.
+// Para cambiarla: publicar la versión nueva en el canal y cambiar url, version
+// y sha256 aquí.
 // ─────────────────────────────────────────────────────────────────────────
 // Import relativo y sin JSX: este módulo se importa en
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: null,
-  version: null,
+  url: 'https://rifex.pro/api/warp-plugin/package?v=1.0.33',
+  version: '1.0.33',
+  sha256: 'ba6d14223a457e86c736a19bbb8c0662eecc49f8ec34198d8c23d99e823f1497',
 });
 
-// Devuelve la URL de descarga solo si es una URL https válida que termina
-// en .zip; en cualquier otro caso, null (la página muestra «próximamente»).
+const CHANNEL_ORIGIN = 'https://rifex.pro';
+const CHANNEL_PACKAGE_PATH = '/api/warp-plugin/package';
+
+// Devuelve la descarga solo si la URL es https y es un .zip o el paquete del
+// canal estable de rifex.pro con una versión X.Y.Z; si no, null (la página
+// muestra «próximamente»).
 export function resolvePluginDownload(config = WORDPRESS_PLUGIN_DOWNLOAD) {
   const raw = typeof config?.url === 'string' ? config.url.trim() : '';
   if (!raw) return null;
@@ -34,7 +45,11 @@ export function resolvePluginDownload(config = WORDPRESS_PLUGIN_DOWNLOAD) {
     return null;
   }
   if (parsed.protocol !== 'https:') return null;
-  if (!/\.zip$/i.test(parsed.pathname)) return null;
+  const isZip = /\.zip$/i.test(parsed.pathname);
+  const isChannelPackage = parsed.origin === CHANNEL_ORIGIN
+    && parsed.pathname === CHANNEL_PACKAGE_PATH
+    && /^\d+\.\d+\.\d+$/.test(parsed.searchParams.get('v') || '');
+  if (!isZip && !isChannelPackage) return null;
   const version = typeof config?.version === 'string' && config.version.trim() ? config.version.trim() : null;
   return { url: parsed.toString(), version };
 }

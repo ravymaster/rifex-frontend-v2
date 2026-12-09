@@ -225,9 +225,9 @@ function SplitSection({ id, title, subtitle, items, illustration }) {
   );
 }
 
-// Bloque de descarga. Hoy: «Descarga gratuita próximamente» + «Ver cómo se
-// instala». Con la URL oficial en src/lib/wordpressPlugin.js: «Descargar
-// ZIP gratis» en este mismo lugar.
+// Bloque de descarga. Con la URL oficial de src/lib/wordpressPlugin.js:
+// «Descargar ZIP gratis» + «Ver cómo se instala». Si se retira la URL,
+// vuelve a «Descarga gratuita próximamente» + «Ver cómo se instala».
 export function DownloadBlock({ download = resolvePluginDownload() }) {
   return (
     <section id="descarga" className={styles.download} aria-labelledby="descarga-title">
@@ -243,7 +243,10 @@ export function DownloadBlock({ download = resolvePluginDownload() }) {
       </div>
       <div className={styles.downloadActions}>
         {download ? (
-          <a href={download.url} className={landing.btnPrimary} download>Descargar ZIP gratis</a>
+          <>
+            <a href={download.url} className={landing.btnPrimary} download>Descargar ZIP gratis</a>
+            <a href={GUIDE_HREF} className={landing.btnSecondary}>Ver cómo se instala</a>
+          </>
         ) : (
           <a href={GUIDE_HREF} className={landing.btnPrimary}>Ver cómo se instala</a>
         )}
