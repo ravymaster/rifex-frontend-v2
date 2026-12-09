@@ -26,12 +26,14 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa PROD aprobado sin editar (huella del build de warp-discover), 15 de navegación y 10 documentos', () => {
+test('SITE 0: mapa PROD aprobado sin editar (huella del build de warp-discover), 16 de navegación (+ /contratos, 2026-12-09) y 10 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, 'a43596aa1d6212b6ffb02400a2af1e9e40bd99f887c3c73f71288490a60371e1');
-  assert.equal(siteMap.mapHash, 'dd5a534cf05b8944eea11cf6f44c394ee937c5ff9648e31043b0022d7795111b');
+  assert.equal(sha, '952c6193087ad1a98ec57f54006c0cb06bcddb6adc83016772560b4baf517fb6');
+  assert.equal(siteMap.mapHash, '0e7e5972c96423fc7a70ba70f4efe670f83209bd6787f3d8a77dc4c6cb0f57ca');
   assert.equal(siteMap.origin, ORIGIN);
-  assert.equal(siteMap.navigation.length, 15);
+  assert.equal(siteMap.navigation.length, 16);
+  const contratos = siteMap.navigation.find((e) => e.href === '/contratos');
+  assert.deepEqual([contratos.id, contratos.label, contratos.access, contratos.action], ['page-contratos', 'Contratos Universales', 'public', 'browse']);
   assert.equal(siteMap.content.length, 10);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
   // El mapa vive fuera de public/ y el origen es fijo.
@@ -153,9 +155,9 @@ test('SITE 11 (/eventos): destino preferido, una sola vez, navegación principal
   assert.ok(!siteMap.content.some((c) => c.href === '/eventos'));
   const e = siteMap.navigation.find((x) => x.href === '/eventos');
   assert.deepEqual([e.id, e.area, e.access, e.action, e.contentId], ['nav-eventos', 'primary_navigation', 'public', 'browse', null]);
-  // Sin argumentos: 15 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
+  // Sin argumentos: 16 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
   const all = (await nav('')).body.data.items;
-  assert.equal(all.length, 15);
+  assert.equal(all.length, 16);
   assert.equal(all.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
   assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password/.test(i.url)));
   // browse: /eventos una sola vez, primero (destino preferido) y sin sesión.
