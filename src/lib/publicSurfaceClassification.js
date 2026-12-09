@@ -91,6 +91,13 @@ export const PSCG_REGISTRY = [
     notes: "WARP CONVERSACIONAL (Sprint 1) — landing comercial del piloto asistido, misma anatomía ProductSections. El formulario es público pero el envío exige sesión (API con Bearer + RLS). Service+FAQPage JSON-LD.",
   },
   {
+    path: "/contratos",
+    file: "src/pages/contratos.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "CONTRATOS UNIVERSALES — página del plugin con la descarga de PRUEBA (versión más alta del canal propio, /api/contratos-universales/package). noindex y fuera de sitemap mientras el servicio de licencias y pagos esté pendiente; pasará a PUBLIC_INDEXABLE con la versión oficial.",
+  },
+  {
     path: "/wordpress",
     file: "src/pages/wordpress.jsx",
     category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
@@ -170,6 +177,14 @@ export const PSCG_REGISTRY = [
     boundary: PSCG_BOUNDARY.SSR_REDIRECT,
     robotsDisallow: true,
     notes: "RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) — antes PUBLIC_NOINDEX (accesible anónimo). Rodrigo decidió retirarla de la superficie pública; pasa a ssr_redirect (mismo patrón certificado). El contenido legal no se borra, sigue íntegro para cualquier autenticado. El enlace público que existía en /reembolsos fue reemplazado por copy neutral sin link privado; /terminos-rifas conserva su propio enlace interno sin cambios (contenido histórico ya certificado, fuera de alcance de esta misión).",
+  },
+  {
+    path: "/admin/contratos",
+    file: "src/pages/admin/contratos.jsx",
+    category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
+    boundary: PSCG_BOUNDARY.SSR_REDIRECT,
+    robotsDisallow: true,
+    notes: "CONTRATOS UNIVERSALES — instalaciones del plugin (solo lectura). Mismo boundary SSR que /admin/warp. Autorización real en /api/admin/contratos/sitios vía resolveAdmin. Sin contratos, firmas, PDF ni Finanzas; el pago solo si lo confirma el servicio de licencias.",
   },
   {
     path: "/admin/warp",

@@ -420,6 +420,16 @@ export default function AdminHome() {
               </div>
             </section>
 
+            {/* ---- Contratos Universales: solo enlace a /admin/contratos ---- */}
+            <section style={section}>
+              <div style={{ ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Contratos Universales</span>
+                <Link href="/admin/contratos" style={{ fontSize: 13, fontWeight: 700 }}>
+                  Ver instalaciones →
+                </Link>
+              </div>
+            </section>
+
             {/* ---- Salud / alertas ---- */}
             <section style={section}>
               <div style={sectionTitle}>Salud / alertas</div>
