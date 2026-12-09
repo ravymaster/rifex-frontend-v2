@@ -85,6 +85,11 @@ export default function Layout({
   // skips Layout's own metadata tags entirely so the page's <Head> is the
   // only source — used by rifas/[id].jsx.
   disableAutoMeta = false,
+  // HOME EDITORIAL (2026-12-09) — variante de encabezado SOLO para la
+  // portada (`/`): fondo blanco, azul tinta y el menú con las cuatro áreas
+  // de la portada (anclas). Cualquier otra página sigue con 'default' y
+  // ve exactamente el encabezado oscuro y los navItems de siempre.
+  headerVariant = 'default',
   children,
 }) {
   const router = useRouter();
@@ -148,7 +153,19 @@ export default function Layout({
     { label: 'Perfil',          href: '/perfil' },
   ];
 
+  // HOME EDITORIAL — menú de la portada: las cuatro áreas como anclas
+  // dentro de `/`. Rifas no aparece (misma regla que navItems).
+  const editorial = headerVariant === 'editorial';
+  const homeAreaItems = [
+    { label: 'Recaudación y eventos',     href: '/#recaudacion' },
+    { label: 'Inteligencia comercial',    href: '/#inteligencia' },
+    { label: 'Asistente IA',              href: '/#asistente' },
+    { label: 'WordPress e integraciones', href: '/#integraciones' },
+  ];
+  const shownNavItems = editorial ? homeAreaItems : navItems;
+
   const isActive = (href) => {
+    if (href.startsWith('/#')) return false;
     if (href === '/') return pathname === '/';
     return pathname === href || pathname.startsWith(href + '/');
   };
@@ -233,7 +250,7 @@ export default function Layout({
         </Head>
       )}
 
-      <header className="rf-header" role="banner">
+      <header className={editorial ? 'rf-header rf-header--editorial' : 'rf-header'} role="banner">
         <div className="rf-header-inner">
           <Link href="/" className="rf-logo" aria-label="Ir al inicio">
             <img src="/rifex-logo.png" alt="" width={28} height={28} />
@@ -241,7 +258,7 @@ export default function Layout({
           </Link>
 
           <nav className="rf-nav rf-nav-desktop" aria-label="Principal">
-            {navItems.map((it) => (
+            {shownNavItems.map((it) => (
               <Link
                 key={it.href}
                 href={it.href}
@@ -309,12 +326,13 @@ export default function Layout({
           aria-hidden={!open}
         >
           <nav className="rf-mobile-nav" aria-label="Menú móvil">
-            {navItems.map((it) => (
+            {shownNavItems.map((it) => (
               <Link
                 key={it.href}
                 href={it.href}
                 className="rf-mobile-link"
                 data-active={isActive(it.href)}
+                onClick={() => setOpen(false)}
               >
                 {it.label}
               </Link>
@@ -760,6 +778,34 @@ export default function Layout({
           height: 1px;
           background: rgba(255, 255, 255, 0.1);
           margin: 6px 4px;
+        }
+
+        /* HOME EDITORIAL — encabezado claro solo con headerVariant="editorial". */
+        .rf-header--editorial {
+          background: rgba(255, 255, 255, 0.96);
+          border-bottom: 1px solid #e3e6ee;
+        }
+        .rf-header--editorial :global(.rf-logo) { color: #0b1b3f; }
+        .rf-header--editorial :global(.rf-nav__link) { color: #3b4763; font-size: 14px; padding: 8px 12px; }
+        .rf-header--editorial :global(.rf-nav__link:hover) { background: #f1f3f8; color: #0b1b3f; }
+        .rf-header--editorial :global(.rf-btn-primary) {
+          background: #fff;
+          color: #0b1b3f;
+          border: 1.5px solid #0b1b3f;
+          box-shadow: none;
+        }
+        .rf-header--editorial :global(.rf-btn-primary:hover) { background: #0b1b3f; color: #fff; transform: none; box-shadow: none; }
+        .rf-header--editorial .rf-user__trigger { border-color: #d5d9e4; }
+        .rf-header--editorial .rf-user__trigger:hover { background: #f1f3f8; border-color: #b9c0d1; }
+        .rf-header--editorial .rf-user__email { color: #3b4763; }
+        .rf-header--editorial .rf-user__chevron { color: #6b7590; }
+        .rf-header--editorial .rf-hamburger:hover { background: #f1f3f8; }
+        .rf-header--editorial .rf-hamburger span { background: #0b1b3f; }
+        .rf-header--editorial .rf-mobile { background: #fff; border-top-color: #e3e6ee; }
+        .rf-header--editorial :global(.rf-mobile-link) { color: #0b1b3f; background: #f4f6fa; }
+        .rf-header--editorial .rf-mobile-divider { background: #e3e6ee; }
+        @media (min-width: 901px) and (max-width: 1140px) {
+          .rf-header--editorial :global(.rf-nav__link) { font-size: 13px; padding: 8px 8px; }
         }
 
         @media (max-width: 900px) {

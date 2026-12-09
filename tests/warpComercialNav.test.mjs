@@ -21,7 +21,9 @@ test('NAV 2: pie «Soluciones» enlaza a Warp Conversacional sin requerir sesió
   assert.doesNotMatch(layout, /\{user && <Link href="\/warp-conversacional"/);
 });
 
-test('NAV 3: la tarjeta del catálogo sigue en la portada con su CTA', () => {
+// HOME EDITORIAL (2026-12-09): la tarjeta pasó al área «Asistente IA» de la
+// portada, con acción concreta hacia la misma landing.
+test('NAV 3: el Asistente de IA sigue en la portada con su acción', () => {
   assert.match(home, /href: '\/warp-conversacional'/);
-  assert.match(home, /cta: 'Ver demostración'/);
+  assert.match(home, /\{ label: 'Ver el asistente', href: '\/warp-conversacional', primary: true \}/);
 });

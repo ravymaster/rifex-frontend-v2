@@ -15,15 +15,14 @@ const page = read('src/pages/wordpress.jsx');
 const sitemap = read('public/sitemap.xml');
 const robots = read('public/robots.txt');
 
-test('WP 1: la card va inmediatamente después de «Asistente de IA» y lleva a /wordpress', () => {
-  const caps = home.slice(home.indexOf('const CAPABILITIES'));
-  const keys = [...caps.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+// HOME EDITORIAL (2026-12-09): el plugin abre el área «WordPress e
+// integraciones», justo después del área «Asistente IA».
+test('WP 1: el plugin va inmediatamente después de «Asistente de IA» y lleva a /wordpress', () => {
+  const areas = home.slice(home.indexOf('export const AREAS'));
+  const keys = [...areas.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
   assert.equal(keys.indexOf('wordpress'), keys.indexOf('warp-conversacional') + 1);
-  // 8 cards: en la grilla de 4 columnas queda en el 4.º espacio de la 2.ª fila.
-  assert.equal(keys.length, 8);
-  assert.equal(keys.indexOf('wordpress'), 7);
-  assert.match(caps, /title: 'Asistente IA para WordPress',[\s\S]{0,400}cta: 'Conocer el plugin',\s*href: '\/wordpress'/);
-  assert.match(caps, /text: 'Responde preguntas sobre tu negocio y tus productos\. Cuando un cliente quiera cotizar o comprar, guíalo al WhatsApp de tu equipo\.'/);
+  assert.match(areas, /title: 'Asistente de IA para WordPress',[\s\S]{0,400}\{ label: 'Instalar en WordPress', href: '\/wordpress#instalacion', primary: true \},\s*\{ label: 'Conocer el plugin', href: '\/wordpress' \}/);
+  assert.match(areas, /lleva al cliente al WhatsApp de tu equipo\./);
 });
 
 test('WP 2: pie «Soluciones» enlaza a /wordpress junto al Asistente de IA', () => {
