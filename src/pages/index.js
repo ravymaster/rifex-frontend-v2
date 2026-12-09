@@ -1,7 +1,10 @@
 // src/pages/index.js
-// HOME EDITORIAL (2026-12-09) — portada editorial: fondo blanco, azul tinta
-// y naranjo solo para la acción principal. Reemplaza al Hero de imagen
-// (RIFEX HOME HERO 2026) y a la grilla de tarjetas oscuras.
+// HOME EDITORIAL (2026-12-09) — Rifex como empresa de software.
+// Primera pantalla compacta de ancho completo en azul tinta (título blanco,
+// botón naranjo «Explorar productos» → #directorio) y, justo debajo sobre
+// blanco, un directorio de dos columnas con las cuatro áreas. Debajo, el
+// detalle de cada área (anclas que usa el menú del encabezado). Reemplaza
+// al Hero de imagen (RIFEX HOME HERO 2026) y a la grilla de tarjetas.
 //
 // Reglas que se mantienen:
 // - Rifas NUNCA se promociona acá (ni en el menú ni en enlaces). Rifas sigue
@@ -13,9 +16,9 @@
 //   el build).
 // - El encabezado claro con las cuatro áreas vive en Layout
 //   (headerVariant="editorial") y SOLO lo usa esta página.
-// - Las piezas visuales son reales: el formato de la entrada de
-//   /t/[token] (rotulada como ejemplo) y la captura del widget del
-//   Asistente de IA.
+// - Sin ticket, sin foto y sin columna derecha en la primera pantalla. La
+//   única imagen es la captura real del widget del Asistente de IA, en el
+//   detalle de su área.
 // - Título, descripción y canonical de la portada no cambian.
 import Head from 'next/head';
 import Link from 'next/link';
@@ -44,15 +47,17 @@ const WEBSITE_JSON_LD = {
   url: SITE_URL,
 };
 
-export const HERO_TITLE = 'Recauda, vende entradas y atiende a tus clientes desde un solo lugar.';
+export const HERO_TITLE = 'Software para tu negocio.';
+export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio.';
 
-// Cada área tiene un ancla en esta portada (#id) y ítems con acciones
+// Cada área tiene un ancla en esta portada (#id), una entrada en el
+// directorio (`pitch` + títulos de sus ítems visibles) e ítems con acciones
 // concretas hacia rutas que ya existen. `status` describe la
 // disponibilidad real; `devOnly` se omite fuera de DEV.
 export const AREAS = [
   {
     id: 'recaudacion',
-    number: '01',
+    pitch: 'Recibe aportes, vende entradas con QR y gestiona cupos para tus actividades.',
     title: 'Recaudación y eventos',
     summary: 'Colectas, Eventos e Inscripciones',
     intro: 'Recibe aportes, vende entradas con QR y gestiona cupos. Los pagos se reciben mediante tu proveedor conectado.',
@@ -95,7 +100,7 @@ export const AREAS = [
   },
   {
     id: 'inteligencia',
-    number: '02',
+    pitch: 'Mide el interés real de tu público antes de invertir.',
     title: 'Inteligencia comercial',
     summary: 'Medidor QR',
     intro: 'Herramientas para medir el interés real de tu público antes de invertir.',
@@ -115,7 +120,8 @@ export const AREAS = [
   },
   {
     id: 'asistente',
-    number: '03',
+    products: 'Asistente de IA · Funciona con Warp',
+    pitch: 'Atiende a los visitantes de tu sitio con la información que tu negocio autoriza.',
     title: 'Asistente IA',
     summary: 'Asistente de IA para tu sitio',
     intro: 'Un asistente para el sitio web de tu negocio. Funciona con Warp.',
@@ -142,7 +148,7 @@ export const AREAS = [
   },
   {
     id: 'integraciones',
-    number: '04',
+    pitch: 'Plugins e integraciones para llevar Rifex a tu propio sitio.',
     title: 'WordPress e integraciones',
     summary: 'Plugins para WordPress',
     intro: 'Lleva Rifex a tu propio sitio. Cada integración indica su disponibilidad real.',
@@ -188,28 +194,6 @@ function Arrow() {
   return <span aria-hidden="true" className={styles.arrow}>→</span>;
 }
 
-// Pieza real del producto: mismo formato que la entrada de /t/[token]
-// (Rifex Eventos · título · fecha · lugar · estado · tipo · número),
-// rotulada como ejemplo. El QR apunta a la cartelera pública /eventos.
-function TicketSample() {
-  return (
-    <figure className={styles.ticket}>
-      <span className={styles.ticketTag}>Ejemplo de entrada</span>
-      <div className={styles.ticketBody}>
-        <p className={styles.ticketBrand}>Rifex Eventos</p>
-        <p className={styles.ticketTitle}>Concierto de primavera</p>
-        <p className={styles.ticketMeta}>sábado 10 de octubre · 20:00</p>
-        <p className={styles.ticketMeta}>Teatro Municipal</p>
-        <img className={styles.ticketQr} src="/images/home/entrada-ejemplo-qr.svg" alt="Código QR de ejemplo" width={148} height={148} />
-        <span className={styles.ticketValid}>✓ Entrada válida</span>
-        <p className={styles.ticketType}>General</p>
-        <p className={styles.ticketNumber}>EV-000142</p>
-      </div>
-      <figcaption className={styles.ticketCaption}>Cada entrada lleva su QR y se valida desde el celular.</figcaption>
-    </figure>
-  );
-}
-
 export default function Home({ dev = false }) {
   const areas = visibleAreas(dev);
   return (
@@ -227,43 +211,40 @@ export default function Home({ dev = false }) {
         />
       </Head>
 
-      {/* PRIMERA PANTALLA — título a la izquierda, acción principal en
-          naranjo e índice visible con las cuatro áreas. */}
+      {/* PRIMERA PANTALLA — ancho completo, azul tinta. */}
       <section className={styles.hero} aria-labelledby="home-title">
-        <div className={`${styles.wrap} ${styles.heroWrap}`}>
-          <div className={styles.heroGrid}>
-            <div className={styles.heroText}>
-              <p className={styles.eyebrow}>Rifex · Plataforma para organizaciones y negocios</p>
-              <h1 id="home-title" className={styles.title}>{HERO_TITLE}</h1>
-              <p className={styles.lead}>
-                Colectas, eventos con entradas QR, inscripciones, medición de interés y un asistente de IA para tu sitio web.
-              </p>
-              <div className={styles.heroActions}>
-                <Link href="/register" className={styles.btnPrimary}>Crear cuenta gratis</Link>
-                <Link href="/eventos" className={styles.btnLink}>Ver eventos <Arrow /></Link>
-              </div>
-            </div>
-            <div className={styles.heroVisual}>
-              <TicketSample />
-            </div>
+        <div className={styles.wrap}>
+          <h1 id="home-title" className={styles.title}>
+            <span className={styles.titleLine}>Software para</span>{' '}
+            <span className={styles.titleLine}>tu negocio<span className={styles.titleDot}>.</span></span>
+          </h1>
+          <div className={styles.heroFoot}>
+            <p className={styles.lead}>{HERO_LEAD}</p>
+            <a href="#directorio" className={styles.btnPrimary}>
+              Explorar productos <span aria-hidden="true" className={styles.btnArrow}>↓</span>
+            </a>
           </div>
+        </div>
+      </section>
 
-          <nav className={styles.index} aria-label="Áreas de Rifex">
-            <ol className={styles.indexList}>
-              {areas.map((a) => (
-                <li key={a.id}>
-                  <a href={`#${a.id}`} className={styles.indexLink}>
-                    <span className={styles.indexNumber}>{a.number}</span>
-                    <span className={styles.indexText}>
-                      <span className={styles.indexTitle}>{a.title}</span>
-                      <span className={styles.indexSummary}>{a.summary}</span>
-                    </span>
+      {/* DIRECTORIO — dos columnas con líneas divisorias; filas en móvil. */}
+      <section id="directorio" className={styles.directory} aria-labelledby="directorio-title">
+        <div className={styles.wrap}>
+          <h2 id="directorio-title" className={styles.dirTitle}>Productos</h2>
+          <ul className={styles.dirList}>
+            {areas.map((a) => (
+              <li key={a.id} className={styles.dirItem}>
+                <a href={`#${a.id}`} className={styles.dirLink}>
+                  <span className={styles.dirHead}>
+                    <span className={styles.dirName}>{a.title}</span>
                     <Arrow />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+                  </span>
+                  <span className={styles.dirPitch}>{a.pitch}</span>
+                  <span className={styles.dirProducts}>{a.products || a.items.map((it) => it.title).join(' · ')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -271,7 +252,6 @@ export default function Home({ dev = false }) {
         <section key={a.id} id={a.id} className={styles.area} aria-labelledby={`${a.id}-title`}>
           <div className={`${styles.wrap} ${styles.areaGrid}`}>
             <header className={styles.areaHead}>
-              <span className={styles.areaNumber}>{a.number}</span>
               <h2 id={`${a.id}-title`} className={styles.areaTitle}>{a.title}</h2>
               <p className={styles.areaIntro}>{a.intro}</p>
               {a.visual && (

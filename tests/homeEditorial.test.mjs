@@ -31,19 +31,31 @@ test('EDITORIAL 1: la foto grande del Hero ya no está en la portada', () => {
   assert.doesNotMatch(HOME_CSS, /heroPictureWrap|heroImg/);
 });
 
-test('EDITORIAL 2: primera pantalla con h1 visible, acción principal naranjo e índice con las cuatro áreas en orden', () => {
-  assert.match(HOME_SRC, /<h1 id="home-title" className=\{styles\.title\}>\{HERO_TITLE\}<\/h1>/);
-  assert.doesNotMatch(HOME_SRC, /srOnly/);
-  assert.match(HOME_CSS, /--orange: #c2410c;/);
+test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explorar productos» al directorio, sin ticket ni columna derecha', () => {
+  assert.match(HOME_SRC, /export const HERO_TITLE = 'Software para tu negocio\.';/);
+  assert.match(HOME_SRC, /export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\.';/);
+  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Software para<\/span>/);
+  assert.match(HOME_SRC, /<a href="#directorio" className=\{styles\.btnPrimary\}>\s*Explorar productos/);
+  assert.doesNotMatch(HOME_SRC, /TicketSample|entrada-ejemplo-qr|heroVisual|heroGrid/);
+  assert.equal(exists('public/images/home/entrada-ejemplo-qr.svg'), false);
+  assert.match(HOME_CSS, /\.hero \{\s*background: var\(--ink\);\s*color: #fff;/);
   assert.match(HOME_CSS, /\.btnPrimary \{[\s\S]*?background: var\(--orange\);/);
-  assert.match(HOME_SRC, /<nav className=\{styles\.index\} aria-label="Áreas de Rifex">/);
-  const ids = [...HOME_SRC.matchAll(/\n    id: '([a-z]+)',\n    number: '(\d\d)',\n    title: '([^']+)'/g)].map((m) => [m[1], m[2], m[3]]);
+});
+
+test('EDITORIAL 2b: directorio de dos columnas (filas en móvil) con las cuatro áreas en orden, sin números decorativos', () => {
+  assert.match(HOME_SRC, /<section id="directorio" className=\{styles\.directory\}/);
+  assert.match(HOME_CSS, /\.dirList \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(HOME_CSS, /@media \(max-width: 720px\) \{[\s\S]*\.dirList \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const ids = [...HOME_SRC.matchAll(/\n    id: '([a-z]+)',\n(?:    [a-z]+: '[^']*',\n)*    title: '([^']+)'/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(ids, [
-    ['recaudacion', '01', 'Recaudación y eventos'],
-    ['inteligencia', '02', 'Inteligencia comercial'],
-    ['asistente', '03', 'Asistente IA'],
-    ['integraciones', '04', 'WordPress e integraciones'],
+    ['recaudacion', 'Recaudación y eventos'],
+    ['inteligencia', 'Inteligencia comercial'],
+    ['asistente', 'Asistente IA'],
+    ['integraciones', 'WordPress e integraciones'],
   ]);
+  assert.match(HOME_SRC, /<a href=\{`#\$\{a\.id\}`\} className=\{styles\.dirLink\}>/);
+  assert.doesNotMatch(HOME_SRC, /number: '|areaNumber|indexNumber/);
+  assert.doesNotMatch(HOME_CSS, /areaNumber|indexNumber/);
 });
 
 test('EDITORIAL 3: sin brillos, gradientes, gráficos flotantes ni fondos oscuros en la portada', () => {
