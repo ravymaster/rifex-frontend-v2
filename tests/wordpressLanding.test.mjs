@@ -15,15 +15,14 @@ const page = read('src/pages/wordpress.jsx');
 const sitemap = read('public/sitemap.xml');
 const robots = read('public/robots.txt');
 
-test('WP 1: la card va inmediatamente después de «Asistente de IA» y lleva a /wordpress', () => {
-  const caps = home.slice(home.indexOf('const CAPABILITIES'));
-  const keys = [...caps.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+// HOME EDITORIAL (2026-12-09): el plugin abre el área «WordPress e
+// integraciones», justo después del área «Asistente IA».
+test('WP 1: el plugin va inmediatamente después de «Asistente de IA» y lleva a /wordpress', () => {
+  const areas = home.slice(home.indexOf('export const AREAS'));
+  const keys = [...areas.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
   assert.equal(keys.indexOf('wordpress'), keys.indexOf('warp-conversacional') + 1);
-  // 8 cards: en la grilla de 4 columnas queda en el 4.º espacio de la 2.ª fila.
-  assert.equal(keys.length, 8);
-  assert.equal(keys.indexOf('wordpress'), 7);
-  assert.match(caps, /title: 'Asistente IA para WordPress',[\s\S]{0,400}cta: 'Conocer el plugin',\s*href: '\/wordpress'/);
-  assert.match(caps, /text: 'Responde preguntas sobre tu negocio y tus productos\. Cuando un cliente quiera cotizar o comprar, guíalo al WhatsApp de tu equipo\.'/);
+  assert.match(areas, /title: 'Asistente de IA para WordPress',[\s\S]{0,400}\{ label: 'Instalar en WordPress', href: '\/wordpress#instalacion', primary: true \},\s*\{ label: 'Ver el plugin', href: '\/wordpress' \}/);
+  assert.match(areas, /lleva al cliente al WhatsApp de tu equipo\./);
 });
 
 test('WP 2: pie «Soluciones» enlaza a /wordpress junto al Asistente de IA', () => {
@@ -60,12 +59,12 @@ test('WP 5: sin precio, sin flujo de pago, sin API ni recarga automática', () =
   assert.match(page, /no es una venta confirmada/);
 });
 
-test('WP 6: descarga del ZIP oficial 1.0.32 desde Storage PROD (bucket descargas)', () => {
-  const url = 'https://wrdkdfuiwlujfxxijpao.supabase.co/storage/v1/object/public/descargas/warp-assistant/1.0.32/warp-assistant-1.0.32.zip';
+test('WP 6: descarga del ZIP oficial 1.0.33 desde el canal estable de Warp en rifex.pro', () => {
+  const url = 'https://rifex.pro/api/warp-plugin/package?v=1.0.33';
   assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.url, url);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.0.32');
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '85c52d8bfa4c349d6a93a564cd1ae017b8caf84bdb348b739a1143457a705261');
-  assert.deepEqual(resolvePluginDownload(), { url, version: '1.0.32' });
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.0.33');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, 'ba6d14223a457e86c736a19bbb8c0662eecc49f8ec34198d8c23d99e823f1497');
+  assert.deepEqual(resolvePluginDownload(), { url, version: '1.0.33' });
   assert.match(page, />Descargar ZIP gratis</);
   assert.match(page, /Ver cómo se instala/);
   assert.match(page, /'Descarga gratuita próximamente'/); // respaldo si se retira la URL
@@ -73,9 +72,11 @@ test('WP 6: descarga del ZIP oficial 1.0.32 desde Storage PROD (bucket descargas
   assert.doesNotMatch(page, /1\.0\.27/);
 });
 
-test('WP 7: solo una URL https terminada en .zip habilita la descarga', () => {
+test('WP 7: solo un .zip https o el paquete del canal estable de rifex.pro habilitan la descarga', () => {
   assert.deepEqual(resolvePluginDownload({ url: 'https://rifex.pro/descargas/asistente.zip', version: '1.0.0' }), { url: 'https://rifex.pro/descargas/asistente.zip', version: '1.0.0' });
-  for (const url of ['', '   ', 'http://rifex.pro/a.zip', 'https://rifex.pro/a.tgz', 'javascript:alert(1)', 'no-es-url', null, 42]) {
+  assert.deepEqual(resolvePluginDownload({ url: 'https://rifex.pro/api/warp-plugin/package?v=1.0.33', version: '1.0.33' }), { url: 'https://rifex.pro/api/warp-plugin/package?v=1.0.33', version: '1.0.33' });
+  for (const url of ['', '   ', 'http://rifex.pro/a.zip', 'https://rifex.pro/a.tgz', 'javascript:alert(1)', 'no-es-url', null, 42,
+    'https://rifex.pro/api/warp-plugin/package', 'https://rifex.pro/api/warp-plugin/package?v=1.0.33-TEST', 'https://otro.cl/api/warp-plugin/package?v=1.0.33', 'http://rifex.pro/api/warp-plugin/package?v=1.0.33']) {
     assert.equal(resolvePluginDownload({ url }), null, String(url));
   }
 });
