@@ -21,7 +21,7 @@ test('WP 1: el plugin va inmediatamente después de «Asistente de IA» y lleva 
   const areas = home.slice(home.indexOf('export const AREAS'));
   const keys = [...areas.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
   assert.equal(keys.indexOf('wordpress'), keys.indexOf('warp-conversacional') + 1);
-  assert.match(areas, /title: 'Asistente de IA para WordPress',[\s\S]{0,400}\{ label: 'Instalar en WordPress', href: '\/wordpress#instalacion', primary: true \},\s*\{ label: 'Conocer el plugin', href: '\/wordpress' \}/);
+  assert.match(areas, /title: 'Asistente de IA para WordPress',[\s\S]{0,400}\{ label: 'Instalar en WordPress', href: '\/wordpress#instalacion', primary: true \},\s*\{ label: 'Ver el plugin', href: '\/wordpress' \}/);
   assert.match(areas, /lleva al cliente al WhatsApp de tu equipo\./);
 });
 

@@ -1,10 +1,12 @@
 // src/pages/index.js
 // HOME EDITORIAL (2026-12-09) — Rifex como empresa de software.
-// Primera pantalla compacta de ancho completo en azul tinta (título blanco,
-// botón naranjo «Explorar productos» → #directorio) y, justo debajo sobre
-// blanco, un directorio de dos columnas con las cuatro áreas. Debajo, el
-// detalle de cada área (anclas que usa el menú del encabezado). Reemplaza
-// al Hero de imagen (RIFEX HOME HERO 2026) y a la grilla de tarjetas.
+// 1. Primera pantalla compacta de ancho completo en azul tinta (título
+//    blanco, botón naranjo «Explorar productos» → #directorio).
+// 2. Directorio de dos columnas con las cuatro áreas (aprobado por Rodrigo).
+// 3. Una sección por área (anclas que usan el menú y el directorio). No
+//    repiten el texto del directorio: muestran los productos de cada área
+//    con su estado y sus acciones. Ritmo de fondos: blanco, gris claro,
+//    azul tinta (Asistente IA, con la vista del asistente) y blanco.
 //
 // Reglas que se mantienen:
 // - Rifas NUNCA se promociona acá (ni en el menú ni en enlaces). Rifas sigue
@@ -16,9 +18,8 @@
 //   el build).
 // - El encabezado claro con las cuatro áreas vive en Layout
 //   (headerVariant="editorial") y SOLO lo usa esta página.
-// - Sin ticket, sin foto y sin columna derecha en la primera pantalla. La
-//   única imagen es la captura real del widget del Asistente de IA, en el
-//   detalle de su área.
+// - Sin degradados, brillos ni sombras. La vista del asistente reproduce el
+//   widget real (mismo saludo) con una conversación rotulada como ejemplo.
 // - Título, descripción y canonical de la portada no cambian.
 import Head from 'next/head';
 import Link from 'next/link';
@@ -50,23 +51,22 @@ const WEBSITE_JSON_LD = {
 export const HERO_TITLE = 'Software para tu negocio.';
 export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio.';
 
-// Cada área tiene un ancla en esta portada (#id), una entrada en el
-// directorio (`pitch` + títulos de sus ítems visibles) e ítems con acciones
-// concretas hacia rutas que ya existen. `status` describe la
-// disponibilidad real; `devOnly` se omite fuera de DEV.
+// Cada área: ancla (#id), entrada del directorio (`pitch` y `products` o los
+// títulos de sus ítems visibles) e ítems con estado real y acciones hacia
+// rutas que ya existen. `devOnly` se omite fuera de DEV. `tone` define el
+// fondo de su sección.
 export const AREAS = [
   {
     id: 'recaudacion',
+    tone: 'light',
     pitch: 'Recibe aportes, vende entradas con QR y gestiona cupos para tus actividades.',
     title: 'Recaudación y eventos',
-    summary: 'Colectas, Eventos e Inscripciones',
-    intro: 'Recibe aportes, vende entradas con QR y gestiona cupos. Los pagos se reciben mediante tu proveedor conectado.',
     items: [
       {
         key: 'colectas',
         title: 'Colectas',
         status: 'Disponible',
-        text: 'Crea una campaña de recaudación con meta y recibe aportes mediante tu proveedor de pagos conectado.',
+        text: 'Campañas de recaudación con meta. Los aportes llegan mediante tu proveedor de pagos conectado.',
         actions: [
           { label: 'Crear colecta', href: '/crear-colecta', primary: true },
           { label: 'Cómo funcionan', href: '/campanas' },
@@ -78,8 +78,8 @@ export const AREAS = [
         status: 'Disponible',
         text: 'Publica tu evento y vende entradas digitales con código QR.',
         features: [
-          { title: 'Control de acceso', text: 'Valida las entradas desde el celular en la entrada del evento.' },
-          { title: 'Reportes', text: 'Revisa ventas, entradas emitidas y validaciones de cada evento.' },
+          { title: 'Control de acceso' },
+          { title: 'Reportes' },
         ],
         actions: [
           { label: 'Ver eventos', href: '/eventos', primary: true },
@@ -100,10 +100,9 @@ export const AREAS = [
   },
   {
     id: 'inteligencia',
+    tone: 'soft',
     pitch: 'Mide el interés real de tu público antes de invertir.',
     title: 'Inteligencia comercial',
-    summary: 'Medidor QR',
-    intro: 'Herramientas para medir el interés real de tu público antes de invertir.',
     items: [
       {
         key: 'medidor-qr',
@@ -120,18 +119,17 @@ export const AREAS = [
   },
   {
     id: 'asistente',
+    tone: 'ink',
     products: 'Asistente de IA · Funciona con Warp',
     pitch: 'Atiende a los visitantes de tu sitio con la información que tu negocio autoriza.',
     title: 'Asistente IA',
-    summary: 'Asistente de IA para tu sitio',
-    intro: 'Un asistente para el sitio web de tu negocio. Funciona con Warp.',
+    lead: 'Un asistente de inteligencia artificial para el sitio web de tu negocio. Funciona con Warp.',
     items: [
       {
         key: 'warp-conversacional',
         title: 'Asistente de IA',
         status: 'Piloto asistido',
         href: '/warp-conversacional',
-        text: 'Lo que hace en el sitio de tu negocio:',
         bullets: [
           'Responde solo con la información que tu negocio autoriza.',
           'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
@@ -144,23 +142,21 @@ export const AREAS = [
         ],
       },
     ],
-    visual: true,
   },
   {
     id: 'integraciones',
+    tone: 'light',
     pitch: 'Plugins e integraciones para llevar Rifex a tu propio sitio.',
     title: 'WordPress e integraciones',
-    summary: 'Plugins para WordPress',
-    intro: 'Lleva Rifex a tu propio sitio. Cada integración indica su disponibilidad real.',
     items: [
       {
         key: 'wordpress',
         title: 'Asistente de IA para WordPress',
-        status: 'Disponible · plugin gratuito',
-        text: 'Instala el plugin en WordPress o WooCommerce: responde preguntas sobre tu negocio y tus productos y lleva al cliente al WhatsApp de tu equipo.',
+        status: 'Plugin gratuito',
+        text: 'Responde preguntas sobre tu negocio y tus productos en WordPress o WooCommerce, y lleva al cliente al WhatsApp de tu equipo.',
         actions: [
           { label: 'Instalar en WordPress', href: '/wordpress#instalacion', primary: true },
-          { label: 'Conocer el plugin', href: '/wordpress' },
+          { label: 'Ver el plugin', href: '/wordpress' },
         ],
       },
       {
@@ -168,7 +164,7 @@ export const AREAS = [
         devOnly: true,
         title: 'Contratos Universales',
         status: 'Versión de prueba',
-        text: 'Plugin de WordPress para contratos de arriendo con folio, PDF y firma. Módulo disponible: Arriendo de vehículos.',
+        text: 'Contratos de arriendo con folio, PDF y firma dentro de WordPress. Módulo disponible: Arriendo de vehículos.',
         actions: [
           { label: 'Descargar versión de prueba', href: '/contratos#descarga', primary: true },
         ],
@@ -177,7 +173,7 @@ export const AREAS = [
         key: 'embebidos',
         title: 'Otros sitios web',
         status: 'Instalación asistida',
-        text: 'El Asistente de IA también se integra en sitios Next.js, PHP y otras plataformas mediante instalación asistida. Los widgets de eventos y colectas para insertar en otros sitios todavía no están disponibles.',
+        text: 'El Asistente de IA se integra en sitios Next.js, PHP y otras plataformas. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
         actions: [
           { label: 'Ver compatibilidad', href: '/warp-conversacional' },
         ],
@@ -192,6 +188,117 @@ export function visibleAreas(dev) {
 
 function Arrow() {
   return <span aria-hidden="true" className={styles.arrow}>→</span>;
+}
+
+function Check() {
+  return (
+    <svg className={styles.check} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+      <path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Actions({ actions, onInk = false }) {
+  return (
+    <div className={styles.actions}>
+      {actions.map((ac) => (
+        <Link
+          key={ac.href + ac.label}
+          href={ac.href}
+          className={ac.primary ? (onInk ? styles.btnLight : styles.btnInk) : (onInk ? styles.linkLight : styles.linkInk)}
+        >
+          {ac.label} {!ac.primary && <Arrow />}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// Producto dentro de un área: nombre, estado, descripción, funciones y
+// acciones al pie (alineadas entre productos de la misma fila).
+function ProductTile({ item }) {
+  return (
+    <article className={styles.tile}>
+      <div className={styles.tileHead}>
+        <span className={styles.status}>{item.status}</span>
+        <h3 className={styles.tileTitle}>{item.title}</h3>
+      </div>
+      <p className={styles.tileText}>{item.text}</p>
+      {item.features && (
+        <ul className={styles.tags} aria-label={`Funciones de ${item.title}`}>
+          {item.features.map((f) => <li key={f.title}>{f.title}</li>)}
+        </ul>
+      )}
+      <Actions actions={item.actions} />
+    </article>
+  );
+}
+
+// Vista del asistente: reproduce el widget real (encabezado «Asistente de
+// IA», mismo saludo inicial, campo y botón «Enviar») con una conversación
+// rotulada como ejemplo.
+function AssistantPreview() {
+  return (
+    <figure className={styles.chatFigure}>
+      <div className={styles.chat} role="img" aria-label="Vista del Asistente de IA en un sitio web, con una conversación de ejemplo">
+        <div className={styles.chatBar}>
+          <span>Asistente de IA</span>
+          <span aria-hidden="true">×</span>
+        </div>
+        <div className={styles.chatBody}>
+          <p className={styles.msgBot}>¡Hola! Soy el asistente de IA. ¿En qué puedo ayudarte?</p>
+          <p className={styles.msgUser}>¿Hacen despachos a regiones?</p>
+          <p className={styles.msgBot}>
+            Sí. En esta página están los plazos y costos por región:
+            <span className={styles.msgLink}>Despachos y entregas →</span>
+          </p>
+        </div>
+        <div className={styles.chatInput}>
+          <span>Escribe tu consulta...</span>
+          <span className={styles.chatSend}>Enviar</span>
+        </div>
+      </div>
+      <figcaption className={styles.chatCaption}>Conversación de ejemplo</figcaption>
+    </figure>
+  );
+}
+
+function AreaSection({ area }) {
+  if (area.tone === 'ink') {
+    const item = area.items[0];
+    return (
+      <section id={area.id} className={`${styles.area} ${styles.areaInk}`} aria-labelledby={`${area.id}-title`}>
+        <div className={`${styles.wrap} ${styles.showcase}`}>
+          <div className={styles.showcaseText}>
+            <span className={styles.statusOnInk}>{item.status}</span>
+            <h2 id={`${area.id}-title`} className={styles.areaTitle}>{area.title}</h2>
+            <p className={styles.showcaseLead}>{area.lead}</p>
+            <ul className={styles.benefits}>
+              {item.bullets.map((b) => <li key={b}><Check />{b}</li>)}
+            </ul>
+            <Actions actions={item.actions} onInk />
+          </div>
+          <AssistantPreview />
+        </div>
+      </section>
+    );
+  }
+  const cols = Math.min(Math.max(area.items.length + (area.note ? 1 : 0), 2), 3);
+  return (
+    <section id={area.id} className={`${styles.area} ${area.tone === 'soft' ? styles.areaSoft : ''}`} aria-labelledby={`${area.id}-title`}>
+      <div className={styles.wrap}>
+        <h2 id={`${area.id}-title`} className={styles.areaTitle}>{area.title}</h2>
+        <div className={styles.tiles} style={{ '--cols': cols }}>
+          {area.items.map((it) => <ProductTile key={it.key} item={it} />)}
+          {area.note && (
+            <aside className={styles.tileNote}>
+              <p>{area.note}</p>
+            </aside>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export default function Home({ dev = false }) {
@@ -248,60 +355,7 @@ export default function Home({ dev = false }) {
         </div>
       </section>
 
-      {areas.map((a) => (
-        <section key={a.id} id={a.id} className={styles.area} aria-labelledby={`${a.id}-title`}>
-          <div className={`${styles.wrap} ${styles.areaGrid}`}>
-            <header className={styles.areaHead}>
-              <h2 id={`${a.id}-title`} className={styles.areaTitle}>{a.title}</h2>
-              <p className={styles.areaIntro}>{a.intro}</p>
-              {a.visual && (
-                <img
-                  className={styles.assistantShot}
-                  src="/images/wordpress/widget-visitante.webp"
-                  alt="Ventana del Asistente de IA en un sitio web: saludo inicial y campo para escribir la consulta"
-                  width={354}
-                  height={470}
-                  loading="lazy"
-                />
-              )}
-            </header>
-            <div className={styles.items}>
-              {a.items.map((it) => (
-                <article key={it.key} className={styles.item}>
-                  <div className={styles.itemHead}>
-                    <h3 className={styles.itemTitle}>{it.title}</h3>
-                    <span className={styles.status}>{it.status}</span>
-                  </div>
-                  <p className={styles.itemText}>{it.text}</p>
-                  {it.bullets && (
-                    <ul className={styles.bullets}>
-                      {it.bullets.map((b) => <li key={b}>{b}</li>)}
-                    </ul>
-                  )}
-                  {it.features && (
-                    <dl className={styles.features}>
-                      {it.features.map((f) => (
-                        <div key={f.title} className={styles.feature}>
-                          <dt>{f.title}</dt>
-                          <dd>{f.text}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
-                  <div className={styles.itemActions}>
-                    {it.actions.map((ac) => (
-                      <Link key={ac.href + ac.label} href={ac.href} className={ac.primary ? styles.actionPrimary : styles.action}>
-                        {ac.label} <Arrow />
-                      </Link>
-                    ))}
-                  </div>
-                </article>
-              ))}
-              {a.note && <p className={styles.areaNote}>{a.note}</p>}
-            </div>
-          </div>
-        </section>
-      ))}
+      {areas.map((a) => <AreaSection key={a.id} area={a} />)}
     </div>
   );
 }
