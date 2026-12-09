@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { createContratosChannel, inspectContratosZip, latestContratosRelease, CONTRATOS_PACKAGE_PATH, CONTRATOS_BLOCKED_VERSIONS, contratosFilePath } from "../src/lib/contratosPluginChannel.js";
 import { createWarpPluginChannel } from "../src/lib/warpPluginChannel.js";
-import { validateReport, checkTokenRow, rowFromReport, paymentView, statusView, bearerToken, sha256Hex, siteHost, parseUtc } from "../src/lib/contratosReport.js";
+import { validateReport, checkTokenRow, rowFromReport, statusView, bearerToken, sha256Hex, siteHost, parseUtc } from "../src/lib/contratosReport.js";
 import { PSCG_REGISTRY, PSCG_CATEGORY } from "../src/lib/publicSurfaceClassification.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -138,12 +138,9 @@ test("CU 10: el token debe estar registrado y coincidir con site_id, host y mód
   assert.equal(siteHost("http://127.0.0.1:9400/"), "127.0.0.1:9400");
 });
 
-test("CU 11: el pago solo se muestra si lo confirma el servicio y vienen referencia y estado", () => {
+test("CU 11: el reporte del plugin ya no define el pago (lo confirma el aviso firmado del servicio)", () => {
   const r = validateReport(EXAMPLE).report;
-  assert.deepEqual(paymentView(rowFromReport(r, "simulado")), { informed: false, label: "Sin informar" });
-  assert.deepEqual(paymentView(rowFromReport(r, "servicio")), { informed: true, label: "confirmado", ref: "ord_0000123" });
-  assert.equal(paymentView(rowFromReport({ ...r, payment_ref: null }, "servicio")).informed, false);
-  assert.equal(paymentView(rowFromReport({ ...r, payment_status: null }, "servicio")).informed, false);
+  assert.equal(read("src/lib/contratosReport.js").includes("export function paymentView"), false);
   assert.equal(rowFromReport(r, "simulado").simulated, true);
   assert.equal(rowFromReport(r, "servicio").simulated, false);
 });
@@ -196,6 +193,7 @@ test("CU 15: APIs — reporte solo POST con Bearer y registro; panel solo admin 
   const adm = read("src/pages/api/admin/contratos/sitios.js");
   assert.match(adm, /resolveAdmin\(req\)/);
   assert.doesNotMatch(adm, /\.insert\(|\.update\(|\.upsert\(|\.delete\(/);
+  assert.match(adm, /contracts_license_payments/);
   for (const f of ["manifest", "package"]) {
     const s = read(`src/pages/api/contratos-universales/${f}.js`);
     assert.match(s, /req\.method !== "GET"/);
