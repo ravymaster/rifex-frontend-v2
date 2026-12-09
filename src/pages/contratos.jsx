@@ -1,0 +1,167 @@
+// src/pages/contratos.jsx
+// CONTRATOS UNIVERSALES — página pública del plugin de WordPress para contratos de arriendo.
+// PSCG: PUBLIC_NOINDEX mientras la descarga sea una VERSIÓN DE PRUEBA y el servicio de licencias y
+// pagos (Notebook) esté pendiente. No hay checkout ni cobros en Rifex: la prueba de 30 días y el pago
+// se gestionan dentro del plugin con el servicio de licencias.
+// - La descarga es la versión publicada más alta del canal propio de Contratos
+//   (public.contratos_plugin_releases, bucket privado contratos-plugin), servida por
+//   /api/contratos-universales/package?v=<versión>: los mismos bytes que recibe el actualizador.
+// - Separado de Warp: otra tabla, otro bucket, otro manifiesto.
+// - Los contratos, firmas, PDF, flota y Finanzas quedan en el WordPress de cada cliente.
+import Link from 'next/link';
+import Layout from '@/components/Layout';
+import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
+import landing from '@/styles/productLanding.module.css';
+import styles from '@/styles/wordpressPlugin.module.css';
+
+const ACCENT = '#0f766e';
+
+export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
+export const PAGE_DESCRIPTION = 'Plugin de WordPress para emitir contratos de arriendo con PDF y firma. Módulo disponible: Arriendo de vehículos. 30 días gratis.';
+export const CANONICAL_PATH = '/contratos';
+export const PRICE_TEXT = '30 días gratis. Después, $99.000 CLP al año por sitio, pagados en USD con PayPal.';
+export const TEST_NOTICE = 'Versión de prueba. La activación de la suscripción todavía no está disponible: el servicio de licencias y pagos está en preparación.';
+
+export const MODULES = [
+  { icon: '🚗', title: 'Arriendo de vehículos', desc: 'Disponible. Contratos con folio, PDF, firma, flota y Finanzas.', available: true },
+  { icon: '🛠️', title: 'Maquinaria y herramientas', desc: 'Próximamente.', available: false },
+  { icon: '📦', title: 'Bodegas y estacionamientos', desc: 'Próximamente.', available: false },
+  { icon: '🏢', title: 'Locales y oficinas', desc: 'Próximamente.', available: false },
+  { icon: '🎪', title: 'Equipos para eventos', desc: 'Próximamente.', available: false },
+];
+
+export const FEATURES = [
+  { icon: '📝', title: 'Contratos con folio', desc: 'Emite contratos de arriendo desde la administración de WordPress, con folio correlativo y PDF.' },
+  { icon: '✍️', title: 'Firma', desc: 'El cliente firma y el PDF queda guardado junto al contrato.' },
+  { icon: '🔒', title: 'Tus datos quedan en tu sitio', desc: 'Contratos, documentos, firmas, flota y Finanzas se guardan en tu WordPress. Rifex no los recibe.' },
+];
+
+export const INSTALL_STEPS = [
+  { title: 'Descarga el ZIP', desc: 'Descarga contratos-universales-<versión>.zip desde esta página.' },
+  { title: 'Súbelo a WordPress', desc: 'Plugins › Añadir nuevo › Subir plugin, elige el ZIP y pulsa «Instalar ahora».' },
+  { title: 'Actívalo', desc: 'Pulsa «Activar plugin».' },
+  { title: 'Elige el módulo', desc: 'Contratos Universales › Módulos › «Arriendo de vehículos».' },
+  { title: 'Instala el módulo', desc: 'Pulsa «Instalar módulo». Empieza la prueba de 30 días.' },
+];
+
+export const REQUIREMENTS = [
+  'WordPress 6.0 o superior (probado en 7.1.5 y 7.2).',
+  'PHP 7.4 o superior (probado en 8.3).',
+  'Extensión ZipArchive (planillas .xlsx).',
+  'Extensión GD (fotos, firma y logo PNG).',
+];
+
+export const FAQ = [
+  { q: '¿Cuánto cuesta?', a: PRICE_TEXT + ' El precio es por sitio y por módulo.' },
+  { q: '¿Ya puedo pagar la suscripción?', a: 'Todavía no. Esta es una versión de prueba y la activación de la suscripción no está disponible aún. Te avisaremos cuando lo esté.' },
+  { q: '¿Rifex guarda mis contratos?', a: 'No. Los contratos, documentos, firmas, la flota y los datos de Finanzas quedan en tu WordPress. Rifex solo distribuye el plugin y muestra el estado de la prueba o la licencia de cada instalación.' },
+  { q: '¿Cómo se actualiza?', a: 'Cuando haya una versión nueva, WordPress mostrará el aviso en Plugins y podrás actualizar con un clic. Se conservan tus contratos y ajustes.' },
+];
+
+function fmtBytes(n) {
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return `${(n / 1024).toFixed(0)} KB`;
+}
+
+// Bloque de descarga: versión publicada más alta del canal de Contratos, rotulada como prueba.
+export function ContratosDownload({ release }) {
+  return (
+    <section id="descarga" className={styles.download} aria-labelledby="descarga-title" data-testid="contratos-descarga">
+      <div>
+        <h2 id="descarga-title" className={styles.downloadTitle}>
+          {release ? `Descarga de prueba · versión ${release.version}` : 'Descarga no disponible por ahora'}
+        </h2>
+        <p className={styles.downloadText}>{TEST_NOTICE}</p>
+        {release && (
+          <p className={styles.downloadText} style={{ wordBreak: 'break-all', fontSize: 13 }}>
+            SHA-256: <code data-testid="contratos-sha256">{release.sha256}</code>
+            {fmtBytes(release.size) ? ` · ${fmtBytes(release.size)}` : ''}
+          </p>
+        )}
+      </div>
+      <div className={styles.downloadActions}>
+        {release ? (
+          <a href={release.packageUrl} className={landing.btnPrimary} download={`contratos-universales-${release.version}.zip`}>
+            Descargar versión de prueba
+          </a>
+        ) : null}
+        <a href="#instalacion" className={landing.btnSecondary}>Ver cómo se instala</a>
+      </div>
+    </section>
+  );
+}
+
+export async function getServerSideProps({ res }) {
+  // Server-only: lee el canal con el service role (la tabla y el bucket no son públicos).
+  const { latestContratosRelease, CONTRATOS_TABLE, CONTRATOS_BUCKET } = await import('@/lib/contratosPluginChannel');
+  const { createSupabaseStore } = await import('@/lib/warpPluginChannelSupabase');
+  let release = null;
+  try {
+    release = await latestContratosRelease(createSupabaseStore(null, { table: CONTRATOS_TABLE, bucket: CONTRATOS_BUCKET }));
+  } catch {
+    release = null;
+  }
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  return { props: { release } };
+}
+
+export default function ContratosLanding({ release }) {
+  return (
+    <Layout title={PAGE_TITLE} description={PAGE_DESCRIPTION} canonicalPath={CANONICAL_PATH} noindex>
+      <ProductPage accent={ACCENT}>
+        <ProductHero
+          eyebrow="RIFEX · PLUGIN PARA WORDPRESS"
+          title="Contratos Universales"
+          subtitle="Emite contratos de arriendo desde tu WordPress, con folio, PDF y firma. Empieza con el módulo de Arriendo de vehículos."
+          primaryCta={{ label: 'Ir a la descarga', href: '#descarga' }}
+          secondaryCta={{ label: 'Ver cómo se instala', href: '#instalacion' }}
+          chips={[
+            { value: '30 días', label: 'Gratis' },
+            { value: '$99.000', label: 'CLP al año por sitio y módulo' },
+            { value: 'Prueba', label: 'Versión de prueba' },
+          ]}
+        />
+
+        <ContratosDownload release={release} />
+
+        <ProductFeatureGrid title="Módulos" subtitle="Un solo plugin. Eliges e instalas el módulo desde Contratos Universales › Módulos." items={MODULES} columns={3} />
+
+        <ProductFeatureGrid title="Qué hace" items={FEATURES} columns={3} />
+
+        <div id="instalacion" />
+        <ProductSteps title="Descargar, instalar y activar el módulo" subtitle="En la administración de tu WordPress." steps={INSTALL_STEPS} />
+
+        <section id="requisitos" className={landing.section} aria-labelledby="requisitos-title">
+          <div className={landing.sectionHead}>
+            <h2 id="requisitos-title" className={landing.sectionTitle}>Requisitos</h2>
+          </div>
+          <ul className={styles.checkList}>{REQUIREMENTS.map((t) => <li key={t}>{t}</li>)}</ul>
+        </section>
+
+        <section id="precio" className={landing.section} aria-labelledby="precio-title">
+          <div className={landing.sectionHead}>
+            <h2 id="precio-title" className={landing.sectionTitle}>Precio</h2>
+            <p className={landing.sectionSubtitle} data-testid="contratos-precio">{PRICE_TEXT}</p>
+          </div>
+          <div className={styles.balance}>
+            <ul className={styles.checkList}>
+              <li>El precio es por sitio y por módulo.</li>
+              <li>La prueba de 30 días empieza al instalar el módulo.</li>
+              <li>El cobro se hace en USD; el monto exacto se muestra en el plugin antes de pagar.</li>
+            </ul>
+            <p className={styles.secondaryNote} data-testid="contratos-compra-pendiente">
+              La activación de la suscripción todavía no está disponible. Esta página no procesa pagos.
+            </p>
+          </div>
+        </section>
+
+        <ProductFaq title="Preguntas frecuentes" items={FAQ} />
+
+        <section className={landing.section} style={{ textAlign: 'center' }}>
+          <p className={landing.sectionSubtitle}>¿Dudas sobre Contratos Universales? <Link href="/contacto">Escríbenos</Link>.</p>
+        </section>
+      </ProductPage>
+    </Layout>
+  );
+}
+
