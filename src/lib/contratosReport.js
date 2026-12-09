@@ -8,8 +8,10 @@
 // Mientras el servicio real no exista, los tokens del servicio SIMULADO del plugin se registran a mano
 // con source='simulado' y sus filas quedan marcadas como simuladas en el panel.
 //
-// Rifex guarda solo el último estado (sin contratos, firmas, PDF ni Finanzas). El pago se MUESTRA solo
-// cuando el token es del servicio y vienen payment_ref y payment_status; si no, «Sin informar».
+// Rifex guarda solo el último estado (sin contratos, firmas, PDF ni Finanzas). Este reporte informa la
+// instalación y su versión. El PAGO no sale de aquí: lo confirma el servicio de licencias con el aviso
+// firmado license.confirmed (src/lib/contratosLicenseNotice.js). payment_ref/payment_status se siguen
+// aceptando por compatibilidad con 0.6.x, pero el panel no los muestra.
 import crypto from "node:crypto";
 
 export const REPORT_MAX_BYTES = 4096;
@@ -106,12 +108,6 @@ export function checkTokenRow(tokenRow, report) {
 // Fila a guardar (upsert por site_id + module). first_seen_at queda con su valor por defecto en el alta.
 export function rowFromReport(report, source, now = new Date()) {
   return { ...report, token_source: source, simulated: source !== "servicio", received_at: now.toISOString() };
-}
-
-// Pago visible: solo confirmado por el servicio y con referencia y estado presentes.
-export function paymentView(row) {
-  if (!row || row.token_source !== "servicio" || !row.payment_ref || !row.payment_status) return { informed: false, label: "Sin informar" };
-  return { informed: true, label: row.payment_status, ref: row.payment_ref };
 }
 
 // Estado mostrado: el último reporte del plugin (la verdad final es el servicio de licencias).
