@@ -193,6 +193,9 @@ test("CU 14: PSCG — /contratos PUBLIC_NOINDEX fuera de sitemap; /admin/contrat
   const admin = read("src/pages/admin/contratos.jsx");
   assert.match(admin, /app_metadata\?\.role !== 'admin'/);
   assert.match(admin, /\/login\?next=\/admin\/contratos/);
+  // Producción: sin la puerta de administración de DEV.
+  assert.doesNotMatch(admin, /devAdminDoor|DevDoor/);
+  assert.equal(existsSync(new URL("../src/lib/devAdminDoor.js", import.meta.url)), false);
   for (const col of ["Sitio", "Versión", "Módulo", "Estado", "Vencimiento", "Pago"]) assert.match(admin, new RegExp(`>${col}<`));
 });
 
