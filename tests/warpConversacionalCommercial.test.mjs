@@ -65,7 +65,7 @@ test('MÓDULO 1: el Asistente de IA está en la portada con nombre, estado, desc
     "'Trabaja con límites de uso y un presupuesto de consumo controlado.'",
     "{ label: 'Ver el asistente', href: '/warp-conversacional', primary: true }", "href: '/warp-conversacional'",
   ]) assert.ok(home.includes(s), s);
-  assert.match(home, /\{it\.bullets && \(/);
+  assert.match(home, /\{item\.bullets\.map\(\(b\) => <li key=\{b\}><Check \/>\{b\}<\/li>\)\}/);
 });
 
 test('PÁGINA 1: secciones obligatorias, hero exacto, precios y aviso de precio de lanzamiento', async () => {

@@ -83,7 +83,10 @@ test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menc
   const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'asistente'"), HOME_SRC.indexOf("id: 'integraciones'"));
   assert.match(area, /title: 'Asistente de IA',[\s\S]{0,400}href: '\/warp-conversacional'/);
   assert.match(area, /Funciona con Warp\./);
-  assert.match(HOME_SRC, /src="\/images\/wordpress\/widget-visitante\.webp"/);
+  // Vista del asistente: reproduce el widget real (mismo saludo) y rotula la conversación como ejemplo.
+  assert.match(HOME_SRC, /¡Hola! Soy el asistente de IA\. ¿En qué puedo ayudarte\?/);
+  assert.match(HOME_SRC, /Conversación de ejemplo/);
+  assert.match(HOME_SRC, /tone: 'ink',/);
 });
 
 test('EDITORIAL 7: Integraciones: WordPress disponible, Contratos solo en DEV como versión de prueba, embebidos según disponibilidad real', () => {
