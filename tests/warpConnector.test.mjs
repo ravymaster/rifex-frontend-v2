@@ -137,7 +137,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   }
   // El servicio se identifica con un valor fijo del enum, nunca con un id de la base.
   const svc = manifest.capabilities[0].outputSchema.properties.items.items.properties.service;
-  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational']);
+  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts']);
 });
 
 test('DISCOVERY 5: el SDK rechaza al registrar cualquier capacidad con forma de escritura', () => {
@@ -380,7 +380,7 @@ test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
 
 test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', () => {
   const s = listServices();
-  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational']);
+  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts']);
   assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle/i);
   const byId = Object.fromEntries(s.items.map((i) => [i.service, i]));
   assert.equal(byId.events.requires_mercado_pago, true);
@@ -389,7 +389,8 @@ test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', ()
   assert.equal(byId.qr_meter.requires_mercado_pago, false);
   assert.equal(byId.warp_conversational.requires_mercado_pago, false);
   assert.match(s.commission_note, /7%/);
-  for (const i of s.items) assert.equal(i.uses_qr, i.service !== 'warp_conversational', i.service);
+  assert.equal(byId.contracts.requires_mercado_pago, false);
+  for (const i of s.items) assert.equal(i.uses_qr, !['warp_conversational', 'contracts'].includes(i.service), i.service);
 });
 
 test('DATOS 6: cada servicio entrega la página donde crearlo (existente, con login), desde el origen configurado', () => {

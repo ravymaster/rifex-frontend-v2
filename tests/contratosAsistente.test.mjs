@@ -1,0 +1,29 @@
+// tests/contratosAsistente.test.mjs
+// El asistente público reconoce Contratos Universales: ficha en rifex.services.list con para qué
+// sirve, estado real de la compra (cerrada) y enlace a /contratos. Sin Rifas ni pagos en Rifex.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const { listServices } = await import('../src/lib/warp/rifexServices.js');
+const { CONTRATOS_COMPRA } = await import('../src/lib/contratosCompra.js');
+
+test('ASISTENTE 1: ficha de Contratos Universales con para qué sirve y enlace a /contratos', () => {
+  const s = listServices();
+  const c = s.items.find((i) => i.service === 'contracts');
+  assert.ok(c, 'existe');
+  assert.equal(c.name, 'Contratos Universales');
+  assert.match(c.summary, /Plugin de WordPress para emitir contratos de arriendo/);
+  assert.match(c.summary, /Arriendo de vehículos/);
+  assert.ok(c.url.endsWith('/contratos'), c.url);
+  assert.ok(c.create_url.endsWith('/contratos#descarga'), c.create_url);
+  assert.equal(c.requires_mercado_pago, false);
+  assert.equal(s.items.filter((i) => /contratos universales/i.test(i.name)).length, 1, 'sin ficha duplicada');
+});
+
+test('ASISTENTE 2: el precio dice la verdad sobre la compra (cerrada mientras el servicio no cobre)', () => {
+  const c = listServices().items.find((i) => i.service === 'contracts');
+  assert.match(c.pricing, /30 días gratis/);
+  assert.match(c.pricing, /\$99\.000 CLP al año por sitio y módulo/);
+  if (CONTRATOS_COMPRA.estado !== 'disponible') assert.match(c.pricing, /La compra de licencias todavía no está disponible/);
+  assert.doesNotMatch(JSON.stringify(c), /\brifas?\b|checkout|paypal\.com/i);
+});

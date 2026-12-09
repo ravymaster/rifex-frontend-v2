@@ -1,7 +1,7 @@
 // src/lib/warp/rifexServices.js
 // Fuente curada y versionada de `rifex.services.list` (Connector de Warp).
 // Contenido estático alineado con las páginas públicas de cada módulo
-// (/eventos, /campanas, /inscripciones, /medidor-qr, /warp-conversacional) y
+// (/eventos, /campanas, /inscripciones, /medidor-qr, /warp-conversacional, /contratos) y
 // con /planes, más la página donde la persona lo crea o lo solicita por su
 // cuenta (requiere iniciar sesión). No
 // consulta la base. Al cambiar una regla comercial en esas páginas, se
@@ -11,7 +11,7 @@
 import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
 
-export const SERVICES_VERSION = '2026-11-24b';
+export const SERVICES_VERSION = '2026-12-09a';
 
 const SERVICES = Object.freeze([
   {
@@ -90,6 +90,27 @@ const SERVICES = Object.freeze([
       'Instalación asistida en tu sitio, ajustes iniciales de la información autorizada, presupuesto de consumo limitado, pruebas antes de abrirlo al público y monitoreo. Proceso: revisamos tu sitio, definimos la información autorizada, instalamos, probamos y activamos y monitoreamos. Para solicitarlo necesitas una cuenta de Rifex.',
     url_path: '/warp-conversacional',
     create_path: '/warp-conversacional#solicitar',
+  },
+  // CONTRATOS UNIVERSALES (2026-12-09): mismo texto que /contratos. La compra de licencias está
+  // cerrada (estado real del servicio de licencias PROD): hoy se descarga el plugin y se usa la
+  // prueba de 30 días. Al abrir ventas se actualiza `pricing` y se sube SERVICES_VERSION.
+  {
+    service: 'contracts',
+    name: 'Contratos Universales',
+    aliases: ['plugin de contratos', 'contratos de arriendo'],
+    summary:
+      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. Módulo disponible: Arriendo de vehículos, con flota y Finanzas. Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
+    when_to_use:
+      'Negocios que arriendan vehículos y usan WordPress, y quieren emitir y firmar sus contratos en su propio sitio. Otros módulos (maquinaria, bodegas, locales y equipos para eventos) están anunciados como próximamente.',
+    pricing:
+      '30 días gratis al instalar el módulo. Después, $99.000 CLP al año por sitio y módulo, pagados en USD con PayPal desde el plugin. La compra de licencias todavía no está disponible: hoy se puede descargar el plugin y usar la prueba de 30 días.',
+    requires_mercado_pago: false,
+    mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
+    uses_qr: false,
+    organizer_receives:
+      'El plugin para WordPress (descarga gratuita desde la página), el módulo Arriendo de vehículos con 30 días de prueba y actualizaciones automáticas desde Rifex. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
+    url_path: '/contratos',
+    create_path: '/contratos#descarga',
   },
 ]);
 

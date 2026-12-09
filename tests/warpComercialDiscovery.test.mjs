@@ -31,12 +31,12 @@ const warp = () => listServices().items.find((i) => i.service === 'warp_conversa
 
 test('CONTRATO 1: Asistente de IA (alias Warp Conversacional) está una sola vez en el catálogo público de servicios', () => {
   const s = listServices();
-  assert.equal(SERVICES_VERSION, '2026-11-24b');
+  assert.equal(SERVICES_VERSION, '2026-12-09a');
   assert.ok(warp(), 'existe');
   assert.equal(warp().name, 'Asistente de IA');
   assert.deepEqual(warp().aliases, ['Warp Conversacional']);
   assert.equal(s.items.filter((i) => i.service === 'warp_conversational' || /asistente de ia|warp/i.test(i.name)).length, 1, 'sin ficha duplicada');
-  assert.equal(s.items.length, 5);
+  assert.equal(s.items.length, 6); // + Contratos Universales (2026-12-09)
 });
 
 test('CONTRATO 2: respuestas obligatorias presentes y textuales', () => {
