@@ -22,7 +22,10 @@ export const compareVersions = cmp;
 
 const json = (status, body, extra = {}) => ({ status, headers: { ...HEADERS, "content-type": "application/json", ...extra }, body: JSON.stringify(body) });
 
-export function createWarpPluginChannel({ store }) {
+// Canal genérico por producto (Warp Assistant, Contratos Universales…): mismo formato de manifiesto,
+// mismas reglas de integridad; cada producto con su nombre, slug, ruta de paquete, tabla y bucket propios.
+export function createPluginChannel({ store, name, slug, packagePath }) {
+  if (!name || !slug || !packagePath) throw new Error("createPluginChannel: faltan name, slug o packagePath");
   async function latest() {
     const rows = (await store.listPublished()).filter((r) => r && VERSION_RE.test(String(r.version)) && /^[0-9a-f]{64}$/.test(String(r.sha256)));
     rows.sort((a, b) => cmp(b.version, a.version));
@@ -34,8 +37,8 @@ export function createWarpPluginChannel({ store }) {
       try { r = await latest(); } catch { return json(503, { ok: false }); }
       if (!r) return json(404, { ok: false });
       return json(200, {
-        ok: true, name: "Warp Assistant", slug: "warp-assistant", version: r.version, sha256: r.sha256, size: Number(r.size) || undefined,
-        package: PACKAGE_PATH, requires: String(r.requires || "6.0"), requiresPhp: String(r.requires_php || "7.4"), tested: String(r.tested || ""),
+        ok: true, name, slug, version: r.version, sha256: r.sha256, size: Number(r.size) || undefined,
+        package: packagePath, requires: String(r.requires || "6.0"), requiresPhp: String(r.requires_php || "7.4"), tested: String(r.tested || ""),
         notes: String(r.notes || "").slice(0, 600), channel: "stable",
       }, { "cache-control": "public, max-age=60" });
     },
@@ -49,21 +52,33 @@ export function createWarpPluginChannel({ store }) {
       } catch { return json(503, { ok: false }); }
       const sha = crypto.createHash("sha256").update(bytes).digest("hex");
       if (sha !== row.sha256) return json(500, { ok: false, error: "integrity" });
-      return { status: 200, headers: { ...HEADERS, "content-type": "application/zip", "content-length": String(bytes.length), "x-content-sha256": sha, "content-disposition": `attachment; filename="warp-assistant-${row.version}.zip"` }, body: bytes };
+      return { status: 200, headers: { ...HEADERS, "content-type": "application/zip", "content-length": String(bytes.length), "x-content-sha256": sha, "content-disposition": `attachment; filename="${slug}-${row.version}.zip"` }, body: bytes };
     },
   });
 }
 
-// Comprobación previa a publicar: el ZIP debe contener warp-assistant/warp-assistant.php con «Version:» y WARP_ASSISTANT_VERSION iguales a la versión declarada.
-export function inspectPluginZip(bytes, expectedVersion) {
-  const main = readZipEntry(bytes, "warp-assistant/warp-assistant.php");
-  if (!main) return { ok: false, error: "El ZIP no contiene warp-assistant/warp-assistant.php en su raíz." };
+export function createWarpPluginChannel({ store }) {
+  return createPluginChannel({ store, name: "Warp Assistant", slug: "warp-assistant", packagePath: PACKAGE_PATH });
+}
+
+// Comprobación previa a publicar, genérica: el ZIP debe contener <slug>/<slug>.php con «Version:» y la
+// constante de versión iguales a la versión declarada, y el archivo del canal de actualizaciones.
+export function inspectZipFor(bytes, expectedVersion, { slug, versionConst, channelFile }) {
+  const mainPath = `${slug}/${slug}.php`;
+  const main = readZipEntry(bytes, mainPath);
+  if (!main) return { ok: false, error: `El ZIP no contiene ${mainPath} en su raíz.` };
   const text = main.toString("utf8");
   const header = (text.match(/^\s*\*\s*Version:\s*(\S+)\s*$/m) || [])[1];
-  const constant = (text.match(/define\(\s*'WARP_ASSISTANT_VERSION'\s*,\s*'([^']+)'\s*\)/) || [])[1];
+  const constRe = new RegExp(`define\\(\\s*'${versionConst}'\\s*,\\s*'([^']+)'\\s*\\)`);
+  const constant = (text.match(constRe) || [])[1];
   if (header !== expectedVersion) return { ok: false, error: `La cabecera Version del ZIP es ${header || "(ausente)"}, no ${expectedVersion}.` };
-  if (constant !== expectedVersion) return { ok: false, error: `WARP_ASSISTANT_VERSION del ZIP es ${constant || "(ausente)"}, no ${expectedVersion}.` };
-  const channel = readZipEntry(bytes, "warp-assistant/includes/class-warp-update-channel.php");
+  if (constant !== expectedVersion) return { ok: false, error: `${versionConst} del ZIP es ${constant || "(ausente)"}, no ${expectedVersion}.` };
+  const channel = readZipEntry(bytes, `${slug}/${channelFile}`);
   if (!channel) return { ok: false, error: "El ZIP no incluye el canal de actualizaciones: los sitios que lo instalen no podrían recibir la siguiente versión." };
   return { ok: true };
+}
+
+// Warp Assistant: warp-assistant/warp-assistant.php con «Version:» y WARP_ASSISTANT_VERSION.
+export function inspectPluginZip(bytes, expectedVersion) {
+  return inspectZipFor(bytes, expectedVersion, { slug: "warp-assistant", versionConst: "WARP_ASSISTANT_VERSION", channelFile: "includes/class-warp-update-channel.php" });
 }
