@@ -99,9 +99,12 @@ test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producc
   assert.match(area, /available: 'Arriendo de vehículos'/);
   assert.match(area, /\{ label: 'Descargar plugin para WordPress', href: '\/contratos#descarga', primary: true \}/);
   // Desarrollo a medida: un solo número y mensaje precargado.
-  assert.match(HOME_SRC, /export const WHATSAPP_NUMBER = '56959904311';/);
-  assert.equal((HOME_SRC.match(/56959904311/g) || []).length, 1);
-  assert.match(HOME_SRC, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
+  const contacto = read('src/lib/contactoAMedida.js');
+  assert.match(contacto, /export const WHATSAPP_NUMBER = '56959904311';/);
+  assert.equal((contacto.match(/56959904311/g) || []).length, 1);
+  assert.doesNotMatch(HOME_SRC, /56959904311/);
+  assert.match(HOME_SRC, /import \{ WHATSAPP_URL \} from '@\/lib\/contactoAMedida';/);
+  assert.match(contacto, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
   assert.match(HOME_SRC, />Cuéntanos tu proyecto por WhatsApp</);
   assert.match(area, /todavía no están disponibles/);
   assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);

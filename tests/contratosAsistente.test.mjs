@@ -33,5 +33,6 @@ test('ASISTENTE 3: ficha «Desarrollo de software a medida» enlaza a la secció
   const c = listServices().items.find((i) => i.service === 'custom_software');
   assert.equal(c.name, 'Desarrollo de software a medida');
   assert.match(c.summary, /aplicaciones web en JavaScript, sitios y plugins para WordPress e integraciones/);
-  assert.ok(c.url.endsWith('/#a-medida') && c.create_url.endsWith('/#a-medida'), c.url);
+  assert.ok(c.url.endsWith('/#a-medida'), c.url);
+  assert.equal(c.create_url, 'https://wa.me/56959904311?text=Hola%2C%20vi%20en%20Rifex%20que%20desarrollan%20software%20a%20medida.%20Quiero%20conversar%20sobre%20un%20proyecto.');
 });

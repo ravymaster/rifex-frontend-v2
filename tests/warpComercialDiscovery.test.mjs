@@ -31,7 +31,7 @@ const warp = () => listServices().items.find((i) => i.service === 'warp_conversa
 
 test('CONTRATO 1: Asistente de IA (alias Warp Conversacional) está una sola vez en el catálogo público de servicios', () => {
   const s = listServices();
-  assert.equal(SERVICES_VERSION, '2026-12-10a');
+  assert.equal(SERVICES_VERSION, '2026-12-10b');
   assert.ok(warp(), 'existe');
   assert.equal(warp().name, 'Asistente de IA');
   assert.deepEqual(warp().aliases, ['Warp Conversacional']);
@@ -78,8 +78,11 @@ test('ENLACES 1: enlaces del origen configurado (DEV), exclusivos a /warp-conver
   assert.match(read('src/lib/warp/rifexServices.js'), /import \{ publicOrigin \} from '\.\/publicOrigin\.js';/);
 });
 
-test('PRIVACIDAD 1: el catálogo no expone solicitudes, notas, correos, teléfonos, ids, Supabase, variables ni Token Guard', () => {
-  const all = JSON.stringify(listServices());
+test('PRIVACIDAD 1: el catálogo no expone solicitudes, notas, correos, teléfonos, ids, Supabase, variables ni Token Guard', async () => {
+  // Única excepción autorizada (GO de Rodrigo, 2026-12-10): el WhatsApp comercial público de
+  // «Desarrollo de software a medida», el mismo del botón de la portada.
+  const { WHATSAPP_URL } = await import('../src/lib/contactoAMedida.js');
+  const all = JSON.stringify(listServices()).split(WHATSAPP_URL).join('');
   assert.doesNotMatch(all, /internal_notes|warp_pilot|@[a-z0-9-]+\.[a-z]{2,}|\+?56\s?9|[0-9a-f]{8}-[0-9a-f]{4}-|SUPABASE|_SECRET|WARP_AI|token guard|umbral/i);
 });
 
