@@ -156,7 +156,8 @@ test("CU 12: estado y vencimiento del panel", () => {
 
 test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula la descarga según la versión", async () => {
   const page = read("src/pages/contratos.jsx");
-  assert.match(page, /30 días gratis\. Después, \$99\.000 CLP al año por sitio, pagados en USD con PayPal\./);
+  assert.match(page, /30 días gratis\. Después, US\$20 al año por sitio para Arriendo de vehículos\./);
+  assert.doesNotMatch(page, /99\.000/);
   // Estado de la compra: una sola fuente (src/lib/contratosCompra.js), sin botón de compra en Rifex.
   const { CONTRATOS_COMPRA, compraView, isOfficialVersion } = await import("../src/lib/contratosCompra.js");
   assert.ok(["no_disponible", "disponible"].includes(CONTRATOS_COMPRA.estado));
