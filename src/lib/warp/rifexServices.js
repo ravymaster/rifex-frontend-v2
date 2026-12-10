@@ -11,7 +11,7 @@
 import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
 
-export const SERVICES_VERSION = '2026-12-09a';
+export const SERVICES_VERSION = '2026-12-10a';
 
 const SERVICES = Object.freeze([
   {
@@ -111,6 +111,25 @@ const SERVICES = Object.freeze([
       'El plugin para WordPress (descarga gratuita desde la página), el módulo Arriendo de vehículos con 30 días de prueba y actualizaciones automáticas desde Rifex. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
     url_path: '/contratos',
     create_path: '/contratos#descarga',
+  },
+  // DESARROLLO A MEDIDA (2026-12-10): mismo texto que la banda de la portada. Enlaza a esa sección
+  // (#a-medida), donde está el botón de WhatsApp; el catálogo solo arma enlaces de rifex.pro.
+  {
+    service: 'custom_software',
+    name: 'Desarrollo de software a medida',
+    aliases: ['software a medida', 'desarrollo a medida', 'plugin a medida para WordPress'],
+    summary:
+      'Rifex desarrolla aplicaciones web en JavaScript, sitios y plugins para WordPress e integraciones a la medida de cada negocio.',
+    when_to_use:
+      'Negocios que necesitan un sitio, un plugin para WordPress, una aplicación web o una integración que no cubren los productos de Rifex.',
+    pricing: 'Se cotiza según el proyecto, después de conversarlo.',
+    requires_mercado_pago: false,
+    mercado_pago_note: 'No necesitas Mercado Pago para conversar sobre tu proyecto.',
+    uses_qr: false,
+    organizer_receives:
+      'Una conversación sobre tu proyecto por WhatsApp con el equipo de Rifex: en la sección «Desarrollamos software a medida» de la portada está el botón «Cuéntanos tu proyecto por WhatsApp».',
+    url_path: '/#a-medida',
+    create_path: '/#a-medida',
   },
 ]);
 

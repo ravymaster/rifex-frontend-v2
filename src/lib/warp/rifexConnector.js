@@ -207,7 +207,7 @@ const registrationDetail = obj(
 
 const serviceItem = obj(
   {
-    service: str({ enum: ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts'], 'x-presentation': 'hidden' }),
+    service: str({ enum: ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts', 'custom_software'], 'x-presentation': 'hidden' }),
     name: str({ 'x-presentation': 'title' }),
     aliases: arr(str(), { title: 'También conocido como' }),
     summary: str({ 'x-presentation': 'detail' }),
