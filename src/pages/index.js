@@ -161,6 +161,17 @@ export const AREAS = [
         ],
       },
       {
+        key: 'contratos',
+        title: 'Gestión de contratos y arriendos',
+        status: '30 días gratis',
+        statusTone: 'accent',
+        text: 'Crea y firma contratos desde WordPress. Gestiona la flota, las mantenciones y los resultados por tipo de arriendo.',
+        available: 'Arriendo de vehículos',
+        actions: [
+          { label: 'Descargar plugin para WordPress', href: '/contratos#descarga', primary: true },
+        ],
+      },
+      {
         key: 'embebidos',
         title: 'Otros sitios web',
         status: 'Instalación asistida',
@@ -172,6 +183,11 @@ export const AREAS = [
     ],
   },
 ];
+
+// Desarrollo a medida: un solo número de WhatsApp para reemplazarlo después.
+export const WHATSAPP_NUMBER = '56959904311';
+export const WHATSAPP_MESSAGE = 'Hola, vi en Rifex que desarrollan software a medida. Quiero conversar sobre un proyecto.';
+export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
 export function visibleAreas(dev) {
   return AREAS.map((a) => ({ ...a, items: a.items.filter((it) => dev || !it.devOnly) }));
@@ -211,10 +227,11 @@ function ProductTile({ item }) {
   return (
     <article className={styles.tile}>
       <div className={styles.tileHead}>
-        <span className={styles.status}>{item.status}</span>
+        <span className={item.statusTone === 'accent' ? `${styles.status} ${styles.statusAccent}` : styles.status}>{item.status}</span>
         <h3 className={styles.tileTitle}>{item.title}</h3>
       </div>
       <p className={styles.tileText}>{item.text}</p>
+      {item.available && <p className={styles.tileMeta}><strong>Disponible:</strong> {item.available}</p>}
       {item.features && (
         <ul className={styles.tags} aria-label={`Funciones de ${item.title}`}>
           {item.features.map((f) => <li key={f.title}>{f.title}</li>)}
@@ -347,6 +364,17 @@ export default function Home({ dev = false }) {
       </section>
 
       {areas.map((a) => <AreaSection key={a.id} area={a} />)}
+
+      {/* DESARROLLO A MEDIDA — banda azul tinta a todo el ancho. */}
+      <section className={styles.custom} aria-labelledby="a-medida-title">
+        <div className={`${styles.wrap} ${styles.customInner}`}>
+          <div>
+            <h2 id="a-medida-title" className={styles.customTitle}>Desarrollamos software a medida</h2>
+            <p className={styles.customText}>Creamos sitios en WordPress, aplicaciones web en JavaScript, plugins e integraciones para tu negocio.</p>
+          </div>
+          <a href={WHATSAPP_URL} className={styles.btnPrimary} target="_blank" rel="noopener noreferrer">Cuéntanos tu proyecto por WhatsApp</a>
+        </div>
+      </section>
     </div>
   );
 }

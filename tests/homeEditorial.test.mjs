@@ -92,8 +92,17 @@ test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menc
 test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producción, embebidos según disponibilidad real', () => {
   const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"));
   assert.match(area, /label: 'Instalar en WordPress', href: '\/wordpress#instalacion'/);
-  // Producción: Contratos Universales queda en DEV (sin /contratos en main).
-  assert.doesNotMatch(stripComments(HOME_SRC), /contratos/i);
+  // Contratos Universales publicado en PROD (2026-12-10): tarjeta entre el plugin de WordPress y «Otros sitios web».
+  const keys = [...area.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['wordpress', 'contratos', 'embebidos']);
+  assert.match(area, /title: 'Gestión de contratos y arriendos',\n\s*status: '30 días gratis',/);
+  assert.match(area, /available: 'Arriendo de vehículos'/);
+  assert.match(area, /\{ label: 'Descargar plugin para WordPress', href: '\/contratos#descarga', primary: true \}/);
+  // Desarrollo a medida: un solo número y mensaje precargado.
+  assert.match(HOME_SRC, /export const WHATSAPP_NUMBER = '56959904311';/);
+  assert.equal((HOME_SRC.match(/56959904311/g) || []).length, 1);
+  assert.match(HOME_SRC, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
+  assert.match(HOME_SRC, />Cuéntanos tu proyecto por WhatsApp</);
   assert.match(area, /todavía no están disponibles/);
   assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);
   assert.match(HOME_SRC, /return \{ props: \{ dev: isDevStage\(\) \} \};/);
