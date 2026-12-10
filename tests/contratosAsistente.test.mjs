@@ -23,7 +23,8 @@ test('ASISTENTE 1: ficha de Contratos Universales con para qué sirve y enlace a
 test('ASISTENTE 2: el precio dice la verdad sobre la compra (cerrada mientras el servicio no cobre)', () => {
   const c = listServices().items.find((i) => i.service === 'contracts');
   assert.match(c.pricing, /30 días gratis/);
-  assert.match(c.pricing, /\$99\.000 CLP al año por sitio y módulo/);
+  assert.match(c.pricing, /US\$20 al año por sitio para Arriendo de vehículos/);
+  assert.doesNotMatch(c.pricing, /99\.000/);
   if (CONTRATOS_COMPRA.estado !== 'disponible') assert.match(c.pricing, /La compra de licencias todavía no está disponible/);
   assert.doesNotMatch(JSON.stringify(c), /\brifas?\b|checkout|paypal\.com/i);
 });

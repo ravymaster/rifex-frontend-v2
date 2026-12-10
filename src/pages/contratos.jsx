@@ -20,7 +20,7 @@ const ACCENT = '#0f766e';
 export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
 export const PAGE_DESCRIPTION = 'Plugin de WordPress para emitir contratos de arriendo con PDF y firma. Módulo disponible: Arriendo de vehículos. 30 días gratis.';
 export const CANONICAL_PATH = '/contratos';
-export const PRICE_TEXT = '30 días gratis. Después, $99.000 CLP al año por sitio, pagados en USD con PayPal.';
+export const PRICE_TEXT = '30 días gratis. Después, US$20 al año por sitio para Arriendo de vehículos.';
 export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';
 const COMPRA = compraView();
 
@@ -121,7 +121,7 @@ export default function ContratosLanding({ release }) {
           secondaryCta={{ label: 'Ver cómo se instala', href: '#instalacion' }}
           chips={[
             { value: '30 días', label: 'Gratis' },
-            { value: '$99.000', label: 'CLP al año por sitio y módulo' },
+            { value: 'US$20', label: 'al año por sitio' },
             { value: 'Vehículos', label: 'Módulo disponible' },
           ]}
         />

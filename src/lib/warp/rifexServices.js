@@ -103,7 +103,7 @@ const SERVICES = Object.freeze([
     when_to_use:
       'Negocios que arriendan vehículos y usan WordPress, y quieren emitir y firmar sus contratos en su propio sitio. Otros módulos (maquinaria, bodegas, locales y equipos para eventos) están anunciados como próximamente.',
     pricing:
-      '30 días gratis al instalar el módulo. Después, $99.000 CLP al año por sitio y módulo, pagados en USD con PayPal desde el plugin. La compra de licencias todavía no está disponible: hoy se puede descargar el plugin y usar la prueba de 30 días.',
+      '30 días gratis al instalar el módulo. Después, US$20 al año por sitio para Arriendo de vehículos, pagados con PayPal desde el plugin. La compra de licencias todavía no está disponible: hoy se puede descargar el plugin y usar la prueba de 30 días.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
     uses_qr: false,
