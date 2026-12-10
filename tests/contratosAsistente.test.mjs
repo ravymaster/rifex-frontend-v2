@@ -28,3 +28,10 @@ test('ASISTENTE 2: el precio dice la verdad sobre la compra (cerrada mientras el
   if (CONTRATOS_COMPRA.estado !== 'disponible') assert.match(c.pricing, /La compra de licencias todavía no está disponible/);
   assert.doesNotMatch(JSON.stringify(c), /\brifas?\b|checkout|paypal\.com/i);
 });
+
+test('ASISTENTE 3: ficha «Desarrollo de software a medida» enlaza a la sección de la portada con el WhatsApp', () => {
+  const c = listServices().items.find((i) => i.service === 'custom_software');
+  assert.equal(c.name, 'Desarrollo de software a medida');
+  assert.match(c.summary, /aplicaciones web en JavaScript, sitios y plugins para WordPress e integraciones/);
+  assert.ok(c.url.endsWith('/#a-medida') && c.create_url.endsWith('/#a-medida'), c.url);
+});

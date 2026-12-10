@@ -366,7 +366,7 @@ export default function Home({ dev = false }) {
       {areas.map((a) => <AreaSection key={a.id} area={a} />)}
 
       {/* DESARROLLO A MEDIDA — banda azul tinta a todo el ancho. */}
-      <section className={styles.custom} aria-labelledby="a-medida-title">
+      <section id="a-medida" className={styles.custom} aria-labelledby="a-medida-title">
         <div className={`${styles.wrap} ${styles.customInner}`}>
           <div>
             <h2 id="a-medida-title" className={styles.customTitle}>Desarrollamos software a medida</h2>
