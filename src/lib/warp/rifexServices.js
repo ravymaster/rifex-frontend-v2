@@ -10,8 +10,9 @@
 // Rifas no se ofrece mediante el asistente y no forma parte de esta lista.
 import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
+import { WHATSAPP_URL } from '../contactoAMedida.js';
 
-export const SERVICES_VERSION = '2026-12-10a';
+export const SERVICES_VERSION = '2026-12-10b';
 
 const SERVICES = Object.freeze([
   {
@@ -112,8 +113,9 @@ const SERVICES = Object.freeze([
     url_path: '/contratos',
     create_path: '/contratos#descarga',
   },
-  // DESARROLLO A MEDIDA (2026-12-10): mismo texto que la banda de la portada. Enlaza a esa sección
-  // (#a-medida), donde está el botón de WhatsApp; el catálogo solo arma enlaces de rifex.pro.
+  // DESARROLLO A MEDIDA (2026-12-10): mismo texto que la banda de la portada. url = esa sección
+  // (#a-medida); create_url = el mismo WhatsApp que el botón de la portada (Warp acepta wa.me
+  // publicado en la ficha, confirmado por el Notebook).
   {
     service: 'custom_software',
     name: 'Desarrollo de software a medida',
@@ -127,9 +129,9 @@ const SERVICES = Object.freeze([
     mercado_pago_note: 'No necesitas Mercado Pago para conversar sobre tu proyecto.',
     uses_qr: false,
     organizer_receives:
-      'Una conversación sobre tu proyecto por WhatsApp con el equipo de Rifex: en la sección «Desarrollamos software a medida» de la portada está el botón «Cuéntanos tu proyecto por WhatsApp».',
+      'Una conversación sobre tu proyecto por WhatsApp con el equipo de Rifex (create_url abre el chat con un mensaje precargado). También está el botón «Cuéntanos tu proyecto por WhatsApp» en la sección «Desarrollamos software a medida» de la portada.',
     url_path: '/#a-medida',
-    create_path: '/#a-medida',
+    create_path: WHATSAPP_URL,
   },
 ]);
 
@@ -146,7 +148,7 @@ export function listServices() {
       ...s,
       pricing: pricing[s.pricing] || s.pricing,
       url: `${base}${url_path}`,
-      create_url: `${base}${create_path}`,
+      create_url: /^https:\/\/wa\.me\//.test(create_path) ? create_path : `${base}${create_path}`,
     })),
   };
 }

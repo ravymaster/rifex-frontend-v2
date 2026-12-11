@@ -184,10 +184,8 @@ export const AREAS = [
   },
 ];
 
-// Desarrollo a medida: un solo número de WhatsApp para reemplazarlo después.
-export const WHATSAPP_NUMBER = '56959904311';
-export const WHATSAPP_MESSAGE = 'Hola, vi en Rifex que desarrollan software a medida. Quiero conversar sobre un proyecto.';
-export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+// Desarrollo a medida: el número de WhatsApp vive en una sola constante (src/lib/contactoAMedida.js).
+import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 
 export function visibleAreas(dev) {
   return AREAS.map((a) => ({ ...a, items: a.items.filter((it) => dev || !it.devOnly) }));
