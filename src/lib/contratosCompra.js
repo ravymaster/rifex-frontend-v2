@@ -14,7 +14,7 @@ export const CONTRATOS_COMPRA = Object.freeze({
 
 export const COMPRA_TEXTOS = Object.freeze({
   no_disponible: {
-    aviso: 'La compra de la licencia todavía no está disponible. Puedes instalar el plugin y usar la prueba de 30 días del módulo.',
+    aviso: 'Prueba gratis por 30 días. Descarga el plugin, instálalo en WordPress y activa el módulo de Arriendo de vehículos. Puedes consultar el precio de la licencia desde el plugin antes de pagar.',
     faq: 'Todavía no. Puedes instalar el plugin y usar la prueba de 30 días; te avisaremos cuando la compra de la licencia esté disponible.',
   },
   disponible: {

@@ -165,7 +165,7 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /\{COMPRA\.aviso\} Esta página no procesa pagos\./);
   assert.match(page, /a: COMPRA\.faq/);
   assert.equal(compraView({ estado: "no_disponible" }).disponible, false);
-  assert.match(compraView({ estado: "no_disponible" }).aviso, /todavía no está disponible/);
+  assert.match(compraView({ estado: "no_disponible" }).aviso, /^Prueba gratis por 30 días\. Descarga el plugin, instálalo en WordPress y activa el módulo de Arriendo de vehículos\. Puedes consultar el precio de la licencia desde el plugin antes de pagar\.$/);
   assert.equal(compraView({ estado: "disponible" }).disponible, true);
   assert.match(compraView({ estado: "disponible" }).aviso, /dentro del plugin.*PayPal/);
   assert.equal(compraView({ estado: "otro" }).estado, "no_disponible", "valor desconocido = no disponible");
