@@ -49,8 +49,8 @@ const WEBSITE_JSON_LD = {
   url: SITE_URL,
 };
 
-export const HERO_TITLE = 'Software para tu negocio.';
-export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio.';
+export const HERO_TITLE = 'Tecnología que trabaja para tu negocio.';
+export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa.';
 
 // Cada área: ancla (#id), entrada del directorio (`pitch` y `products` o los
 // títulos de sus ítems visibles) e ítems con estado real y acciones hacia
@@ -328,8 +328,8 @@ export default function Home({ dev = false }) {
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.wrap}>
           <h1 id="home-title" className={styles.title}>
-            <span className={styles.titleLine}>Software para</span>{' '}
-            <span className={styles.titleLine}>tu negocio<span className={styles.titleDot}>.</span></span>
+            <span className={styles.titleLine}>Tecnología que trabaja</span>{' '}
+            <span className={styles.titleLine}>para tu negocio<span className={styles.titleDot}>.</span></span>
           </h1>
           <div className={styles.heroFoot}>
             <p className={styles.lead}>{HERO_LEAD}</p>

@@ -32,9 +32,9 @@ test('EDITORIAL 1: la foto grande del Hero ya no está en la portada', () => {
 });
 
 test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explorar productos» al directorio, sin ticket ni columna derecha', () => {
-  assert.match(HOME_SRC, /export const HERO_TITLE = 'Software para tu negocio\.';/);
-  assert.match(HOME_SRC, /export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\.';/);
-  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Software para<\/span>/);
+  assert.match(HOME_SRC, /export const HERO_TITLE = 'Tecnología que trabaja para tu negocio\.';/);
+  assert.match(HOME_SRC, /export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\.';/);
+  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Tecnología que trabaja<\/span>/);
   assert.match(HOME_SRC, /<a href="#directorio" className=\{styles\.btnPrimary\}>\s*Explorar productos/);
   assert.doesNotMatch(HOME_SRC, /TicketSample|entrada-ejemplo-qr|heroVisual|heroGrid/);
   assert.equal(exists('public/images/home/entrada-ejemplo-qr.svg'), false);
