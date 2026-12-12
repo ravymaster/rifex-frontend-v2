@@ -385,8 +385,8 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Software para tu negocio"
-      description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio."
+      title="Rifex — Tecnología que trabaja para tu negocio."
+      description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa."
       canonicalPath="/"
       headerVariant="editorial"
     >
