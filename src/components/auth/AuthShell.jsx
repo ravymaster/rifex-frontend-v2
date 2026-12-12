@@ -16,7 +16,7 @@ export default function AuthShell({
         <div className={styles.inner}>
           <aside className={styles.brandPanel}>
             <div className={styles.brandBox}>
-              <img src="/rifex-logo.png" alt="Rifex" className={styles.logo} />
+              <img src="/brand/rifex-icon-v2-light.png" alt="Rifex" className={styles.logo} />
               <h2 className={styles.brandTitle}>{brandTitle}</h2>
               <p className={styles.brandText}>{brandText}</p>
               <div className={styles.dots}>
