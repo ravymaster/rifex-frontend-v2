@@ -162,8 +162,8 @@ test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin 
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
-  assert.match(HOME_SRC, /title="Rifex — Software para tu negocio"/);
-  assert.match(HOME_SRC, /description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\."/);
+  assert.match(HOME_SRC, /title="Rifex — Tecnología que trabaja para tu negocio\."/);
+  assert.match(HOME_SRC, /description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\."/);
   assert.match(LAYOUT, /<p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio\.<\/p>/);
   assert.match(HOME_SRC, /canonicalPath="\/"/);
   assert.match(HOME_SRC, /ld-organization/);

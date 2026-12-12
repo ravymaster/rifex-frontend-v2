@@ -4,7 +4,7 @@
 // Nunca entrega HTML diferente a rastreadores vs personas — solo centraliza
 // los valores que cada página ya decide mostrar.
 export const SITE_URL = "https://rifex.pro";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og/default-og.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og/rifex-og-2026-12.png`;
 
 // path debe empezar con "/". Devuelve una URL absoluta canónica, sin query
 // ni hash (el canonical de una página nunca debe variar por parámetros
