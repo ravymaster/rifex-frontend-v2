@@ -39,7 +39,7 @@ const ORGANIZATION_JSON_LD = {
   '@type': 'Organization',
   name: 'Rifex',
   url: SITE_URL,
-  logo: `${SITE_URL}/rifex-logo.png`,
+  logo: `${SITE_URL}/brand/rifex-icon-v2.png`,
 };
 
 const WEBSITE_JSON_LD = {
