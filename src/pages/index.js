@@ -13,9 +13,9 @@
 //   intacto dentro del área autenticada (footer con sesión, /mis-iniciativas).
 // - Solo se enlaza a destinos que ya existen. Si un área no tiene página
 //   propia, el destino es un ancla dentro de esta portada.
-// - Contratos Universales es una versión de prueba que solo existe en DEV:
-//   se muestra únicamente cuando isDevStage() (NEXT_PUBLIC_STAGE, fijo en
-//   el build).
+// - Contratos Universales está publicado en PROD (2026-12-10) y se muestra
+//   en ambos entornos. `devOnly` sigue disponible para ítems de solo DEV
+//   (se filtran con isDevStage(), NEXT_PUBLIC_STAGE fijo en el build).
 // - El encabezado claro con las cuatro áreas vive en Layout
 //   (headerVariant="editorial") y SOLO lo usa esta página.
 // - Sin degradados, brillos ni sombras. La vista del asistente reproduce el
@@ -27,6 +27,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import styles from '@/styles/index.module.css';
 import { SITE_URL } from '@/lib/publicMetadata';
+import { CONTACT_EMAIL, CONTACT_PHONE_E164 } from '@/lib/contactoOficial';
 import { isDevStage } from '@/lib/environmentPolicy';
 
 // PUBLIC SURFACE FINAL CLEANUP — JSON-LD mínimo, solo en Home (entidad
@@ -39,7 +40,19 @@ const ORGANIZATION_JSON_LD = {
   '@type': 'Organization',
   name: 'Rifex',
   url: SITE_URL,
-  logo: `${SITE_URL}/rifex-logo.png`,
+  logo: `${SITE_URL}/brand/rifex-icon-v2.png`,
+  email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE_E164,
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE_E164,
+      areaServed: 'CL',
+      availableLanguage: ['es'],
+    },
+  ],
 };
 
 const WEBSITE_JSON_LD = {
@@ -49,8 +62,8 @@ const WEBSITE_JSON_LD = {
   url: SITE_URL,
 };
 
-export const HERO_TITLE = 'Software para tu negocio.';
-export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio.';
+export const HERO_TITLE = 'Tecnología que trabaja para tu negocio.';
+export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa.';
 
 // Cada área: ancla (#id), entrada del directorio (`pitch` y `products` o los
 // títulos de sus ítems visibles) e ítems con estado real y acciones hacia
@@ -162,12 +175,13 @@ export const AREAS = [
       },
       {
         key: 'contratos',
-        devOnly: true,
-        title: 'Contratos Universales',
-        status: 'Versión de prueba',
-        text: 'Contratos de arriendo con folio, PDF y firma dentro de WordPress. Módulo disponible: Arriendo de vehículos.',
+        title: 'Gestión de contratos y arriendos',
+        status: '30 días gratis',
+        statusTone: 'accent',
+        text: 'Crea y firma contratos desde WordPress. Gestiona la flota, las mantenciones y los resultados por tipo de arriendo.',
+        available: 'Arriendo de vehículos',
         actions: [
-          { label: 'Descargar versión de prueba', href: '/contratos#descarga', primary: true },
+          { label: 'Descargar plugin para WordPress', href: '/contratos#descarga', primary: true },
         ],
       },
       {
@@ -182,6 +196,9 @@ export const AREAS = [
     ],
   },
 ];
+
+// Desarrollo a medida: el número de WhatsApp vive en una sola constante (src/lib/contactoAMedida.js).
+import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 
 export function visibleAreas(dev) {
   return AREAS.map((a) => ({ ...a, items: a.items.filter((it) => dev || !it.devOnly) }));
@@ -221,10 +238,11 @@ function ProductTile({ item }) {
   return (
     <article className={styles.tile}>
       <div className={styles.tileHead}>
-        <span className={styles.status}>{item.status}</span>
+        <span className={item.statusTone === 'accent' ? `${styles.status} ${styles.statusAccent}` : styles.status}>{item.status}</span>
         <h3 className={styles.tileTitle}>{item.title}</h3>
       </div>
       <p className={styles.tileText}>{item.text}</p>
+      {item.available && <p className={styles.tileMeta}><strong>Disponible:</strong> {item.available}</p>}
       {item.features && (
         <ul className={styles.tags} aria-label={`Funciones de ${item.title}`}>
           {item.features.map((f) => <li key={f.title}>{f.title}</li>)}
@@ -323,8 +341,8 @@ export default function Home({ dev = false }) {
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.wrap}>
           <h1 id="home-title" className={styles.title}>
-            <span className={styles.titleLine}>Software para</span>{' '}
-            <span className={styles.titleLine}>tu negocio<span className={styles.titleDot}>.</span></span>
+            <span className={styles.titleLine}>Tecnología que trabaja</span>{' '}
+            <span className={styles.titleLine}>para tu negocio<span className={styles.titleDot}>.</span></span>
           </h1>
           <div className={styles.heroFoot}>
             <p className={styles.lead}>{HERO_LEAD}</p>
@@ -357,6 +375,17 @@ export default function Home({ dev = false }) {
       </section>
 
       {areas.map((a) => <AreaSection key={a.id} area={a} />)}
+
+      {/* DESARROLLO A MEDIDA — banda azul tinta a todo el ancho. */}
+      <section id="a-medida" className={styles.custom} aria-labelledby="a-medida-title">
+        <div className={`${styles.wrap} ${styles.customInner}`}>
+          <div>
+            <h2 id="a-medida-title" className={styles.customTitle}>Desarrollamos software a medida</h2>
+            <p className={styles.customText}>Creamos sitios en WordPress, aplicaciones web en JavaScript, plugins e integraciones para tu negocio.</p>
+          </div>
+          <a href={WHATSAPP_URL} className={styles.btnPrimary} target="_blank" rel="noopener noreferrer">Cuéntanos tu proyecto por WhatsApp</a>
+        </div>
+      </section>
     </div>
   );
 }
@@ -369,8 +398,8 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Software para tu negocio"
-      description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio."
+      title="Rifex — Tecnología que trabaja para tu negocio."
+      description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa."
       canonicalPath="/"
       headerVariant="editorial"
     >

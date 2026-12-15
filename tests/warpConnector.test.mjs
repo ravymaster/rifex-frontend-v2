@@ -137,7 +137,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   }
   // El servicio se identifica con un valor fijo del enum, nunca con un id de la base.
   const svc = manifest.capabilities[0].outputSchema.properties.items.items.properties.service;
-  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational']);
+  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts', 'custom_software']);
 });
 
 test('DISCOVERY 5: el SDK rechaza al registrar cualquier capacidad con forma de escritura', () => {
@@ -380,7 +380,7 @@ test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
 
 test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', () => {
   const s = listServices();
-  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational']);
+  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts', 'custom_software']);
   assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle/i);
   const byId = Object.fromEntries(s.items.map((i) => [i.service, i]));
   assert.equal(byId.events.requires_mercado_pago, true);
@@ -389,7 +389,8 @@ test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', ()
   assert.equal(byId.qr_meter.requires_mercado_pago, false);
   assert.equal(byId.warp_conversational.requires_mercado_pago, false);
   assert.match(s.commission_note, /7%/);
-  for (const i of s.items) assert.equal(i.uses_qr, i.service !== 'warp_conversational', i.service);
+  assert.equal(byId.contracts.requires_mercado_pago, false);
+  for (const i of s.items) assert.equal(i.uses_qr, !['warp_conversational', 'contracts', 'custom_software'].includes(i.service), i.service);
 });
 
 test('DATOS 6: cada servicio entrega la página donde crearlo (existente, con login), desde el origen configurado', () => {
@@ -523,10 +524,12 @@ test('SOPORTE 2: responde solo los campos autorizados, con contenido público de
     assert.equal(r.status, 200);
     assert.deepEqual(Object.keys(r.body.data), [...SUPPORT_FIELDS]);
     const d = r.body.data;
-    assert.equal(d.public_email, 'contacto@rifex.pro');
+    assert.equal(d.public_email, 'rifex.contacto@gmail.com');
     // El correo y /contacto son los publicados en la página pública.
+    // /contacto lo toma de la fuente oficial src/lib/contactoOficial.js (2026-12-15).
     const page = read('src/pages/contacto.js');
-    assert.match(page, /contacto@rifex\.pro/);
+    assert.match(page, /CONTACT_EMAIL/);
+    assert.match(read('src/lib/contactoOficial.js'), /export const CONTACT_EMAIL = 'rifex\.contacto@gmail\.com';/);
     assert.ok(d.supported_reasons.length > 0);
     for (const reason of d.supported_reasons) assert.equal(typeof reason, 'string');
     assert.match(d.supported_reasons.join(' '), /Soporte/);
@@ -588,7 +591,7 @@ test('SOPORTE 5: solo GET (POST/PUT/PATCH/DELETE → 405) y parámetros extra �
 test('SOPORTE 6: sin correos privados, teléfonos, UUID, campos internos, configuración ni base', async () => {
   const body = await withBaseUrl('https://rifex-frontend-main.vercel.app', async () => JSON.stringify((await callSupport(realConnector())).body));
   const emails = body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-  assert.deepEqual([...new Set(emails)], ['contacto@rifex.pro']);
+  assert.deepEqual([...new Set(emails)], ['rifex.contacto@gmail.com']);
   assert.doesNotMatch(body, /\+?\d[\d\s().-]{7,}\d/, 'sin teléfonos');
   assert.doesNotMatch(body, UUID_RE);
   assert.doesNotMatch(body, /\b(id|uuid|user_id|token|secret|supabase|service_role|NEXT_PUBLIC|process\.env|version)\b/i);

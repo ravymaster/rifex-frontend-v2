@@ -15,7 +15,7 @@ export default function Privacidad() {
       <section>
         <h2>Responsable del tratamiento</h2>
         <p>
-          Rifex (rifex.pro). Puedes contactarnos en <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a>.
+          Rifex (rifex.pro). Puedes contactarnos en <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a>.
         </p>
       </section>
 
@@ -67,7 +67,7 @@ export default function Privacidad() {
         <h2>Tus derechos</h2>
         <p>
           Puedes solicitar acceso, corrección o eliminación de tus datos personales, sujeto a las obligaciones
-          legales y de auditoría que Rifex deba conservar. Escribe a <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a>.
+          legales y de auditoría que Rifex deba conservar. Escribe a <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a>.
         </p>
       </section>
 
@@ -88,7 +88,7 @@ export default function Privacidad() {
         <h2>Incidentes y contacto</h2>
         <p>
           Ante un incidente de seguridad o una consulta de privacidad, escribe a{" "}
-          <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a>.
+          <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a>.
         </p>
       </section>
 

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/publicMetadata';
 import { SOCIAL_LINKS } from '@/lib/socialLinks';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, WHATSAPP_URL_BASE } from '@/lib/contactoOficial';
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE — iconos de redes sociales inline
 // (sin dependencia nueva para 4 iconos). Cada uno es un badge circular
@@ -253,8 +254,8 @@ export default function Layout({
       <header className={editorial ? 'rf-header rf-header--editorial' : 'rf-header'} role="banner">
         <div className="rf-header-inner">
           <Link href="/" className="rf-logo" aria-label="Ir al inicio">
-            <img src="/rifex-logo.png" alt="" width={28} height={28} />
-            <span>Rifex</span>
+            <img src={editorial ? '/brand/rifex-icon-v2.png' : '/brand/rifex-icon-v2-light.png'} alt="" width={32} height={32} />
+            <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
           </Link>
 
           <nav className="rf-nav rf-nav-desktop" aria-label="Principal">
@@ -362,8 +363,8 @@ export default function Layout({
         <div className="rf-foot__top">
           <div className="rf-foot__brand">
             <div className="rf-foot__logo">
-              <img src="/rifex-logo.png" alt="" width={22} height={22} />
-              <span>Rifex</span>
+              <img src="/brand/rifex-icon-v2-light.png" alt="" width={24} height={24} />
+              <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
             </div>
             <p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio.</p>
           </div>
@@ -397,6 +398,8 @@ export default function Layout({
               <span className="rf-foot__colTitle">Soporte</span>
               <Link href="/contacto">Contacto</Link>
               <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
+              <a href={CONTACT_MAILTO} className="rf-foot__contact">{CONTACT_EMAIL}</a>
+              <a href={WHATSAPP_URL_BASE} target="_blank" rel="noopener noreferrer" className="rf-foot__contact">WhatsApp {CONTACT_PHONE_DISPLAY}</a>
             </div>
             <div className="rf-foot__col">
               <span className="rf-foot__colTitle">Legal</span>
@@ -490,7 +493,7 @@ export default function Layout({
           color: #fff;
           margin-bottom: 8px;
         }
-        .rf-foot__logo img { border-radius: 6px; }
+        .rf-foot__logo img { display: block; }
         .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0; }
 
         .rf-foot__cols { display: flex; gap: 40px; flex-wrap: wrap; }
@@ -500,6 +503,7 @@ export default function Layout({
         .rf-foot__col :global(a:hover) { color: #fff; }
         .rf-foot__col :global(a.rf-foot__community) { font-size: 12px; font-style: italic; color: rgba(255, 255, 255, 0.45); max-width: 220px; }
         .rf-foot__col :global(a.rf-foot__community:hover) { color: rgba(255, 255, 255, 0.8); }
+        .rf-foot__col :global(a.rf-foot__contact) { overflow-wrap: anywhere; }
 
         .rf-foot__social {
           max-width: 1200px;
@@ -614,7 +618,15 @@ export default function Layout({
           transition: opacity 0.15s ease;
         }
         :global(.rf-logo:hover) { opacity: 0.75; }
-        :global(.rf-logo img) { border-radius: 7px; }
+        /* IDENTIDAD 2026-12: ícono sin fondo ni bordes; «Rifex» en texto con el punto de la i naranjo. */
+        :global(.rf-logo img) { display: block; flex-shrink: 0; }
+        :global(.rf-wordmark) { font-weight: 850; letter-spacing: -0.03em; line-height: 1; }
+        :global(.rf-i) {
+          background: linear-gradient(to bottom, #ff7a1a 0, #ff7a1a 0.4em, currentColor 0.4em);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
 
         .rf-nav { display: flex; align-items: center; gap: 2px; }
         :global(.rf-nav__link) {

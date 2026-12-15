@@ -146,7 +146,7 @@ export default function ResetPassword() {
             {/* Panel de marca */}
             <aside className={styles.brandPanel}>
               <div className={styles.brandBox}>
-                <img src="/rifex-logo.png" alt="Rifex" className={styles.logo} />
+                <img src="/brand/rifex-icon-v2-light.png" alt="Rifex" className={styles.logo} />
                 <h2 className={styles.brandTitle}>Rifex</h2>
                 <p className={styles.brandText}>
                   Seguridad primero: restablece tu contraseña en pocos pasos.

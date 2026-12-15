@@ -3,8 +3,10 @@
 // "Enviar" no hacía nada). Envía por email, sin persistencia nueva.
 import { sendEmail, __mailer_utils } from '@/lib/mailer';
 import { enforceRateLimit, resolveClientIp } from '@/lib/rateLimit';
+import { CONTACT_EMAIL } from '@/lib/contactoOficial';
 
-const CONTACT_TO = process.env.RIFEX_CONTACT_EMAIL || 'contacto@rifex.pro';
+// Destino: correo oficial de contacto (2026-12-15). RIFEX_CONTACT_EMAIL sigue permitiendo cambiarlo por entorno.
+const CONTACT_TO = process.env.RIFEX_CONTACT_EMAIL || CONTACT_EMAIL;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
