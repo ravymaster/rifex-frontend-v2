@@ -9,12 +9,13 @@
 // /contacto, se actualiza aquí y se sube SUPPORT_VERSION (solo referencia
 // interna; no se entrega a Warp).
 import { publicOrigin } from './publicOrigin.js';
+import { CONTACT_EMAIL } from '../contactoOficial.js';
 
-export const SUPPORT_VERSION = '2026-11-10';
+export const SUPPORT_VERSION = '2026-12-15';
 export const SUPPORT_FIELDS = Object.freeze(['contact_url', 'public_email', 'supported_reasons', 'safety_notice']);
 
 const SUPPORT = Object.freeze({
-  public_email: 'contacto@rifex.pro',
+  public_email: CONTACT_EMAIL,
   supported_reasons: Object.freeze([
     'Soporte: dudas o problemas al usar Eventos, Campañas, Inscripciones o Medidor QR.',
     'Privacidad.',

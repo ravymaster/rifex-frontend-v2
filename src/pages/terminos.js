@@ -120,7 +120,7 @@ export default function Terminos({ commission }) {
         <section id="contacto">
           <h2>Contacto</h2>
           <p>
-            <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a> — también puedes escribirnos desde{" "}
+            <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a> — también puedes escribirnos desde{" "}
             <a href="/contacto">Contacto</a>.
           </p>
         </section>

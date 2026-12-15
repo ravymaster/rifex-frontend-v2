@@ -64,7 +64,7 @@ export default function Reportar() {
           {status === "sending" ? "Enviando…" : "Enviar reporte"}
         </button>
         {status === "error" && (
-          <p style={{ color: "#B91C1C" }}>No pudimos enviar tu reporte. Intenta de nuevo o escribe a contacto@rifex.pro.</p>
+          <p style={{ color: "#B91C1C" }}>No pudimos enviar tu reporte. Intenta de nuevo o escribe a rifex.contacto@gmail.com.</p>
         )}
       </form>
     </main>

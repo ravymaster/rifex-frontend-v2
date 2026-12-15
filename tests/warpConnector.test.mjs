@@ -524,10 +524,12 @@ test('SOPORTE 2: responde solo los campos autorizados, con contenido público de
     assert.equal(r.status, 200);
     assert.deepEqual(Object.keys(r.body.data), [...SUPPORT_FIELDS]);
     const d = r.body.data;
-    assert.equal(d.public_email, 'contacto@rifex.pro');
+    assert.equal(d.public_email, 'rifex.contacto@gmail.com');
     // El correo y /contacto son los publicados en la página pública.
+    // /contacto lo toma de la fuente oficial src/lib/contactoOficial.js (2026-12-15).
     const page = read('src/pages/contacto.js');
-    assert.match(page, /contacto@rifex\.pro/);
+    assert.match(page, /CONTACT_EMAIL/);
+    assert.match(read('src/lib/contactoOficial.js'), /export const CONTACT_EMAIL = 'rifex\.contacto@gmail\.com';/);
     assert.ok(d.supported_reasons.length > 0);
     for (const reason of d.supported_reasons) assert.equal(typeof reason, 'string');
     assert.match(d.supported_reasons.join(' '), /Soporte/);
@@ -589,7 +591,7 @@ test('SOPORTE 5: solo GET (POST/PUT/PATCH/DELETE → 405) y parámetros extra �
 test('SOPORTE 6: sin correos privados, teléfonos, UUID, campos internos, configuración ni base', async () => {
   const body = await withBaseUrl('https://rifex-frontend-main.vercel.app', async () => JSON.stringify((await callSupport(realConnector())).body));
   const emails = body.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-  assert.deepEqual([...new Set(emails)], ['contacto@rifex.pro']);
+  assert.deepEqual([...new Set(emails)], ['rifex.contacto@gmail.com']);
   assert.doesNotMatch(body, /\+?\d[\d\s().-]{7,}\d/, 'sin teléfonos');
   assert.doesNotMatch(body, UUID_RE);
   assert.doesNotMatch(body, /\b(id|uuid|user_id|token|secret|supabase|service_role|NEXT_PUBLIC|process\.env|version)\b/i);

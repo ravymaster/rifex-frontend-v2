@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import Layout from '@/components/Layout';
 import styles from '@/styles/contacto.module.css';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '@/lib/contactoOficial';
 
 export default function Contacto() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -64,9 +65,9 @@ export default function Contacto() {
                     <button className="btn btn-primary" type="submit" disabled={status === 'sending'}>
                       {status === 'sending' ? 'Enviando…' : 'Enviar'}
                     </button>
-                    <a className="btn btn-ghost" href="mailto:contacto@rifex.pro">Escribir a soporte</a>
+                    <a className="btn btn-ghost" href={CONTACT_MAILTO}>Escribir a soporte</a>
                   </div>
-                  {status === 'error' && <p style={{ color: '#B91C1C', marginTop: 8 }}>No pudimos enviar tu mensaje. Escríbenos directo a contacto@rifex.pro.</p>}
+                  {status === 'error' && <p style={{ color: '#B91C1C', marginTop: 8 }}>No pudimos enviar tu mensaje. Escríbenos directo a {CONTACT_EMAIL}.</p>}
                 </form>
               )}
             </section>
@@ -75,7 +76,9 @@ export default function Contacto() {
               <h2 className={styles.cardTitle}>Información</h2>
               <ul className={styles.list}>
                 <li>🌎 Chile</li>
-                <li>📧 <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a> (soporte, privacidad y reportes)</li>
+                <li>📧 <a href={CONTACT_MAILTO}>{CONTACT_EMAIL}</a> (soporte, privacidad y reportes)</li>
+                <li>📞 Teléfono: <a href={CONTACT_TEL}>{CONTACT_PHONE_DISPLAY}</a></li>
+                <li>💬 WhatsApp: <a href={WHATSAPP_URL_BASE} target="_blank" rel="noopener noreferrer">{CONTACT_PHONE_DISPLAY}</a></li>
                 <li>🕑 Lun a Vie · 09:00–18:00</li>
                 <li>🛡️ <a href="/seguridad">Seguridad</a></li>
                 <li>🔒 <a href="/privacidad">Privacidad</a></li>
