@@ -224,7 +224,7 @@ test("20. Instagram: URL real configurada y renderizada condicionalmente", () =>
 
 test("21. TikTok: URL real configurada y renderizada condicionalmente; WhatsApp también presente con wa.me", () => {
   assert.equal(SOCIAL_LINKS.tiktok, "https://www.tiktok.com/@rifexpro");
-  assert.equal(SOCIAL_LINKS.whatsapp, "https://wa.me/56959904311");
+  assert.equal(SOCIAL_LINKS.whatsapp, "https://wa.me/56961324873");
   const src = read("src/components/Layout.jsx");
   assert.match(src, /SOCIAL_LINKS\.tiktok\s*&&/);
   assert.match(src, /SOCIAL_LINKS\.whatsapp\s*&&/);

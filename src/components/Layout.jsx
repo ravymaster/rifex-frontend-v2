@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/publicMetadata';
 import { SOCIAL_LINKS } from '@/lib/socialLinks';
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, WHATSAPP_URL_BASE } from '@/lib/contactoOficial';
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE — iconos de redes sociales inline
 // (sin dependencia nueva para 4 iconos). Cada uno es un badge circular
@@ -397,6 +398,8 @@ export default function Layout({
               <span className="rf-foot__colTitle">Soporte</span>
               <Link href="/contacto">Contacto</Link>
               <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
+              <a href={CONTACT_MAILTO} className="rf-foot__contact">{CONTACT_EMAIL}</a>
+              <a href={WHATSAPP_URL_BASE} target="_blank" rel="noopener noreferrer" className="rf-foot__contact">WhatsApp {CONTACT_PHONE_DISPLAY}</a>
             </div>
             <div className="rf-foot__col">
               <span className="rf-foot__colTitle">Legal</span>
@@ -500,6 +503,7 @@ export default function Layout({
         .rf-foot__col :global(a:hover) { color: #fff; }
         .rf-foot__col :global(a.rf-foot__community) { font-size: 12px; font-style: italic; color: rgba(255, 255, 255, 0.45); max-width: 220px; }
         .rf-foot__col :global(a.rf-foot__community:hover) { color: rgba(255, 255, 255, 0.8); }
+        .rf-foot__col :global(a.rf-foot__contact) { overflow-wrap: anywhere; }
 
         .rf-foot__social {
           max-width: 1200px;

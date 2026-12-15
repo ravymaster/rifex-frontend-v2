@@ -35,7 +35,7 @@ export default function Reembolsos() {
         <h2>Cobro duplicado o error de pago</h2>
         <p>
           Repórtalo con evidencia (comprobante, fecha, monto) a través de <a href="/reportar">Reportar</a> o a{" "}
-          <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a>. Cada caso se revisa individualmente contra la
+          <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a>. Cada caso se revisa individualmente contra la
           evidencia del proveedor de pagos.
         </p>
       </section>

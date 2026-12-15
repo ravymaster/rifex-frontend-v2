@@ -27,6 +27,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import styles from '@/styles/index.module.css';
 import { SITE_URL } from '@/lib/publicMetadata';
+import { CONTACT_EMAIL, CONTACT_PHONE_E164 } from '@/lib/contactoOficial';
 import { isDevStage } from '@/lib/environmentPolicy';
 
 // PUBLIC SURFACE FINAL CLEANUP — JSON-LD mínimo, solo en Home (entidad
@@ -40,6 +41,18 @@ const ORGANIZATION_JSON_LD = {
   name: 'Rifex',
   url: SITE_URL,
   logo: `${SITE_URL}/brand/rifex-icon-v2.png`,
+  email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE_E164,
+  contactPoint: [
+    {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: CONTACT_EMAIL,
+      telephone: CONTACT_PHONE_E164,
+      areaServed: 'CL',
+      availableLanguage: ['es'],
+    },
+  ],
 };
 
 const WEBSITE_JSON_LD = {

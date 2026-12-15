@@ -98,11 +98,14 @@ test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producc
   assert.match(area, /title: 'Gestión de contratos y arriendos',\n\s*status: '30 días gratis',/);
   assert.match(area, /available: 'Arriendo de vehículos'/);
   assert.match(area, /\{ label: 'Descargar plugin para WordPress', href: '\/contratos#descarga', primary: true \}/);
-  // Desarrollo a medida: un solo número y mensaje precargado.
+  // Desarrollo a medida: un solo número (fuente oficial src/lib/contactoOficial.js, 2026-12-15) y mensaje precargado.
   const contacto = read('src/lib/contactoAMedida.js');
-  assert.match(contacto, /export const WHATSAPP_NUMBER = '56959904311';/);
-  assert.equal((contacto.match(/56959904311/g) || []).length, 1);
-  assert.doesNotMatch(HOME_SRC, /56959904311/);
+  const oficial = read('src/lib/contactoOficial.js');
+  assert.match(oficial, /export const WHATSAPP_NUMBER = '56961324873';/);
+  assert.equal((oficial.match(/export const WHATSAPP_NUMBER =/g) || []).length, 1);
+  assert.match(contacto, /import \{ WHATSAPP_NUMBER \} from '\.\/contactoOficial\.js';/);
+  assert.doesNotMatch(contacto, /\d{11}/);
+  assert.doesNotMatch(HOME_SRC, /56961324873|56959904311/);
   assert.match(HOME_SRC, /import \{ WHATSAPP_URL \} from '@\/lib\/contactoAMedida';/);
   assert.match(contacto, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
   assert.match(HOME_SRC, />Cuéntanos tu proyecto por WhatsApp</);

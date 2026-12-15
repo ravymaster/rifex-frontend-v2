@@ -5,8 +5,10 @@
 // infraestructura de mailer.js ya certificada, no queda persistido en DB.
 import { sendEmail, __mailer_utils } from '@/lib/mailer';
 import { enforceRateLimit, resolveClientIp } from '@/lib/rateLimit';
+import { CONTACT_EMAIL } from '@/lib/contactoOficial';
 
-const REPORTS_TO = process.env.RIFEX_REPORTS_EMAIL || 'contacto@rifex.pro';
+// Destino: correo oficial de contacto (2026-12-15). RIFEX_REPORTS_EMAIL sigue permitiendo cambiarlo por entorno.
+const REPORTS_TO = process.env.RIFEX_REPORTS_EMAIL || CONTACT_EMAIL;
 const MAX_LEN = 4000;
 
 export default async function handler(req, res) {
