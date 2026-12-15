@@ -28,13 +28,19 @@ test('CONTACTO 1: valores oficiales y enlaces bien formados', () => {
 
 test('CONTACTO 2: ninguna página ni componente público muestra el correo o el número anteriores', () => {
   const files = [...walk('src/pages'), ...walk('src/components'), ...walk('src/lib')]
-    .filter((f) => /\.(js|jsx|mjs)$/.test(f))
-    // Destinatarios internos configurables por variable de entorno (no se muestran al público).
-    .filter((f) => !/src\/pages\/api\/(contacto|reportar)\.js$/.test(f));
+    .filter((f) => /\.(js|jsx|mjs)$/.test(f));
   for (const f of files) {
     const s = readFileSync(f, 'utf8');
     assert.doesNotMatch(s, /contacto@rifex\.pro/, f);
     assert.doesNotMatch(s, /wa\.me\/56959904311/, f);
+  }
+});
+
+test('CONTACTO 4: los formularios de /contacto y /reportar llegan al correo oficial', () => {
+  for (const p of ['src/pages/api/contacto.js', 'src/pages/api/reportar.js']) {
+    const s = read(p);
+    assert.match(s, /import \{ CONTACT_EMAIL \} from '@\/lib\/contactoOficial';/, p);
+    assert.match(s, /process\.env\.RIFEX_(CONTACT|REPORTS)_EMAIL \|\| CONTACT_EMAIL;/, p);
   }
 });
 
