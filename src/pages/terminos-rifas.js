@@ -52,7 +52,7 @@ export default function TerminosRifas() {
             <li><strong>Reembolsos y disputas.</strong> Cargo duplicado o error: gestionar con pasarela y notificar a Rifex. Incumplimiento del creador: abre ticket con evidencia; Rifex puede sancionar al creador, sin garantizar reembolso fuera de lo exigido por ley/pasarela.</li>
             <li><strong>Limitaciones.</strong> Participar en rifas implica aleatoriedad. Rifex no garantiza resultados ni cumplimiento de terceros, salvo en rifas marcadas como depósito por Rifex.</li>
             <li><strong>Datos personales.</strong> Se usan para confirmar compras, notificaciones y gestión, según la <a href="/privacidad">Política de Privacidad</a>.</li>
-            <li><strong>Contacto.</strong> <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a></li>
+            <li><strong>Contacto.</strong> <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a></li>
           </ol>
         </section>
 
@@ -93,7 +93,7 @@ export default function TerminosRifas() {
             <li><strong>Limitación de responsabilidad.</strong> Sin responsabilidad por daños indirectos o lucro cesante; tope: comisiones pagadas a Rifex en los últimos 3 meses, cuando legalmente aplique.</li>
             <li><strong>Ley y jurisdicción.</strong> Chile; tribunales del domicilio de Rifex, salvo normas imperativas de consumo.</li>
             <li><strong>Cambios.</strong> Publicaremos fecha de actualización y avisos relevantes.</li>
-            <li><strong>Contacto.</strong> <a href="mailto:contacto@rifex.pro">contacto@rifex.pro</a></li>
+            <li><strong>Contacto.</strong> <a href="mailto:rifex.contacto@gmail.com">rifex.contacto@gmail.com</a></li>
           </ol>
         </section>
       </main>

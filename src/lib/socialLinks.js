@@ -6,11 +6,13 @@
 // renderiza un ícono sin enlace real (cero href="#", cero placeholders
 // falsos). Una misión futura solo necesita cambiar `null` por la URL
 // real acá, sin tocar Layout.jsx.
+import { WHATSAPP_URL_BASE } from './contactoOficial.js';
+
 export const SOCIAL_LINKS = {
   facebook: 'https://www.facebook.com/rifexpro/',
   instagram: 'https://www.instagram.com/rifexpro/',
   tiktok: 'https://www.tiktok.com/@rifexpro',
-  whatsapp: 'https://wa.me/56959904311',
+  whatsapp: WHATSAPP_URL_BASE,
   youtube: null,
   x: null,
 };
