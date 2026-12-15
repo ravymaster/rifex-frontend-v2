@@ -253,8 +253,8 @@ export default function Layout({
       <header className={editorial ? 'rf-header rf-header--editorial' : 'rf-header'} role="banner">
         <div className="rf-header-inner">
           <Link href="/" className="rf-logo" aria-label="Ir al inicio">
-            <img src="/rifex-logo.png" alt="" width={28} height={28} />
-            <span>Rifex</span>
+            <img src={editorial ? '/brand/rifex-icon-v2.png' : '/brand/rifex-icon-v2-light.png'} alt="" width={32} height={32} />
+            <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
           </Link>
 
           <nav className="rf-nav rf-nav-desktop" aria-label="Principal">
@@ -362,8 +362,8 @@ export default function Layout({
         <div className="rf-foot__top">
           <div className="rf-foot__brand">
             <div className="rf-foot__logo">
-              <img src="/rifex-logo.png" alt="" width={22} height={22} />
-              <span>Rifex</span>
+              <img src="/brand/rifex-icon-v2-light.png" alt="" width={24} height={24} />
+              <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
             </div>
             <p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio.</p>
           </div>
@@ -490,7 +490,7 @@ export default function Layout({
           color: #fff;
           margin-bottom: 8px;
         }
-        .rf-foot__logo img { border-radius: 6px; }
+        .rf-foot__logo img { display: block; }
         .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0; }
 
         .rf-foot__cols { display: flex; gap: 40px; flex-wrap: wrap; }
@@ -614,7 +614,15 @@ export default function Layout({
           transition: opacity 0.15s ease;
         }
         :global(.rf-logo:hover) { opacity: 0.75; }
-        :global(.rf-logo img) { border-radius: 7px; }
+        /* IDENTIDAD 2026-12: ícono sin fondo ni bordes; «Rifex» en texto con el punto de la i naranjo. */
+        :global(.rf-logo img) { display: block; flex-shrink: 0; }
+        :global(.rf-wordmark) { font-weight: 850; letter-spacing: -0.03em; line-height: 1; }
+        :global(.rf-i) {
+          background: linear-gradient(to bottom, #ff7a1a 0, #ff7a1a 0.4em, currentColor 0.4em);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
 
         .rf-nav { display: flex; align-items: center; gap: 2px; }
         :global(.rf-nav__link) {

@@ -32,9 +32,9 @@ test('EDITORIAL 1: la foto grande del Hero ya no está en la portada', () => {
 });
 
 test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explorar productos» al directorio, sin ticket ni columna derecha', () => {
-  assert.match(HOME_SRC, /export const HERO_TITLE = 'Software para tu negocio\.';/);
-  assert.match(HOME_SRC, /export const HERO_LEAD = 'Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\.';/);
-  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Software para<\/span>/);
+  assert.match(HOME_SRC, /export const HERO_TITLE = 'Tecnología que trabaja para tu negocio\.';/);
+  assert.match(HOME_SRC, /export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\.';/);
+  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Tecnología que trabaja<\/span>/);
   assert.match(HOME_SRC, /<a href="#directorio" className=\{styles\.btnPrimary\}>\s*Explorar productos/);
   assert.doesNotMatch(HOME_SRC, /TicketSample|entrada-ejemplo-qr|heroVisual|heroGrid/);
   assert.equal(exists('public/images/home/entrada-ejemplo-qr.svg'), false);
@@ -89,10 +89,23 @@ test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menc
   assert.match(HOME_SRC, /tone: 'ink',/);
 });
 
-test('EDITORIAL 7: Integraciones: WordPress disponible, Contratos solo en DEV como versión de prueba, embebidos según disponibilidad real', () => {
+test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producción, embebidos según disponibilidad real', () => {
   const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"));
   assert.match(area, /label: 'Instalar en WordPress', href: '\/wordpress#instalacion'/);
-  assert.match(area, /key: 'contratos',\n\s*devOnly: true,[\s\S]{0,120}status: 'Versión de prueba'/);
+  // Contratos Universales publicado en PROD (2026-12-10): tarjeta entre el plugin de WordPress y «Otros sitios web».
+  const keys = [...area.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['wordpress', 'contratos', 'embebidos']);
+  assert.match(area, /title: 'Gestión de contratos y arriendos',\n\s*status: '30 días gratis',/);
+  assert.match(area, /available: 'Arriendo de vehículos'/);
+  assert.match(area, /\{ label: 'Descargar plugin para WordPress', href: '\/contratos#descarga', primary: true \}/);
+  // Desarrollo a medida: un solo número y mensaje precargado.
+  const contacto = read('src/lib/contactoAMedida.js');
+  assert.match(contacto, /export const WHATSAPP_NUMBER = '56959904311';/);
+  assert.equal((contacto.match(/56959904311/g) || []).length, 1);
+  assert.doesNotMatch(HOME_SRC, /56959904311/);
+  assert.match(HOME_SRC, /import \{ WHATSAPP_URL \} from '@\/lib\/contactoAMedida';/);
+  assert.match(contacto, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
+  assert.match(HOME_SRC, />Cuéntanos tu proyecto por WhatsApp</);
   assert.match(area, /todavía no están disponibles/);
   assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);
   assert.match(HOME_SRC, /return \{ props: \{ dev: isDevStage\(\) \} \};/);
@@ -149,8 +162,8 @@ test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin 
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
-  assert.match(HOME_SRC, /title="Rifex — Software para tu negocio"/);
-  assert.match(HOME_SRC, /description="Desarrollamos aplicaciones web, plugins para WordPress e integraciones que puedes incorporar a tu propio sitio\."/);
+  assert.match(HOME_SRC, /title="Rifex — Tecnología que trabaja para tu negocio\."/);
+  assert.match(HOME_SRC, /description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\."/);
   assert.match(LAYOUT, /<p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio\.<\/p>/);
   assert.match(HOME_SRC, /canonicalPath="\/"/);
   assert.match(HOME_SRC, /ld-organization/);
