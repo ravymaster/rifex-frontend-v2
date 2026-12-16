@@ -36,8 +36,10 @@ export function shouldMountAssistant(pathname) {
 
 // fetch del widget: solo las dos rutas del chat, sin cookies ni referer y
 // solo con la cabecera content-type.
-export function createAssistantFetch(baseFetch) {
-  const allowed = new Set([ASSISTANT_ENDPOINTS.chat, ASSISTANT_ENDPOINTS.actions]);
+// `endpoints` permite reutilizarlo para otro agente (Consultor en /ia) con
+// su propia lista cerrada de rutas.
+export function createAssistantFetch(baseFetch, endpoints = ASSISTANT_ENDPOINTS) {
+  const allowed = new Set([endpoints.chat, endpoints.actions]);
   return function assistantFetch(url, options = {}) {
     const target = String(url);
     if (!allowed.has(target)) return Promise.reject(new Error('assistant_endpoint_not_allowed'));
@@ -64,6 +66,11 @@ export async function readAssistantStatus(baseFetch) {
   } catch {
     return false;
   }
+}
+
+// Política de enlaces del widget (copia nueva en cada llamada).
+export function assistantLinkPolicy() {
+  return { internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] };
 }
 
 export function buildAssistantConfig(fetchImpl, pageContext = null) {

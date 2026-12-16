@@ -5,10 +5,10 @@
 //   administrador desde /admin/ia y se guarda en la tabla ia_public_agents
 //   (Supabase, solo service role; ver db/migrations/2026-12-16_ia_public_agents.sql).
 // - `connected` indica si el agente ya tiene conexión con Warp en Rifex. Hoy
-//   solo Conversacional (el asistente global de Rifex, Warp). Consultor queda
-//   SIN conexión hasta que Notebook confirme cómo se elige ese agente en Warp:
-//   aunque se marque visible, /ia lo muestra como «Aún no disponible» y no abre
-//   ningún chat.
+//   Conversacional = el asistente global de Rifex (Warp). Consultor = otro
+//   agente del mismo sitio Warp, elegido por el servidor con X-Warp-Agent
+//   (src/lib/warp/consultorAgent.js; confirmado por Notebook el 2026-12-16).
+//   Un agente con connected:false se mostraría «Aún no disponible».
 // - El chat público usa exclusivamente las capacidades públicas del conector
 //   (PUBLIC_CHAT_CAPABILITIES): navegación, ayuda y catálogo público. Ninguna
 //   capacidad lee pedidos, contratos de clientes ni datos personales.
@@ -27,8 +27,8 @@ export const IA_AGENTS = Object.freeze([
     key: 'consultor',
     name: 'Consultor',
     title: 'Warp Consultor',
-    description: 'Agente en preparación. Lo habilitaremos aquí cuando esté validado.',
-    connected: false,
+    description: 'Te ayuda a decidir: compara los servicios de Rifex según lo que necesitas y te orienta hacia la opción que más te conviene.',
+    connected: true,
     defaultVisible: false,
   }),
 ]);

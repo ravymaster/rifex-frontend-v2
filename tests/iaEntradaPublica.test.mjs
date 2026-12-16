@@ -11,12 +11,12 @@ import { findPscgEntry, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassifica
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 
-test('IAP 1: lista cerrada — Conversacional conectado y visible por defecto; Consultor sin conexión y oculto', () => {
+test('IAP 1: lista cerrada — Conversacional visible por defecto; Consultor conectado (Notebook 2026-12-16) y oculto por defecto', () => {
   assert.deepEqual(IA_AGENT_KEYS, ['conversacional', 'consultor']);
   const [c, k] = IA_AGENTS;
   assert.equal(c.connected, true);
   assert.equal(c.defaultVisible, true);
-  assert.equal(k.connected, false, 'Consultor espera la confirmación del Notebook');
+  assert.equal(k.connected, true, 'Consultor conectado por X-Warp-Agent');
   assert.equal(k.defaultVisible, false);
 });
 
@@ -25,7 +25,7 @@ test('IAP 2: visibilidad — filas guardadas mandan, claves desconocidas se igno
   const rows = [{ agent_key: 'consultor', visible: true }, { agent_key: 'conversacional', visible: false }, { agent_key: 'otro', visible: true }];
   assert.deepEqual(publicIaAgents(rows).map((a) => a.key), ['consultor']);
   const both = publicIaAgents([{ agent_key: 'consultor', visible: true }]);
-  assert.deepEqual(both.map((a) => [a.key, a.available]), [['conversacional', true], ['consultor', false]]);
+  assert.deepEqual(both.map((a) => [a.key, a.available]), [['conversacional', true], ['consultor', true]]);
   assert.deepEqual(Object.keys(both[0]).sort(), ['available', 'description', 'key', 'name', 'title'], 'el público no ve datos internos');
   assert.equal(resolveIaAgents([{ agent_key: 'consultor', visible: 'si' }])[1].visible, false, 'solo booleanos');
 });

@@ -5,8 +5,9 @@
 //   visibles en /admin/ia (tabla ia_public_agents, leída en el servidor con el
 //   service role; si la lectura falla, valores por defecto de src/lib/iaAgents.js).
 // - Conversacional abre el asistente global de Rifex (Warp) con una pregunta
-//   sugerida escrita, sin enviarla. Consultor no tiene conexión con Warp hasta
-//   que Notebook la confirme: se muestra como «Aún no disponible».
+//   sugerida escrita, sin enviarla. Consultor abre su propio widget
+//   (src/components/ia/ConsultorChat.js) contra /api/warp/chat-consultor, con
+//   conversación separada; su ruta exige que Consultor esté visible.
 // - El chat público solo usa capacidades públicas: navegación, ayuda y catálogo
 //   público (PUBLIC_CHAT_CAPABILITIES). No lee pedidos, contratos de clientes
 //   ni datos personales.
@@ -18,6 +19,7 @@ import Layout from '@/components/Layout';
 import { ProductPage, ProductHero } from '@/components/product/ProductSections';
 import { publicIaAgents } from '@/lib/iaAgents';
 import { requestAssistantPrefill } from '@/lib/warp/assistantPrefill';
+import { openConsultorChat } from '@/components/ia/ConsultorChat';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/warpConversacional.module.css';
 
@@ -46,7 +48,15 @@ export async function getServerSideProps(ctx) {
 
 function AgentCard({ agent }) {
   const [notice, setNotice] = useState('');
-  const onOpen = () => {
+  const onOpen = async () => {
+    if (agent.key === 'consultor') {
+      // Widget propio (abajo a la izquierda), con su propia conversación.
+      const ok = await openConsultorChat();
+      setNotice(ok
+        ? 'Abrimos el Consultor abajo a la izquierda. Su conversación es independiente del asistente general.'
+        : 'El Consultor no está disponible en este momento. Inténtalo más tarde.');
+      return;
+    }
     const ok = requestAssistantPrefill(CONVERSACIONAL_PREFILL);
     setNotice(ok
       ? `Abrimos el asistente con la pregunta «${CONVERSACIONAL_PREFILL}» escrita. Puedes cambiarla antes de enviarla.`
