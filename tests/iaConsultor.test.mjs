@@ -90,7 +90,7 @@ test('CONS 4: visibilidad leÃ­da de ia_public_agents; sin fila, error o excepciÃ
   assert.equal(await isConsultorVisible(async () => { throw new Error('x'); }), false);
 });
 
-test('CONS 5: rutas de Consultor con control de visibilidad; la ruta de Conversacional no cambia', () => {
+test('CONS 5: rutas de Consultor con control de visibilidad; el chat general elige agente en el servidor', () => {
   const chat = read('src/pages/api/warp/chat-consultor/index.js');
   const actions = read('src/pages/api/warp/chat-consultor/actions.js');
   for (const r of [chat, actions]) {
@@ -99,7 +99,8 @@ test('CONS 5: rutas de Consultor con control de visibilidad; la ruta de Conversa
     assert.match(r, /bodyParser: false/);
   }
   const global = read('src/pages/api/warp/chat/index.js');
-  assert.doesNotMatch(global, /consultor|gate|x-warp-agent/i);
+  assert.match(global, /agentFactory\(createWarpChatRouteHandler, \(\) => chooseAutoAgent\(\)\)/);
+  assert.doesNotMatch(global, /gate:/, 'el chat general nunca se cierra por Consultor');
   assert.equal(CONSULTOR_ENDPOINTS.chat, '/api/warp/chat-consultor');
   assert.equal(CONSULTOR_ENDPOINTS.actions, '/api/warp/chat-consultor/actions');
 });
