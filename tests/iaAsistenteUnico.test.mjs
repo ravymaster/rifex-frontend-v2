@@ -19,12 +19,13 @@ test('UNI 1: /ia tiene un solo botón, «Hablar con el Asistente Rifex», que ab
   assert.doesNotMatch(page, /requestAssistantPrefill|Conversar con|Consultor[^a-z]*<|agentList/);
 });
 
-test('UNI 2: una sola conversación — el botón abre el MISMO widget global (misma ruta /api/warp/chat, sin cabecera de agente)', () => {
+test('UNI 2: una sola conversación — el botón abre el MISMO widget global (misma ruta /api/warp/chat; el agente lo elige el servidor)', () => {
   const comp = read('src/components/warp/WarpAssistantGlobal.jsx');
   assert.match(comp, /stopOpen = listenForOpen\(window, \{ widget,/);
   assert.match(comp, /if \(stopOpen\) stopOpen\(\);/);
   assert.equal(ASSISTANT_ENDPOINTS.chat, '/api/warp/chat');
-  assert.doesNotMatch(read('src/pages/api/warp/chat/index.js'), /x-warp-agent|consultor|gate/i);
+  assert.doesNotMatch(read('src/pages/api/warp/chat/index.js'), /gate:/);
+  assert.doesNotMatch(read('src/pages/ia/index.jsx'), /x-warp-agent|auto/i, 'el navegador no elige agente');
 });
 
 test('UNI 3: la orden de apertura no escribe ni envía nada; sin asistente montado devuelve false', () => {

@@ -1,9 +1,9 @@
 // src/components/ia/IaAgentsControl.jsx
-// /admin/ia — decide qué agentes muestra la entrada pública /ia.
+// /admin/ia — «Agentes habilitados»: qué agentes puede usar Warp para atender
+// al visitante del Asistente Rifex (Consultor solo con `auto` si está habilitado).
 // Lee y escribe solo por /api/admin/ia/agentes (resolveAdmin en el servidor).
 // No toca Warp, saldos ni cobros.
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 
 const box = { background: '#fff', border: '1px solid #E5E7EB', borderRadius: 16, padding: 16, marginBottom: 20 };
 
@@ -44,9 +44,9 @@ export default function IaAgentsControl({ authHeaders }) {
 
   return (
     <section style={box} aria-labelledby="ia-agentes-title" data-testid="ia-agentes-control">
-      <h2 id="ia-agentes-title" style={{ margin: '0 0 4px', fontSize: 18 }}>Agentes en la entrada pública</h2>
+      <h2 id="ia-agentes-title" style={{ margin: '0 0 4px', fontSize: 18 }}>Agentes habilitados</h2>
       <p style={{ margin: '0 0 12px', color: '#6B7280', fontSize: 13 }}>
-        Elige qué agentes aparecen en <Link href="/ia">/ia</Link>. Un agente sin conexión con Warp se muestra como «Aún no disponible» y no abre ningún chat.
+        El visitante conversa con Asistente Rifex. Warp decide qué agente habilitado atiende cada consulta.
       </p>
       {state.status === 'loading' && <p style={{ fontSize: 13 }}>Cargando…</p>}
       {state.status === 'denied' && <p style={{ fontSize: 13 }}>Necesitas permisos de administrador.</p>}
@@ -61,7 +61,7 @@ export default function IaAgentsControl({ authHeaders }) {
                 <span style={{ marginLeft: 8, fontSize: 12, color: a.connected ? '#047857' : '#92400E' }}>
                   {a.connected ? 'Conectado a Warp' : 'Sin conexión con Warp (pendiente de Notebook)'}
                 </span>
-                <div style={{ fontSize: 13, color: '#6B7280' }}>{a.visible ? 'Visible en /ia' : 'Oculto en /ia'}</div>
+                <div style={{ fontSize: 13, color: '#6B7280' }}>{a.visible ? 'Habilitado' : 'Deshabilitado'}</div>
               </div>
               <button
                 type="button"
@@ -70,7 +70,7 @@ export default function IaAgentsControl({ authHeaders }) {
                 data-testid={`ia-agente-${a.key}`}
                 style={{ padding: '8px 14px', borderRadius: 10, border: '1px solid #D1D5DB', background: a.visible ? '#fff' : '#111827', color: a.visible ? '#111827' : '#fff', fontWeight: 700, cursor: 'pointer' }}
               >
-                {saving === a.key ? 'Guardando…' : a.visible ? 'Ocultar' : 'Mostrar'}
+                {saving === a.key ? 'Guardando…' : a.visible ? 'Deshabilitar' : 'Habilitar'}
               </button>
             </li>
           ))}
