@@ -12,7 +12,7 @@ import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
 import { WHATSAPP_URL } from '../contactoAMedida.js';
 
-export const SERVICES_VERSION = '2026-12-15';
+export const SERVICES_VERSION = '2026-12-16';
 
 const SERVICES = Object.freeze([
   {
@@ -72,28 +72,30 @@ const SERVICES = Object.freeze([
     url_path: '/medidor-qr',
     create_path: '/crear-medidor-qr',
   },
-  // WARP CONVERSACIONAL (Sprint 2): mismo texto que /warp-conversacional.
-  // Piloto asistido: el asistente explica y enlaza; nunca envía la solicitud.
+  // WARP CONVERSACIONAL: mismo texto que /warp-conversacional (oferta 2026-12-16:
+  // WordPress = plugin gratis; sin WordPress = instalación asistida $29.990 CLP pago
+  // único por WhatsApp; IA con saldo prepago). El asistente explica y enlaza; nunca
+  // envía nada. create_path lleva a la sección con ambos botones (#solicitar).
   {
     service: 'warp_conversational',
     name: 'Asistente de IA',
     aliases: ['Warp Conversacional'],
     summary:
-      'Asistente de inteligencia artificial para sitios web que responde solo con la información autorizada del negocio, orienta a los visitantes hacia páginas, productos o servicios del sitio y mantiene controlados el consumo y los costos. Se ofrece como piloto asistido y comienza en modo de solo lectura: informa, orienta y deriva; no compra, no reserva ni modifica datos sin una integración adicional acordada.',
+      'Asistente de inteligencia artificial para sitios web que responde solo con la información autorizada del negocio, orienta a los visitantes hacia páginas, productos o servicios del sitio y mantiene controlados el consumo y los costos. Comienza en modo de solo lectura: informa, orienta y deriva; no compra, no reserva ni modifica datos sin una integración adicional acordada.',
     when_to_use:
-      'Negocios que quieren un asistente en su propio sitio web. Compatible con Next.js/React, con WordPress mediante instalación asistida y con PHP o sitios tradicionales; las plataformas personalizadas se evalúan caso a caso. Cada sitio pasa por una revisión de compatibilidad antes de cualquier cobro, y la activación queda sujeta a la verificación del dominio.',
+      'Negocios que quieren un asistente en su propio sitio web. En WordPress se usa el plugin gratuito, que el negocio descarga e instala. Para Next.js/React, PHP y sitios tradicionales se ofrece instalación asistida; las plataformas personalizadas se evalúan caso a caso. La activación queda sujeta a la verificación del dominio.',
     pricing:
-      'Piloto: instalación $79.990 CLP y mensualidad $29.990 CLP. Precio de lanzamiento sujeto a revisión de compatibilidad. Sin permanencia durante el piloto. El consumo tiene un presupuesto limitado y el exceso se bloquea salvo que lo autorices. Enviar la solicitud no genera cobros.',
+      'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago. Si tu sitio usa otra tecnología, solicita la instalación asistida por $29.990 CLP en un único pago. El uso de IA se paga con saldo prepago. Los $29.990 CLP corresponden solo a la instalación asistida, que se solicita por el WhatsApp oficial de Rifex; el uso de IA se paga aparte.',
     requires_mercado_pago: false,
-    mercado_pago_note: 'No necesitas Mercado Pago para solicitar el piloto. Enviar la solicitud no genera cobros ni activa nada.',
+    mercado_pago_note: 'No necesitas Mercado Pago para usar el asistente en tu sitio.',
     uses_qr: false,
     organizer_receives:
-      'Instalación asistida en tu sitio, ajustes iniciales de la información autorizada, presupuesto de consumo limitado, pruebas antes de abrirlo al público y monitoreo. Proceso: revisamos tu sitio, definimos la información autorizada, instalamos, probamos y activamos y monitoreamos. Para solicitarlo necesitas una cuenta de Rifex.',
+      'En WordPress: el plugin gratuito, que se descarga con el botón «Descargar plugin para WordPress» (página /wordpress, sección de descarga) y se instala en el propio sitio. En sitios sin WordPress: la instalación asistida por $29.990 CLP en un único pago, que se solicita por el WhatsApp oficial de Rifex con el botón «Solicitar instalación por WhatsApp». En ambos casos se define la información autorizada, se prueba antes de abrirlo al público y el uso de IA se paga con saldo prepago.',
     url_path: '/warp-conversacional',
     create_path: '/warp-conversacional#solicitar',
   },
   // ASISTENTE IA PARA WORDPRESS (2026-12-15): mismo texto que /wordpress (plugin gratuito con
-  // instalación propia; la IA se paga con saldo prepago). Distinto del piloto asistido de arriba.
+  // instalación propia; la IA se paga con saldo prepago). Ficha propia del plugin; la de arriba es la oferta general del asistente.
   {
     service: 'wordpress_assistant',
     name: 'Asistente IA para WordPress',
