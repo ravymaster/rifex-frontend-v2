@@ -93,3 +93,11 @@ test('AUTO 5: panel «Agentes habilitados» con Habilitar / Deshabilitar y el te
   const api = fs.readFileSync('src/pages/api/admin/ia/agentes.js', 'utf8');
   assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
 });
+
+test('AUTO 6: ficha de Eventos — destino /crear-evento y nota de creación con iniciar sesión y Mercado Pago', async () => {
+  const { listServices } = await import('../src/lib/warp/rifexServices.js');
+  const ev = listServices().items.find((i) => i.service === 'events');
+  assert.match(ev.create_url, /\/crear-evento$/);
+  assert.equal(ev.requires_mercado_pago, true);
+  assert.equal(ev.mercado_pago_note, 'Para crear el evento, Rifex puede pedirte iniciar sesión y conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.');
+});
