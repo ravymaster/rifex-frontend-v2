@@ -53,12 +53,12 @@ test('IAP 5: /ia es pública — sin sesión ni rol, noindex, solo lee ia_public
   assert.doesNotMatch(page, /getSupabaseServer|auth\.getUser|app_metadata|\/login\?next/);
   assert.match(page, /from\('ia_public_agents'\)\.select\('agent_key, visible'\)/);
   assert.doesNotMatch(page, /\.(insert|update|upsert|delete)\(/);
-  assert.match(page, /publicIaAgents\(rows\)/);
+  assert.match(page, /publicIaAgents\(rows\)\.some\(\(a\) => a\.key === IA_ENTRY_AGENT && a\.available\)/);
   assert.match(page, /destination: `\/admin\/ia\?\$\{qs\.toString\(\)\}`/);
   assert.match(page, /canonicalPath="\/ia" noindex>/);
-  assert.match(page, /requestAssistantPrefill\(CONVERSACIONAL_PREFILL\)/);
-  assert.match(page, /Aún no disponible/);
-  assert.match(page, /No accede a pedidos, contratos de clientes ni datos personales/);
+  assert.match(page, /requestAssistantOpen\(\)/);
+  assert.match(page, /El asistente no está disponible por ahora\./);
+  assert.match(page, /no accede a pedidos, contratos de clientes ni datos personales/);
   assert.doesNotMatch(page, /WARP_|process\.env|warpIaPanel|\/api\/ia\//);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/ia\n/);
 });
