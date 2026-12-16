@@ -571,11 +571,11 @@ export default function AdminHome() {
               </div>
             </section>
 
-            {/* ---- Warp IA: solo enlace al panel privado /ia (independiente) ---- */}
+            {/* ---- Warp IA: solo enlace al panel privado /admin/ia ---- */}
             <section style={section}>
               <div style={{ ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span>Warp IA</span>
-                <Link href="/ia" style={{ fontSize: 13, fontWeight: 700 }}>
+                <Link href="/admin/ia" style={{ fontSize: 13, fontWeight: 700 }}>
                   Warp IA →
                 </Link>
               </div>

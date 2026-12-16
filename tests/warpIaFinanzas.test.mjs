@@ -137,9 +137,9 @@ test('FIN 5: permisos — página y API solo admin; ?sitio= validado; finanzas n
   assert.ok(api.indexOf('sitio_invalido') > authAt);
   assert.match(api, /if \(!auth\.ok\) return res\.status\(auth\.status\)/);
   assert.match(api, /req\.method !== 'GET'/);
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
-  assert.match(page, /destination: '\/login\?next=\/ia'/);
+  assert.match(page, /destination: '\/login\?next=\/admin\/ia'/);
   assert.doesNotMatch(page, /WARP_BILLING|warpIaPanel|<button|method: 'POST'/);
   assert.match(page, /es un pasivo, no ganancia/);
   for (const l of ['Bruto cobrado', 'Comisión real de PayPal', 'Neto PayPal', 'Consumo cobrado', 'Costo de IA', 'Saldo sin consumir (del cliente)', 'Estado de la recarga']) assert.ok(page.includes(l), l);
@@ -177,7 +177,7 @@ test('FIN 6: recarga de Sandbox bajo su sitio — acreditada, US$5 / US$0,57 / U
   const r2 = await fetchWarpIaView('recargas', { env: ENV, fetchImpl: w2.impl });
   assert.equal(cell(r2.items[0], 'payment_environment', 'payenv'), 'Sandbox');
   assert.equal(cell(r2.items[1], 'payment_environment', 'payenv'), 'Live');
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /\['payment_environment', 'Entorno del pago', 'payenv'\]/);
   assert.match(page, /\['topup_id', 'ID de recarga'\]/);
   // El valor «Sandbox» no queda fijo en el código: viene de Warp.
@@ -241,11 +241,11 @@ test('FIN 8: aceptación lavender — recarga acreditada en el total «Sin ident
     assert.equal(cell(x, 'charged', 'money'), 'US$0,0208');
     assert.equal(cell(x, 'openai_cost_usd', 'usd'), 'US$0,0166');
   }
-  assert.match(read('src/pages/ia/index.jsx'), /Día y Mes no se suman entre sí/);
+  assert.match(read('src/pages/admin/ia.jsx'), /Día y Mes no se suman entre sí/);
 });
 
 test('FIN 9: sin accesos alternativos — /ia y su API no tienen atajos por variable de entorno; neto no se presenta como ganancia', () => {
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   const api = read('src/pages/api/ia/[vista].js');
   for (const src of [page, api]) {
     assert.doesNotMatch(src, /RIFEX_IA_LOCAL_PREVIEW|NODE_ENV|process\.env\.[A-Z_]*(PREVIEW|BYPASS|SKIP)/);

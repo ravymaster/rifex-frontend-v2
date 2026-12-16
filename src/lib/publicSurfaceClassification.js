@@ -91,6 +91,13 @@ export const PSCG_REGISTRY = [
     notes: "WARP CONVERSACIONAL (Sprint 1) — landing comercial del piloto asistido, misma anatomía ProductSections. El formulario es público pero el envío exige sesión (API con Bearer + RLS). Service+FAQPage JSON-LD.",
   },
   {
+    path: "/ia",
+    file: "src/pages/ia/index.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "ENTRADA PÚBLICA DE AGENTES DE IA (2026-12-16) — elige Conversacional o Consultor; muestra solo los agentes visibles según /admin/ia (tabla ia_public_agents). Sin sesión, sin datos privados. noindex y fuera de sitemap hasta decidir su publicación en PROD. Los enlaces antiguos /ia?vista=… redirigen a /admin/ia.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
@@ -177,6 +184,14 @@ export const PSCG_REGISTRY = [
     boundary: PSCG_BOUNDARY.SSR_REDIRECT,
     robotsDisallow: true,
     notes: "RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) — antes PUBLIC_NOINDEX (accesible anónimo). Rodrigo decidió retirarla de la superficie pública; pasa a ssr_redirect (mismo patrón certificado). El contenido legal no se borra, sigue íntegro para cualquier autenticado. El enlace público que existía en /reembolsos fue reemplazado por copy neutral sin link privado; /terminos-rifas conserva su propio enlace interno sin cambios (contenido histórico ya certificado, fuera de alcance de esta misión).",
+  },
+  {
+    path: "/admin/ia",
+    file: "src/pages/admin/ia.jsx",
+    category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
+    boundary: PSCG_BOUNDARY.SSR_REDIRECT,
+    robotsDisallow: true,
+    notes: "WARP IA (2026-12-16, antes en /ia) — panel privado de operación (clientes, recargas, consumo, finanzas, ganancias, instalaciones) y control de qué agentes muestra /ia. Mismo boundary SSR que /admin/warp. Autorización real en /api/ia/[vista] y /api/admin/ia/agentes vía resolveAdmin.",
   },
   {
     path: "/admin/contratos",

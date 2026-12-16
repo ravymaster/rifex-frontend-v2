@@ -59,7 +59,7 @@ test('INST 4: los datos ficticios están claramente marcados y separados de Warp
     assert.match(s.name, /^FICTICIO · /);
     assert.match(s.installation.domain, /\.example$/);
   }
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /DATOS FICTICIOS — demostración de la interfaz/);
   assert.match(page, /router\.query\.demo === '1'/);
   const lib = read('src/lib/warpIaPanel.js');
