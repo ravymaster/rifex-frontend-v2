@@ -220,7 +220,7 @@ const serviceItem = obj(
     url: urlField,
     create_url: str({
       title: 'Dónde crearlo o solicitarlo',
-      description: 'Página pública donde la persona crea este servicio por su cuenta, o solicita el piloto en el caso del Asistente de IA (requiere iniciar sesión para enviar). El asistente nunca crea ni envía nada.',
+      description: 'Página pública donde la persona crea este servicio por su cuenta o, en el caso del Asistente de IA, elige cómo instalarlo (plugin gratis para WordPress o instalación asistida por WhatsApp). El asistente nunca crea ni envía nada.',
       'x-presentation': 'detail',
     }),
   },
@@ -239,9 +239,9 @@ export function createRifexConnector(source = { ...catalog, listServices, readSu
     description:
       'Lista los servicios que Rifex ofrece mediante el asistente (Eventos, Campañas, Inscripciones, Medidor QR y Asistente de IA, también llamado Warp Conversacional): ' +
       'para qué sirve cada uno, su costo, si requiere Mercado Pago, si usa QR y qué recibe el organizador. Rifas no se ofrece mediante el asistente. ' +
-      'El Asistente de IA es un piloto asistido: responde solo con lo que dice este resultado (precio, condiciones, compatibilidad y límites), ' +
-      'sin inventar descuentos, prueba gratuita, plazos, instalación automática ni compatibilidad garantizada, y para solicitarlo entrega create_url ' +
-      '(la persona envía el formulario con su cuenta; el asistente nunca lo envía ni crea solicitudes).',
+      'Sobre el Asistente de IA responde solo con lo que dice este resultado (precio, condiciones, compatibilidad y límites), ' +
+      'sin inventar descuentos, prueba gratuita, plazos, instalación automática ni compatibilidad garantizada, y para instalarlo entrega create_url ' +
+      '(la persona elige el plugin para WordPress o pide la instalación asistida por WhatsApp; el asistente nunca lo envía ni crea solicitudes).',
     inputSchema: obj({}),
     outputSchema: obj(
       { version: str({ 'x-presentation': 'hidden' }), commission_note: str({ title: 'Comisión' }), items: arr(serviceItem) },
