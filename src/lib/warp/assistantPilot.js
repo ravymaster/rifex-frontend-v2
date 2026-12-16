@@ -143,15 +143,37 @@ function readRawBody(req, limit) {
   });
 }
 
+// Agente que no se puede usar (Consultor oculto en /admin/ia o sin poder
+// confirmarlo). Mismo texto para el público en ambos casos.
+export const AGENT_NOT_AVAILABLE = Object.freeze({
+  code: 'AGENT_NOT_AVAILABLE',
+  message: 'Este asistente no está disponible en este momento.',
+});
+
+// Única cabecera de Warp que se reenvía al navegador: qué agente atendió
+// (X-Warp-Agent-Served). Nunca la clave ni otras cabeceras del motor.
+export const AGENT_SERVED_HEADER = 'x-warp-agent-served';
+
 // Ruta POST del Pages Router sobre un handler web del Assistant.
 // `factory` es createWarpChatRouteHandler o createWarpReadActionRouteHandler.
-export function createPilotPostRoute(factory, options = {}, { readConfig = readPilotConfig, readRateLimitSecret = readRateLimitKeySecret, enabled = isWarpPilotEnabled, rateLimit = checkRateLimit, scope = 'chat', clock = Date.now } = {}) {
+// `gate` (opcional, async → boolean): si devuelve false (o falla) la ruta
+// responde 404 AGENT_NOT_AVAILABLE antes del limitador y sin llamar a Warp.
+export function createPilotPostRoute(factory, options = {}, { readConfig = readPilotConfig, readRateLimitSecret = readRateLimitKeySecret, enabled = isWarpPilotEnabled, rateLimit = checkRateLimit, scope = 'chat', clock = Date.now, gate = null } = {}) {
   let handler = null;
   return async function pilotRoute(req, res) {
     if (!enabled()) return res.status(404).end();
     if (req.method !== 'POST') {
       res.setHeader('Allow', 'POST');
       return sendJson(res, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Only POST is supported.' } });
+    }
+    if (gate) {
+      let open = false;
+      try {
+        open = (await gate()) === true;
+      } catch {
+        open = false;
+      }
+      if (!open) return sendJson(res, 404, { error: AGENT_NOT_AVAILABLE });
     }
     // Sin secreto del limitador no se guarda nada ni se llama a Warp.
     const rlSecret = readRateLimitSecret();
@@ -195,6 +217,8 @@ export function createPilotPostRoute(factory, options = {}, { readConfig = readP
       const response = await handler(request);
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', response.headers.get('content-type') || 'application/json');
+      const served = response.headers.get(AGENT_SERVED_HEADER);
+      if (served && /^[a-z_]{1,32}$/.test(served)) res.setHeader(AGENT_SERVED_HEADER, served);
       res.status(response.status);
       return res.send(await response.text());
     } catch {
