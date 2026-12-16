@@ -31,12 +31,25 @@ const warp = () => listServices().items.find((i) => i.service === 'warp_conversa
 
 test('CONTRATO 1: Asistente de IA (alias Warp Conversacional) está una sola vez en el catálogo público de servicios', () => {
   const s = listServices();
-  assert.equal(SERVICES_VERSION, '2026-12-10b');
+  assert.equal(SERVICES_VERSION, '2026-12-15');
   assert.ok(warp(), 'existe');
   assert.equal(warp().name, 'Asistente de IA');
   assert.deepEqual(warp().aliases, ['Warp Conversacional']);
   assert.equal(s.items.filter((i) => i.service === 'warp_conversational' || /asistente de ia|warp/i.test(i.name)).length, 1, 'sin ficha duplicada');
-  assert.equal(s.items.length, 7); // + Contratos Universales (2026-12-09) + Desarrollo a medida (2026-12-10)
+  assert.equal(s.items.length, 8); // + Contratos Universales (2026-12-09) + Desarrollo a medida (2026-12-10) + Asistente IA para WordPress (2026-12-15)
+});
+
+test('CONTRATO 1b: Asistente IA para WordPress con el mismo texto que /wordpress', async () => {
+  const w = listServices().items.find((i) => i.service === 'wordpress_assistant');
+  assert.ok(w, 'existe');
+  assert.equal(w.name, 'Asistente IA para WordPress');
+  const page = fs.readFileSync('src/pages/wordpress.jsx', 'utf8');
+  assert.match(page, /La descarga del plugin es gratuita\. El consumo de inteligencia artificial se paga con saldo prepago/);
+  assert.match(w.pricing, /^La descarga del plugin es gratuita\. El consumo de inteligencia artificial se paga con saldo prepago/);
+  assert.match(page, /Plugins › Añadir nuevo › Subir plugin/);
+  assert.match(w.organizer_receives, /Plugins › Añadir nuevo › Subir plugin/);
+  assert.match(page, /id="descarga"/);
+  assert.equal(w.requires_mercado_pago, false);
 });
 
 test('CONTRATO 2: respuestas obligatorias presentes y textuales', () => {
