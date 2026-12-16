@@ -130,8 +130,8 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   const lib = read('src/lib/warpIaPanel.js');
   assert.doesNotMatch(lib, /method: '(POST|PUT|PATCH|DELETE)'|ADMIN_TOKEN|billing\/summary|\/api\/v1\/billing\/|NEXT_PUBLIC_WARP/);
   assert.match(lib, /process\.env|env\.WARP_BILLING_READ_TOKEN/);
-  const page = read('src/pages/ia/index.jsx');
-  assert.match(page, /destination: '\/login\?next=\/ia'/);
+  const page = read('src/pages/admin/ia.jsx');
+  assert.match(page, /destination: '\/login\?next=\/admin\/ia'/);
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
   assert.match(page, /noindex, nofollow/);
   assert.doesNotMatch(page, /WARP_BILLING|warpIaPanel/, 'la página no toca la API de Warp');
@@ -141,9 +141,9 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
   assert.match(api, /req\.method !== 'GET'/);
   const admin = read('src/pages/admin/index.jsx');
-  assert.equal((admin.match(/href="\/ia"/g) || []).length, 1, 'un solo enlace en /admin');
+  assert.equal((admin.match(/href="\/admin\/ia"/g) || []).length, 1, 'un solo enlace en /admin');
   assert.doesNotMatch(admin, /api\/ia|warpIaPanel/);
-  assert.match(read('public/robots.txt'), /Disallow: \/ia\n/);
+  assert.match(read('public/robots.txt'), /Disallow: \/admin\n/); // /admin/ia queda cubierto por /admin
 });
 
 // ── Billeteras USD (contrato del 28-11): montos con moneda, sin convertir ──
@@ -222,7 +222,7 @@ test('IA 12: consumo USD — cobrado en USD y costo de OpenAI por separado; sin 
 });
 
 test('IA 13: la página usa montos con moneda; no quedan columnas en pesos fijos', () => {
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.doesNotMatch(page, /_clp'|'clp'\]/);
   for (const k of ["['balance', 'Saldo disponible', 'money']", "['credit_expected', 'Crédito al saldo del cliente', 'money']", "['charged', 'Consumo cobrado al cliente (descontado del saldo)', 'money']", "['daily_cap', 'Tope diario', 'money']"]) assert.ok(page.includes(k), k);
 });

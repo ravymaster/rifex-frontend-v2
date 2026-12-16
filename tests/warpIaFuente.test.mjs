@@ -174,7 +174,7 @@ test('FUE 9: API — admin antes de leer; `fuente` validada contra la lista cerr
 });
 
 test('FUE 10: página — selector, rótulo del motor, «Warp PROD no disponible», estado vacío Renacar; sin variables ni URLs de Warp', () => {
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   for (const t of ['Warp DEV', 'Warp PROD · solo lectura', 'Warp PROD no disponible', 'data-testid="ia-fuente-selector"', 'data-testid="ia-ganancias-motor"', 'La prueba de Renacar', 'No se muestran datos de Warp DEV en su lugar']) assert.ok(page.includes(t), t);
   assert.match(page, /\(json\.source \|\| 'dev'\) !== fuente/, 'descarta una respuesta de otro motor');
   assert.match(page, /EARNINGS_SOURCES\.some\(\(x\) => x\.key === router\.query\.fuente\)/, 'el navegador solo elige una clave');
