@@ -104,16 +104,13 @@ test('CONS 5: rutas de Consultor con control de visibilidad; la ruta de Conversa
   assert.equal(CONSULTOR_ENDPOINTS.actions, '/api/warp/chat-consultor/actions');
 });
 
-test('CONS 6: conversaciones separadas — widget propio de Consultor, solo sus rutas, sin elegir agente en el navegador', async () => {
-  const widget = read('src/components/ia/ConsultorChat.js');
-  assert.match(widget, /createWarpWidgetGlobal\(\)/, 'instancia propia (cliente y conversationId propios)');
-  assert.match(widget, /createAssistantFetch\(window\.fetch\.bind\(window\), CONSULTOR_ENDPOINTS\)/);
-  assert.doesNotMatch(widget, /x-warp-agent|consultant/i, 'el navegador no envía el agente');
+test('CONS 6: /ia ya no ofrece Consultor; su ruta solo acepta las rutas propias y el navegador no elige agente', async () => {
+  assert.equal(fs.existsSync('src/components/ia/ConsultorChat.js'), false, 'sin widget de Consultor en /ia');
+  const page = read('src/pages/ia/index.jsx');
+  assert.doesNotMatch(page, /consultor-?chat|openConsultorChat|chat-consultor|x-warp-agent/i);
   const calls = [];
   const f = createAssistantFetch(async (url) => { calls.push(url); return new Response('{}'); }, CONSULTOR_ENDPOINTS);
   await f(CONSULTOR_ENDPOINTS.chat, { body: '{}' });
   await assert.rejects(() => f(ASSISTANT_ENDPOINTS.chat, { body: '{}' }), /assistant_endpoint_not_allowed/);
   assert.deepEqual(calls, [CONSULTOR_ENDPOINTS.chat]);
-  const page = read('src/pages/ia/index.jsx');
-  assert.match(page, /if \(agent\.key === 'consultor'\) \{[\s\S]*?await openConsultorChat\(\)/);
 });

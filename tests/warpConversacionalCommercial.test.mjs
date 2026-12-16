@@ -60,10 +60,11 @@ function fakeRes() {
 test('MÓDULO 1: el Asistente de IA está en la portada con nombre, estado, descripción, acciones y ruta', () => {
   const home = read('src/pages/index.js');
   for (const s of [
-    "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Piloto asistido'",
+    "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Plugin gratis · IA prepago'",
     "'Responde solo con la información que tu negocio autoriza.'",
-    "'Trabaja con límites de uso y un presupuesto de consumo controlado.'",
+    "'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.'",
     "{ label: 'Ver el asistente', href: '/warp-conversacional', primary: true }", "href: '/warp-conversacional'",
+    "{ label: 'Ver cómo instalarlo', href: '/warp-conversacional#solicitar' }",
   ]) assert.ok(home.includes(s), s);
   assert.match(home, /\{item\.bullets\.map\(\(b\) => <li key=\{b\}><Check \/>\{b\}<\/li>\)\}/);
 });

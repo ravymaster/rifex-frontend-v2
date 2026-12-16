@@ -142,17 +142,17 @@ export const AREAS = [
       {
         key: 'warp-conversacional',
         title: 'Asistente de IA',
-        status: 'Piloto asistido',
+        status: 'Plugin gratis · IA prepago',
         href: '/warp-conversacional',
         bullets: [
           'Responde solo con la información que tu negocio autoriza.',
           'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
           'Lleva a tus formularios de contacto, cotización o inscripción.',
-          'Trabaja con límites de uso y un presupuesto de consumo controlado.',
+          'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.',
         ],
         actions: [
           { label: 'Ver el asistente', href: '/warp-conversacional', primary: true },
-          { label: 'Solicitar piloto', href: '/warp-conversacional#solicitar' },
+          { label: 'Ver cómo instalarlo', href: '/warp-conversacional#solicitar' },
         ],
       },
     ],
@@ -188,7 +188,7 @@ export const AREAS = [
         key: 'embebidos',
         title: 'Otros sitios web',
         status: 'Instalación asistida',
-        text: 'El Asistente de IA se integra en sitios Next.js, PHP y otras plataformas. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
+        text: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único; la IA se paga con saldo prepago. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
         actions: [
           { label: 'Ver compatibilidad', href: '/warp-conversacional' },
         ],
