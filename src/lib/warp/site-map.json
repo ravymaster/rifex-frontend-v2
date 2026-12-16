@@ -1,7 +1,7 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-11-24T23:26:07.071Z",
+  "generatedAt": "2026-12-16T00:47:49.826Z",
   "navigation": [
     {
       "kind": "navigation",
@@ -76,6 +76,27 @@
       ],
       "contentId": null,
       "contentHash": "f436aba77e328557913fd6b55bf7f3a99e713f313bbb47d183d84c45d9779c10",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "footer-wordpress",
+      "label": "Asistente IA para WordPress",
+      "href": "/wordpress",
+      "area": "footer",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "plugin de wordpress",
+        "asistente para wordpress",
+        "instalar plugin en wordpress",
+        "descargar plugin",
+        "zip del plugin",
+        "chatbot para wordpress",
+        "warp assistant"
+      ],
+      "contentId": null,
+      "contentHash": "1a0c88aedcb97bfbfffc2f8d530cbd7a98975f842d492e88e29f700edf0a8476",
       "status": "published"
     },
     {
@@ -202,6 +223,26 @@
     },
     {
       "kind": "navigation",
+      "id": "nav-campanas",
+      "label": "Campañas",
+      "href": "/campanas",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "campañas",
+        "colectas",
+        "recaudar fondos",
+        "donaciones",
+        "aportes",
+        "cómo funcionan las campañas"
+      ],
+      "contentId": null,
+      "contentHash": "50bf90065a7d061db81e43fb991528493e4590551e7ba223bc19fd733b99c87e",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
       "id": "nav-eventos",
       "label": "Eventos",
       "href": "/eventos",
@@ -213,6 +254,84 @@
       ],
       "contentId": null,
       "contentHash": "7d44251849df8b0f137ceb0033ecf7891c6e9a52eb2c0b6679215612435c08b1",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-home",
+      "label": "Rifex (inicio)",
+      "href": "/",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "inicio",
+        "portada",
+        "qué es rifex",
+        "productos de rifex",
+        "software para tu negocio",
+        "desarrollo a medida"
+      ],
+      "contentId": null,
+      "contentHash": "014f472cdfa83e75c1d0dab8f1508dc3c319b831f6f98e2d681bd7026e3a8daf",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-inscripciones",
+      "label": "Inscripciones",
+      "href": "/inscripciones",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "inscripciones",
+        "cupos",
+        "registro de participantes",
+        "formulario de inscripción",
+        "cómo funcionan las inscripciones"
+      ],
+      "contentId": null,
+      "contentHash": "73fb4e988e5bea7839c0c66f7ef9c1492857f6fab9f93221bfea4cd5291ff53b",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-medidor-qr",
+      "label": "Medidor QR",
+      "href": "/medidor-qr",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "medidor qr",
+        "encuesta con qr",
+        "medir interés",
+        "código qr",
+        "cómo funciona medidor qr"
+      ],
+      "contentId": null,
+      "contentHash": "f247cdaccc8b2041aac067610137e6f9e5e8e10e8ec83e95fb8eac8b4798982d",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-contratos",
+      "label": "Contratos Universales",
+      "href": "/contratos",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "contratos universales",
+        "plugin de contratos",
+        "contratos de arriendo",
+        "arriendo de vehículos",
+        "contratos para wordpress",
+        "contrato de arriendo con firma y pdf"
+      ],
+      "contentId": null,
+      "contentHash": "8237872f60ed8d91654405a6de47eca59c4aec630efa4e78ca4b6b3912388c10",
       "status": "published"
     },
     {
@@ -258,6 +377,44 @@
     },
     {
       "kind": "navigation",
+      "id": "support-confianza",
+      "label": "Confianza",
+      "href": "/confianza",
+      "area": "support",
+      "access": "public",
+      "action": "read",
+      "intents": [
+        "confianza",
+        "verificación de identidad",
+        "es seguro rifex",
+        "controles de rifex"
+      ],
+      "contentId": "content-confianza",
+      "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-contacto",
+      "label": "Contacto",
+      "href": "/contacto",
+      "area": "support",
+      "access": "public",
+      "action": "contact",
+      "intents": [
+        "contacto",
+        "soporte",
+        "hablar con el equipo",
+        "correo de contacto",
+        "teléfono",
+        "whatsapp"
+      ],
+      "contentId": "content-contacto",
+      "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
       "id": "support-preguntas-frecuentes",
       "label": "Preguntas frecuentes",
       "href": "/preguntas-frecuentes",
@@ -269,6 +426,23 @@
       ],
       "contentId": "content-preguntas-frecuentes",
       "contentHash": "b0d6dd3430c2278e1b4522588033d6c02d4bed675cc81d66b3ffc0e9de3ab5eb",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-reportar",
+      "label": "Reportar",
+      "href": "/reportar",
+      "area": "support",
+      "access": "public",
+      "action": "read",
+      "intents": [
+        "reportar",
+        "denunciar una iniciativa",
+        "reportar un creador"
+      ],
+      "contentId": "content-reportar",
+      "contentHash": "fd70ede90abe1aea58b552e2f89b1e757a846edde8e6c5bfbf41d0eb09b57763",
       "status": "published"
     },
     {
@@ -290,6 +464,51 @@
   "content": [
     {
       "kind": "public_content",
+      "id": "content-confianza",
+      "title": "Centro de confianza",
+      "href": "/confianza",
+      "area": "support",
+      "access": "public",
+      "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
+      "effectiveDate": null,
+      "updatedAt": null,
+      "scannedAt": "2026-12-16",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "Centro de confianza",
+          "text": "Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones, y procesa los pagos mediante el proveedor conectado. Estos son los controles y canales disponibles hoy."
+        }
+      ],
+      "status": "published"
+    },
+    {
+      "kind": "public_content",
+      "id": "content-contacto",
+      "title": "Contacto y soporte oficial",
+      "href": "/contacto",
+      "area": "support",
+      "access": "public",
+      "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
+      "effectiveDate": null,
+      "updatedAt": null,
+      "scannedAt": "2026-12-16",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "Contacto",
+          "text": "¿Tienes dudas o ideas? Escríbenos y te respondemos."
+        },
+        {
+          "id": "s2",
+          "heading": "Información",
+          "text": "🌎 Chile\n📧 [dato omitido] (soporte, privacidad y reportes)\n📞 Teléfono: [dato omitido]\n💬 WhatsApp: [dato omitido]\n🕑 Lun a Vie · 09:00–18:00\n🛡️ Seguridad\n🔒 Privacidad\n📄 Términos y condiciones\n🚩 Reportar"
+        }
+      ],
+      "status": "published"
+    },
+    {
+      "kind": "public_content",
       "id": "content-cookies",
       "title": "Cookies",
       "href": "/cookies",
@@ -298,7 +517,7 @@
       "contentHash": "48b3dbc0d5255c8b8780a318671df87ed59175c5871220b061d65a8217c06591",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -343,7 +562,7 @@
       "contentHash": "cce7752ff5fbfa55963a63ca09560cb38541b76cf28f3b01b7a9e8fa0805d374",
       "effectiveDate": null,
       "updatedAt": "2026-09-01",
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -383,7 +602,7 @@
       "contentHash": "8f88cad78c27a05939abf405cc55997130eabc4794b266bb01e524bdac03fcf0",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -433,7 +652,7 @@
       "contentHash": "1aebbab04b8f63e608595d38aa345ecb12352d5c06dd43783d0a6bd3e9b6ff32",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -478,7 +697,7 @@
       "contentHash": "b0d6dd3430c2278e1b4522588033d6c02d4bed675cc81d66b3ffc0e9de3ab5eb",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -533,7 +752,7 @@
       "contentHash": "566065333b9cc5c81ed7c208eb06b4b5a3ee0c4648461c083f4e4f3003ef4e0c",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -616,7 +835,7 @@
       "contentHash": "bf05d446ed3fb58f4daa9b95d16c08cb6a38867cf051a152991bd0676c02898e",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -653,6 +872,26 @@
     },
     {
       "kind": "public_content",
+      "id": "content-reportar",
+      "title": "Reportar",
+      "href": "/reportar",
+      "area": "support",
+      "access": "public",
+      "contentHash": "fd70ede90abe1aea58b552e2f89b1e757a846edde8e6c5bfbf41d0eb09b57763",
+      "effectiveDate": null,
+      "updatedAt": null,
+      "scannedAt": "2026-12-16",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "Reportar una iniciativa o creador",
+          "text": "Cualquier persona puede reportar sin iniciar sesión. Cada denuncia se revisa contra la evidencia disponible antes de tomar una decisión — no compartimos tus datos con el creador reportado."
+        }
+      ],
+      "status": "published"
+    },
+    {
+      "kind": "public_content",
       "id": "content-seguridad",
       "title": "Seguridad y verificación de organizadores",
       "href": "/seguridad",
@@ -661,7 +900,7 @@
       "contentHash": "1fc9899750dc32c0b16c8ead2d6001d18b4542e196f6a215b7abbe7e217dd449",
       "effectiveDate": null,
       "updatedAt": "2026-08-27",
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -739,7 +978,7 @@
       "contentHash": "b5de9ddfc32347fd736994dd8fdeb21593de026f8df27f9c6865c4612d79eb07",
       "effectiveDate": null,
       "updatedAt": "2026-09-01",
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -818,7 +1057,7 @@
       "contentHash": "6f3717d507b3ef9b17df6d3c96c684953df579d66bf8b563309222aa17c3ef65",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-11-24",
+      "scannedAt": "2026-12-16",
       "sections": [
         {
           "id": "s1",
@@ -839,5 +1078,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "35f02fbdfbce119b1e1de9a9313d87f52a125f13262165a6f7801054d17b6edc"
+  "mapHash": "1cbf59b58aab4886bc48f893f2944ec450927777f0f48bc8d92c43204b1e57e5"
 }

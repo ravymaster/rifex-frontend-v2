@@ -128,7 +128,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   // que pertenece a una lista cerrada y nunca es un identificador de la base.
   const ALLOWED = new Set(['rifex.support.read $.public_email', 'site.navigation.list $.items[].id']);
   const nav = manifest.capabilities.find((c) => c.id === 'site.navigation.list');
-  for (const id of nav.inputSchema.properties.id.enum) assert.match(id, /^(account|auth|legal|page|support|nav)-[a-z0-9-]+$/, id);
+  for (const id of nav.inputSchema.properties.id.enum) assert.match(id, /^(account|auth|legal|page|support|nav|footer)-[a-z0-9-]+$/, id);
   for (const c of manifest.capabilities) {
     walkSchemaFields(c.outputSchema, (name, p) => {
       if (ALLOWED.has(`${c.id} ${p}`)) return;
