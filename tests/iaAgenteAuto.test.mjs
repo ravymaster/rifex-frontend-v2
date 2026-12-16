@@ -77,3 +77,19 @@ test('AUTO 4: solo valores permitidos; un valor inesperado del selector se desca
   await route(fakeReq('{"message":"hola"}'), fakeRes());
   assert.equal(seen[0]['x-warp-agent'], undefined);
 });
+
+test('AUTO 5: panel «Agentes habilitados» con Habilitar / Deshabilitar y el texto acordado; sigue usando solo la API de admin', async () => {
+  const fs = await import('node:fs');
+  const ctl = fs.readFileSync('src/components/ia/IaAgentsControl.jsx', 'utf8');
+  assert.match(ctl, />Agentes habilitados<\/h2>/);
+  assert.ok(ctl.includes('El visitante conversa con Asistente Rifex. Warp decide qué agente habilitado atiende cada consulta.'));
+  assert.match(ctl, /a\.visible \? 'Deshabilitar' : 'Habilitar'/);
+  assert.match(ctl, /a\.visible \? 'Habilitado' : 'Deshabilitado'/);
+  assert.doesNotMatch(ctl, /Ocultar|Mostrar|entrada pública|Visible en \/ia/);
+  assert.match(ctl, /fetch\('\/api\/admin\/ia\/agentes'/);
+  const page = fs.readFileSync('src/pages/admin/ia.jsx', 'utf8');
+  assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
+  assert.match(page, /destination: '\/login\?next=\/admin\/ia'/);
+  const api = fs.readFileSync('src/pages/api/admin/ia/agentes.js', 'utf8');
+  assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
+});
