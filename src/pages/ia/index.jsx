@@ -14,12 +14,12 @@
 // - Enlaces antiguos al panel (/ia?vista=…) se redirigen a /admin/ia, que exige
 //   administrador en el servidor.
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Layout from '@/components/Layout';
 import { ProductPage, ProductHero } from '@/components/product/ProductSections';
 import { publicIaAgents } from '@/lib/iaAgents';
 import { requestAssistantPrefill } from '@/lib/warp/assistantPrefill';
-import { openConsultorChat } from '@/components/ia/ConsultorChat';
+import { openConsultorChat, startPanelCoordinator } from '@/components/ia/ConsultorChat';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/warpConversacional.module.css';
 
@@ -53,7 +53,7 @@ function AgentCard({ agent }) {
       // Widget propio (abajo a la izquierda), con su propia conversación.
       const ok = await openConsultorChat();
       setNotice(ok
-        ? 'Abrimos el Consultor abajo a la izquierda. Su conversación es independiente del asistente general.'
+        ? 'Abrimos el Consultor abajo a la derecha. Su conversación es independiente del asistente general.'
         : 'El Consultor no está disponible en este momento. Inténtalo más tarde.');
       return;
     }
@@ -78,6 +78,9 @@ function AgentCard({ agent }) {
 }
 
 export default function IaEntrada({ agents }) {
+  // Un solo chat abierto a la vez: al abrir un agente, el otro se minimiza
+  // y conserva su conversación.
+  useEffect(() => startPanelCoordinator(), []);
   return (
     <Layout title={IA_PAGE_TITLE} description={IA_PAGE_DESCRIPTION} canonicalPath="/ia" noindex>
       <ProductPage accent="#4f8ef7">
@@ -91,7 +94,7 @@ export default function IaEntrada({ agents }) {
             <h2 id="agentes-title" className={landing.sectionTitle}>Agentes disponibles</h2>
           </div>
           {agents.length > 0 ? (
-            <div className={agents.length === 1 ? `${styles.installGrid} ${styles.installSingle}` : styles.installGrid}>
+            <div className={styles.agentList}>
               {agents.map((a) => <AgentCard key={a.key} agent={a} />)}
             </div>
           ) : (

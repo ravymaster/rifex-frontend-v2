@@ -100,6 +100,13 @@
 .installGrid .planCard { max-width: none; margin: 0; width: 100%; box-sizing: border-box; }
 .installGrid .planCard > a { margin-top: auto; }
 .installGrid.installSingle { grid-template-columns: 1fr; max-width: 460px; }
+/* /ia: tarjetas de agentes en una columna; en escritorio quedan a la izquierda
+   para que los chats (abajo a la derecha) nunca tapen sus botones. */
+.agentList { display: grid; gap: 18px; max-width: 440px; margin: 0 auto; }
+@media (min-width: 860px) {
+  .agentList { margin: 0; }
+}
+.agentList .planCard { max-width: none; margin: 0; width: 100%; box-sizing: border-box; }
 .installText { margin: 0; font-size: 15px; line-height: 1.5; color: var(--oscuro); }
 
 /* ---------- Formulario ---------- */

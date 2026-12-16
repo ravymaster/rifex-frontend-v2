@@ -65,12 +65,12 @@ export default function MisSolicitudesWarp() {
   }, []);
 
   return (
-    <Layout title="Mis solicitudes del Asistente de IA — Rifex" description="Estado de tus solicitudes de piloto del Asistente de IA." noindex>
+    <Layout title="Mis solicitudes del Asistente de IA — Rifex" description="Estado de tus solicitudes del Asistente de IA." noindex>
       <div className={styles.accountWrap}>
         <Link href="/mis-iniciativas" style={{ fontSize: 13, color: '#6B7280' }}>← Mis iniciativas</Link>
         <h1 className={styles.accountTitle}>Mis solicitudes del Asistente de IA</h1>
         <p className={styles.accountSub}>
-          Aquí ves el estado de tus solicitudes de piloto del Asistente de IA. ¿Necesitas ayuda? <Link href="/contacto">Escríbenos a soporte</Link>.
+          Aquí ves el estado de tus solicitudes del Asistente de IA. ¿Necesitas ayuda? <Link href="/contacto">Escríbenos a soporte</Link>.
         </p>
 
         {state.status === 'loading' && <p className={styles.requestMeta} role="status">Cargando tus solicitudes…</p>}
@@ -79,8 +79,11 @@ export default function MisSolicitudesWarp() {
         )}
         {state.status === 'ok' && state.requests.length === 0 && (
           <div className={styles.emptyState}>
-            <p style={{ margin: '0 0 12px' }}>Todavía no tienes solicitudes de piloto.</p>
-            <Link href="/warp-conversacional#solicitar" className={styles.btnInline}>Solicitar piloto</Link>
+            <p style={{ margin: '0 0 12px' }}>Todavía no tienes solicitudes.</p>
+            <p style={{ margin: '0 0 12px' }}>
+              En WordPress, el plugin es gratis. En otros sitios, la instalación asistida cuesta $29.990 CLP en un pago único. La IA se paga con saldo prepago.
+            </p>
+            <Link href="/warp-conversacional#solicitar" className={styles.btnInline}>Ver cómo instalar el asistente</Link>
           </div>
         )}
         {state.status === 'ok' && state.requests.length > 0 && (

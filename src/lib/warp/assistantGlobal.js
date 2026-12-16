@@ -92,6 +92,9 @@ export function buildAssistantConfig(fetchImpl, pageContext = null) {
 // root; sobrevive a cada render y gana a los estilos del paquete):
 //   - z-index 30: por debajo de la cabecera (40), menús, modales (50+),
 //     overlays de pago y banners; nunca tapa un diálogo de Rifex.
+//   - el botón queda DEBAJO del panel abierto (column-reverse; el paquete lo
+//     dibuja encima), anclado a su esquina; la caja del widget no recibe
+//     clics (solo el botón y el panel), para no tapar otro botón flotante;
 //   - se eleva sobre las barras fijas inferiores marcadas con
 //     data-rifex-bottom-bar (--rifex-assistant-bottom);
 //   - el botón es un círculo compacto de 48 px (el texto queda en su
@@ -100,7 +103,9 @@ export function buildAssistantConfig(fetchImpl, pageContext = null) {
 // Los selectores dependen de la versión fijada del paquete; las pruebas los
 // verifican contra el paquete instalado.
 export const ASSISTANT_STYLE_OVERRIDES = `
-  .warp-widget { z-index: 30; bottom: calc(20px + var(--rifex-assistant-bottom, 0px)); }
+  .warp-widget { z-index: 30; bottom: calc(20px + var(--rifex-assistant-bottom, 0px)); display: flex; flex-direction: column-reverse; align-items: flex-end; pointer-events: none; }
+  .warp-widget > .launcher, .warp-widget > .panel { pointer-events: auto; }
+  .bottom-left { align-items: flex-start; }
   .bottom-right { right: 20px; }
   .panel { max-height: min(680px, calc(100vh - 120px - var(--rifex-assistant-bottom, 0px))); }
   .expanded .panel { max-height: min(860px, calc(100vh - 90px - var(--rifex-assistant-bottom, 0px))); }
