@@ -23,7 +23,9 @@ const SERVICES = Object.freeze([
     when_to_use: 'Cualquier actividad que necesite vender entradas y controlar quién ingresa.',
     pricing: '{{EVENTS_PRICING}}',
     requires_mercado_pago: true,
-    mercado_pago_note: 'Necesitas conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.',
+    // Nota de creación (2026-12-16): Warp la agrega textual cuando cita create_url
+    // (linkNoteFields). /crear-evento pide sesión, registro y Mercado Pago (creationGate).
+    mercado_pago_note: 'Para crear el evento, Rifex puede pedirte iniciar sesión y conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.',
     uses_qr: true,
     organizer_receives:
       'El dinero de cada venta en tu propia cuenta de Mercado Pago, entradas con QR para tus compradores, scanner de acceso, personal de acceso y reportes en Excel.',
