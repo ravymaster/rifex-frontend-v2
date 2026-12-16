@@ -128,7 +128,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   // que pertenece a una lista cerrada y nunca es un identificador de la base.
   const ALLOWED = new Set(['rifex.support.read $.public_email', 'site.navigation.list $.items[].id']);
   const nav = manifest.capabilities.find((c) => c.id === 'site.navigation.list');
-  for (const id of nav.inputSchema.properties.id.enum) assert.match(id, /^(account|auth|legal|page|support|nav)-[a-z0-9-]+$/, id);
+  for (const id of nav.inputSchema.properties.id.enum) assert.match(id, /^(account|auth|legal|page|support|nav|footer)-[a-z0-9-]+$/, id);
   for (const c of manifest.capabilities) {
     walkSchemaFields(c.outputSchema, (name, p) => {
       if (ALLOWED.has(`${c.id} ${p}`)) return;
@@ -137,7 +137,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   }
   // El servicio se identifica con un valor fijo del enum, nunca con un id de la base.
   const svc = manifest.capabilities[0].outputSchema.properties.items.items.properties.service;
-  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts', 'custom_software']);
+  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software']);
 });
 
 test('DISCOVERY 5: el SDK rechaza al registrar cualquier capacidad con forma de escritura', () => {
@@ -380,7 +380,7 @@ test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
 
 test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', () => {
   const s = listServices();
-  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'contracts', 'custom_software']);
+  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software']);
   assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle/i);
   const byId = Object.fromEntries(s.items.map((i) => [i.service, i]));
   assert.equal(byId.events.requires_mercado_pago, true);
@@ -390,7 +390,7 @@ test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', ()
   assert.equal(byId.warp_conversational.requires_mercado_pago, false);
   assert.match(s.commission_note, /7%/);
   assert.equal(byId.contracts.requires_mercado_pago, false);
-  for (const i of s.items) assert.equal(i.uses_qr, !['warp_conversational', 'contracts', 'custom_software'].includes(i.service), i.service);
+  for (const i of s.items) assert.equal(i.uses_qr, !['warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software'].includes(i.service), i.service);
 });
 
 test('DATOS 6: cada servicio entrega la página donde crearlo (existente, con login), desde el origen configurado', () => {

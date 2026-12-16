@@ -12,7 +12,7 @@ import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
 import { WHATSAPP_URL } from '../contactoAMedida.js';
 
-export const SERVICES_VERSION = '2026-12-10b';
+export const SERVICES_VERSION = '2026-12-15';
 
 const SERVICES = Object.freeze([
   {
@@ -91,6 +91,26 @@ const SERVICES = Object.freeze([
       'Instalación asistida en tu sitio, ajustes iniciales de la información autorizada, presupuesto de consumo limitado, pruebas antes de abrirlo al público y monitoreo. Proceso: revisamos tu sitio, definimos la información autorizada, instalamos, probamos y activamos y monitoreamos. Para solicitarlo necesitas una cuenta de Rifex.',
     url_path: '/warp-conversacional',
     create_path: '/warp-conversacional#solicitar',
+  },
+  // ASISTENTE IA PARA WORDPRESS (2026-12-15): mismo texto que /wordpress (plugin gratuito con
+  // instalación propia; la IA se paga con saldo prepago). Distinto del piloto asistido de arriba.
+  {
+    service: 'wordpress_assistant',
+    name: 'Asistente IA para WordPress',
+    aliases: ['plugin de WordPress del asistente', 'Warp Assistant', 'chatbot para WordPress', 'asistente para WooCommerce'],
+    summary:
+      'Plugin que agrega a un sitio WordPress un asistente de inteligencia artificial. Responde preguntas sobre el negocio y sus productos con la información que el dueño autoriza, orienta a los clientes en WooCommerce y lleva al WhatsApp del equipo a quien quiere cotizar o comprar. Es solo lectura: informa, orienta y deriva; no vende ni cierra compras.',
+    when_to_use:
+      'Negocios con sitio WordPress o tienda WooCommerce que quieren atender consultas y derivar a WhatsApp con un asistente que instalan ellos mismos. Si prefieren que Rifex lo instale, existe la instalación asistida.',
+    pricing:
+      'La descarga del plugin es gratuita. El consumo de inteligencia artificial se paga con saldo prepago, que se recarga con tarjeta en dólares (USD) desde la pestaña «Saldo» del plugin. La vista previa privada no consume saldo.',
+    requires_mercado_pago: false,
+    mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y el saldo de IA se recarga con tarjeta desde el plugin.',
+    uses_qr: false,
+    organizer_receives:
+      'El plugin para WordPress (ZIP gratuito desde la página) con actualizaciones desde Rifex. Instalación: en WordPress, Plugins › Añadir nuevo › Subir plugin, elegir el ZIP, «Instalar ahora» y «Activar plugin». Luego, en el menú del plugin: «1 · Conexión» para conectar el sitio, «2 · Qué puede consultar» para elegir lo que el asistente puede leer, «3 · Vista previa» para probar en privado, y «4 · Activar chat» para configurar WhatsApp y publicar el asistente.',
+    url_path: '/wordpress',
+    create_path: '/wordpress#descarga',
   },
   // CONTRATOS UNIVERSALES (2026-12-09): mismo texto que /contratos. La compra de licencias está
   // cerrada (estado real del servicio de licencias PROD): hoy se descarga el plugin y se usa la

@@ -26,14 +26,15 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa aprobado v4 (Asistente de IA) sin editar (huella de la entrega), 17 de navegación y 10 documentos', () => {
+test('SITE 0: mapa aprobado del rescan 2026-12-15 sin editar (huella del build de warp-discover), 26 de navegación y 13 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '4b0226c81d8eb4c9b9abcdc94e3c5562c663d35be1a4515a2342bf33a7ae3668');
-  assert.equal(siteMap.mapHash, '35f02fbdfbce119b1e1de9a9313d87f52a125f13262165a6f7801054d17b6edc');
+  assert.equal(sha, '4dde80b522feac99a99f14f036bd5c11a50e7320acd01a1ea12d4695bf1e6c71');
+  assert.equal(siteMap.mapHash, '1cbf59b58aab4886bc48f893f2944ec450927777f0f48bc8d92c43204b1e57e5');
   assert.equal(siteMap.origin, ORIGIN);
   // v3 (Sprint 2 Warp comercial): + /warp-conversacional (pública) y /panel/warp (cuenta).
-  assert.equal(siteMap.navigation.length, 17);
-  assert.equal(siteMap.content.length, 10);
+  // Rescan: + portada, Campañas, Inscripciones, Medidor QR, WordPress, Contacto, Reportar, Confianza y Contratos.
+  assert.equal(siteMap.navigation.length, 26);
+  assert.equal(siteMap.content.length, 13);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
   // El mapa vive fuera de public/ y el origen es fijo.
   assert.ok(!MAP_PATH.startsWith('public/'));
@@ -154,15 +155,17 @@ test('SITE 11 (/eventos): destino preferido, una sola vez, navegación principal
   assert.ok(!siteMap.content.some((c) => c.href === '/eventos'));
   const e = siteMap.navigation.find((x) => x.href === '/eventos');
   assert.deepEqual([e.id, e.area, e.access, e.action, e.contentId], ['nav-eventos', 'primary_navigation', 'public', 'browse', null]);
-  // Sin argumentos: 17 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
+  // Sin argumentos: 26 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
   const all = (await nav('')).body.data.items;
-  assert.equal(all.length, 17);
+  assert.equal(all.length, 26);
   assert.equal(all.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
   assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password/.test(i.url)));
-  // browse: /eventos una sola vez, primero (destino preferido) y sin sesión.
+  // browse: /eventos una sola vez y sin sesión. Desde el rescan 2026-12-15 la navegación principal
+  // tiene varias entradas (portada y cada producto), todas públicas.
   const browse = (await nav('?action=browse')).body.data.items;
   assert.equal(browse.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
-  assert.deepEqual(browse[0], { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
+  assert.deepEqual(browse.find((i) => i.id === 'nav-eventos'), { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
+  assert.ok(browse.filter((i) => i.area === 'primary_navigation').every((i) => i.requires_session === false));
   assert.ok(!browse.some((i) => /soluciones/.test(i.url)));
 });
 
