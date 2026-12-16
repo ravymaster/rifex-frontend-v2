@@ -41,7 +41,7 @@
   color: var(--gris);
 }
 
-/* ---------- Plan piloto ---------- */
+/* ---------- Tarjetas de precio ---------- */
 .planCard {
   max-width: 620px;
   margin: 0 auto;
@@ -85,6 +85,21 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+/* ---------- Instalación (WordPress gratis / instalación asistida) ---------- */
+.installGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+@media (min-width: 760px) {
+  .installGrid { grid-template-columns: 1fr 1fr; }
+}
+.installGrid .planCard { max-width: none; margin: 0; width: 100%; box-sizing: border-box; }
+.installGrid .planCard > a { margin-top: auto; }
+.installText { margin: 0; font-size: 15px; line-height: 1.5; color: var(--oscuro); }
 
 /* ---------- Formulario ---------- */
 .formCard {
