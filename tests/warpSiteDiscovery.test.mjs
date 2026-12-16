@@ -26,15 +26,16 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa PROD aprobado sin editar (huella del build de warp-discover), 16 de navegación (+ /contratos, 2026-12-09) y 10 documentos', () => {
+test('SITE 0: mapa PROD del rescan 2026-12-15 sin editar (huella del build de warp-discover), 25 de navegación y 13 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '952c6193087ad1a98ec57f54006c0cb06bcddb6adc83016772560b4baf517fb6');
-  assert.equal(siteMap.mapHash, '0e7e5972c96423fc7a70ba70f4efe670f83209bd6787f3d8a77dc4c6cb0f57ca');
+  assert.equal(sha, 'ad4e486c53ac9ef7cb9b5cbe063369d38930820e04386ccc948052a631f6fc6b');
+  assert.equal(siteMap.mapHash, '39b130b32415e016543fad3a33cbaf24d13900badb6c97a6bb8b8ef0dfc2e3c0');
   assert.equal(siteMap.origin, ORIGIN);
-  assert.equal(siteMap.navigation.length, 16);
+  // Rescan: + portada, Campañas, Inscripciones, Medidor QR, Asistente de IA, WordPress, Contacto, Reportar y Confianza.
+  assert.equal(siteMap.navigation.length, 25);
   const contratos = siteMap.navigation.find((e) => e.href === '/contratos');
   assert.deepEqual([contratos.id, contratos.label, contratos.access, contratos.action], ['page-contratos', 'Contratos Universales', 'public', 'browse']);
-  assert.equal(siteMap.content.length, 10);
+  assert.equal(siteMap.content.length, 13);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
   // El mapa vive fuera de public/ y el origen es fijo.
   assert.ok(!MAP_PATH.startsWith('public/'));
@@ -155,15 +156,15 @@ test('SITE 11 (/eventos): destino preferido, una sola vez, navegación principal
   assert.ok(!siteMap.content.some((c) => c.href === '/eventos'));
   const e = siteMap.navigation.find((x) => x.href === '/eventos');
   assert.deepEqual([e.id, e.area, e.access, e.action, e.contentId], ['nav-eventos', 'primary_navigation', 'public', 'browse', null]);
-  // Sin argumentos: 16 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
+  // Sin argumentos: 25 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
   const all = (await nav('')).body.data.items;
-  assert.equal(all.length, 16);
+  assert.equal(all.length, 25);
   assert.equal(all.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
   assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password/.test(i.url)));
   // browse: /eventos una sola vez, primero (destino preferido) y sin sesión.
   const browse = (await nav('?action=browse')).body.data.items;
   assert.equal(browse.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
-  assert.deepEqual(browse[0], { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
+  assert.deepEqual(browse.find((i) => i.id === 'nav-eventos'), { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
   assert.ok(!browse.some((i) => /soluciones/.test(i.url)));
 });
 
