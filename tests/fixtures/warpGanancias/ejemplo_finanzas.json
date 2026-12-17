@@ -1,0 +1,67 @@
+{
+ "nota": "Forma real de GET /api/v1/admin/billing/finance (datos de Sandbox de Warp DEV, ids anonimizados, solo 2 sitios).",
+ "respuesta": {
+  "ok": true,
+  "finance": {
+   "asOf": "2026-12-05T00:00:00.000Z",
+   "sites": [
+    {
+     "siteId": "site_ejemplo_01",
+     "siteName": "Sitio de ejemplo",
+     "currency": "USD",
+     "grossCollectedUsd": 10,
+     "paymentsCredited": 1,
+     "reversedUsd": 1,
+     "providerFeeUsd": null,
+     "providerFeePendingPayments": 1,
+     "netReceivedUsd": null,
+     "netReceivedPendingPayments": 1,
+     "unconsumedBalanceUsd": 8.9,
+     "chargedConsumptionUsd": 0.1,
+     "aiCostUsd": 0.08,
+     "consumptionMarginUsd": 0.02,
+     "absorbedAiCostUsd": 0,
+     "absorbedTurns": 0,
+     "totalAiCostUsd": 0.08,
+     "marginAfterAbsorbedUsd": 0.02,
+     "markup": 1.25
+    },
+    {
+     "siteId": "site_ejemplo_02",
+     "siteName": "Sitio de ejemplo",
+     "currency": "USD",
+     "grossCollectedUsd": 5,
+     "paymentsCredited": 1,
+     "reversedUsd": 0,
+     "providerFeeUsd": 0.57,
+     "providerFeePendingPayments": 0,
+     "netReceivedUsd": 4.43,
+     "netReceivedPendingPayments": 0,
+     "unconsumedBalanceUsd": 4.976239,
+     "chargedConsumptionUsd": 0.023761,
+     "aiCostUsd": 0.019008,
+     "consumptionMarginUsd": 0.004753,
+     "absorbedAiCostUsd": 0,
+     "absorbedTurns": 0,
+     "totalAiCostUsd": 0.019008,
+     "marginAfterAbsorbedUsd": 0.004753,
+     "markup": 1.25
+    }
+   ],
+   "totals": {
+    "grossCollectedUsd": 15,
+    "providerFeeUsd": null,
+    "netReceivedUsd": null,
+    "unconsumedBalanceUsd": 13.876239,
+    "chargedConsumptionUsd": 0.123761,
+    "aiCostUsd": 0.099008,
+    "consumptionMarginUsd": 0.024753,
+    "absorbedAiCostUsd": 0,
+    "absorbedTurns": 0,
+    "totalAiCostUsd": 0.099008,
+    "marginAfterAbsorbedUsd": 0.024753
+   },
+   "notes": "absorbedAiCostUsd is AI cost Warp absorbed (pilot turns cut off by the ceiling, not charged to the site); it is NOT included in aiCostUsd or consumptionMarginUsd: totalAiCostUsd = aiCostUsd + absorbedAiCostUsd and marginAfterAbsorbedUsd = consumptionMarginUsd - absorbedAiCostUsd. unconsumedBalanceUsd is money received for service not yet delivered (liability), not profit. null = pending (not reported / not recorded), never zero."
+  }
+ }
+}
