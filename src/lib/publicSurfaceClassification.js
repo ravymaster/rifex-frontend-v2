@@ -91,6 +91,27 @@ export const PSCG_REGISTRY = [
     notes: "WARP CONVERSACIONAL (Sprint 1) — landing comercial del piloto asistido, misma anatomía ProductSections. El formulario es público pero el envío exige sesión (API con Bearer + RLS). Service+FAQPage JSON-LD.",
   },
   {
+    path: "/documentacion",
+    file: "src/pages/documentacion/index.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN (2026-12-16) — guías públicas, solo texto y enlaces (src/lib/docs/docsContent.js). noindex y fuera de sitemap hasta decidir su publicación en PROD.",
+  },
+  {
+    path: "/documentacion/asistente-ia",
+    file: "src/pages/documentacion/asistente-ia.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.3.0, con la pestaña Agentes).",
+  },
+  {
+    path: "/documentacion/contratos-universales",
+    file: "src/pages/documentacion/contratos-universales.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.1): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,

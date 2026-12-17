@@ -60,25 +60,51 @@ function fakeRes() {
 test('MÓDULO 1: el Asistente de IA está en la portada con nombre, estado, descripción, acciones y ruta', () => {
   const home = read('src/pages/index.js');
   for (const s of [
-    "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Piloto asistido'",
+    "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Plugin gratis · IA prepago'",
     "'Responde solo con la información que tu negocio autoriza.'",
-    "'Trabaja con límites de uso y un presupuesto de consumo controlado.'",
+    "'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.'",
     "{ label: 'Ver el asistente', href: '/warp-conversacional', primary: true }", "href: '/warp-conversacional'",
+    "{ label: 'Ver cómo instalarlo', href: '/warp-conversacional#solicitar' }",
   ]) assert.ok(home.includes(s), s);
   assert.match(home, /\{item\.bullets\.map\(\(b\) => <li key=\{b\}><Check \/>\{b\}<\/li>\)\}/);
 });
 
-test('PÁGINA 1: secciones obligatorias, hero exacto, precios y aviso de precio de lanzamiento', async () => {
+// OFERTA (2026-12-16, aprobada por Rodrigo): WordPress = plugin gratis + IA con
+// saldo prepago; sitios sin WordPress = instalación asistida $29.990 CLP pago
+// único por WhatsApp + IA con saldo prepago. Reemplaza instalación + mensualidad.
+test('PÁGINA 1: secciones obligatorias, hero exacto y oferta de instalación', async () => {
   const page = read('src/pages/warp-conversacional.jsx');
   assert.ok(page.includes('title="Asistente de IA para tu sitio web"'));
-  for (const s of ['id="demostracion"', 'id="plan-piloto"', 'id="solicitar"', 'title="Funciones"', 'title="Cómo funciona"', 'title="Seguridad y control"', 'title="Compatibilidad"', 'title="Límites del piloto"', 'title="Preguntas frecuentes"', '<WarpPilotRequestForm />']) {
+  for (const s of ['id="demostracion"', 'id="solicitar"', 'Instala Warp en tu sitio', 'title="Funciones"', 'title="Cómo funciona"', 'title="Seguridad y control"', 'title="Compatibilidad"', 'title="Límites del asistente"', 'title="Preguntas frecuentes"']) {
     assert.ok(page.includes(s), s);
   }
-  for (const s of ['$79.990 CLP', '$29.990 CLP', 'Precio de lanzamiento sujeto a revisión de compatibilidad', 'Sin permanencia durante el piloto', 'Token Guard', 'Next.js / React', 'WordPress', 'PHP y sitios tradicionales', 'Plataformas personalizadas', 'solo lectura', 'No compra, no reserva ni modifica datos', 'verificación del dominio']) {
+  for (const s of [
+    'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago.',
+    'Si tu sitio usa otra tecnología, solicita la instalación asistida por $29.990 CLP en un único pago. El uso de IA se paga con saldo prepago.',
+    "cta: 'Descargar plugin para WordPress'", "cta: 'Solicitar instalación por WhatsApp'",
+    'Token Guard', 'Next.js / React', 'WordPress', 'PHP y sitios tradicionales', 'Plataformas personalizadas', 'solo lectura', 'No compra, no reserva ni modifica datos', 'verificación del dominio',
+  ]) {
     assert.ok(page.includes(s), s);
   }
   for (const f of ['Contenido', 'Navegación', 'Catálogos', 'Disponibilidad', 'Comparación', 'Derivación a formularios', 'Límites y seguridad']) assert.ok(page.includes(`title: '${f}'`), f);
-  for (const st of ['Revisamos tu sitio', 'Definimos la información autorizada', 'Instalamos', 'Probamos', 'Activamos y monitoreamos']) assert.ok(page.includes(`title: '${st}'`), st);
+  for (const st of ['Instala el asistente', 'Define la información autorizada', 'Prueba', 'Recarga saldo y activa']) assert.ok(page.includes(`title: '${st}'`), st);
+});
+
+test('PÁGINA 1b: los dos botones de instalación apuntan a su destino y no queda la oferta anterior', async () => {
+  const page = read('src/pages/warp-conversacional.jsx');
+  const mod = await import('../src/lib/contactoOficial.js');
+  assert.match(page, /export const WORDPRESS_DOWNLOAD_PATH = '\/wordpress#descarga';/);
+  assert.match(page, /<Link href=\{WORDPRESS_DOWNLOAD_PATH\} className=\{landing\.btnPrimary\}>\{wordpress\.cta\}<\/Link>/);
+  assert.match(page, /import \{ WHATSAPP_URL_BASE \} from '@\/lib\/contactoOficial';/);
+  assert.match(page, /export const INSTALL_WHATSAPP_URL = `\$\{WHATSAPP_URL_BASE\}\?text=\$\{encodeURIComponent\(INSTALL_WHATSAPP_MESSAGE\)\}`;/);
+  assert.match(page, /<a href=\{INSTALL_WHATSAPP_URL\} target="_blank" rel="noopener noreferrer" className=\{landing\.btnPrimary\}>\{assisted\.cta\}<\/a>/);
+  assert.equal(mod.WHATSAPP_URL_BASE, 'https://wa.me/56961324873');
+  assert.ok(read('src/pages/wordpress.jsx').includes('id="descarga"'), 'el ancla de descarga existe');
+  // Sin la oferta anterior (el comentario de cabecera la menciona solo como historial).
+  const code = page.split('\n').filter((l) => !l.trimStart().startsWith('//')).join('\n');
+  assert.doesNotMatch(code, /79[.\s]?990|mensualidad|mensual|permanencia|PILOT_PLAN|plan-piloto|Plan piloto|Solicitar piloto|precio de lanzamiento/i);
+  assert.doesNotMatch(code, /WarpPilotRequestForm/);
+  assert.ok(!/piloto/i.test(code), 'sin «piloto» en la página');
 });
 
 test('PÁGINA 2: no expone arquitectura sensible, umbrales, URL de Warp, claves ni variables', () => {

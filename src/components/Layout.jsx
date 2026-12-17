@@ -398,6 +398,7 @@ export default function Layout({
               <span className="rf-foot__colTitle">Soporte</span>
               <Link href="/contacto">Contacto</Link>
               <Link href="/preguntas-frecuentes">Preguntas frecuentes</Link>
+              <Link href="/documentacion">Documentación</Link>
               <a href={CONTACT_MAILTO} className="rf-foot__contact">{CONTACT_EMAIL}</a>
               <a href={WHATSAPP_URL_BASE} target="_blank" rel="noopener noreferrer" className="rf-foot__contact">WhatsApp {CONTACT_PHONE_DISPLAY}</a>
             </div>
