@@ -24,21 +24,18 @@ test('DOC 2: «Documentación» en el pie de página', () => {
 test('DOC 3: Asistente — pasos del plugin con sus etiquetas reales y la pestaña Agentes de la 1.2.0', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'asistente-ia');
   const t = JSON.stringify(p);
-  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.2.0');
+  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.3.0');
   assert.equal(AGENTS_TAB_VERSION, '1.2.0');
   for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo']) assert.ok(t.includes(s), s);
   assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'que-puede-consultar', 'vista-previa', 'activar-chat', 'saldo', 'agentes']);
 });
 
-test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; módulos en prueba marcados', () => {
+test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; en PROD sin módulos en prueba', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'contratos-universales');
   const t = JSON.stringify(p);
-  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Nuevo contrato de equipos para eventos»', '«Registrar entrega»', '«Registrar devolución»']) assert.ok(t.includes(s), s);
-  for (const id of ['maquinaria', 'equipos-eventos']) {
-    const sec = p.sections.find((s) => s.id === id);
-    assert.match(sec.title, /\(en prueba\)/);
-    assert.equal(sec.blocks[0].tone, 'warning');
-  }
+  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»']) assert.ok(t.includes(s), s);
+  assert.ok(!p.sections.some((s) => ['maquinaria', 'equipos-eventos'].includes(s.id)), 'sin módulos en prueba en PROD');
+  assert.doesNotMatch(t, /en prueba|Nuevo contrato de maquinaria|equipos para eventos»/);
   assert.doesNotMatch(t, /US\$20|99\.000/, 'el precio lo muestra la tarjeta del módulo');
 });
 

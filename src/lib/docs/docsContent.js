@@ -1,18 +1,17 @@
 // src/lib/docs/docsContent.js
 // Documentación pública de Rifex (/documentacion). Solo texto y enlaces.
 // Fuente de verdad del contenido: los plugins publicados en el canal de Rifex
-// (Asistente de IA para WordPress 1.2.0, con la pestaña «Agentes»; Contratos
-// Universales 0.8.1, más los módulos de Maquinaria y Equipos para eventos de la
-// versión de prueba 0.8.0-lab). Las
+// (Asistente de IA para WordPress 1.3.0, con la pestaña «Agentes»; Contratos
+// Universales 0.8.1). En PROD no se documentan los módulos en prueba de
+// Contratos (Maquinaria y Equipos para eventos). Las
 // etiquetas entre «» son las que muestra cada plugin. No inventar pantallas:
 // si una función llega en una versión futura, se dice así.
 // Import relativo y sin JSX: lo usan las páginas y las pruebas.
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '../contactoOficial.js';
 
 export const DOCS_BASE = '/documentacion';
-export const ASSISTANT_PLUGIN_VERSION = '1.2.0';
+export const ASSISTANT_PLUGIN_VERSION = '1.3.0';
 export const AGENTS_TAB_VERSION = '1.2.0';
-export const CONTRACTS_LAB_MODULES_NOTE = 'Módulo en prueba: viene en la versión de prueba de Contratos Universales y todavía no está publicado. Su licencia y precio están por definir.';
 export const CONTRACTS_PLUGIN_VERSION = '0.8.1';
 
 export const ASSISTED_WHATSAPP_MESSAGE = 'Hola, quiero solicitar la instalación asistida de Rifex en mi sitio.';
@@ -206,6 +205,7 @@ export const DOCS_PAGES = Object.freeze([
             'Pulsa «Guardar agentes». La activación y las fuentes se guardan para este sitio.',
           ] },
           { note: 'Prueba el resultado en «3 · Vista previa» antes de dejarlo abierto al público: por ejemplo, pide al chat que compare dos productos o servicios de tu sitio.', tone: 'info' },
+          { p: 'Desde la versión 1.3.0, si un conector de tu sitio declara fuentes internas (que no son públicas), aparecen como «Pendientes de autorización». Solo quedan disponibles si las habilitas en «2 · Qué puede consultar», eliges qué cuentas de WordPress pueden usarlas y las asignas a Consultor en «Agentes». Volver a escanear nunca concede acceso, y cada consulta interna se verifica: si la sesión termina o se revoca el permiso, el chat deja de entregar esos datos.' },
         ],
       },
       {
@@ -244,7 +244,7 @@ export const DOCS_PAGES = Object.freeze([
     group: 'Guías',
     navTitle: 'Contratos Universales',
     title: 'Contratos Universales',
-    description: 'Cómo instalar el plugin Contratos Universales, elegir un módulo (vehículos, y en prueba maquinaria y equipos para eventos) y crear, firmar y descargar un contrato en PDF.',
+    description: 'Cómo instalar el plugin Contratos Universales, elegir un módulo disponible y crear, firmar y descargar un contrato en PDF.',
     lead: `Crea contratos de arriendo desde tu WordPress, fírmalos en pantalla y entrega el PDF. Esta guía corresponde a la versión ${CONTRACTS_PLUGIN_VERSION} del plugin.`,
     sections: [
       {
@@ -279,9 +279,7 @@ export const DOCS_PAGES = Object.freeze([
           ] },
           { defs: [
             ['Arriendo de vehículos', 'Disponible. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
-            ['Arriendo de maquinaria y herramientas', 'En prueba. Equipos y herramientas por día o por obra (ver «Módulo Maquinaria y herramientas»).'],
-            ['Arriendo de equipos para eventos', 'En prueba. Sonido, iluminación, mobiliario y carpas (ver «Módulo Equipos para eventos»).'],
-            ['Bodegas y estacionamientos · Locales y oficinas', '«Próximamente».'],
+            ['Maquinaria y herramientas · Equipos para eventos · Bodegas y estacionamientos · Locales y oficinas', '«Próximamente».'],
           ] },
           { note: 'El módulo incluye 30 días gratis. La tarjeta del módulo muestra el precio vigente; para continuar después de la prueba, usa «Activar suscripción» (pago en USD con PayPal).', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },
@@ -336,35 +334,6 @@ export const DOCS_PAGES = Object.freeze([
             ['«Descargar PDF»', 'Guarda el contrato en tu equipo.'],
             ['«Imprimir»', 'Abre la impresión del mismo PDF.'],
             ['«Enviar por correo»', 'Lo envía al arrendatario, con copia opcional a tu rentadora. Los envíos quedan registrados y puedes reintentar si falla.'],
-          ] },
-        ],
-      },
-      {
-        id: 'maquinaria',
-        title: 'Módulo Maquinaria y herramientas (en prueba)',
-        blocks: [
-          { note: CONTRACTS_LAB_MODULES_NOTE, tone: 'warning' },
-          { steps: [
-            'En Contratos Universales › Módulos, elige «Arriendo de maquinaria y herramientas» y pulsa «Instalar módulo».',
-            'En la tarjeta del módulo, abre «Maquinaria y herramientas» (página /contratos/maquinaria de tu sitio).',
-            'Pulsa «Nuevo equipo» y completa «Nombre», «Código interno», «Serie (opcional)» y «Estado». Si la máquina lleva horas de uso, marca «Usa horómetro» e indica el horómetro en horas (por ejemplo, 1250,5). Pulsa «Guardar».',
-            'Pulsa «Nuevo contrato de maquinaria». El contrato se completa, se firma con «Firmar y emitir» y se descarga en PDF igual que en los pasos 4, 5 y 6.',
-            'Con el contrato emitido o firmado, en «Entrega y devolución de equipos» pulsa «Registrar entrega»: fecha y hora, horómetro de salida, accesorios entregados y condición al entregar.',
-            'Al volver el equipo, pulsa «Registrar devolución»: horómetro de llegada (no puede ser menor que el de salida), accesorios devueltos, condición y estado.',
-          ] },
-        ],
-      },
-      {
-        id: 'equipos-eventos',
-        title: 'Módulo Equipos para eventos (en prueba)',
-        blocks: [
-          { note: CONTRACTS_LAB_MODULES_NOTE, tone: 'warning' },
-          { steps: [
-            'En Contratos Universales › Módulos, elige «Arriendo de equipos para eventos» y pulsa «Instalar módulo».',
-            'En la tarjeta del módulo, abre «Equipos para eventos» (página /contratos/eventos de tu sitio).',
-            'Pulsa «Nuevo equipo» y completa «Nombre», «Código interno», «Serie (opcional)», «Estado» y sus accesorios (por ejemplo, cables o soportes). Pulsa «Guardar».',
-            'Pulsa «Nuevo contrato de equipos para eventos». El contrato se completa, se firma con «Firmar y emitir» y se descarga en PDF igual que en los pasos 4, 5 y 6.',
-            'Con el contrato emitido o firmado, en «Entrega y devolución de equipos» registra la entrega (fecha y hora, accesorios entregados y condición) y, al volver, la devolución (accesorios devueltos, condición y estado).',
           ] },
         ],
       },
