@@ -14,8 +14,8 @@
 //   entregarlo.
 // - Nunca un ZIP de trabajo ni un enlace ficticio.
 //
-// ZIP oficial actual: warp-assistant 1.3.0, publicado en el canal estable de
-// Rifex PROD el 2026-12-17 (bucket privado warp-plugin). Antes: 1.0.33. La descarga inicial
+// ZIP oficial actual: warp-assistant 1.10.8, publicado en el canal estable de
+// Rifex PROD el 2026-12-20 (bucket privado warp-plugin). Antes: 1.3.0. La descarga inicial
 // apunta al mismo paquete que anuncia https://rifex.pro/api/warp-plugin/manifest.
 // Para cambiarla: publicar la versión nueva en el canal y cambiar url, version
 // y sha256 aquí.
@@ -24,9 +24,9 @@
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: 'https://rifex.pro/api/warp-plugin/package?v=1.3.0',
-  version: '1.3.0',
-  sha256: 'd8c1aa59c7d3cf0177449bddca4dbfc9d2fb786de0c1b641fbc0b6766c559553',
+  url: 'https://rifex.pro/api/warp-plugin/package?v=1.10.8',
+  version: '1.10.8',
+  sha256: 'ae10ce4cd1281d112480ef044cd8181f3eb9e89bfba78f5414cde46d71681519',
 });
 
 const CHANNEL_ORIGIN = 'https://rifex.pro';
