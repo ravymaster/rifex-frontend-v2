@@ -24,7 +24,7 @@ test('DOC 2: «Documentación» en el pie de página', () => {
 test('DOC 3: Asistente — pasos del plugin con sus etiquetas reales y la pestaña Agentes de la 1.2.0', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'asistente-ia');
   const t = JSON.stringify(p);
-  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.3.0');
+  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.10.8');
   assert.equal(AGENTS_TAB_VERSION, '1.2.0');
   for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo']) assert.ok(t.includes(s), s);
   assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'que-puede-consultar', 'vista-previa', 'activar-chat', 'saldo', 'agentes']);

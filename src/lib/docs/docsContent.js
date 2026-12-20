@@ -1,7 +1,7 @@
 // src/lib/docs/docsContent.js
 // Documentación pública de Rifex (/documentacion). Solo texto y enlaces.
 // Fuente de verdad del contenido: los plugins publicados en el canal de Rifex
-// (Asistente de IA para WordPress 1.3.0, con la pestaña «Agentes»; Contratos
+// (Asistente de IA para WordPress 1.10.8, con la pestaña «Agentes»; Contratos
 // Universales 0.8.1). En PROD no se documentan los módulos en prueba de
 // Contratos (Maquinaria y Equipos para eventos). Las
 // etiquetas entre «» son las que muestra cada plugin. No inventar pantallas:
@@ -10,7 +10,7 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '../contactoOficial.js';
 
 export const DOCS_BASE = '/documentacion';
-export const ASSISTANT_PLUGIN_VERSION = '1.3.0';
+export const ASSISTANT_PLUGIN_VERSION = '1.10.8';
 export const AGENTS_TAB_VERSION = '1.2.0';
 export const CONTRACTS_PLUGIN_VERSION = '0.8.1';
 
