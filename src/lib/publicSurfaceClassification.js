@@ -112,6 +112,13 @@ export const PSCG_REGISTRY = [
     notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.1): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
   },
   {
+    path: "/warp-rent",
+    file: "src/pages/warp-rent.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "WARP RENT (2026-12-25) — página del tema de WordPress para rent a car (tema + Warp Rent Core + Contratos Universales, IA en modo guía). Solo frontend: sin descargas ni precios hasta el OK de Rodrigo; enlaza a la demo y a WhatsApp. noindex y fuera de sitemap.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
