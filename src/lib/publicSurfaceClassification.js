@@ -230,6 +230,14 @@ export const PSCG_REGISTRY = [
     notes: "CONTRATOS UNIVERSALES — instalaciones del plugin (solo lectura). Mismo boundary SSR que /admin/warp. Autorización real en /api/admin/contratos/sitios vía resolveAdmin. Sin contratos, firmas, PDF ni Finanzas; el pago solo si lo confirma el servicio de licencias.",
   },
   {
+    path: "/admin/temas",
+    file: "src/pages/admin/temas.jsx",
+    category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
+    boundary: PSCG_BOUNDARY.SSR_REDIRECT,
+    robotsDisallow: true,
+    notes: "TEMAS (2026-12-25) — instalaciones de Warp Rent y licencias Warp leídas del motor (GET /api/v1/admin/licensing) por /api/admin/temas/licencias con resolveAdmin; token de lectura solo en el servidor. Solo lectura, sin cobros.",
+  },
+  {
     path: "/admin/warp",
     file: "src/pages/admin/warp.jsx",
     category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,

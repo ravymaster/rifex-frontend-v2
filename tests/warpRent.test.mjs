@@ -10,16 +10,18 @@ test('WARP RENT 1: página noindex registrada en PSCG', () => {
   assert.match(PSCG, /path: "\/warp-rent",\n\s*file: "src\/pages\/warp-rent\.jsx",\n\s*category: PSCG_CATEGORY\.PUBLIC_NOINDEX,/);
 });
 
-test('WARP RENT 2: descargas DEV con SHA-256 que coincide con el archivo; sin precios ni credenciales', async () => {
-  const { createHash } = await import('node:crypto');
-  for (const [file, sha] of SRC.matchAll(/file: '([^']+\.zip)'.*?sha256: '([0-9a-f]{64})'/g).map((m) => [m[1], m[2]])) {
-    const buf = readFileSync(`public/descargas/warp-rent/${file}`);
-    assert.equal(createHash('sha256').update(buf).digest('hex'), sha, file);
-  }
-  assert.equal([...SRC.matchAll(/file: '[^']+\.zip'/g)].length, 2);
-  assert.doesNotMatch(SRC, /US\$|\$\d{2}\.\d{3} CLP/);
+test('WARP RENT 2: precio US$12,90 sin cobro en Rifex, sin ZIP publicados ni credenciales', () => {
+  assert.match(SRC, /import \{ LICENCIA, PRECIO_PUNTOS \} from '@\/lib\/licenciaWarp';/);
+  assert.doesNotMatch(SRC, /\.zip|download=|\/descargas\//);
+  assert.doesNotMatch(SRC, /paypal\.com|checkout/i);
+  assert.match(SRC, /Comprar desde WordPress/);
   assert.doesNotMatch(SRC, /password|contraseña:|wp-admin/i);
   assert.match(SRC, /DEMO_URL = 'https:\/\/cute-dodgerblue-trout-77\.hostingersite\.com\/'/);
+});
+
+test('WARP RENT 4: instalación en 6 pasos con licencias antes de cargar autos', () => {
+  const titles = [...SRC.slice(SRC.indexOf('INSTALL_STEPS')).matchAll(/title: '([^']+)'/g)].slice(0, 6).map((m) => m[1]);
+  assert.deepEqual(titles, ['Instala WooCommerce', 'Sube el tema y el core', 'Configura el correo', 'Instala Contratos Universales', 'Activa las licencias', 'Carga tus autos']);
 });
 
 test('WARP RENT 3: IA en modo guía sin tokens y Contratos aparte', () => {

@@ -1,8 +1,8 @@
 // src/pages/contratos.jsx
 // CONTRATOS UNIVERSALES — página pública del plugin de WordPress para contratos de arriendo.
 // PSCG: PUBLIC_NOINDEX hasta que Rodrigo decida indexarla. No hay checkout ni cobros en Rifex: la
-// prueba de 30 días y la compra de la licencia ocurren dentro del plugin, con el servicio de licencias
-// del Notebook. El estado REAL de la compra viene de src/lib/contratosCompra.js.
+// compra de la licencia (US$12,90/año, sin prueba gratis, src/lib/licenciaWarp.js) ocurre en el panel de
+// WordPress contra el motor Warp. El estado REAL de la compra viene de src/lib/contratosCompra.js.
 // - La descarga es la versión publicada más alta del canal propio de Contratos
 //   (public.contratos_plugin_releases, bucket privado contratos-plugin), servida por
 //   /api/contratos-universales/package?v=<versión>: los mismos bytes que recibe el actualizador.
@@ -11,6 +11,7 @@
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { compraView, isOfficialVersion } from '@/lib/contratosCompra';
+import { LICENCIA, PRECIO_LINEA, PRECIO_PUNTOS } from '@/lib/licenciaWarp';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/wordpressPlugin.module.css';
@@ -18,9 +19,9 @@ import styles from '@/styles/wordpressPlugin.module.css';
 const ACCENT = '#0f766e';
 
 export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
-export const PAGE_DESCRIPTION = 'Plugin de WordPress para emitir contratos de arriendo con PDF y firma. Módulo disponible: Arriendo de vehículos. 30 días gratis.';
+export const PAGE_DESCRIPTION = 'Plugin de WordPress para emitir contratos de arriendo con PDF y firma. Módulo disponible: Arriendo de vehículos. US$12,90 al año por sitio.';
 export const CANONICAL_PATH = '/contratos';
-export const PRICE_TEXT = '30 días gratis. Después, US$20 al año por sitio para Arriendo de vehículos.';
+export const PRICE_TEXT = PRECIO_LINEA;
 export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';
 const COMPRA = compraView();
 
@@ -43,7 +44,8 @@ export const INSTALL_STEPS = [
   { title: 'Súbelo a WordPress', desc: 'Plugins › Añadir nuevo › Subir plugin, elige el ZIP y pulsa «Instalar ahora».' },
   { title: 'Actívalo', desc: 'Pulsa «Activar plugin».' },
   { title: 'Elige el módulo', desc: 'Contratos Universales › Módulos › «Arriendo de vehículos».' },
-  { title: 'Instala el módulo', desc: 'Pulsa «Instalar módulo». Empieza la prueba de 30 días.' },
+  { title: 'Instala el módulo', desc: 'Pulsa «Instalar módulo».' },
+  { title: 'Activa la licencia', desc: 'Ajustes › Licencias Warp: compra con PayPal y la licencia queda atada a tu sitio.' },
 ];
 
 export const REQUIREMENTS = [
@@ -54,7 +56,8 @@ export const REQUIREMENTS = [
 ];
 
 export const FAQ = [
-  { q: '¿Cuánto cuesta?', a: PRICE_TEXT + ' El precio es por sitio y por módulo.' },
+  { q: '¿Cuánto cuesta?', a: PRICE_TEXT + ' ' + LICENCIA.unSitio },
+  { q: '¿Qué pasa si no renuevo?', a: LICENCIA.alVencer },
   { q: '¿Ya puedo comprar la licencia?', a: COMPRA.faq },
   { q: '¿Rifex guarda mis contratos?', a: 'No. Los contratos, documentos, firmas, la flota y los datos de Finanzas quedan en tu WordPress. Rifex solo distribuye el plugin y muestra el estado de la prueba o la licencia de cada instalación.' },
   { q: '¿Cómo se actualiza?', a: 'Cuando haya una versión nueva, WordPress mostrará el aviso en Plugins y podrás actualizar con un clic. Se conservan tus contratos y ajustes.' },
@@ -120,8 +123,8 @@ export default function ContratosLanding({ release }) {
           primaryCta={{ label: 'Ir a la descarga', href: '#descarga' }}
           secondaryCta={{ label: 'Ver cómo se instala', href: '#instalacion' }}
           chips={[
-            { value: '30 días', label: 'Gratis' },
-            { value: 'US$20', label: 'al año por sitio' },
+            { value: LICENCIA.precio, label: LICENCIA.periodo },
+            { value: '14 días', label: 'Garantía de devolución' },
             { value: 'Vehículos', label: 'Módulo disponible' },
           ]}
         />
@@ -149,9 +152,7 @@ export default function ContratosLanding({ release }) {
           </div>
           <div className={styles.balance}>
             <ul className={styles.checkList}>
-              <li>El precio es por sitio y por módulo.</li>
-              <li>La prueba de 30 días empieza al instalar el módulo.</li>
-              <li>El cobro se hace en USD; el monto exacto se muestra en el plugin antes de pagar.</li>
+              {PRECIO_PUNTOS.map((t) => <li key={t}>{t}</li>)}
             </ul>
             <p className={styles.secondaryNote} data-testid="contratos-compra-estado">
               {COMPRA.aviso} Esta página no procesa pagos.

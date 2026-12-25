@@ -12,7 +12,7 @@ import { publicOrigin } from './publicOrigin.js';
 import { publicCommission } from '../commissionPolicy.js';
 import { WHATSAPP_URL } from '../contactoAMedida.js';
 
-export const SERVICES_VERSION = '2026-12-16';
+export const SERVICES_VERSION = '2026-12-25';
 
 const SERVICES = Object.freeze([
   {
@@ -118,7 +118,7 @@ const SERVICES = Object.freeze([
   },
   // CONTRATOS UNIVERSALES (2026-12-09): mismo texto que /contratos. La compra de licencias está
   // cerrada (estado real del servicio de licencias PROD): hoy se descarga el plugin y se usa la
-  // prueba de 30 días. Al abrir ventas se actualiza `pricing` y se sube SERVICES_VERSION.
+  // Precio 2026-12-25: US$12,90/año por sitio, sin prueba, compra en Ajustes › Licencias Warp (motor Warp).
   {
     service: 'contracts',
     name: 'Contratos Universales',
@@ -128,12 +128,12 @@ const SERVICES = Object.freeze([
     when_to_use:
       'Negocios que arriendan vehículos y usan WordPress, y quieren emitir y firmar sus contratos en su propio sitio. Otros módulos (maquinaria, bodegas, locales y equipos para eventos) están anunciados como próximamente.',
     pricing:
-      '30 días gratis al instalar el módulo. Después, US$20 al año por sitio para Arriendo de vehículos, pagados con PayPal desde el plugin. La compra de licencias todavía no está disponible: hoy se puede descargar el plugin y usar la prueba de 30 días.',
+      'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando sin actualizaciones.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
     uses_qr: false,
     organizer_receives:
-      'El plugin para WordPress (descarga gratuita desde la página), el módulo Arriendo de vehículos con 30 días de prueba y actualizaciones automáticas desde Rifex. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
+      'El plugin para WordPress (descarga gratuita desde la página), el módulo Arriendo de vehículos y actualizaciones automáticas desde Rifex mientras la licencia esté vigente. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
     url_path: '/contratos',
     create_path: '/contratos#descarga',
   },
