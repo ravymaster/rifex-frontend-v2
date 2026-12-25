@@ -109,7 +109,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/contratos-universales.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.1): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
+    notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.6): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
   },
   {
     path: "/ia",

@@ -10,9 +10,8 @@ test('WARP RENT 1: página noindex registrada en PSCG', () => {
   assert.match(PSCG, /path: "\/warp-rent",\n\s*file: "src\/pages\/warp-rent\.jsx",\n\s*category: PSCG_CATEGORY\.PUBLIC_NOINDEX,/);
 });
 
-test('WARP RENT 2: precio US$12,90 sin cobro en Rifex, sin ZIP publicados ni credenciales', () => {
+test('WARP RENT 2: precio US$12,90 sin cobro en Rifex y sin credenciales', () => {
   assert.match(SRC, /import \{ LICENCIA, PRECIO_PUNTOS \} from '@\/lib\/licenciaWarp';/);
-  assert.doesNotMatch(SRC, /\.zip|download=|\/descargas\//);
   assert.doesNotMatch(SRC, /paypal\.com|checkout/i);
   assert.match(SRC, /Comprar desde WordPress/);
   assert.doesNotMatch(SRC, /password|contraseña:|wp-admin/i);
@@ -29,4 +28,10 @@ test('WARP RENT 3: IA en modo guía sin tokens y Contratos aparte', () => {
   assert.match(SRC, /saldo prepago/);
   assert.match(SRC, /href="\/contratos"/);
   assert.doesNotMatch(SRC, /\d{11}/);
+});
+
+test('WARP RENT 5: descargas desde la ruta API con la lista de warpRentDownloads', () => {
+  assert.match(SRC, /import \{ DOWNLOADS, downloadUrl \} from '@\/lib\/warpRentDownloads';/);
+  assert.match(SRC, /href=\{downloadUrl\(d\.file\)\}/);
+  assert.doesNotMatch(SRC, /warp-license|\/descargas\//);
 });

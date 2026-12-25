@@ -2,7 +2,7 @@
 // Documentación pública de Rifex (/documentacion). Solo texto y enlaces.
 // Fuente de verdad del contenido: los plugins publicados en el canal de Rifex
 // (Asistente de IA para WordPress 1.2.0, con la pestaña «Agentes»; Contratos
-// Universales 0.8.1, más los módulos de Maquinaria y Equipos para eventos de la
+// Universales 0.8.6, más los módulos de Maquinaria y Equipos para eventos de la
 // versión de prueba 0.8.0-lab). Las
 // etiquetas entre «» son las que muestra cada plugin. No inventar pantallas:
 // si una función llega en una versión futura, se dice así.
@@ -13,7 +13,7 @@ export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.2.0';
 export const AGENTS_TAB_VERSION = '1.2.0';
 export const CONTRACTS_LAB_MODULES_NOTE = 'Módulo en prueba: viene en la versión de prueba de Contratos Universales y todavía no está publicado. Su licencia y precio están por definir.';
-export const CONTRACTS_PLUGIN_VERSION = '0.8.1';
+export const CONTRACTS_PLUGIN_VERSION = '0.8.6';
 
 export const ASSISTED_WHATSAPP_MESSAGE = 'Hola, quiero solicitar la instalación asistida de Rifex en mi sitio.';
 export const ASSISTED_WHATSAPP_URL = `${WHATSAPP_URL_BASE}?text=${encodeURIComponent(ASSISTED_WHATSAPP_MESSAGE)}`;
