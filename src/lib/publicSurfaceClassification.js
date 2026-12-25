@@ -119,6 +119,13 @@ export const PSCG_REGISTRY = [
     notes: "ENTRADA PÚBLICA DE AGENTES DE IA (2026-12-16) — elige Conversacional o Consultor; muestra solo los agentes visibles según /admin/ia (tabla ia_public_agents). Sin sesión, sin datos privados. noindex y fuera de sitemap hasta decidir su publicación en PROD. Los enlaces antiguos /ia?vista=… redirigen a /admin/ia.",
   },
   {
+    path: "/warp-rent",
+    file: "src/pages/warp-rent.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "WARP RENT (2026-12-25) — página del tema de WordPress para rent a car (tema + Warp Rent Core + Contratos Universales, IA en modo guía). Solo frontend: sin descargas ni precios hasta el OK de Rodrigo; enlaza a la demo y a WhatsApp. noindex y fuera de sitemap.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
