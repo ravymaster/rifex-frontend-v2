@@ -156,7 +156,8 @@ test("CU 12: estado y vencimiento del panel", () => {
 
 test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula la descarga según la versión", async () => {
   const page = read("src/pages/contratos.jsx");
-  assert.match(page, /30 días gratis\. Después, US\$20 al año por sitio para Arriendo de vehículos\./);
+  assert.match(page, /export const PRICE_TEXT = PRECIO_LINEA;/);
+  assert.doesNotMatch(page, /30 días|US\$20/);
   assert.doesNotMatch(page, /99\.000/);
   // Estado de la compra: una sola fuente (src/lib/contratosCompra.js), sin botón de compra en Rifex.
   const { CONTRATOS_COMPRA, compraView, isOfficialVersion } = await import("../src/lib/contratosCompra.js");
@@ -165,9 +166,9 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /\{COMPRA\.aviso\} Esta página no procesa pagos\./);
   assert.match(page, /a: COMPRA\.faq/);
   assert.equal(compraView({ estado: "no_disponible" }).disponible, false);
-  assert.match(compraView({ estado: "no_disponible" }).aviso, /^Prueba gratis por 30 días\. Descarga el plugin, instálalo en WordPress y activa el módulo de Arriendo de vehículos\. Puedes consultar el precio de la licencia desde el plugin antes de pagar\.$/);
+  assert.match(compraView({ estado: "no_disponible" }).aviso, /^La compra de la licencia todavía no está habilitada\. Cuando lo esté, se hará desde el panel de WordPress \(Ajustes › Licencias Warp\); rifex\.pro no cobra\.$/);
   assert.equal(compraView({ estado: "disponible" }).disponible, true);
-  assert.match(compraView({ estado: "disponible" }).aviso, /dentro del plugin.*PayPal/);
+  assert.match(compraView({ estado: "disponible" }).aviso, /Ajustes › Licencias Warp, con PayPal/);
   assert.equal(compraView({ estado: "otro" }).estado, "no_disponible", "valor desconocido = no disponible");
   // Descarga: X.Y.Z es oficial; con sufijo es de prueba.
   assert.equal(isOfficialVersion("0.7.1"), true);

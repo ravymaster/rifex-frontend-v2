@@ -591,6 +591,16 @@ export default function AdminHome() {
               </div>
             </section>
 
+            {/* ---- Temas: instalaciones de Warp Rent (licencias del motor Warp, solo lectura) ---- */}
+            <section style={section}>
+              <div style={{ ...sectionTitle, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>Temas · Warp Rent</span>
+                <Link href="/admin/temas" style={{ fontSize: 13, fontWeight: 700 }}>
+                  Ver instalaciones →
+                </Link>
+              </div>
+            </section>
+
             {/* ---- Salud / alertas ---- */}
             <section style={section}>
               <div style={sectionTitle}>Salud / alertas</div>
