@@ -189,7 +189,7 @@ export const AREAS = [
       {
         key: 'contratos',
         title: 'Gestión de contratos y arriendos',
-        status: '30 días gratis',
+        status: 'US$12,90 al año',
         statusTone: 'accent',
         text: 'Crea y firma contratos desde WordPress. Gestiona la flota, las mantenciones y los resultados por tipo de arriendo.',
         available: 'Arriendo de vehículos',

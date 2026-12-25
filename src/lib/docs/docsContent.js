@@ -281,7 +281,7 @@ export const DOCS_PAGES = Object.freeze([
             ['Arriendo de vehículos', 'Disponible. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
             ['Maquinaria y herramientas · Equipos para eventos · Bodegas y estacionamientos · Locales y oficinas', '«Próximamente».'],
           ] },
-          { note: 'El módulo incluye 30 días gratis. La tarjeta del módulo muestra el precio vigente; para continuar después de la prueba, usa «Activar suscripción» (pago en USD con PayPal).', tone: 'info' },
+          { note: 'Licencia: US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago ≈US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, el sitio sigue funcionando sin actualizaciones.', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },
         ],
       },

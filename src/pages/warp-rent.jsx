@@ -3,11 +3,13 @@
 // Tres piezas sobre WordPress + WooCommerce: tema Warp Rent, plugin Warp Rent Core (viene con el tema)
 // y Contratos Universales (plugin aparte, se descarga en /contratos). La IA viene en modo guía:
 // responde con el motor de Warp sin llamar al modelo (0 tokens); el saldo prepago es opcional.
-// PSCG: PUBLIC_NOINDEX. Sin descargas ni precios hasta el OK de Rodrigo (los ZIP siguen en prueba).
+// PSCG: PUBLIC_NOINDEX. Precio de src/lib/licenciaWarp.js (US$12,90/año, compra en el panel de WordPress,
+// rifex.pro no cobra). ZIP sin publicar hasta el GO de Rodrigo: la descarga dice «próximamente».
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import { WHATSAPP_NUMBER } from '@/lib/contactoOficial';
+import { LICENCIA, PRECIO_PUNTOS } from '@/lib/licenciaWarp';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/warpRent.module.css';
 
@@ -42,10 +44,11 @@ export const AI_POINTS = [
 ];
 
 export const INSTALL_STEPS = [
-  { title: 'Instala WooCommerce', desc: 'Plugins › Añadir nuevo › WooCommerce.' },
-  { title: 'Sube el tema y el core', desc: 'Activa el tema Warp Rent y el plugin Warp Rent Core: crea solo las páginas, los menús y autos de ejemplo.' },
-  { title: 'Configura el correo', desc: 'WooCommerce › Correo (SMTP): tu correo, tu clave de aplicación y un correo de prueba.' },
-  { title: 'Agrega Contratos', desc: 'Desde el enlace del tema, descarga Contratos Universales en Rifex e instálalo. La flota y las oficinas se sincronizan solas.' },
+  { title: 'Instala WooCommerce', desc: 'Plugins › Añadir nuevo › WooCommerce. Si falta, Warp Rent Core muestra el botón «Instalar WooCommerce (1 clic)».' },
+  { title: 'Sube el tema y el core', desc: 'Activa el tema Warp Rent y el plugin Warp Rent Core: crean solos las páginas, los menús y autos de ejemplo.' },
+  { title: 'Configura el correo', desc: 'WooCommerce › Correo (SMTP): asistente de 3 pasos con enlaces directos para Gmail, Outlook, Hostinger y Yahoo.' },
+  { title: 'Instala Contratos Universales', desc: 'Desde el enlace del tema, descárgalo en Rifex e instálalo. La flota y las oficinas se sincronizan solas.' },
+  { title: 'Activa las licencias', desc: 'Ajustes › Licencias Warp: el sitio se registra solo, pagas con PayPal y la licencia queda atada a tu sitio.' },
   { title: 'Carga tus autos', desc: 'Personaliza colores, WhatsApp y horario, y carga tus vehículos como productos.' },
 ];
 
@@ -62,7 +65,10 @@ export const FAQ = [
   { q: '¿Por qué hay que configurar el correo?', a: 'Muchos hostings no envían correos desde WordPress. El asistente de 3 pasos conecta tu cuenta para que salgan las confirmaciones, los contratos y los informes.' },
   { q: '¿Los contratos sirven legalmente?', a: 'Los términos que vienen son de ejemplo. Cada empresa debe revisarlos con su abogado antes de usarlos.' },
   { q: '¿Rifex guarda mis reservas o contratos?', a: 'No. Las reservas, contratos, firmas, fotos y finanzas quedan en tu WordPress.' },
-  { q: '¿Cuánto cuesta?', a: 'El precio y el plan se anunciarán pronto. Escríbenos por WhatsApp y te avisamos.' },
+  { q: '¿Cuánto cuesta?', a: `${LICENCIA.precio} ${LICENCIA.periodo} (${LICENCIA.desglose}). ${LICENCIA.unSitio} La IA en modo guía no tiene costo; el saldo prepago es aparte.` },
+  { q: '¿Hay prueba gratis?', a: `No. ${LICENCIA.sinPrueba.replace('Sin prueba gratis: s', 'S')} ${LICENCIA.devolucion}` },
+  { q: '¿Qué pasa si no renuevo?', a: LICENCIA.alVencer },
+  { q: '¿Dónde se compra?', a: LICENCIA.dondeComprar },
 ];
 
 function SitePreview() {
@@ -89,12 +95,12 @@ export default function WarpRentLanding() {
           eyebrow="RIFEX · TEMA PARA WORDPRESS"
           title="Warp Rent: tu rent a car en línea"
           subtitle="Instalas, sigues una guía y tu empresa de arriendo tiene sitio con catálogo, reservas por fechas, contratos con firma y un asistente de IA que no consume tokens."
-          primaryCta={{ label: 'Ver la demo en vivo', href: '#demo' }}
-          secondaryCta={{ label: 'Ver qué incluye', href: '#incluye' }}
+          primaryCta={{ label: 'Ver precio', href: '#precio' }}
+          secondaryCta={{ label: 'Ver la demo en vivo', href: '#demo' }}
           chips={[
             { value: '3 piezas', label: 'Tema, core y Contratos' },
             { value: '0 tokens', label: 'Guía de IA incluida' },
-            { value: '5 pasos', label: 'Para dejarlo listo' },
+            { value: LICENCIA.precio, label: LICENCIA.periodo },
           ]}
         />
 
@@ -108,6 +114,25 @@ export default function WarpRentLanding() {
             </div>
           </div>
           <SitePreview />
+        </section>
+
+        <section id="descarga" className={landing.section} aria-labelledby="descarga-title" data-testid="warp-rent-descarga">
+          <div className={landing.sectionHead}>
+            <h2 id="descarga-title" className={landing.sectionTitle}>Descarga</h2>
+            <p className={landing.sectionSubtitle}>Próximamente. El tema, Warp Rent Core y Contratos Universales se publicarán aquí; mientras tanto, escríbenos y te lo dejamos funcionando.</p>
+          </div>
+        </section>
+
+        <section id="precio" className={landing.section} aria-labelledby="precio-title">
+          <div className={landing.sectionHead}>
+            <h2 id="precio-title" className={landing.sectionTitle}>Precio</h2>
+            <p className={landing.sectionSubtitle} data-testid="warp-rent-precio">{LICENCIA.precio} {LICENCIA.periodo}</p>
+          </div>
+          <ul className={styles.checkList}>{PRECIO_PUNTOS.map((t) => <li key={t}>{t}</li>)}</ul>
+          <div className={styles.demoActions}>
+            <a href="#instalacion" className={landing.btnPrimary}>Comprar desde WordPress</a>
+          </div>
+          <p className={landing.sectionSubtitle} style={{ fontSize: 14 }}>El botón de compra está en tu panel de WordPress (Ajustes › Licencias Warp), después de instalar el plugin. Esta página no cobra.</p>
         </section>
 
         <div id="incluye" />
@@ -131,7 +156,7 @@ export default function WarpRentLanding() {
 
         <section id="solicitar" className={`${landing.section} ${styles.cta}`} aria-labelledby="solicitar-title">
           <h2 id="solicitar-title" className={landing.sectionTitle}>¿Tienes un rent a car?</h2>
-          <p className={landing.sectionSubtitle} data-testid="warp-rent-disponibilidad">Warp Rent está en sus últimas pruebas. Escríbenos y te lo dejamos funcionando.</p>
+          <p className={landing.sectionSubtitle} data-testid="warp-rent-disponibilidad">¿Prefieres que te lo dejemos funcionando? Escríbenos.</p>
           <div className={styles.demoActions} style={{ justifyContent: 'center' }}>
             <a href={WHATSAPP_URL} className={landing.btnPrimary} target="_blank" rel="noopener noreferrer">Hablar por WhatsApp</a>
             <Link href="/contratos" className={landing.btnSecondary}>Ver Contratos Universales</Link>

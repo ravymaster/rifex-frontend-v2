@@ -19,6 +19,7 @@
 .previewCar p { margin: 6px 0 2px; font-weight: 700; color: #0f172a; }
 .previewCar small { color: #64748b; }
 
+
 @media (max-width: 860px) {
   .demo { grid-template-columns: minmax(0, 1fr); }
   .previewNav em { display: none; }

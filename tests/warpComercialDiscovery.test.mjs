@@ -31,7 +31,7 @@ const warp = () => listServices().items.find((i) => i.service === 'warp_conversa
 
 test('CONTRATO 1: Asistente de IA (alias Warp Conversacional) está una sola vez en el catálogo público de servicios', () => {
   const s = listServices();
-  assert.equal(SERVICES_VERSION, '2026-12-16');
+  assert.equal(SERVICES_VERSION, '2026-12-25');
   assert.ok(warp(), 'existe');
   assert.equal(warp().name, 'Asistente de IA');
   assert.deepEqual(warp().aliases, ['Warp Conversacional']);

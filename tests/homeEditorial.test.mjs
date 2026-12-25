@@ -97,7 +97,7 @@ test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producc
   assert.deepEqual(keys, ['warprent', 'wordpress', 'contratos', 'embebidos']);
   // Warp Rent (2026-12-25): tarjeta ancha destacada que lleva a /warp-rent.
   assert.match(area, /\{ label: 'Ver Warp Rent', href: '\/warp-rent', primary: true \}/);
-  assert.match(area, /title: 'Gestión de contratos y arriendos',\n\s*status: '30 días gratis',/);
+  assert.match(area, /title: 'Gestión de contratos y arriendos',\n\s*status: 'US\$12,90 al año',/);
   assert.match(area, /available: 'Arriendo de vehículos'/);
   assert.match(area, /\{ label: 'Descargar plugin para WordPress', href: '\/contratos#descarga', primary: true \}/);
   // Desarrollo a medida: un solo número (fuente oficial src/lib/contactoOficial.js, 2026-12-15) y mensaje precargado.
