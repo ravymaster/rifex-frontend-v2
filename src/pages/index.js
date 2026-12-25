@@ -164,6 +164,19 @@ export const AREAS = [
     title: 'WordPress e integraciones',
     items: [
       {
+        key: 'warprent',
+        wide: true,
+        title: 'Warp Rent: sitio completo para rent a car',
+        status: 'Nuevo · Tema + plugins',
+        statusTone: 'accent',
+        text: 'Tema de WordPress para arriendo de vehículos con catálogo, buscador por fechas, reservas y cuenta del cliente. Se integra con Contratos Universales y trae la guía de IA gratis, sin consumo de tokens.',
+        available: 'Tema Warp Rent · Warp Rent Core · Contratos Universales · Guía de IA',
+        actions: [
+          { label: 'Ver Warp Rent', href: '/warp-rent', primary: true },
+          { label: 'Ver la demo en vivo', href: '/warp-rent#demo' },
+        ],
+      },
+      {
         key: 'wordpress',
         title: 'Asistente de IA para WordPress',
         status: 'Plugin gratuito',
@@ -236,7 +249,7 @@ function Actions({ actions, onInk = false }) {
 // acciones al pie (alineadas entre productos de la misma fila).
 function ProductTile({ item }) {
   return (
-    <article className={styles.tile}>
+    <article className={item.wide ? `${styles.tile} ${styles.tileWide}` : styles.tile}>
       <div className={styles.tileHead}>
         <span className={item.statusTone === 'accent' ? `${styles.status} ${styles.statusAccent}` : styles.status}>{item.status}</span>
         <h3 className={styles.tileTitle}>{item.title}</h3>
