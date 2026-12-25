@@ -20,7 +20,9 @@ const robots = read('public/robots.txt');
 test('WP 1: el plugin va inmediatamente después de «Asistente de IA» y lleva a /wordpress', () => {
   const areas = home.slice(home.indexOf('export const AREAS'));
   const keys = [...areas.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);
-  assert.equal(keys.indexOf('wordpress'), keys.indexOf('warp-conversacional') + 1);
+  // Warp Rent (2026-12-25) abre el área de integraciones, justo antes del plugin.
+  assert.equal(keys.indexOf('warprent'), keys.indexOf('warp-conversacional') + 1);
+  assert.equal(keys.indexOf('wordpress'), keys.indexOf('warp-conversacional') + 2);
   assert.match(areas, /title: 'Asistente de IA para WordPress',[\s\S]{0,400}\{ label: 'Instalar en WordPress', href: '\/wordpress#instalacion', primary: true \},\s*\{ label: 'Ver el plugin', href: '\/wordpress' \}/);
   assert.match(areas, /lleva al cliente al WhatsApp de tu equipo\./);
 });

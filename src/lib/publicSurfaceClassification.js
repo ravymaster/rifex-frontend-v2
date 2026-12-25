@@ -109,7 +109,14 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/contratos-universales.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.1): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
+    notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.6): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
+  },
+  {
+    path: "/warp-rent",
+    file: "src/pages/warp-rent.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "WARP RENT (2026-12-25) — página del tema de WordPress para rent a car (tema + Warp Rent Core + Contratos Universales, IA en modo guía). Solo frontend: sin descargas ni precios hasta el OK de Rodrigo; enlaza a la demo y a WhatsApp. noindex y fuera de sitemap.",
   },
   {
     path: "/contratos",
@@ -206,6 +213,14 @@ export const PSCG_REGISTRY = [
     boundary: PSCG_BOUNDARY.SSR_REDIRECT,
     robotsDisallow: true,
     notes: "CONTRATOS UNIVERSALES — instalaciones del plugin (solo lectura). Mismo boundary SSR que /admin/warp. Autorización real en /api/admin/contratos/sitios vía resolveAdmin. Sin contratos, firmas, PDF ni Finanzas; el pago solo si lo confirma el servicio de licencias.",
+  },
+  {
+    path: "/admin/temas",
+    file: "src/pages/admin/temas.jsx",
+    category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
+    boundary: PSCG_BOUNDARY.SSR_REDIRECT,
+    robotsDisallow: true,
+    notes: "TEMAS (2026-12-25) — instalaciones de Warp Rent y licencias Warp leídas del motor (GET /api/v1/admin/licensing) por /api/admin/temas/licencias con resolveAdmin; token de lectura solo en el servidor. Solo lectura, sin cobros.",
   },
   {
     path: "/admin/warp",

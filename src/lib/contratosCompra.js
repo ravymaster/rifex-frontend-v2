@@ -4,7 +4,7 @@
 //
 // Cambiar `estado` solo con la confirmación escrita del Notebook (carpeta de intercambio
 // CONTRATOS_PROD_2026-12-09). Valores:
-//   'no_disponible' — el servicio de PROD todavía no cobra: se puede instalar y usar la prueba de 30 días.
+//   'no_disponible' — el motor Warp todavía no cobra en modo real: la compra se habilitará en el panel de WordPress.
 //   'disponible'    — el servicio de PROD cobra con PayPal Live desde el plugin.
 // Import relativo y sin JSX: lo usan tests/contratosUniversales.test.mjs vía node:test.
 
@@ -14,12 +14,12 @@ export const CONTRATOS_COMPRA = Object.freeze({
 
 export const COMPRA_TEXTOS = Object.freeze({
   no_disponible: {
-    aviso: 'Prueba gratis por 30 días. Descarga el plugin, instálalo en WordPress y activa el módulo de Arriendo de vehículos. Puedes consultar el precio de la licencia desde el plugin antes de pagar.',
-    faq: 'Todavía no. Puedes instalar el plugin y usar la prueba de 30 días; te avisaremos cuando la compra de la licencia esté disponible.',
+    aviso: 'La compra de la licencia todavía no está habilitada. Cuando lo esté, se hará desde el panel de WordPress (Ajustes › Licencias Warp); rifex.pro no cobra.',
+    faq: 'Todavía no. Cuando se habilite, la compra se hará desde el panel de WordPress, en Ajustes › Licencias Warp. Rifex.pro no cobra.',
   },
   disponible: {
-    aviso: 'La licencia se compra dentro del plugin, en Contratos Universales › Módulos, con PayPal. El plugin muestra el monto exacto en USD antes de pagar.',
-    faq: 'Sí. Desde Contratos Universales › Módulos, en «Arriendo de vehículos», pulsa el botón de compra: el pago se hace con PayPal y la licencia se activa al confirmarse.',
+    aviso: 'La licencia se compra desde el panel de WordPress, en Ajustes › Licencias Warp, con PayPal. Rifex.pro no cobra.',
+    faq: 'Sí. En el panel de WordPress, Ajustes › Licencias Warp: el pago se hace con PayPal y la licencia queda activa para ese sitio por un año.',
   },
 });
 
