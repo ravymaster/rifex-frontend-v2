@@ -4,12 +4,13 @@
 // y Contratos Universales (plugin aparte, se descarga en /contratos). La IA viene en modo guía:
 // responde con el motor de Warp sin llamar al modelo (0 tokens); el saldo prepago es opcional.
 // PSCG: PUBLIC_NOINDEX. Precio de src/lib/licenciaWarp.js (US$12,90/año, compra en el panel de WordPress,
-// rifex.pro no cobra). ZIP sin publicar hasta el GO de Rodrigo: la descarga dice «próximamente».
+// rifex.pro no cobra). Descargas desde Storage vía src/lib/warpRentDownloads.js (GO de Rodrigo 2026-12-25); Contratos baja de su canal en /contratos.
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import { WHATSAPP_NUMBER } from '@/lib/contactoOficial';
 import { LICENCIA, PRECIO_PUNTOS } from '@/lib/licenciaWarp';
+import { DOWNLOADS, downloadUrl } from '@/lib/warpRentDownloads';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/warpRent.module.css';
 
@@ -119,7 +120,22 @@ export default function WarpRentLanding() {
         <section id="descarga" className={landing.section} aria-labelledby="descarga-title" data-testid="warp-rent-descarga">
           <div className={landing.sectionHead}>
             <h2 id="descarga-title" className={landing.sectionTitle}>Descarga</h2>
-            <p className={landing.sectionSubtitle}>Próximamente. El tema, Warp Rent Core y Contratos Universales se publicarán aquí; mientras tanto, escríbenos y te lo dejamos funcionando.</p>
+            <p className={landing.sectionSubtitle}>Instala primero WooCommerce, luego el tema y el core. Contratos Universales se descarga aparte. La licencia se compra después, desde tu WordPress.</p>
+          </div>
+          <div className={styles.downloads}>
+            {DOWNLOADS.map((d) => (
+              <div key={d.file} className={styles.downloadCard}>
+                <p className={styles.downloadTitle}>{d.title} <span>· versión {d.version} · {Math.round(d.size / 1024)} KB</span></p>
+                <p className={styles.downloadWhere}>{d.where}</p>
+                <a href={downloadUrl(d.file)} className={landing.btnPrimary} download={d.file}>Descargar ZIP</a>
+                <p className={styles.downloadSha}>SHA-256: <code>{d.sha256}</code></p>
+              </div>
+            ))}
+            <div className={styles.downloadCard}>
+              <p className={styles.downloadTitle}>Contratos Universales</p>
+              <p className={styles.downloadWhere}>Plugins › Añadir nuevo › Subir plugin</p>
+              <Link href="/contratos#descarga" className={landing.btnSecondary}>Ir a la descarga</Link>
+            </div>
           </div>
         </section>
 
