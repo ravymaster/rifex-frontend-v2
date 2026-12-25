@@ -3,7 +3,7 @@
 // Tres piezas sobre WordPress + WooCommerce: tema Warp Rent, plugin Warp Rent Core (viene con el tema)
 // y Contratos Universales (plugin aparte, se descarga en /contratos). La IA viene en modo guía:
 // responde con el motor de Warp sin llamar al modelo (0 tokens); el saldo prepago es opcional.
-// PSCG: PUBLIC_NOINDEX. Sin descargas ni precios hasta el OK de Rodrigo (los ZIP siguen en prueba).
+// PSCG: PUBLIC_NOINDEX. Descargas solo en DEV (public/descargas/warp-rent, 2026-12-25); sin precios hasta el OK de Rodrigo.
 import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
@@ -19,6 +19,11 @@ export const CANONICAL_PATH = '/warp-rent';
 export const DEMO_URL = 'https://cute-dodgerblue-trout-77.hostingersite.com/';
 export const WHATSAPP_MESSAGE = 'Hola, vi Warp Rent en Rifex y quiero el sitio para mi rent a car.';
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+
+export const DOWNLOADS = [
+  { title: 'Tema Warp Rent', file: 'warp-rent-theme-0.1.16.zip', version: '0.1.16', size: '7 KB', sha256: '967c57acb4e0ee4d58b015cd3d882e136208513fa37bb0d42c7b05bec36d9e7c', where: 'Apariencia › Temas › Añadir nuevo › Subir tema' },
+  { title: 'Warp Rent Core', file: 'warp-rent-core-0.1.33.zip', version: '0.1.33', size: '39 KB', sha256: 'fce0da12fd1ac09101a19be448ecf936dd89f9c9d35dc3a1d463ba1c7532dc50', where: 'Plugins › Añadir nuevo › Subir plugin' },
+];
 
 export const PIECES = [
   { icon: '🎨', title: 'Tema Warp Rent', desc: 'El sitio público: inicio con buscador de fechas, catálogo por categoría, reservar, cuenta del cliente, WhatsApp y redes sociales.' },
@@ -89,8 +94,8 @@ export default function WarpRentLanding() {
           eyebrow="RIFEX · TEMA PARA WORDPRESS"
           title="Warp Rent: tu rent a car en línea"
           subtitle="Instalas, sigues una guía y tu empresa de arriendo tiene sitio con catálogo, reservas por fechas, contratos con firma y un asistente de IA que no consume tokens."
-          primaryCta={{ label: 'Ver la demo en vivo', href: '#demo' }}
-          secondaryCta={{ label: 'Ver qué incluye', href: '#incluye' }}
+          primaryCta={{ label: 'Descargar', href: '#descarga' }}
+          secondaryCta={{ label: 'Ver la demo en vivo', href: '#demo' }}
           chips={[
             { value: '3 piezas', label: 'Tema, core y Contratos' },
             { value: '0 tokens', label: 'Guía de IA incluida' },
@@ -108,6 +113,28 @@ export default function WarpRentLanding() {
             </div>
           </div>
           <SitePreview />
+        </section>
+
+        <section id="descarga" className={landing.section} aria-labelledby="descarga-title" data-testid="warp-rent-descarga">
+          <div className={landing.sectionHead}>
+            <h2 id="descarga-title" className={landing.sectionTitle}>Descarga</h2>
+            <p className={landing.sectionSubtitle}>Versión de prueba. Instala primero el tema y luego el core; Contratos Universales se descarga aparte.</p>
+          </div>
+          <div className={styles.downloads}>
+            {DOWNLOADS.map((d) => (
+              <div key={d.file} className={styles.downloadCard}>
+                <p className={styles.downloadTitle}>{d.title} <span>· versión {d.version} · {d.size}</span></p>
+                <p className={styles.downloadWhere}>{d.where}</p>
+                <a href={`/descargas/warp-rent/${d.file}`} className={landing.btnPrimary} download={d.file}>Descargar ZIP</a>
+                <p className={styles.downloadSha}>SHA-256: <code>{d.sha256}</code></p>
+              </div>
+            ))}
+            <div className={styles.downloadCard}>
+              <p className={styles.downloadTitle}>Contratos Universales</p>
+              <p className={styles.downloadWhere}>Plugins › Añadir nuevo › Subir plugin</p>
+              <Link href="/contratos#descarga" className={landing.btnSecondary}>Ir a la descarga</Link>
+            </div>
+          </div>
         </section>
 
         <div id="incluye" />
@@ -131,7 +158,7 @@ export default function WarpRentLanding() {
 
         <section id="solicitar" className={`${landing.section} ${styles.cta}`} aria-labelledby="solicitar-title">
           <h2 id="solicitar-title" className={landing.sectionTitle}>¿Tienes un rent a car?</h2>
-          <p className={landing.sectionSubtitle} data-testid="warp-rent-disponibilidad">Warp Rent está en sus últimas pruebas. Escríbenos y te lo dejamos funcionando.</p>
+          <p className={landing.sectionSubtitle} data-testid="warp-rent-disponibilidad">¿Prefieres que te lo dejemos funcionando? Escríbenos.</p>
           <div className={styles.demoActions} style={{ justifyContent: 'center' }}>
             <a href={WHATSAPP_URL} className={landing.btnPrimary} target="_blank" rel="noopener noreferrer">Hablar por WhatsApp</a>
             <Link href="/contratos" className={landing.btnSecondary}>Ver Contratos Universales</Link>
