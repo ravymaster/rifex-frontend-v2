@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { DOWNLOADS, downloadUrl, WARP_RENT_BUCKET, WARP_RENT_PREFIX } from '../src/lib/warpRentDownloads.js';
 import { serveDownload } from '../src/lib/warpRentServe.js';
 
-test('WR DL 1: lista fija tema 0.1.16 + core 0.1.47 en el bucket existente, sin cliente de licencias', () => {
-  assert.deepEqual(DOWNLOADS.map((d) => d.file), ['warp-rent-theme-0.1.16.zip', 'warp-rent-core-0.1.47.zip']);
+test('WR DL 1: lista fija tema 0.1.19 + core 0.1.47 en el bucket existente, sin cliente de licencias', () => {
+  assert.deepEqual(DOWNLOADS.map((d) => d.file), ['warp-rent-theme-0.1.19.zip', 'warp-rent-core-0.1.47.zip']);
   assert.equal(WARP_RENT_BUCKET, 'contratos-plugin');
   assert.equal(WARP_RENT_PREFIX, 'warp-rent/');
   for (const d of DOWNLOADS) assert.match(d.sha256, /^[0-9a-f]{64}$/);
