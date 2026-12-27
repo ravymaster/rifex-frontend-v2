@@ -9,7 +9,7 @@
 // Import relativo y sin JSX: lo usan tests/contratosUniversales.test.mjs vía node:test.
 
 export const CONTRATOS_COMPRA = Object.freeze({
-  estado: 'no_disponible',
+  estado: 'disponible',
 });
 
 export const COMPRA_TEXTOS = Object.freeze({
