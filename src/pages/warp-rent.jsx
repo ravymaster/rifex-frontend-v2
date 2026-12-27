@@ -145,10 +145,10 @@ export default function WarpRentLanding() {
             <p className={landing.sectionSubtitle} data-testid="warp-rent-precio">{LICENCIA.precio} {LICENCIA.periodo}</p>
           </div>
           <ul className={styles.checkList}>{PRECIO_PUNTOS.map((t) => <li key={t}>{t}</li>)}</ul>
-          <div className={styles.demoActions}>
+          <div className={styles.priceActions}>
             <a href="#instalacion" className={landing.btnPrimary}>Comprar desde WordPress</a>
           </div>
-          <p className={landing.sectionSubtitle} style={{ fontSize: 14 }}>El botón de compra está en tu panel de WordPress (Ajustes › Licencias Warp), después de instalar el plugin. Esta página no cobra.</p>
+          <p className={styles.priceNote}>El botón de compra está en tu panel de WordPress (Ajustes › Licencias Warp), después de instalar el plugin. Esta página no cobra.</p>
         </section>
 
         <div id="incluye" />
