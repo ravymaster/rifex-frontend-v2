@@ -1,0 +1,72 @@
+/* GUÍA WARP RENT — /documentacion/warp-rent. Índice de pasos a la izquierda, proceso a la derecha.
+   Reutiliza docs.module.css (tipografía, avisos, pasos) y la paleta global de Rifex. */
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 16px 72px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 900px) {
+  .wrap { grid-template-columns: 270px minmax(0, 1fr); gap: 44px; }
+}
+
+/* Índice de pasos */
+.sidebar { min-width: 0; }
+.mobile { border: 1px solid var(--borde); border-radius: 12px; background: var(--white); padding: 10px 14px; position: sticky; top: 72px; z-index: 5; }
+.mobile summary { cursor: pointer; font-weight: 800; color: var(--oscuro); }
+.mobile[open] { max-height: 75vh; overflow: auto; }
+.desktop { display: none; }
+@media (min-width: 900px) {
+  .mobile { display: none; }
+  .desktop { display: block; position: sticky; top: 88px; max-height: calc(100vh - 100px); overflow: auto; padding-right: 4px; }
+}
+.sideTitle { margin: 0; font-size: 15px; font-weight: 900; color: var(--oscuro); }
+.sideMeta { margin: 2px 0 12px; font-size: 12.5px; color: var(--gris); }
+.sideBack { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 700; color: var(--ultramar); text-decoration: none; }
+
+.wizard { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 1px; position: relative; }
+@media (min-width: 900px) { .wizard { margin-top: 0; } }
+.stepLink { display: flex; align-items: flex-start; gap: 10px; padding: 6px 8px; border-radius: 8px; text-decoration: none; color: var(--oscuro); font-size: 14px; line-height: 1.35; }
+.stepLink:hover { background: color-mix(in srgb, var(--ultramar) 6%, white); }
+.stepNum { flex: 0 0 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 800; border: 2px solid var(--borde); color: var(--gris); background: var(--white); }
+.stepLabel { padding-top: 2px; min-width: 0; }
+.stepDone .stepNum { border-color: var(--trebol); color: var(--trebol); }
+.stepCurrent { background: color-mix(in srgb, var(--ultramar) 10%, white); color: var(--ultramar); font-weight: 800; }
+.stepCurrent .stepNum { border-color: var(--ultramar); background: var(--ultramar); color: var(--white); }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-style: normal; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em; background: #FEF2F2; color: #B91C1C; vertical-align: 1px; }
+
+/* Contenido */
+.main { min-width: 0; }
+.meta { margin: -2px 0 10px; font-size: 13.5px; font-weight: 700; color: var(--gris); }
+.importantBanner { margin: -10px 0 20px; padding: 12px 16px; border-radius: 10px; background: #FEF2F2; color: #991B1B; font-weight: 800; font-size: 15px; max-width: 72ch; }
+.code { padding: 1px 6px; border-radius: 6px; background: #F1F5F9; font-size: 0.92em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.calloutTitle { display: block; margin-bottom: 4px; }
+.calloutWhy { border-color: var(--trebol); background: color-mix(in srgb, var(--trebol) 8%, white); }
+
+.figure { margin: 4px 0 22px; max-width: 820px; }
+.figureFrame, .figureDark { border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: var(--white); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+.figureDark { background: #1f2a33; padding: 18px; }
+.figure img { display: block; width: 100%; height: auto; }
+.figure figcaption { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--gris); }
+
+.pending { margin: 4px 0 18px; padding: 16px; max-width: 72ch; border: 2px dashed var(--borde); border-radius: 12px; font-size: 14.5px; line-height: 1.5; color: var(--gris); background: #FAFBFC; }
+.pending span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #B45309; }
+
+.pre { margin: 0 0 18px; padding: 14px 16px; max-width: 72ch; border-radius: 10px; background: #0F172A; color: #E2E8F0; font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.tableWrap { margin: 0 0 18px; max-width: 820px; overflow-x: auto; border: 1px solid var(--borde); border-radius: 12px; background: var(--white); }
+.table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.table th { text-align: left; padding: 10px 14px; background: #F8FAFC; font-size: 13px; font-weight: 800; color: var(--oscuro); border-bottom: 1px solid var(--borde); }
+.table td { padding: 10px 14px; border-top: 1px solid var(--borde); vertical-align: top; color: var(--oscuro); }
+.table tr:first-child td { border-top: 0; }
+.table td:first-child { font-weight: 700; min-width: 150px; }
+
+.faq { display: grid; gap: 8px; margin: 0 0 18px; max-width: 80ch; }
+.faqItem { border: 1px solid var(--borde); border-radius: 12px; background: var(--white); padding: 12px 16px; }
+.faqItem summary { cursor: pointer; font-weight: 800; color: var(--oscuro); line-height: 1.45; }
+.faqItem p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--oscuro); }
+
+.tips { margin-top: 28px; padding: 18px 20px 6px; max-width: 76ch; border-radius: 14px; background: #F8FAFC; border: 1px solid var(--borde); }
+.tipsTitle { margin: 0 0 10px; font-size: 18px; font-weight: 800; color: var(--oscuro); }
