@@ -63,6 +63,7 @@ export const DOCS_PAGES = Object.freeze([
             cards: [
               { title: 'Asistente de IA para WordPress', text: 'Descarga, conexión, qué puede consultar, vista previa y activación del chat.', href: `${DOCS_BASE}/asistente-ia` },
               { title: 'Contratos Universales', text: 'Instalación, módulo de arriendo y contratos firmados en PDF.', href: `${DOCS_BASE}/contratos-universales` },
+              { title: 'Warp Rent desde cero', text: 'Tu sitio de arriendo en 18 pasos: instalación, correo, cobros, categorías, vehículos y primera reserva.', href: `${DOCS_BASE}/warp-rent` },
             ],
           },
         ],
