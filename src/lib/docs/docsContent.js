@@ -98,7 +98,7 @@ export const DOCS_PAGES = Object.freeze([
         title: 'Antes de empezar',
         blocks: [
           { list: ['WordPress 6.0 o superior y PHP 7.4 o superior.', 'Usuario administrador del sitio.', 'WooCommerce es opcional: si está activo, también puedes autorizar el catálogo, los precios y el stock.'] },
-          { note: 'La descarga del plugin es gratuita. El uso de la IA se paga con saldo prepago en dólares (US$): mínimo US$5 por recarga, con PayPal. No hay suscripción ni cobro mensual.', tone: 'info' },
+          { note: 'La Guía (botones y preguntas frecuentes) responde a tus visitantes sin costo, desde la caché de Warp y sin gastar saldo. Para conversar con inteligencia artificial, carga saldo prepago en dólares (US$): mínimo US$5 por recarga, con PayPal; pagas solo lo que se usa. Sin saldo, el chat de IA no responde. No hay suscripción ni cobro mensual.', tone: 'info' },
           { note: 'El asistente es de solo lectura: nunca accede a pedidos, pagos ni datos privados de tus clientes.', tone: 'info' },
         ],
       },
