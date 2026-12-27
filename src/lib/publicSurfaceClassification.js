@@ -102,7 +102,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/asistente-ia.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.3.0, con la pestaña Agentes).",
+    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.18.7, verificado en su código).",
   },
   {
     path: "/documentacion/contratos-universales",
@@ -110,6 +110,20 @@ export const PSCG_REGISTRY = [
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
     notes: "DOCUMENTACIÓN — guía de Contratos Universales (plugin 0.8.6): instalar, módulo Arriendo de vehículos, contrato firmado y PDF.",
+  },
+  {
+    path: "/documentacion/warp-rent",
+    file: "src/pages/documentacion/warp-rent/index.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN — guía «Warp Rent desde cero» (tema 0.1.22, core 0.1.49), paso 1 de 18. Solo texto, enlaces y capturas con datos ficticios (AndesRent).",
+  },
+  {
+    path: "/documentacion/warp-rent/[paso]",
+    file: "src/pages/documentacion/warp-rent/[paso].jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN — guía Warp Rent, pasos 2 a 18 (estáticos, fallback false). Mismo criterio que /documentacion/warp-rent.",
   },
   {
     path: "/warp-rent",
