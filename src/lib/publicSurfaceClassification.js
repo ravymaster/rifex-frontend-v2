@@ -102,7 +102,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/asistente-ia.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.3.0, con la pestaña Agentes).",
+    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.18.7, verificado en su código).",
   },
   {
     path: "/documentacion/contratos-universales",
@@ -116,7 +116,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/warp-rent/index.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía «Warp Rent desde cero» (tema 0.1.22, core 0.1.49), paso 1 de 18. Solo texto, enlaces y capturas con datos ficticios (AndesRent). Staging hasta el GO de Rodrigo.",
+    notes: "DOCUMENTACIÓN — guía «Warp Rent desde cero» (tema 0.1.22, core 0.1.49), paso 1 de 18. Solo texto, enlaces y capturas con datos ficticios (AndesRent).",
   },
   {
     path: "/documentacion/warp-rent/[paso]",
