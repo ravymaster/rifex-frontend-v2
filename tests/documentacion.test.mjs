@@ -21,13 +21,13 @@ test('DOC 2: «Documentación» en el pie de página', () => {
   assert.match(read('src/components/Layout.jsx'), /<Link href="\/documentacion">Documentación<\/Link>/);
 });
 
-test('DOC 3: Asistente — pasos del plugin con sus etiquetas reales y la pestaña Agentes de la 1.2.0', () => {
+test('DOC 3: Asistente — orden conectar, escanear, fuentes, agentes, saldo, vista previa y chat, con etiquetas reales de la 1.18.7', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'asistente-ia');
   const t = JSON.stringify(p);
-  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.2.0');
+  assert.equal(ASSISTANT_PLUGIN_VERSION, '1.18.7');
   assert.equal(AGENTS_TAB_VERSION, '1.2.0');
-  for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo']) assert.ok(t.includes(s), s);
-  assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'que-puede-consultar', 'vista-previa', 'activar-chat', 'saldo', 'agentes']);
+  for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo', '«Escanear ahora»', 'no gasta saldo', 'Pendiente de autorización', 'Pantallas que Warp puede leer', 'Máximo 12 pantallas', '«Usar alternativa»', 'Si usas Warp Rent, esto ya viene listo']) assert.ok(t.includes(s), s);
+  assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'escanear', 'que-puede-consultar', 'agentes', 'saldo', 'vista-previa']);
 });
 
 test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; módulos en prueba marcados', () => {
