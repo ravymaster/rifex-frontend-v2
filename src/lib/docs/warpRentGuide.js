@@ -543,7 +543,7 @@ export const WARP_RENT_STEPS = Object.freeze([
       { list: [
         '**Guía (gratis):** responde las preguntas frecuentes de tus visitantes sin costo, desde la caché de Warp.',
         '**Chat de IA (de pago):** para conversar con inteligencia artificial, carga saldo prepago; pagas solo lo que se usa. Sin saldo, el chat de IA no responde.',
-        '**Contratos Universales (aparte, de pago):** con Contratos, el asistente también puede consultar la información interna de tu negocio, según los permisos que autorices.',
+        '**Contratos Universales (aparte, de pago):** el asistente funciona en cualquier sitio; si además tienes Contratos Universales, el asistente puede consultar esa información, según los permisos que autorices.',
       ] },
       { note: 'El asistente **no** consulta tu calendario de reservas: no puede decir si un vehículo está libre en unas fechas. Para eso deriva al visitante a tu catálogo o a la página Reservar.', tone: 'info', title: 'Lo que no hace' },
     ],
