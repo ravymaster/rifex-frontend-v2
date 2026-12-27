@@ -102,7 +102,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/asistente-ia.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.0.33). La pestaña Agentes llega con 1.2.0 (sin publicar).",
+    notes: "DOCUMENTACIÓN — guía del Asistente de IA para WordPress (plugin 1.18.7, verificado en su código; en PROD el canal sigue en 1.10.8 hasta el GO).",
   },
   {
     path: "/documentacion/contratos-universales",
