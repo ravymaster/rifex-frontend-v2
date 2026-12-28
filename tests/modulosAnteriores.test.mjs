@@ -35,13 +35,21 @@ test('INTERRUPTOR 2: "all" y listas parciales; claves desconocidas se ignoran', 
 });
 
 test('MENÚ 1: oculto — sin módulos anteriores; con productos actuales', () => {
-  assert.deepEqual(hrefs(publicNavItems('')), ['/warp-rent', '/contratos', '/warp-conversacional', '/wordpress']);
+  // NUEVA ETAPA (2026-12-28): menú de Doris en todas las páginas, también la portada.
+  const MAIN = ['/', '/temas', '/plugins', '/hosting', '/integraciones', '/documentacion', '/mi-cuenta'];
+  assert.deepEqual(publicNavItems('').map((i) => i.label), ['Inicio', 'Temas', 'Plugins', 'Hosting', 'Integraciones', 'Documentación', 'Mi cuenta']);
+  assert.deepEqual(hrefs(publicNavItems('')), MAIN);
+  assert.deepEqual(hrefs(homeAreaNavItems('')), MAIN);
   assert.deepEqual(hrefs(accountMenuItems('')), ['/mi-cuenta', '/panel/bancos', '/perfil']);
-  assert.deepEqual(hrefs(homeAreaNavItems('')), ['/#asistente', '/#integraciones']);
+  assert.equal(accountMenuItems('')[1].label, 'Conexiones de pago');
   const foot = footerSolutionLinks({ user: true, raw: '' });
-  assert.deepEqual(hrefs(foot), ['/warp-rent', '/contratos', '/warp-conversacional', '/wordpress', '/planes']);
+  assert.deepEqual(hrefs(foot), ['/temas', '/plugins', '/integraciones', '/hosting', '/warp-conversacional', '/planes']);
   assert.equal(foot.at(-1).label, 'Precios');
-  assert.match(defaultDescription(''), /Software para tu negocio/);
+  assert.match(defaultDescription(''), /De tu idea a la realidad/);
+  for (const p of MAIN) {
+    const f = p === '/' ? 'src/pages/index.js' : p === '/documentacion' ? 'src/pages/documentacion/index.jsx' : `src/pages${p}.jsx`;
+    assert.ok(fs.existsSync(f), `falta ${f}`);
+  }
 });
 
 test('MENÚ 2: "all" = menú anterior exacto', () => {
@@ -72,7 +80,9 @@ test('SITEMAP 1: oculto sin landings ni políticas de módulos; "all" igual al a
   const hidden = sitemapPaths('');
   for (const p of ['/eventos', '/campanas', '/inscripciones', '/medidor-qr', '/politica-eventos', '/politica-campanas']) assert.ok(!hidden.includes(p), p);
   for (const p of ['/', '/warp-conversacional', '/wordpress', '/planes', '/contacto']) assert.ok(hidden.includes(p), p);
-  assert.equal(sitemapPaths('all').length, 21);
+  // 21 rutas de antes + /temas, /plugins, /integraciones y /hosting (2026-12-28).
+  assert.equal(sitemapPaths('all').length, 25);
+  for (const p of ['/temas', '/plugins', '/integraciones', '/hosting']) assert.ok(hidden.includes(p), p);
   assert.match(sitemapXml(''), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset/);
   assert.ok(!fs.existsSync('public/sitemap.xml'), 'el archivo estático ganaría a la página');
   assert.match(read('src/pages/sitemap.xml.js'), /sitemapXml\(process\.env\.NEXT_PUBLIC_RIFEX_VISIBLE_MODULES\)/);

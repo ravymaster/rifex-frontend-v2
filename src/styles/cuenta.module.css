@@ -177,3 +177,26 @@
   gap: 10px;
   margin-top: 22px;
 }
+
+/* PANEL NUEVO (2026-12-28): 7 secciones en tarjetas con número. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.chip {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--rule); border-radius: 999px; background: #fff;
+  font-size: 13.5px; font-weight: 700; color: var(--ink); text-decoration: none;
+}
+.chip:hover { border-color: var(--ink); }
+.panelGrid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px; margin-top: 32px;
+}
+.card {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 24px 22px 22px; border: 1px solid var(--rule); border-radius: 12px; background: #fff;
+  scroll-margin-top: 80px;
+}
+.card:hover { border-color: #b8c0d2; }
+.card .links { margin-top: auto; padding-top: 8px; }
+.cardNum { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: var(--orange); }
+.cardTitle { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.card .itemText { flex: none; }

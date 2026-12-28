@@ -10,6 +10,8 @@ import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, WHATSAPP_URL_BASE
 // MÓDULOS ANTERIORES (2026-12-27) — menús según el interruptor central
 // (src/lib/moduleVisibility.js); las listas viven en src/lib/siteNav.js.
 import { publicNavItems, accountMenuItems, homeAreaNavItems, footerSolutionLinks, defaultDescription } from '@/lib/siteNav';
+import { SLOGAN } from '@/lib/rifexCatalog';
+import { anyLegacyVisible } from '@/lib/moduleVisibility';
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE — iconos de redes sociales inline
 // (sin dependencia nueva para 4 iconos). Cada uno es un badge circular
@@ -353,7 +355,9 @@ export default function Layout({
               <img src="/brand/rifex-icon-v2-light.png" alt="" width={24} height={24} />
               <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
             </div>
-            <p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio.</p>
+            <p className="rf-foot__slogan">{SLOGAN.title}</p>
+            <p>{SLOGAN.lead}</p>
+            <p className="rf-foot__signature">{SLOGAN.signature}</p>
           </div>
           <div className="rf-foot__cols">
             <div className="rf-foot__col">
@@ -370,12 +374,12 @@ export default function Layout({
                   por su propio boundary SSR real (307 antes de
                   cualquier HTML privado), nunca depende de este link
                   para su seguridad. */}
-              <span className="rf-foot__colTitle">Soluciones</span>
+              <span className="rf-foot__colTitle">{anyLegacyVisible() ? 'Soluciones' : 'Productos'}</span>
               {/* 2026-12-27: lista en src/lib/siteNav.js (footerSolutionLinks). */}
               {footerSolutionLinks({ user: !!user }).map((it) => (
                 <Link key={it.href} href={it.href}>{it.label}</Link>
               ))}
-              <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>
+              {anyLegacyVisible() && <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>}
             </div>
             <div className="rf-foot__col">
               <span className="rf-foot__colTitle">Soporte</span>
@@ -467,7 +471,7 @@ export default function Layout({
           gap: 32px;
           flex-wrap: wrap;
         }
-        .rf-foot__brand { max-width: 280px; }
+        .rf-foot__brand { max-width: 340px; }
         .rf-foot__logo {
           display: flex;
           align-items: center;
@@ -478,7 +482,9 @@ export default function Layout({
           margin-bottom: 8px;
         }
         .rf-foot__logo img { display: block; }
-        .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0; }
+        .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0 0 8px; }
+        .rf-foot__brand .rf-foot__slogan { font-size: 16px; line-height: 1.35; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+        .rf-foot__brand .rf-foot__signature { color: #ff7a1a; font-weight: 700; margin: 4px 0 0; }
 
         .rf-foot__cols { display: flex; gap: 40px; flex-wrap: wrap; }
         .rf-foot__col { display: flex; flex-direction: column; gap: 10px; }

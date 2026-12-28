@@ -60,6 +60,10 @@ export const PSCG_BOUNDARY = Object.freeze({
 export const PSCG_REGISTRY = [
   // ---------- PUBLIC_INDEXABLE (idéntico a sitemap.xml) ----------
   { path: "/", file: "src/pages/index.js", category: PSCG_CATEGORY.PUBLIC_INDEXABLE },
+  { path: "/temas", file: "src/pages/temas.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/plugins", file: "src/pages/plugins.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/integraciones", file: "src/pages/integraciones.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/hosting", file: "src/pages/hosting.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
   {
     path: "/eventos",
     file: "src/pages/eventos/index.jsx",

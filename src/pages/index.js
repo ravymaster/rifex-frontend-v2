@@ -25,11 +25,13 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
+import { Arrow, Check, Actions, ProductTile } from '@/components/CatalogTiles';
 import styles from '@/styles/index.module.css';
 import { SITE_URL } from '@/lib/publicMetadata';
 import { CONTACT_EMAIL, CONTACT_PHONE_E164 } from '@/lib/contactoOficial';
 import { isDevStage } from '@/lib/environmentPolicy';
-import { isModuleVisible } from '@/lib/moduleVisibility';
+import { isModuleVisible, LEGACY_MODULE_KEYS } from '@/lib/moduleVisibility';
+import { SLOGAN, CATEGORIES } from '@/lib/rifexCatalog';
 
 // PUBLIC SURFACE FINAL CLEANUP — JSON-LD mínimo, solo en Home (entidad
 // canónica, no se repite por página). Contiene únicamente hechos
@@ -63,8 +65,9 @@ const WEBSITE_JSON_LD = {
   url: SITE_URL,
 };
 
-export const HERO_TITLE = 'Tecnología que trabaja para tu negocio.';
-export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa.';
+// NUEVA ETAPA (2026-12-28): slogan de Rodrigo (src/lib/rifexCatalog.js).
+export const HERO_TITLE = SLOGAN.title;
+export const HERO_LEAD = SLOGAN.lead;
 
 // Cada área: ancla (#id), entrada del directorio (`pitch` y `products` o los
 // títulos de sus ítems visibles) e ítems con estado real y acciones hacia
@@ -224,7 +227,16 @@ import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 // interruptor central (src/lib/moduleVisibility.js); un área sin ítems
 // visibles desaparece (y su ancla del menú, ver Layout). `visible` se puede
 // inyectar en pruebas.
+// Con TODOS los módulos anteriores ocultos (estado nuevo) la portada muestra
+// el catálogo nuevo: Temas, Plugins, Asistente de IA, Integraciones y Hosting.
+export function newAreas() {
+  const asistente = AREAS.find((a) => a.id === 'asistente');
+  const [temas, plugins, integraciones, hosting] = ['temas', 'plugins', 'integraciones', 'hosting'].map((id) => CATEGORIES.find((c) => c.id === id));
+  return [temas, plugins, { ...asistente, title: 'Asistente de IA' }, integraciones, hosting];
+}
+
 export function visibleAreas(dev, visible = isModuleVisible) {
+  if (!LEGACY_MODULE_KEYS.some((k) => visible(k))) return newAreas();
   const legacyOff = !visible('eventos') && !visible('campanas');
   return AREAS
     .map((a) => ({
@@ -234,55 +246,6 @@ export function visibleAreas(dev, visible = isModuleVisible) {
         .map((it) => (legacyOff && it.textHidden ? { ...it, text: it.textHidden } : it)),
     }))
     .filter((a) => a.items.length > 0);
-}
-
-function Arrow() {
-  return <span aria-hidden="true" className={styles.arrow}>→</span>;
-}
-
-function Check() {
-  return (
-    <svg className={styles.check} viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-      <path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Actions({ actions, onInk = false }) {
-  return (
-    <div className={styles.actions}>
-      {actions.map((ac) => (
-        <Link
-          key={ac.href + ac.label}
-          href={ac.href}
-          className={ac.primary ? (onInk ? styles.btnLight : styles.btnInk) : (onInk ? styles.linkLight : styles.linkInk)}
-        >
-          {ac.label} {!ac.primary && <Arrow />}
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-// Producto dentro de un área: nombre, estado, descripción, funciones y
-// acciones al pie (alineadas entre productos de la misma fila).
-function ProductTile({ item }) {
-  return (
-    <article className={item.wide ? `${styles.tile} ${styles.tileWide}` : styles.tile}>
-      <div className={styles.tileHead}>
-        <span className={item.statusTone === 'accent' ? `${styles.status} ${styles.statusAccent}` : styles.status}>{item.status}</span>
-        <h3 className={styles.tileTitle}>{item.title}</h3>
-      </div>
-      <p className={styles.tileText}>{item.text}</p>
-      {item.available && <p className={styles.tileMeta}><strong>Disponible:</strong> {item.available}</p>}
-      {item.features && (
-        <ul className={styles.tags} aria-label={`Funciones de ${item.title}`}>
-          {item.features.map((f) => <li key={f.title}>{f.title}</li>)}
-        </ul>
-      )}
-      <Actions actions={item.actions} />
-    </article>
-  );
 }
 
 // Vista del asistente: reproduce el widget real (encabezado «Asistente de
@@ -338,7 +301,13 @@ function AreaSection({ area }) {
   return (
     <section id={area.id} className={`${styles.area} ${area.tone === 'soft' ? styles.areaSoft : ''}`} aria-labelledby={`${area.id}-title`}>
       <div className={styles.wrap}>
-        <h2 id={`${area.id}-title`} className={styles.areaTitle}>{area.title}</h2>
+        <div className={styles.areaHead}>
+          <div>
+            <h2 id={`${area.id}-title`} className={styles.areaTitle}>{area.title}</h2>
+            {area.lead && <p className={styles.areaLead}>{area.lead}</p>}
+          </div>
+          {area.href && <Link href={area.href} className={styles.linkInk}>Ver {area.title.toLowerCase()} <Arrow /></Link>}
+        </div>
         <div className={styles.tiles} style={{ '--cols': cols }}>
           {area.items.map((it) => <ProductTile key={it.key} item={it} />)}
           {area.note && (
@@ -373,14 +342,20 @@ export default function Home({ dev = false }) {
       <section className={styles.hero} aria-labelledby="home-title">
         <div className={styles.wrap}>
           <h1 id="home-title" className={styles.title}>
-            <span className={styles.titleLine}>Tecnología que trabaja</span>{' '}
-            <span className={styles.titleLine}>para tu negocio<span className={styles.titleDot}>.</span></span>
+            <span className={styles.titleLine}>{SLOGAN.titleLines[0]}</span>{' '}
+            <span className={styles.titleLine}>{SLOGAN.titleLines[1]}<span className={styles.titleDot}>.</span></span>
           </h1>
           <div className={styles.heroFoot}>
-            <p className={styles.lead}>{HERO_LEAD}</p>
-            <a href="#directorio" className={styles.btnPrimary}>
-              Explorar productos <span aria-hidden="true" className={styles.btnArrow}>↓</span>
-            </a>
+            <div>
+              <p className={styles.lead}>{HERO_LEAD}</p>
+              <p className={styles.signature}>{SLOGAN.signature}</p>
+            </div>
+            <div className={styles.heroActions}>
+              <a href="#directorio" className={styles.btnPrimary}>
+                Explorar productos <span aria-hidden="true" className={styles.btnArrow}>↓</span>
+              </a>
+              <a href={WHATSAPP_URL} className={styles.btnGhost} target="_blank" rel="noopener noreferrer">Cuéntanos tu idea</a>
+            </div>
           </div>
         </div>
       </section>
@@ -412,8 +387,8 @@ export default function Home({ dev = false }) {
       <section id="a-medida" className={styles.custom} aria-labelledby="a-medida-title">
         <div className={`${styles.wrap} ${styles.customInner}`}>
           <div>
-            <h2 id="a-medida-title" className={styles.customTitle}>Desarrollamos software a medida</h2>
-            <p className={styles.customText}>Creamos sitios en WordPress, aplicaciones web en JavaScript, plugins e integraciones para tu negocio.</p>
+            <h2 id="a-medida-title" className={styles.customTitle}>¿Tienes una idea? La programamos.</h2>
+            <p className={styles.customText}>Sitios en WordPress, aplicaciones web, plugins, integraciones, automatizaciones y asistentes de IA a la medida de tu negocio.</p>
           </div>
           <a href={WHATSAPP_URL} className={styles.btnPrimary} target="_blank" rel="noopener noreferrer">Cuéntanos tu proyecto por WhatsApp</a>
         </div>
@@ -430,8 +405,8 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Tecnología que trabaja para tu negocio."
-      description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa."
+      title="Rifex — Si lo puedes imaginar, te lo podemos programar."
+      description="Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web. Rifex — De tu idea a la realidad."
       canonicalPath="/"
       headerVariant="editorial"
     >

@@ -7,6 +7,13 @@
 // `raw` (opcional) reemplaza el valor de la variable: lo usan las pruebas.
 // Pura y sin JSX: la usa node:test.
 import { isModuleVisible, LEGACY_MODULE_KEYS } from './moduleVisibility.js';
+import { MAIN_NAV, FOOTER_PRODUCTS, META_DESCRIPTION } from './rifexCatalog.js';
+
+// NUEVA ETAPA (2026-12-28): con los módulos anteriores ocultos, el menú es
+// Inicio · Temas · Plugins · Hosting · Integraciones · Documentación · Mi cuenta
+// en TODAS las páginas (también la portada) y el pie lista los productos
+// nuevos (src/lib/rifexCatalog.js). Con NEXT_PUBLIC_RIFEX_VISIBLE_MODULES=all
+// todo vuelve a ser como antes.
 
 function visibility(raw) {
   const visible = (k) => (raw === undefined ? isModuleVisible(k) : isModuleVisible(k, raw));
@@ -34,6 +41,7 @@ const NAV = [
 
 export function publicNavItems(raw) {
   const v = visibility(raw);
+  if (!v.any) return MAIN_NAV.map((it) => ({ ...it }));
   return NAV.filter(v.keep).map(v.strip);
 }
 
@@ -46,7 +54,7 @@ export function accountMenuItems(raw) {
   return [
     ...(v.all ? [] : [{ label: 'Mi cuenta', href: '/mi-cuenta' }]),
     ...(v.any ? [{ label: 'Mis iniciativas', href: '/mis-iniciativas' }, { label: 'Difusión', href: '/difusion' }] : []),
-    { label: 'Bancos & Pagos', href: '/panel/bancos' },
+    { label: v.any ? 'Bancos & Pagos' : 'Conexiones de pago', href: '/panel/bancos' },
     { label: 'Perfil', href: '/perfil' },
   ];
 }
@@ -55,6 +63,7 @@ export function accountMenuItems(raw) {
 // (la portada también la omite, ver visibleAreas en src/pages/index.js).
 export function homeAreaNavItems(raw) {
   const v = visibility(raw);
+  if (!v.any) return MAIN_NAV.map((it) => ({ ...it }));
   return [
     ...(['campanas', 'eventos', 'inscripciones'].some(v.visible) ? [{ label: 'Recaudación y eventos', href: '/#recaudacion' }] : []),
     ...(v.visible('medidor-qr') ? [{ label: 'Inteligencia comercial', href: '/#inteligencia' }] : []),
@@ -79,6 +88,7 @@ const FOOTER = [
 
 export function footerSolutionLinks({ user = false, raw } = {}) {
   const v = visibility(raw);
+  if (!v.any) return FOOTER_PRODUCTS.map((it) => ({ ...it }));
   const pricing = v.visible('eventos') || v.visible('campanas') ? 'Comisión' : 'Precios';
   return [
     ...FOOTER.filter(v.keep).filter((it) => !it.sessionOnly || user).map(v.strip),
@@ -89,5 +99,5 @@ export function footerSolutionLinks({ user = false, raw } = {}) {
 export function defaultDescription(raw) {
   return visibility(raw).all
     ? 'Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma.'
-    : 'Software para tu negocio: temas y plugins para WordPress, integraciones y asistentes de IA.';
+    : META_DESCRIPTION;
 }

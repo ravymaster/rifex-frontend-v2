@@ -11,6 +11,10 @@ const ORIGIN = 'https://rifex.pro';
 // siguen PUBLIC_NOINDEX (PSCG) y por eso no entran.
 const ROUTES = [
   ['/', null],
+  ['/temas', null],
+  ['/plugins', null],
+  ['/integraciones', null],
+  ['/hosting', null],
   ['/eventos', 'eventos'],
   ['/campanas', 'campanas'],
   ['/inscripciones', 'inscripciones'],

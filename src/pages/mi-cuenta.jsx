@@ -12,7 +12,7 @@ import { createClient } from '@supabase/supabase-js';
 import Layout from '@/components/Layout';
 import styles from '@/styles/cuenta.module.css';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { PRODUCTS, LICENSE_POINTS, legacyTools, readLegacyCounts } from '@/lib/clientPanel';
+import { PANEL_SECTIONS, legacyTools, readLegacyCounts } from '@/lib/clientPanel';
 import { CONTACT_EMAIL } from '@/lib/contactoOficial';
 import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 
@@ -49,64 +49,37 @@ export default function MiCuenta({ legacy = [], warpRequests = null }) {
   return (
     <div className={styles.page}>
       <p className={styles.eyebrow}>Mi cuenta</p>
-      <h1 className={styles.title}>Tus productos Rifex<span className={styles.dot}>.</span></h1>
+      <h1 className={styles.title}>Tu panel Rifex<span className={styles.dot}>.</span></h1>
       <p className={styles.lead}>
-        Descargas, guías, licencias y soporte de tus temas, plugins y asistentes de IA.
+        Tus sitios, licencias, descargas, saldo de IA, integraciones, pagos y soporte en un solo lugar.
       </p>
 
-      <section className={styles.section} aria-labelledby="productos-title">
-        <h2 id="productos-title" className={styles.sectionTitle}>Productos y descargas</h2>
-        <p className={styles.sectionLead}>Descarga siempre la última versión desde aquí; después se actualiza sola desde WordPress.</p>
-        <div className={styles.grid}>
-          {PRODUCTS.map((p) => (
-            <article key={p.key} className={styles.item} data-testid={`cuenta-${p.key}`}>
-              <div className={styles.itemHead}>
-                <h3 className={styles.itemTitle}>{p.title}</h3>
-                <span className={styles.tag}>{p.tag}</span>
-              </div>
-              <p className={styles.itemText}>
-                {p.text}
-                {p.key === 'asistente-otros' && warpRequests !== null && (
-                  <> {warpRequests === 1 ? 'Tienes 1 solicitud.' : `Tienes ${warpRequests} solicitudes.`}</>
-                )}
-              </p>
-              <div className={styles.links}>
-                {p.links.map((l) => <Link key={l.href} href={l.href} className={styles.link}>{l.label}</Link>)}
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <nav className={styles.chips} aria-label="Secciones del panel">
+        {PANEL_SECTIONS.map((sec) => <a key={sec.id} href={`#${sec.id}`} className={styles.chip}>{sec.title}</a>)}
+      </nav>
 
-      <section className={styles.section} aria-labelledby="licencias-title">
-        <h2 id="licencias-title" className={styles.sectionTitle}>Licencias y suscripciones</h2>
-        <ul className={styles.list}>
-          {LICENSE_POINTS.map((t) => <li key={t}>{t}</li>)}
-        </ul>
-      </section>
-
-      <section className={styles.section} aria-labelledby="cuenta-title">
-        <h2 id="cuenta-title" className={styles.sectionTitle}>Cuenta y soporte</h2>
-        <div className={styles.grid}>
-          <article className={styles.item}>
-            <h3 className={styles.itemTitle}>Tu cuenta</h3>
-            <p className={styles.itemText}>Datos de perfil y conexión de pagos.</p>
+      <div className={styles.panelGrid}>
+        {PANEL_SECTIONS.map((sec, i) => (
+          <section key={sec.id} id={sec.id} className={styles.card} aria-labelledby={`${sec.id}-title`} data-testid={`cuenta-${sec.id}`}>
+            <span className={styles.cardNum} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h2 id={`${sec.id}-title`} className={styles.cardTitle}>{sec.title}</h2>
+            {sec.text && <p className={styles.itemText}>{sec.text}</p>}
+            {sec.requests && warpRequests !== null && (
+              <p className={styles.itemText}><strong>{warpRequests === 1 ? 'Tienes 1 solicitud.' : `Tienes ${warpRequests} solicitudes.`}</strong></p>
+            )}
+            {sec.points && (
+              <ul className={styles.list}>
+                {sec.points.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            )}
+            {sec.support && <p className={styles.itemText}>Escríbenos por WhatsApp o a {CONTACT_EMAIL}.</p>}
             <div className={styles.links}>
-              <Link href="/perfil" className={styles.link}>Perfil</Link>
-              <Link href="/panel/bancos" className={styles.link}>Bancos y pagos</Link>
+              {sec.support && <a href={WHATSAPP_URL} className={styles.link} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+              {sec.links.map((l) => <Link key={l.href + l.label} href={l.href} className={styles.link}>{l.label}</Link>)}
             </div>
-          </article>
-          <article className={styles.item}>
-            <h3 className={styles.itemTitle}>Soporte</h3>
-            <p className={styles.itemText}>Escríbenos por WhatsApp o a {CONTACT_EMAIL}.</p>
-            <div className={styles.links}>
-              <a href={WHATSAPP_URL} className={styles.link} target="_blank" rel="noopener noreferrer">WhatsApp</a>
-              <Link href="/contacto" className={styles.link}>Contacto</Link>
-              <Link href="/documentacion" className={styles.link}>Documentación</Link>
-            </div>
-          </article>
-        </div>
-      </section>
+          </section>
+        ))}
+      </div>
 
       {legacy.length > 0 && (
         <section className={styles.section} aria-labelledby="anteriores-title" data-testid="cuenta-anteriores">
@@ -122,7 +95,7 @@ export default function MiCuenta({ legacy = [], warpRequests = null }) {
 }
 
 MiCuenta.getLayout = (page) => (
-  <Layout title="Mi cuenta — Rifex" description="Tus productos, licencias, descargas y soporte." noindex noarchive>
+  <Layout title="Mi cuenta — Rifex" description="Tus sitios, licencias, descargas, saldo de IA, integraciones, pagos y soporte." noindex noarchive>
     {page}
   </Layout>
 );
