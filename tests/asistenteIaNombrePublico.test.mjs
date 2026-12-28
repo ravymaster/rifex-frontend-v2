@@ -7,6 +7,7 @@
 // tests/fixtures/asistente-ia-referencia.json. Sin red ni modelo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -16,7 +17,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex');
 
 test('NOMBRE 1: menú, pie, tarjeta, encabezado y panel usan «Asistente de IA» con las mismas rutas', () => {
-  const layout = read('src/components/Layout.jsx');
+  const layout = layoutWithNav();
   assert.match(layout, /\{ label: 'Asistente de IA', href: '\/warp-conversacional' \}/);
   assert.match(layout, /<Link href="\/warp-conversacional">Cómo funciona el Asistente de IA<\/Link>/);
   assert.doesNotMatch(layout, /Warp Conversacional/);

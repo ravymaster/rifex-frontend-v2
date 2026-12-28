@@ -29,6 +29,7 @@ import styles from '@/styles/index.module.css';
 import { SITE_URL } from '@/lib/publicMetadata';
 import { CONTACT_EMAIL, CONTACT_PHONE_E164 } from '@/lib/contactoOficial';
 import { isDevStage } from '@/lib/environmentPolicy';
+import { isModuleVisible } from '@/lib/moduleVisibility';
 
 // PUBLIC SURFACE FINAL CLEANUP — JSON-LD mínimo, solo en Home (entidad
 // canónica, no se repite por página). Contiene únicamente hechos
@@ -78,6 +79,7 @@ export const AREAS = [
     items: [
       {
         key: 'colectas',
+        module: 'campanas',
         title: 'Colectas',
         status: 'Disponible',
         text: 'Campañas de recaudación con meta. Los aportes llegan mediante tu proveedor de pagos conectado.',
@@ -88,6 +90,7 @@ export const AREAS = [
       },
       {
         key: 'eventos',
+        module: 'eventos',
         title: 'Eventos',
         status: 'Disponible',
         text: 'Publica tu evento y vende entradas digitales con código QR.',
@@ -102,6 +105,7 @@ export const AREAS = [
       },
       {
         key: 'inscripciones',
+        module: 'inscripciones',
         title: 'Inscripciones',
         status: 'Gratis',
         text: 'Talleres, cursos y actividades gratuitas con cupos, QR y lista de asistentes.',
@@ -120,6 +124,7 @@ export const AREAS = [
     items: [
       {
         key: 'medidor-qr',
+        module: 'medidor-qr',
         title: 'Medidor QR',
         status: 'Gratis · 10/mes',
         text: 'Crea una pregunta, genera tu QR y mide las respuestas de tu público donde lo pongas.',
@@ -202,6 +207,8 @@ export const AREAS = [
         title: 'Otros sitios web',
         status: 'Instalación asistida',
         text: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único; la IA se paga con saldo prepago. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
+        // Con Eventos y Campañas ocultos no se anuncian sus widgets.
+        textHidden: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único; la IA se paga con saldo prepago.',
         actions: [
           { label: 'Ver compatibilidad', href: '/warp-conversacional' },
         ],
@@ -213,8 +220,20 @@ export const AREAS = [
 // Desarrollo a medida: el número de WhatsApp vive en una sola constante (src/lib/contactoAMedida.js).
 import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 
-export function visibleAreas(dev) {
-  return AREAS.map((a) => ({ ...a, items: a.items.filter((it) => dev || !it.devOnly) }));
+// MÓDULOS ANTERIORES (2026-12-27): los ítems con `module` siguen el
+// interruptor central (src/lib/moduleVisibility.js); un área sin ítems
+// visibles desaparece (y su ancla del menú, ver Layout). `visible` se puede
+// inyectar en pruebas.
+export function visibleAreas(dev, visible = isModuleVisible) {
+  const legacyOff = !visible('eventos') && !visible('campanas');
+  return AREAS
+    .map((a) => ({
+      ...a,
+      items: a.items
+        .filter((it) => (dev || !it.devOnly) && (!it.module || visible(it.module)))
+        .map((it) => (legacyOff && it.textHidden ? { ...it, text: it.textHidden } : it)),
+    }))
+    .filter((a) => a.items.length > 0);
 }
 
 function Arrow() {

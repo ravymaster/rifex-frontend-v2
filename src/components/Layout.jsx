@@ -7,6 +7,9 @@ import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/publicMetadata';
 import { SOCIAL_LINKS } from '@/lib/socialLinks';
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, WHATSAPP_URL_BASE } from '@/lib/contactoOficial';
+// MÓDULOS ANTERIORES (2026-12-27) — menús según el interruptor central
+// (src/lib/moduleVisibility.js); las listas viven en src/lib/siteNav.js.
+import { publicNavItems, accountMenuItems, homeAreaNavItems, footerSolutionLinks, defaultDescription } from '@/lib/siteNav';
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE — iconos de redes sociales inline
 // (sin dependencia nueva para 4 iconos). Cada uno es un badge circular
@@ -60,7 +63,7 @@ function SocialIcon({ name }) {
 
 export default function Layout({
   title = 'Rifex',
-  description = 'Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma.',
+  description = defaultDescription(),
   // RIFEX V4 A1 — metadata pública opcional. canonicalPath acepta un path
   // ("/eventos") o una URL absoluta ya resuelta por la página (landings
   // individuales calculan su propio canonical con el id real). noindex
@@ -120,15 +123,8 @@ export default function Layout({
   // funciona" (/wizard) se retira del navbar: las 3 landings propias ya
   // cumplen esa función: la página sigue existiendo (PUBLIC_NOINDEX) por
   // si queda algún enlace externo, pero deja de promocionarse acá.
-  const navItems = [
-    { label: 'Eventos',        href: '/eventos' },
-    { label: 'Campañas',       href: '/campanas' },
-    { label: 'Inscripciones',  href: '/inscripciones' },
-    { label: 'Medidor QR',     href: '/medidor-qr' },
-    // WARP CONVERSACIONAL (Sprint 2): módulo público, mismo patrón que los
-    // demás (landing propia PUBLIC_INDEXABLE).
-    { label: 'Asistente de IA', href: '/warp-conversacional' },
-  ];
+  // 2026-12-27: lista en src/lib/siteNav.js (publicNavItems).
+  const navItems = publicNavItems();
 
   // EVENT-1 (Fase 12): "Panel" pasa a ser "Mis iniciativas" — el
   // distribuidor superior de Rifas/Campañas/Eventos. /panel (Rifas) sigue
@@ -147,22 +143,13 @@ export default function Layout({
   // pasa a vivir únicamente en el footer autenticado (ver más abajo),
   // no en la navegación superior. La landing sigue existiendo, sigue
   // PRIVATE_AUTHENTICATED/ssr_redirect, solo cambia dónde se enlaza.
-  const accountItems = [
-    { label: 'Mis iniciativas', href: '/mis-iniciativas' },
-    { label: 'Difusión',        href: '/difusion' },
-    { label: 'Bancos & Pagos',  href: '/panel/bancos' },
-    { label: 'Perfil',          href: '/perfil' },
-  ];
+  // 2026-12-27: «Mi cuenta» reemplaza a «Mis iniciativas» (src/lib/siteNav.js).
+  const accountItems = accountMenuItems();
 
   // HOME EDITORIAL — menú de la portada: las cuatro áreas como anclas
   // dentro de `/`. Rifas no aparece (misma regla que navItems).
   const editorial = headerVariant === 'editorial';
-  const homeAreaItems = [
-    { label: 'Recaudación y eventos',     href: '/#recaudacion' },
-    { label: 'Inteligencia comercial',    href: '/#inteligencia' },
-    { label: 'Asistente IA',              href: '/#asistente' },
-    { label: 'WordPress e integraciones', href: '/#integraciones' },
-  ];
+  const homeAreaItems = homeAreaNavItems();
   const shownNavItems = editorial ? homeAreaItems : navItems;
 
   const isActive = (href) => {
@@ -384,14 +371,10 @@ export default function Layout({
                   cualquier HTML privado), nunca depende de este link
                   para su seguridad. */}
               <span className="rf-foot__colTitle">Soluciones</span>
-              <Link href="/eventos">Cómo funciona Eventos</Link>
-              <Link href="/campanas">Cómo funcionan las Campañas</Link>
-              <Link href="/inscripciones">Cómo funcionan las Inscripciones</Link>
-              <Link href="/medidor-qr">Cómo funciona Medidor QR</Link>
-              <Link href="/warp-conversacional">Cómo funciona el Asistente de IA</Link>
-              <Link href="/wordpress">Asistente IA para WordPress</Link>
-              {user && <Link href="/soluciones/rifas">Cómo funcionan las Rifas</Link>}
-              <Link href="/planes">Comisión</Link>
+              {/* 2026-12-27: lista en src/lib/siteNav.js (footerSolutionLinks). */}
+              {footerSolutionLinks({ user: !!user }).map((it) => (
+                <Link key={it.href} href={it.href}>{it.label}</Link>
+              ))}
               <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>
             </div>
             <div className="rf-foot__col">

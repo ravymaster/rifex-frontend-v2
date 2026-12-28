@@ -9,8 +9,71 @@
 import Layout from '@/components/Layout';
 import styles from '@/styles/planes.module.css';
 import { commissionStaticProps } from '@/lib/commissionPolicy';
+import { isModuleVisible } from '@/lib/moduleVisibility';
+import { LICENCIA } from '@/lib/licenciaWarp';
+
+// MÓDULOS ANTERIORES (2026-12-27): con Eventos y Campañas ocultos (interruptor
+// central, src/lib/moduleVisibility.js) esta página deja de mostrar la
+// comisión y muestra los precios de los productos actuales. La comisión sigue
+// rigiendo para los cobros de Eventos y Campañas ya creados (commissionPolicy).
+export const COMMISSION_PAGE_VISIBLE = isModuleVisible('eventos') || isModuleVisible('campanas');
+
+export const PRICES = [
+  {
+    name: 'Warp Rent',
+    price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
+    desc: 'Tema de WordPress para rent a car con sus plugins. La licencia se compra desde tu WordPress después de instalarlo.',
+    href: '/warp-rent',
+  },
+  {
+    name: 'Contratos Universales',
+    price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
+    desc: 'Plugin de contratos y arriendos para WordPress.',
+    href: '/contratos',
+  },
+  {
+    name: 'Asistente de IA',
+    price: 'Plugin gratis · IA con saldo prepago',
+    desc: 'En WordPress el plugin es gratis. En otros sitios, instalación asistida por $29.990 CLP en un pago único.',
+    href: '/warp-conversacional',
+  },
+];
+
+function Precios() {
+  return (
+    <section className={styles.page}>
+      <div className="container">
+        <header className={styles.header}>
+          <h1 className={styles.title}>Precios</h1>
+          <p className={styles.sub}>Sin mensualidad en rifex.pro. Pagas solo la licencia de lo que usas o el saldo de IA que recargas.</p>
+        </header>
+        <div className={styles.grid}>
+          {PRICES.map((p) => (
+            <article key={p.name} className={styles.card}>
+              <h2 className={styles.planName}>{p.name}</h2>
+              <div className={styles.price}>{p.price}</div>
+              <p className={styles.desc}>{p.desc}</p>
+              <a className={styles.cta} href={p.href}>Ver {p.name}</a>
+            </article>
+          ))}
+        </div>
+        <div className={styles.explainGrid}>
+          <section className={styles.explain}>
+            <h3 className={styles.explainTitle}>¿Dónde se paga?</h3>
+            <p className={styles.explainText}>{LICENCIA.dondeComprar} {LICENCIA.devolucion}</p>
+          </section>
+          <section className={styles.explain}>
+            <h3 className={styles.explainTitle}>¿Qué pasa si vence la licencia?</h3>
+            <p className={styles.explainText}>{LICENCIA.alVencer}</p>
+          </section>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Planes({ commission }) {
+  if (!COMMISSION_PAGE_VISIBLE) return <Precios />;
   const incluido = [
     'Eventos y entradas digitales',
     'Campañas de recaudación',
@@ -72,8 +135,8 @@ export default function Planes({ commission }) {
 }
 Planes.getLayout = (page) => (
   <Layout
-    title="Comisión — Rifex"
-    description={page.props.commission.metaDescription}
+    title={COMMISSION_PAGE_VISIBLE ? 'Comisión — Rifex' : 'Precios — Rifex'}
+    description={COMMISSION_PAGE_VISIBLE ? page.props.commission.metaDescription : 'Precios de Warp Rent, Contratos Universales y el Asistente de IA de Rifex.'}
     canonicalPath="/planes"
   >
     {page}

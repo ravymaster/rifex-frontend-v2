@@ -7,6 +7,8 @@ import { createContratosChannel, inspectContratosZip, latestContratosRelease, CO
 import { createWarpPluginChannel } from "../src/lib/warpPluginChannel.js";
 import { validateReport, checkTokenRow, rowFromReport, statusView, bearerToken, sha256Hex, siteHost, parseUtc } from "../src/lib/contratosReport.js";
 import { PSCG_REGISTRY, PSCG_CATEGORY } from "../src/lib/publicSurfaceClassification.js";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -191,7 +193,7 @@ test("CU 14: PSCG — /contratos PUBLIC_NOINDEX fuera de sitemap; /admin/contrat
   assert.equal(pub.category, PSCG_CATEGORY.PUBLIC_NOINDEX);
   const adm = PSCG_REGISTRY.find((e) => e.path === "/admin/contratos");
   assert.equal(adm.category, PSCG_CATEGORY.PRIVATE_AUTHENTICATED);
-  assert.doesNotMatch(read("public/sitemap.xml"), /\/contratos</);
+  assert.doesNotMatch(sitemapXml("all"), /\/contratos</);
   const admin = read("src/pages/admin/contratos.jsx");
   assert.match(admin, /app_metadata\?\.role !== 'admin'/);
   assert.match(admin, /\/login\?next=\/admin\/contratos/);

@@ -67,7 +67,7 @@ export default function MisSolicitudesWarp() {
   return (
     <Layout title="Mis solicitudes del Asistente de IA — Rifex" description="Estado de tus solicitudes del Asistente de IA." noindex>
       <div className={styles.accountWrap}>
-        <Link href="/mis-iniciativas" style={{ fontSize: 13, color: '#6B7280' }}>← Mis iniciativas</Link>
+        <Link href="/mi-cuenta" style={{ fontSize: 13, color: '#6B7280' }}>← Mi cuenta</Link>
         <h1 className={styles.accountTitle}>Mis solicitudes del Asistente de IA</h1>
         <p className={styles.accountSub}>
           Aquí ves el estado de tus solicitudes del Asistente de IA. ¿Necesitas ayuda? <Link href="/contacto">Escríbenos a soporte</Link>.

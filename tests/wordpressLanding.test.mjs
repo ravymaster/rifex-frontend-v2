@@ -4,15 +4,18 @@
 // superficie pública (PSCG + sitemap). Sin red ni sesión.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import { readFileSync } from 'node:fs';
 import { WORDPRESS_PLUGIN_DOWNLOAD, resolvePluginDownload } from '../src/lib/wordpressPlugin.js';
 import { PSCG_REGISTRY, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassification.js';
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const home = read('src/pages/index.js');
-const layout = read('src/components/Layout.jsx');
+const layout = layoutWithNav();
 const page = read('src/pages/wordpress.jsx');
-const sitemap = read('public/sitemap.xml');
+const sitemap = sitemapXml("all");
 const robots = read('public/robots.txt');
 
 // HOME EDITORIAL (2026-12-09): el plugin abre el área «WordPress e

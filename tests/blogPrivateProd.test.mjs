@@ -5,20 +5,23 @@
 // login cuando no hay sesión, y que nada del feature fue eliminado.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 test("footer no enlaza /blog", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.doesNotMatch(src, /href=["']\/blog["']/);
 });
 
 test("navegación autenticada (accountItems) no incluye /blog", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const match = src.match(/const accountItems = \[[\s\S]*?\];/);
   assert.ok(match, "no se encontró el bloque accountItems");
   assert.doesNotMatch(match[0], /\/blog/);
@@ -65,7 +68,7 @@ test("funcionalidad Blog no fue eliminada — páginas y APIs siguen existiendo"
 });
 
 test("sitemap.xml (ahora presente en PROD vía V4 A1-A2) no lista /blog; robots.txt sigue bloqueándolo", () => {
-  assert.ok(exists("public/sitemap.xml"), "public/sitemap.xml debe existir tras la promoción V4+Stage2");
-  assert.doesNotMatch(read("public/sitemap.xml"), /\/blog/);
+  assert.ok(exists("src/pages/sitemap.xml.js"), "public/sitemap.xml debe existir tras la promoción V4+Stage2");
+  assert.doesNotMatch(sitemapXml("all"), /\/blog/);
   assert.match(read("public/robots.txt"), /Disallow:\s*\/blog/);
 });

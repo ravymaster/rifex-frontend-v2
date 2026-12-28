@@ -4,9 +4,10 @@
 // «Soluciones» y tarjeta del catálogo de la portada. Sin sesión.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from 'node:fs';
 
-const layout = fs.readFileSync('src/components/Layout.jsx', 'utf8');
+const layout = layoutWithNav();
 const home = fs.readFileSync('src/pages/index.js', 'utf8');
 
 test('NAV 1: menú superior público incluye Warp Conversacional después de Medidor QR', () => {
