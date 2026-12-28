@@ -81,6 +81,12 @@ test("PSCG: hay al menos una ruta PUBLIC_INDEXABLE registrada", () => {
 
 for (const entry of publicEntries) {
   test(`PUBLIC_INDEXABLE ${entry.path}: presente en sitemap.xml`, () => {
+    // Ruta dinámica (p. ej. /documentacion/warp-rent/[paso]): basta una URL concreta bajo su prefijo.
+    if (entry.path.includes("[")) {
+      const prefix = entry.path.slice(0, entry.path.indexOf("["));
+      assert.match(sitemap, new RegExp(`<loc>https://rifex\\.pro${prefix.replace(/\//g, "\\/")}[^<\\[]+</loc>`));
+      return;
+    }
     assert.match(sitemap, new RegExp(`<loc>https://rifex\\.pro${entry.path === "/" ? "/" : entry.path}</loc>`));
   });
 

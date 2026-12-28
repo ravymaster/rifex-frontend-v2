@@ -91,7 +91,8 @@ test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-ren
   assert.ok(existsSync('public/images/og/rifex-og-2026-12-28b.png'));
   const { sitemapPaths } = await import('../src/lib/sitemapRoutes.js');
   assert.ok(sitemapPaths('').includes('/warp-rent'));
-  assert.ok(!sitemapPaths('').includes('/contratos'), '/contratos sigue noindex');
+  assert.ok(sitemapPaths('').includes('/contratos'), '/contratos indexable desde la publicación');
+  assert.ok(sitemapPaths('').includes('/documentacion/warp-rent/instalar-tema-y-core'), 'pasos de la guía en el sitemap');
   const mw = read('src/middleware.js');
   assert.match(mw, /if \(pathname === '\/wizard' \|\| pathname === '\/panel\/bancos' \|\| pathname === '\/perfil'\) \{\n\s*if \(anyLegacyVisible\(\)\) return NextResponse\.next\(\);/);
   assert.match(mw, /url\.pathname = pathname === '\/wizard' \? '\/' : '\/mi-cuenta';/);

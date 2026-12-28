@@ -112,7 +112,7 @@ export async function getServerSideProps({ res }) {
 
 export default function ContratosLanding({ release }) {
   return (
-    <Layout title={PAGE_TITLE} description={PAGE_DESCRIPTION} canonicalPath={CANONICAL_PATH} noindex>
+    <Layout title={PAGE_TITLE} description={PAGE_DESCRIPTION} canonicalPath={CANONICAL_PATH}>
       <ProductPage accent={ACCENT}>
         <ProductHero
           eyebrow="RIFEX · COMPLEMENTO DE PAGO PARA WORDPRESS"
