@@ -155,7 +155,7 @@ export const AREAS = [
         bullets: [
           'Responde solo con la información que tu negocio autoriza.',
           'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
-          'Lleva a tus formularios de contacto, cotización o inscripción.',
+          'Lleva a tus formularios de contacto, cotización o reserva.',
           'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.',
         ],
         actions: [

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { DOWNLOADS, downloadUrl, WARP_RENT_BUCKET, WARP_RENT_PREFIX } from '../src/lib/warpRentDownloads.js';
 import { serveDownload } from '../src/lib/warpRentServe.js';
 
-test('WR DL 1: lista fija tema 0.1.22 + core 0.1.49 en el bucket existente, sin cliente de licencias', () => {
-  assert.deepEqual(DOWNLOADS.map((d) => d.file), ['warp-rent-theme-0.1.22.zip', 'warp-rent-core-0.1.49.zip']);
+test('WR DL 1: lista fija tema 0.2.17 + core 0.2.19 en el bucket existente, sin cliente de licencias', () => {
+  assert.deepEqual(DOWNLOADS.map((d) => d.file), ['warp-rent-theme-0.2.17.zip', 'warp-rent-core-0.2.19.zip']);
   assert.equal(WARP_RENT_BUCKET, 'contratos-plugin');
   assert.equal(WARP_RENT_PREFIX, 'warp-rent/');
   for (const d of DOWNLOADS) assert.match(d.sha256, /^[0-9a-f]{64}$/);
@@ -25,8 +26,12 @@ test('WR DL 2: sirve solo archivos de la lista y con SHA-256 correcto', async ()
   assert.equal(asked, 'warp-rent/' + d.file);
 });
 
-test('WR DL 3: firmas iguales a las de SHA256SUMS del Notebook (si la carpeta está disponible)', (t) => {
-  let sums;
-  try { sums = readFileSync(`${process.env.HOME}/warp-renacar-exchange/WARP_RENT/DEFINITIVOS_PARA_STORAGE/SHA256SUMS.txt`, 'utf8'); } catch { return t.skip('sin carpeta de intercambio'); }
-  for (const d of DOWNLOADS) assert.match(sums, new RegExp(`${d.sha256} \\*?${d.file.replace(/\./g, '\\.')}`));
+test('WR DL 3: huella y tamaño iguales a los ZIP entregados por Notebook (si la carpeta está disponible)', (t) => {
+  const dir = `${process.env.HOME}/warp-renacar-exchange/ACTUALIZACIONES_PARA_PAGINA_2026-12-28`;
+  for (const d of DOWNLOADS) {
+    let bytes;
+    try { bytes = readFileSync(`${dir}/${d.file}`); } catch { return t.skip('sin carpeta de intercambio'); }
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), d.sha256, d.file);
+    assert.equal(bytes.length, d.size, d.file);
+  }
 });

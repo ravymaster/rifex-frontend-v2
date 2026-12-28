@@ -318,8 +318,10 @@ test("cumplimiento.js: sin calendario/inventario operativo público (día 10/15/
 test("terminos.js (corporativo público): sección Eventos/Campañas/plataforma presente, sin secciones ni anexo de Rifas, sin banner legal", () => {
   const src = read("src/pages/terminos.js");
   assert.match(src, /id="plataforma"/);
-  assert.match(src, /Eventos, entradas digitales y Campañas de recaudación/);
-  assert.match(src, /Conoce las condiciones de uso de Rifex para organizadores y usuarios de eventos, entradas digitales y campañas de recaudación en línea\./);
+  assert.match(src, /Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación/);
+  // 2026-12-28 (cierre comercial): modelo vigente primero; condiciones históricas conservadas.
+  assert.match(src, /id="productos"/);
+  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias, saldo de IA y las condiciones que se mantienen para los módulos anteriores\./);
   assert.doesNotMatch(src, /id="comprador"/);
   assert.doesNotMatch(src, /id="creador"/);
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);
@@ -361,7 +363,7 @@ test("terminos-rifas.js: conserva verbatim las condiciones sustantivas históric
 test("reportar.js: placeholders neutralizados, metadata exacta", () => {
   const src = read("src/pages/reportar.js");
   assert.doesNotMatch(src, /\/rifas\//);
-  assert.match(src, /Reporta una iniciativa o comportamiento que pueda incumplir las condiciones de Rifex\. Los reportes son revisados utilizando la información disponible\./);
+  assert.match(src, /Reporta un problema o comportamiento que pueda incumplir las condiciones de Rifex\. Los reportes son revisados utilizando la información disponible\./);
 });
 
 test("uso-aceptable.js: sin banner jurídico visible, incluye la frase de actualización periódica", () => {

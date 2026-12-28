@@ -8,6 +8,7 @@ import Layout from '@/components/Layout';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { resolveCountryOnboardingRedirect } from '@/lib/countryOnboarding';
 import { resolveTrustOnboardingRedirect } from '@/lib/trustOnboardingClient';
+import { defaultAccountPath } from '@/lib/moduleVisibility';
 
 export default function AuthCallback() {
   const router = useRouter();
@@ -16,7 +17,7 @@ export default function AuthCallback() {
   useEffect(() => {
     if (!router.isReady) return;
     const nextQ = (router.query?.next || '').toString();
-    const next = nextQ.startsWith('/') ? nextQ : '/panel';
+    const next = nextQ.startsWith('/') ? nextQ : defaultAccountPath();
 
     // El cliente (@supabase/ssr) ya detecta y canjea el ?code= solo al cargar
     // la página — acá solo esperamos a que esa sesión aparezca.

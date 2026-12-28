@@ -5,22 +5,28 @@ import { readFileSync } from 'node:fs';
 const SRC = readFileSync('src/pages/warp-rent.jsx', 'utf8');
 const PSCG = readFileSync('src/lib/publicSurfaceClassification.js', 'utf8');
 
-test('WARP RENT 1: página noindex registrada en PSCG', () => {
-  assert.match(SRC, /canonicalPath=\{CANONICAL_PATH\} noindex/);
-  assert.match(PSCG, /path: "\/warp-rent",\n\s*file: "src\/pages\/warp-rent\.jsx",\n\s*category: PSCG_CATEGORY\.PUBLIC_NOINDEX,/);
+test('WARP RENT 1: página indexable registrada en PSCG (2026-12-28)', () => {
+  assert.match(SRC, /canonicalPath=\{CANONICAL_PATH\}>/);
+  assert.doesNotMatch(SRC, /canonicalPath=\{CANONICAL_PATH\} noindex/);
+  assert.match(PSCG, /path: "\/warp-rent",\n\s*file: "src\/pages\/warp-rent\.jsx",\n\s*category: PSCG_CATEGORY\.PUBLIC_INDEXABLE,/);
 });
 
-test('WARP RENT 2: precio US$12,90 sin cobro en Rifex y sin credenciales', () => {
-  assert.match(SRC, /import \{ LICENCIA, PRECIO_PUNTOS \} from '@\/lib\/licenciaWarp';/);
+test('WARP RENT 2: tema y core gratis, multisector, sin cobro en Rifex, sin credenciales y con demo AndesRent', () => {
+  assert.match(SRC, /import \{ LICENCIA \} from '@\/lib\/licenciaWarp';/);
+  assert.doesNotMatch(SRC, /PRECIO_PUNTOS|Comprar desde WordPress|Activa las licencias/);
+  assert.match(SRC, /Tema y core gratis\./);
+  assert.match(SRC, /Arriendo de vehículos/);
+  assert.match(SRC, /Arriendo de maquinaria/);
+  assert.match(SRC, /Contratos Universales · opcional/);
   assert.doesNotMatch(SRC, /paypal\.com|checkout/i);
-  assert.match(SRC, /Comprar desde WordPress/);
   assert.doesNotMatch(SRC, /password|contraseña:|wp-admin/i);
-  assert.match(SRC, /DEMO_URL = 'https:\/\/cute-dodgerblue-trout-77\.hostingersite\.com\/'/);
+  assert.match(SRC, /DEMO_URL = 'https:\/\/planar-antiquewhite-cassowary-94\.hostingersite\.com\/'/);
+  assert.doesNotMatch(SRC, /cute-dodgerblue-trout-77/);
 });
 
-test('WARP RENT 4: instalación en 6 pasos con licencias antes de cargar autos', () => {
+test('WARP RENT 4: instalación en 6 pasos; elegir rubro y Contratos como paso opcional', () => {
   const titles = [...SRC.slice(SRC.indexOf('INSTALL_STEPS')).matchAll(/title: '([^']+)'/g)].slice(0, 6).map((m) => m[1]);
-  assert.deepEqual(titles, ['Instala WooCommerce', 'Sube el tema y el core', 'Configura el correo', 'Instala Contratos Universales', 'Activa las licencias', 'Carga tus autos']);
+  assert.deepEqual(titles, ['Instala WooCommerce', 'Sube el tema y el core', 'Elige tu rubro', 'Configura el correo', 'Carga tu catálogo', 'Opcional: Contratos Universales']);
 });
 
 test('WARP RENT 3: IA en modo guía sin tokens y Contratos aparte', () => {

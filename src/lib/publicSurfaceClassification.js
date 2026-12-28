@@ -120,7 +120,7 @@ export const PSCG_REGISTRY = [
     file: "src/pages/documentacion/warp-rent/index.jsx",
     category: PSCG_CATEGORY.PUBLIC_NOINDEX,
     robotsDisallow: false,
-    notes: "DOCUMENTACIÓN — guía «Warp Rent desde cero» (tema 0.1.22, core 0.1.49), paso 1 de 18. Solo texto, enlaces y capturas con datos ficticios (AndesRent). Staging hasta el GO de Rodrigo.",
+    notes: "DOCUMENTACIÓN — guía «Warp Rent desde cero» (tema 0.2.17, core 0.2.19; gratis desde el core 0.2.15), paso 1 de 18. Solo texto, enlaces y capturas con datos ficticios (AndesRent). Staging hasta el GO de Rodrigo.",
   },
   {
     path: "/documentacion/warp-rent/[paso]",
@@ -139,9 +139,9 @@ export const PSCG_REGISTRY = [
   {
     path: "/warp-rent",
     file: "src/pages/warp-rent.jsx",
-    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
     robotsDisallow: false,
-    notes: "WARP RENT (2026-12-25) — página del tema de WordPress para rent a car (tema + Warp Rent Core + Contratos Universales, IA en modo guía). Solo frontend: sin descargas ni precios hasta el OK de Rodrigo; enlaza a la demo y a WhatsApp. noindex y fuera de sitemap.",
+    notes: "WARP RENT (2026-12-25; 2026-12-28 cierre comercial) — tema + Warp Rent Core GRATIS, rubros Vehículos y Maquinaria; Contratos Universales como complemento de pago. Descargas verificadas por SHA-256 (tema 0.2.17, core 0.2.19) y demo AndesRent. Indexable y en sitemap.",
   },
   {
     path: "/contratos",

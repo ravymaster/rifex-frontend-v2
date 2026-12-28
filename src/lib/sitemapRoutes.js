@@ -7,14 +7,15 @@ import { isModuleVisible } from './moduleVisibility.js';
 
 const ORIGIN = 'https://rifex.pro';
 
-// [ruta, módulo anterior o null]. /warp-rent, /contratos y /documentacion
-// siguen PUBLIC_NOINDEX (PSCG) y por eso no entran.
+// [ruta, módulo anterior o null]. /contratos y /documentacion siguen PUBLIC_NOINDEX
+// (PSCG) y por eso no entran. /warp-rent es indexable desde 2026-12-28.
 const ROUTES = [
   ['/', null],
   ['/temas', null],
   ['/plugins', null],
   ['/integraciones', null],
   ['/hosting', null],
+  ['/warp-rent', null],
   ['/eventos', 'eventos'],
   ['/campanas', 'campanas'],
   ['/inscripciones', 'inscripciones'],

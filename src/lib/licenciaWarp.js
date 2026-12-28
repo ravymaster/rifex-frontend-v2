@@ -1,4 +1,5 @@
-// LICENCIAS WARP (2026-12-25) — precio único de Warp Rent y Contratos Universales, cobrado por el
+// LICENCIAS WARP (2026-12-25; 2026-12-28: Warp Rent tema + core pasan a ser GRATIS desde el core 0.2.15,
+// la licencia queda solo para Contratos Universales) — precio cobrado por el
 // motor Warp (rutas /api/v1/licensing/*) desde el panel de WordPress. Rifex NO cobra: solo lo muestra.
 // Fuente: WARP_RENT/LICENCIAS_PARA_LENOVO.md y MISION_LENOVO_PAGINAS_Y_PRECIOS.md.
 // Import relativo y sin JSX: lo usan páginas, el catálogo del asistente y node:test.
@@ -10,7 +11,7 @@ export const LICENCIA = Object.freeze({
   devolucion: 'Garantía de devolución de 14 días.',
   sinPrueba: 'Sin prueba gratis: se cobra al comprar.',
   unSitio: 'Una licencia sirve para un solo sitio y dura un año.',
-  alVencer: 'Si la licencia vence, el sitio sigue funcionando; solo deja de recibir actualizaciones.',
+  alVencer: 'Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
   dondeComprar: 'La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.',
 });
 

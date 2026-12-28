@@ -33,10 +33,10 @@ export const CATEGORIES = [
         key: 'warp-rent',
         wide: true,
         title: 'Warp Rent',
-        status: 'Tema + plugins',
+        status: 'Gratis · Tema + core',
         statusTone: 'accent',
-        text: 'Sitio completo para arriendo de vehículos: catálogo, buscador por fechas, reservas con WooCommerce y cuenta del cliente. Trae la guía de IA gratis, sin consumo de tokens, y se conecta con Contratos Universales.',
-        available: 'Tema Warp Rent · Warp Rent Core · Guía de IA',
+        text: 'Sitio completo para negocios de arriendo, con rubros de Vehículos y Maquinaria: catálogo, buscador por fechas, reservas con WooCommerce y cuenta del cliente. Trae la guía de IA gratis, sin consumo de tokens. Contratos Universales se suma como complemento opcional.',
+        available: 'Vehículos · Maquinaria',
         actions: [
           { label: 'Ver Warp Rent', href: '/warp-rent', primary: true },
           { label: 'Ver la demo en vivo', href: '/warp-rent#demo' },
@@ -58,9 +58,9 @@ export const CATEGORIES = [
       {
         key: 'contratos',
         title: 'Contratos Universales',
-        status: LIC,
+        status: `Complemento de pago · ${LIC}`,
         statusTone: 'accent',
-        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados.',
+        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados. A la venta: Arriendo de vehículos. Maquinaria sigue en pruebas.',
         available: 'Arriendo de vehículos',
         actions: [
           { label: 'Ver Contratos', href: '/contratos', primary: true },
@@ -80,8 +80,8 @@ export const CATEGORIES = [
       {
         key: 'warp-rent-core',
         title: 'Warp Rent Core',
-        status: 'Incluido con Warp Rent',
-        text: 'El motor de reservas: tarifas por día, hora o jornada, disponibilidad por fechas y extras, sobre WooCommerce.',
+        status: 'Gratis · Incluido con Warp Rent',
+        text: 'El motor de reservas para Vehículos y Maquinaria: tarifas por día, hora o jornada, disponibilidad por fechas y extras, sobre WooCommerce.',
         actions: [
           { label: 'Ver Warp Rent', href: '/warp-rent#descarga', primary: true },
         ],

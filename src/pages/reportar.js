@@ -41,18 +41,18 @@ export default function Reportar() {
 
   return (
     <main style={{ maxWidth: 640, margin: "0 auto", padding: "24px 16px" }}>
-      <h1 style={{ marginBottom: 4 }}>Reportar una iniciativa o creador</h1>
+      <h1 style={{ marginBottom: 4 }}>Reportar un problema</h1>
       <p style={{ color: "#6B7280", marginBottom: 20 }}>
         Cualquier persona puede reportar sin iniciar sesión. Cada denuncia se revisa contra la evidencia disponible
         antes de tomar una decisión — no compartimos tus datos con el creador reportado.
       </p>
 
       <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
-        <label className="label">URL o identificador de la iniciativa (opcional)</label>
-        <input className="input" value={form.url} onChange={(e) => update("url", e.target.value)} placeholder="https://rifex.pro/eventos/..." />
+        <label className="label">URL o identificador relacionado (opcional)</label>
+        <input className="input" value={form.url} onChange={(e) => update("url", e.target.value)} placeholder="https://rifex.pro/..." />
 
         <label className="label">Motivo</label>
-        <input className="input" required value={form.reason} onChange={(e) => update("reason", e.target.value)} placeholder="Ej: la iniciativa no cumplió lo anunciado" />
+        <input className="input" required value={form.reason} onChange={(e) => update("reason", e.target.value)} placeholder="Ej: el enlace no funciona o algo no cumplió lo anunciado" />
 
         <label className="label">Descripción</label>
         <textarea className="input" required rows={6} value={form.description} onChange={(e) => update("description", e.target.value)} placeholder="Cuéntanos qué ocurrió, con el mayor detalle posible" />
@@ -74,7 +74,7 @@ export default function Reportar() {
 Reportar.getLayout = (page) => (
   <Layout
     title="Reportar — Rifex"
-    description="Reporta una iniciativa o comportamiento que pueda incumplir las condiciones de Rifex. Los reportes son revisados utilizando la información disponible."
+    description="Reporta un problema o comportamiento que pueda incumplir las condiciones de Rifex. Los reportes son revisados utilizando la información disponible."
     canonicalPath="/reportar"
   >
     {page}

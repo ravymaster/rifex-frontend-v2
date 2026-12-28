@@ -13,6 +13,7 @@
 // llama, ruta de datos más estricta por debajo.
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { sanitizeNextPath } from '@/lib/countryPolicy';
+import { defaultAccountPath } from '@/lib/moduleVisibility';
 
 /**
  * Devuelve la ruta de onboarding de Trust a la que redirigir (con `next`
@@ -46,6 +47,6 @@ export async function resolveTrustOnboardingRedirect(next) {
     return null;
   }
 
-  const safeNext = sanitizeNextPath(next, '/panel');
+  const safeNext = sanitizeNextPath(next, defaultAccountPath());
   return `/registro/continuar?next=${encodeURIComponent(safeNext)}`;
 }

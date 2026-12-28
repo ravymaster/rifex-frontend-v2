@@ -13,6 +13,11 @@ export default function UsoAceptable() {
       <h1 style={{ marginBottom: 4 }}>Uso Aceptable</h1>
       <p style={{ color: "#6B7280", marginBottom: 16 }}>Versión 1.0 · Publicada 31/08/2026</p>
 
+      <p>
+        Esta política aplica al uso de la cuenta, los productos de Rifex y las iniciativas creadas con los módulos
+        anteriores (Rifas, Campañas, Eventos, Inscripciones y Medidor QR), que ya no se ofrecen.
+      </p>
+
       <section>
         <h2>Prohibido en Rifex</h2>
         <ul>

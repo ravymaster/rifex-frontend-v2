@@ -75,3 +75,10 @@ export function landingModule(pathname) {
   }
   return null;
 }
+
+// Destino por defecto tras iniciar sesión o registrarse: el panel de cliente nuevo (/mi-cuenta)
+// cuando los módulos antiguos están ocultos; /panel (el de siempre) si alguno está visible.
+// Un ?next= explícito siempre manda: los enlaces a paneles antiguos siguen funcionando.
+export function defaultAccountPath(raw = rawEnv()) {
+  return anyLegacyVisible(raw) ? '/panel' : '/mi-cuenta';
+}

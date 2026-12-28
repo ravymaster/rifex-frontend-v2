@@ -10,7 +10,7 @@ export default function Privacidad() {
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px" }}>
       <h1 style={{ marginBottom: 4 }}>Política de Privacidad</h1>
-      <p style={{ color: "#6B7280", marginBottom: 16 }}>Versión 1.0 · Publicada 01/09/2026</p>
+      <p style={{ color: "#6B7280", marginBottom: 16 }}>Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)</p>
 
       <section>
         <h2>Responsable del tratamiento</h2>
@@ -23,7 +23,8 @@ export default function Privacidad() {
         <h2>Datos que recopilamos</h2>
         <ul>
           <li>Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.</li>
-          <li>Datos de iniciativas: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones realizadas mediante la plataforma.</li>
+          <li>Datos de productos: sitios registrados, licencias, descargas, saldo y consumo del asistente de IA, y solicitudes de instalación o soporte.</li>
+          <li>Datos de módulos anteriores: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones que se hicieron con Rifas, Campañas, Eventos, Inscripciones o Medidor QR. Se conservan para quienes los usaron.</li>
           <li>Datos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos).</li>
         </ul>
       </section>
@@ -40,7 +41,7 @@ export default function Privacidad() {
       <section>
         <h2>Finalidades</h2>
         <ul>
-          <li>Operar la plataforma: creación y administración de eventos, campañas e iniciativas.</li>
+          <li>Operar la plataforma: cuentas, registro de sitios, licencias, descargas, saldo de IA y el historial de los módulos anteriores.</li>
           <li>Procesar pagos a través de proveedores conectados.</li>
           <li>Seguridad, prevención de usos indebidos y controles de identidad y titularidad.</li>
           <li>Soporte, comunicaciones operativas y cumplimiento legal.</li>
@@ -50,15 +51,23 @@ export default function Privacidad() {
       <section>
         <h2>Proveedores técnicos y de pagos</h2>
         <p>
-          Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), Vercel (hosting)
-          y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver <a href="/cookies">Cookies</a>.
+          Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de
+          licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver <a href="/cookies">Cookies</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Datos que quedan en tu sitio</h2>
+        <p>
+          Las reservas, contratos, firmas, documentos y finanzas que generan los plugins se guardan en el WordPress
+          de cada cliente, no en Rifex. Cada cliente es responsable de esos datos ante sus propios clientes.
         </p>
       </section>
 
       <section>
         <h2>Conservación</h2>
         <p>
-          Los datos se conservan mientras exista la cuenta o la iniciativa asociada, y por los plazos adicionales que
+          Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada, y por los plazos adicionales que
           exijan obligaciones legales, de auditoría o de resolución de disputas.
         </p>
       </section>
@@ -74,7 +83,7 @@ export default function Privacidad() {
       <section>
         <h2>Menores de edad</h2>
         <p>
-          Rifex requiere que todo creador de una iniciativa declare ser mayor de 18 años. No está dirigido a la
+          Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años. No está dirigido a la
           creación de cuentas por menores de edad.
         </p>
       </section>

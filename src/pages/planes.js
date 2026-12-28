@@ -21,14 +21,14 @@ export const COMMISSION_PAGE_VISIBLE = isModuleVisible('eventos') || isModuleVis
 export const PRICES = [
   {
     name: 'Warp Rent',
-    price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
-    desc: 'Tema de WordPress para rent a car con sus plugins. La licencia se compra desde tu WordPress después de instalarlo.',
+    price: 'Gratis',
+    desc: 'Tema y motor de reservas para WordPress, con rubros de Vehículos y Maquinaria. Sin licencia.',
     href: '/warp-rent',
   },
   {
     name: 'Contratos Universales',
     price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
-    desc: 'Plugin de contratos y arriendos para WordPress.',
+    desc: 'Complemento de pago: contratos con firma y PDF. A la venta: Arriendo de vehículos (Maquinaria en pruebas).',
     href: '/contratos',
   },
   {
@@ -45,7 +45,7 @@ function Precios() {
       <div className="container">
         <header className={styles.header}>
           <h1 className={styles.title}>Precios</h1>
-          <p className={styles.sub}>Sin mensualidad en rifex.pro. Pagas solo la licencia de lo que usas o el saldo de IA que recargas.</p>
+          <p className={styles.sub}>Sin mensualidad en rifex.pro. Warp Rent es gratis; pagas solo la licencia de Contratos Universales, si la usas, o el saldo de IA que recargas.</p>
         </header>
         <div className={styles.grid}>
           {PRICES.map((p) => (
@@ -63,7 +63,7 @@ function Precios() {
             <p className={styles.explainText}>{LICENCIA.dondeComprar} {LICENCIA.devolucion}</p>
           </section>
           <section className={styles.explain}>
-            <h3 className={styles.explainTitle}>¿Qué pasa si vence la licencia?</h3>
+            <h3 className={styles.explainTitle}>¿Qué pasa si vence la licencia de Contratos?</h3>
             <p className={styles.explainText}>{LICENCIA.alVencer}</p>
           </section>
         </div>

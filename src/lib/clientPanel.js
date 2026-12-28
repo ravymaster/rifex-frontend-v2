@@ -51,10 +51,11 @@ export const PRODUCTS = Object.freeze([
 ]);
 
 export const LICENSE_POINTS = Object.freeze([
-  `Warp Rent y Contratos Universales: ${LICENCIA.precio} ${LICENCIA.periodo}.`,
+  'Warp Rent (tema y core): gratis, sin licencia.',
+  `Contratos Universales: ${LICENCIA.precio} ${LICENCIA.periodo}.`,
   LICENCIA.dondeComprar,
   LICENCIA.alVencer,
-  'Los plugins se actualizan desde el panel de WordPress (Escritorio › Actualizaciones) con la licencia activa.',
+  'Los plugins se actualizan desde el panel de WordPress (Escritorio › Actualizaciones).',
 ]);
 
 // PANEL NUEVO (2026-12-28): las 7 secciones de Doris. Cada una enlaza a lo

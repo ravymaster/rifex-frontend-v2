@@ -4,6 +4,7 @@
 // - las landings de Rifas, Campañas, Eventos, Inscripciones y Medidor QR se
 //   reescriben a /modulo-retirado (aviso con enlaces, 200 + noindex, nunca 500);
 // - /mis-iniciativas lleva al panel de cliente nuevo (/mi-cuenta), 307.
+// - /wizard («¿Qué quieres crear?», embudo de los módulos anteriores) lleva a la portada, 307 (2026-12-28).
 // Solo coincidencias exactas (ver `matcher`): las páginas de cada rifa, evento,
 // colecta, inscripción o medidor, los paneles y las APIs no pasan por aquí.
 import { NextResponse } from 'next/server';
@@ -16,6 +17,14 @@ export function middleware(req) {
     if (anyLegacyVisible()) return NextResponse.next();
     const url = req.nextUrl.clone();
     url.pathname = '/mi-cuenta';
+    return NextResponse.redirect(url, 307);
+  }
+
+  if (pathname === '/wizard') {
+    if (anyLegacyVisible()) return NextResponse.next();
+    const url = req.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
     return NextResponse.redirect(url, 307);
   }
 
@@ -32,6 +41,7 @@ export function middleware(req) {
 export const config = {
   matcher: [
     '/mis-iniciativas',
+    '/wizard',
     '/soluciones/rifas',
     '/campanas',
     '/eventos',

@@ -81,7 +81,7 @@ test('SITEMAP 1: oculto sin landings ni políticas de módulos; "all" igual al a
   for (const p of ['/eventos', '/campanas', '/inscripciones', '/medidor-qr', '/politica-eventos', '/politica-campanas']) assert.ok(!hidden.includes(p), p);
   for (const p of ['/', '/warp-conversacional', '/wordpress', '/planes', '/contacto']) assert.ok(hidden.includes(p), p);
   // 21 rutas de antes + /temas, /plugins, /integraciones y /hosting (2026-12-28).
-  assert.equal(sitemapPaths('all').length, 25);
+  assert.equal(sitemapPaths('all').length, 26);
   for (const p of ['/temas', '/plugins', '/integraciones', '/hosting']) assert.ok(hidden.includes(p), p);
   assert.match(sitemapXml(''), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset/);
   assert.ok(!fs.existsSync('public/sitemap.xml'), 'el archivo estático ganaría a la página');
