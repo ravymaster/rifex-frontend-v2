@@ -26,16 +26,16 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa aprobado del rescan Rifex 2027 (2026-12-28) sin editar (huella del build de warp-discover), 45 de navegación y 14 documentos', () => {
+test('SITE 0: mapa aprobado del rescan final Rifex 2027 (2026-12-28, sin Cumplimiento) sin editar (huella del build de warp-discover), 44 de navegación y 13 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '0b080b111abb9f0646e586b46fcd875b0507c8e693c061316d494a40cea80f0e');
-  assert.equal(siteMap.mapHash, 'e96a3c18db27bb950a7ac8641ae02aefce9676f7cd6c7278c5829e73a1891799');
+  assert.equal(sha, '47e4b046dc3f87bcf659f6f7439074753cb2d5c92417d1991828a540cb179f3d');
+  assert.equal(siteMap.mapHash, 'ee613f6e0afa4cc550a3d04f4a7db5498880f67ff2c82b4c4be7a8f7202f0a33');
   assert.equal(siteMap.origin, ORIGIN);
   // Rescan Rifex 2027: Temas, Plugins, Warp Rent (+ guía y 17 pasos), Contratos, WordPress, Hosting,
   // Integraciones, Documentación y Mi cuenta; fuera Eventos, Campañas, Inscripciones, Medidor QR,
   // Mis iniciativas y las políticas de Eventos y Campañas.
-  assert.equal(siteMap.navigation.length, 45);
-  assert.equal(siteMap.content.length, 14);
+  assert.equal(siteMap.navigation.length, 44);
+  assert.equal(siteMap.content.length, 13);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
   // El mapa vive fuera de public/ y el origen es fijo.
   assert.ok(!MAP_PATH.startsWith('public/'));

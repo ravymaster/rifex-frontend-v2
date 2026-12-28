@@ -114,8 +114,8 @@ test('DISCOVERY 2: todas de lectura, sin efectos, públicas, riesgo bajo, GET', 
 test('DISCOVERY 3: sin Rifas, rutas privadas, secretos ni ids en el manifiesto', () => {
   const json = JSON.stringify(manifest);
   assert.doesNotMatch(json, /raffle|\/c\/|acceso-compartido|\/api\/chat|\/api\/rifas|\/api\/raffles/i);
-  // Única mención permitida: la lista de módulos retirados que ya no se ofrecen.
-  assert.doesNotMatch(json.replace(/Rifas, Eventos, Campañas, Inscripciones, Medidor QR, Perfil y Bancos & Pagos ya no se ofrecen/g, ''), /\brifas?\b/i);
+  // Rifex 2027: ninguna mención a Rifas (ni como módulo retirado).
+  assert.doesNotMatch(json, /\brifas?\b/i);
   assert.doesNotMatch(json, /supabase|service_role|SUPABASE|secret|password|api[_-]?key|Bearer|\.env/i);
   assert.doesNotMatch(json, UUID_RE);
 });
@@ -324,7 +324,7 @@ test('DATOS 3: solo iniciativas públicas por estado', () => {
 
 test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
   for (const p of ['src/lib/warp/publicCatalog.js', 'src/lib/warp/rifexConnector.js', 'src/lib/warp/rifexServices.js', 'src/lib/warp/rifexSupport.js', 'src/lib/warp/rifexHelp.js', 'src/lib/warp/publicOrigin.js', 'src/lib/warp/pagesRoute.js', 'src/pages/api/v1/discovery.js', 'src/pages/api/warp/capabilities/[capabilityId].js', 'src/pages/api/warp/health.js']) {
-    const src = code(p).replace(/Rifas, Eventos, Campañas, Inscripciones, Medidor QR, Perfil y Bancos & Pagos ya no se ofrecen/g, '');
+    const src = code(p);
     assert.doesNotMatch(src, /raffle|rifas?\b|tickets'|raffleShareAccess|checkout|mercadopago|paymentReconcile|webhook/i, p);
     assert.doesNotMatch(src, /NEXT_PUBLIC_[A-Z_]*WARP|WARP_CONNECTOR_API_KEY/, p);
   }
@@ -333,7 +333,8 @@ test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
 test('DATOS 5: servicios curados Rifex 2027, sin módulos retirados, con reglas comerciales vigentes', () => {
   const s = listServices();
   assert.deepEqual(s.items.map((i) => i.service), ['warp_rent', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software', 'hosting', 'integrations']);
-  assert.doesNotMatch(JSON.stringify(s.items), /\brifas?\b|raffle|Eventos|Campañas|Inscripciones|Medidor QR|Bancos & Pagos|comisión de lanzamiento|7 ?%/i);
+  assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle|Eventos|Campañas|Inscripciones|Medidor QR|Bancos & Pagos|comisión de lanzamiento|7 ?%/i);
+  assert.doesNotMatch(JSON.stringify(manifest), /Eventos|Campañas|Inscripciones|Medidor QR|Bancos & Pagos|Mis iniciativas|Difusión/);
   const byId = Object.fromEntries(s.items.map((i) => [i.service, i]));
   for (const i of s.items) {
     assert.equal(i.requires_mercado_pago, false, i.service);

@@ -18,7 +18,7 @@ export const SERVICES_VERSION = '2026-12-28';
 // Ningún producto vigente cobra comisión por venta (campo obligatorio del contrato).
 export const COMMISSION_NOTE =
   'Rifex no cobra comisión por venta en sus productos actuales: Warp Rent es gratis, Contratos Universales es una licencia anual ' +
-  'y la IA del asistente se paga con saldo prepago. Eventos, Campañas, Inscripciones, Medidor QR y Bancos & Pagos ya no se ofrecen.';
+  'y la IA del asistente se paga con saldo prepago.';
 
 const NO_MP = 'No necesitas Mercado Pago.';
 
