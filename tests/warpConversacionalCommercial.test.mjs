@@ -132,8 +132,9 @@ test('SEO 1: title, description, canonical, Open Graph vía Layout, JSON-LD Serv
 
 // ---------------- Demostración ----------------
 
-test('DEMO 1: las preguntas sugeridas son las tres vigentes (sin las de módulos anteriores)', () => {
-  assert.deepEqual([...prefill.SUGGESTED_QUESTIONS], ['¿Qué es Rifex?', '¿Dónde están los términos?', '¿Cómo contrato el Asistente de IA para mi sitio?']);
+test('DEMO 1: las preguntas sugeridas son las cuatro vigentes (sin las de módulos anteriores)', () => {
+  // Rifex 2027 (2026-12-28): vuelve «¿Qué servicios ofrece Rifex?» con el catálogo nuevo.
+  assert.deepEqual([...prefill.SUGGESTED_QUESTIONS], ['¿Qué es Rifex?', '¿Qué servicios ofrece Rifex?', '¿Dónde están los términos?', '¿Cómo contrato el Asistente de IA para mi sitio?']);
 });
 
 test('DEMO 2: pulsar abre el asistente y deja la pregunta escrita, SIN enviarla', () => {

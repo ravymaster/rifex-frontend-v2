@@ -1,42 +1,24 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-12-16T00:47:49.826Z",
+  "generatedAt": "2026-12-28T23:10:30.561Z",
   "navigation": [
     {
       "kind": "navigation",
-      "id": "account-mis-iniciativas",
-      "label": "Mis iniciativas",
-      "href": "/mis-iniciativas",
+      "id": "account-mi-cuenta",
+      "label": "Mi cuenta",
+      "href": "/mi-cuenta",
       "area": "account_navigation",
       "access": "account",
       "action": "browse",
       "intents": [
-        "mis iniciativas",
-        "mis eventos y campañas",
-        "mi panel"
+        "mi cuenta",
+        "mis licencias",
+        "descargas",
+        "saldo"
       ],
       "contentId": null,
-      "contentHash": "7c33eeb4533676815aa91b3df0fc9366caecf0ea7e8b7b50feecfaaef501cf65",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "account-panel-warp",
-      "label": "Mis solicitudes del Asistente de IA",
-      "href": "/panel/warp",
-      "area": "account_navigation",
-      "access": "account",
-      "action": "browse",
-      "intents": [
-        "mis solicitudes del asistente de ia",
-        "estado de mi solicitud del asistente de ia",
-        "mis solicitudes de warp",
-        "estado de mi solicitud de warp",
-        "seguimiento del piloto de warp"
-      ],
-      "contentId": null,
-      "contentHash": "66eee0b97c7edc605be4221e9593401a030af2dc7e622f589cb86422f636ee61",
+      "contentHash": "7608c5d025032f859ac628b1a4a435891ed39a519928bbb0f4d35901191590c6",
       "status": "published"
     },
     {
@@ -61,42 +43,20 @@
     {
       "kind": "navigation",
       "id": "auth-register",
-      "label": "Conoce más productos de Rifex siendo parte de la comunidad",
+      "label": "Crear cuenta",
       "href": "/register",
       "area": "authentication",
       "access": "public",
       "action": "register",
       "intents": [
-        "conoce más productos de rifex siendo parte de la comunidad",
-        "registrarme",
         "crear cuenta",
+        "registrarme",
         "registro",
         "unirme",
         "sign up"
       ],
       "contentId": null,
       "contentHash": "f436aba77e328557913fd6b55bf7f3a99e713f313bbb47d183d84c45d9779c10",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "footer-wordpress",
-      "label": "Asistente IA para WordPress",
-      "href": "/wordpress",
-      "area": "footer",
-      "access": "public",
-      "action": "browse",
-      "intents": [
-        "plugin de wordpress",
-        "asistente para wordpress",
-        "instalar plugin en wordpress",
-        "descargar plugin",
-        "zip del plugin",
-        "chatbot para wordpress",
-        "warp assistant"
-      ],
-      "contentId": null,
-      "contentHash": "1a0c88aedcb97bfbfffc2f8d530cbd7a98975f842d492e88e29f700edf0a8476",
       "status": "published"
     },
     {
@@ -126,37 +86,7 @@
         "rifex cumplimiento"
       ],
       "contentId": "content-cumplimiento",
-      "contentHash": "cce7752ff5fbfa55963a63ca09560cb38541b76cf28f3b01b7a9e8fa0805d374",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "legal-politica-campanas",
-      "label": "Política de Campañas",
-      "href": "/politica-campanas",
-      "area": "legal",
-      "access": "public",
-      "action": "read",
-      "intents": [
-        "política de campañas"
-      ],
-      "contentId": "content-politica-campanas",
-      "contentHash": "8f88cad78c27a05939abf405cc55997130eabc4794b266bb01e524bdac03fcf0",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "legal-politica-eventos",
-      "label": "Política de Eventos",
-      "href": "/politica-eventos",
-      "area": "legal",
-      "access": "public",
-      "action": "read",
-      "intents": [
-        "política de eventos"
-      ],
-      "contentId": "content-politica-eventos",
-      "contentHash": "1aebbab04b8f63e608595d38aa345ecb12352d5c06dd43783d0a6bd3e9b6ff32",
+      "contentHash": "80295897981f1b094ce0119d7f823e4c61f97b1b68d4a272535b3da226896661",
       "status": "published"
     },
     {
@@ -171,7 +101,7 @@
         "privacidad"
       ],
       "contentId": "content-privacidad",
-      "contentHash": "566065333b9cc5c81ed7c208eb06b4b5a3ee0c4648461c083f4e4f3003ef4e0c",
+      "contentHash": "6f3863bfd4315daa5b0e146f6980b50b51a6f0f1dd5d1d4b210d6a07631cb47f",
       "status": "published"
     },
     {
@@ -188,7 +118,7 @@
         "cancelaciones"
       ],
       "contentId": "content-reembolsos",
-      "contentHash": "bf05d446ed3fb58f4daa9b95d16c08cb6a38867cf051a152991bd0676c02898e",
+      "contentHash": "ed48dfe418ed5e61ac54e46d1327aa41aa335f276b82167ced6aa022eb73bdfd",
       "status": "published"
     },
     {
@@ -203,7 +133,7 @@
         "términos"
       ],
       "contentId": "content-terminos",
-      "contentHash": "b5de9ddfc32347fd736994dd8fdeb21593de026f8df27f9c6865c4612d79eb07",
+      "contentHash": "14b7f451d9b4c34eddd45cf39b8cd16d14ff1ec27bc0551c8f38bf2223601bef",
       "status": "published"
     },
     {
@@ -218,42 +148,299 @@
         "uso aceptable"
       ],
       "contentId": "content-uso-aceptable",
-      "contentHash": "6f3717d507b3ef9b17df6d3c96c684953df579d66bf8b563309222aa17c3ef65",
+      "contentHash": "f6bb9c72af9a1a97c1c4a5fa64599877c995f83ad6f794dfa2ca3cfd8e2dbb8a",
       "status": "published"
     },
     {
       "kind": "navigation",
-      "id": "nav-campanas",
-      "label": "Campañas",
-      "href": "/campanas",
+      "id": "nav-documentacion-asistente-ia",
+      "label": "Guía del Asistente de IA para WordPress",
+      "href": "/documentacion/asistente-ia",
       "area": "primary_navigation",
       "access": "public",
       "action": "browse",
       "intents": [
-        "campañas",
-        "colectas",
-        "recaudar fondos",
-        "donaciones",
-        "aportes",
-        "cómo funcionan las campañas"
+        "guía del asistente de ia",
+        "instalar el asistente de ia",
+        "cómo instalar el plugin de ia"
       ],
       "contentId": null,
-      "contentHash": "50bf90065a7d061db81e43fb991528493e4590551e7ba223bc19fd733b99c87e",
+      "contentHash": "98d3d27d69823b12d92372104ca5343e936afc2ebbf8d71f8ab06aa2851f30a1",
       "status": "published"
     },
     {
       "kind": "navigation",
-      "id": "nav-eventos",
-      "label": "Eventos",
-      "href": "/eventos",
+      "id": "nav-documentacion-contratos-universales",
+      "label": "Guía de Contratos Universales",
+      "href": "/documentacion/contratos-universales",
       "area": "primary_navigation",
       "access": "public",
       "action": "browse",
       "intents": [
-        "eventos"
+        "guía de contratos universales",
+        "instalar contratos universales",
+        "comprar licencia de contratos"
       ],
       "contentId": null,
-      "contentHash": "7d44251849df8b0f137ceb0033ecf7891c6e9a52eb2c0b6679215612435c08b1",
+      "contentHash": "60e0bd1f3d1ee887da0a072d40707ec02ecd862669181ca04ad351dca6e68341",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent",
+      "label": "Guía de Warp Rent",
+      "href": "/documentacion/warp-rent",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "guía de warp rent",
+        "instalar warp rent",
+        "cómo instalar warp rent",
+        "antes de empezar"
+      ],
+      "contentId": null,
+      "contentHash": "5734b422e463c467ed5ba1a8aa3f67fa84d22b8e850b41f1028f83b2c93cd765",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-asistente-de-ia",
+      "label": "Warp Rent: Asistente de IA",
+      "href": "/documentacion/warp-rent/asistente-de-ia",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent asistente de ia",
+        "asistente de ia"
+      ],
+      "contentId": null,
+      "contentHash": "21a9642085804c33e74ac5be895c9880083eacfd6a874d183c35268fe6e6d64e",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-categorias",
+      "label": "Warp Rent: Categorías",
+      "href": "/documentacion/warp-rent/categorias",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent categorías",
+        "categorías"
+      ],
+      "contentId": null,
+      "contentHash": "baeacc75797d921061299b6720ce33bc9709306d0ddadf76ec5d4b305d3808cc",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-como-cobrar",
+      "label": "Warp Rent: Cómo cobrar",
+      "href": "/documentacion/warp-rent/como-cobrar",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent cómo cobrar",
+        "cómo cobrar"
+      ],
+      "contentId": null,
+      "contentHash": "595ca55213ffe2bd2d30231a1ea5dab2d7081686f16aa5e4eb2498b7704008b6",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-correo-smtp",
+      "label": "Warp Rent: Correo (SMTP)",
+      "href": "/documentacion/warp-rent/correo-smtp",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent correo (smtp)",
+        "correo (smtp)"
+      ],
+      "contentId": null,
+      "contentHash": "0c73994563eb1559a99607c5f5dcc313dbc777615e15568688ddee45613a23c1",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-crear-un-vehiculo",
+      "label": "Warp Rent: Crear un vehículo",
+      "href": "/documentacion/warp-rent/crear-un-vehiculo",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent crear un vehículo",
+        "crear un vehículo"
+      ],
+      "contentId": null,
+      "contentHash": "d9863f58381c90ec3bf3be77ffb5ef1866c2408a16a83822412339efaa4f3aed",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-cuentas-de-clientes",
+      "label": "Warp Rent: Cuentas de clientes",
+      "href": "/documentacion/warp-rent/cuentas-de-clientes",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent cuentas de clientes",
+        "cuentas de clientes"
+      ],
+      "contentId": null,
+      "contentHash": "783ca56b13c2bd99aae8bca3e18b8a3eec28f4d1b31aa47d64d995174e84ffd2",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-datos-del-negocio",
+      "label": "Warp Rent: Datos del negocio",
+      "href": "/documentacion/warp-rent/datos-del-negocio",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent datos del negocio",
+        "datos del negocio"
+      ],
+      "contentId": null,
+      "contentHash": "51b9542e7c44109a1adae00f5ea653801d502264fd2eacd370329457c7f4794a",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-instalar-tema-y-core",
+      "label": "Warp Rent: Instalar el tema y el core",
+      "href": "/documentacion/warp-rent/instalar-tema-y-core",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent instalar el tema y el core",
+        "instalar el tema y el core"
+      ],
+      "contentId": null,
+      "contentHash": "5aae95ab54d14328f2f935a5637665fe108501a364235d7d4abf71a930d5487d",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-instalar-wordpress-y-woocommerce",
+      "label": "Warp Rent: Instalar WordPress y WooCommerce",
+      "href": "/documentacion/warp-rent/instalar-wordpress-y-woocommerce",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent instalar wordpress y woocommerce",
+        "instalar wordpress y woocommerce"
+      ],
+      "contentId": null,
+      "contentHash": "32fec212bf0b42d07050e0d6e901526216f5c4cced8bd67e8f54e57b626ad2ff",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-licencia-y-contratos",
+      "label": "Warp Rent: Licencia y contratos",
+      "href": "/documentacion/warp-rent/licencia-y-contratos",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent licencia y contratos",
+        "licencia y contratos"
+      ],
+      "contentId": null,
+      "contentHash": "5d78fe535c4accb47124f0c153d553ea8478ee517f28d400d86fdd374a2e94a7",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-logo-e-icono",
+      "label": "Warp Rent: Logo e ícono",
+      "href": "/documentacion/warp-rent/logo-e-icono",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent logo e ícono",
+        "logo e ícono"
+      ],
+      "contentId": null,
+      "contentHash": "a8c1cb2d8b0ecf9694a2011bdfb0625ad5bdfdcf14fb9b36baa0ec53fb0cde9d",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-pagina-nosotros",
+      "label": "Warp Rent: Página Nosotros",
+      "href": "/documentacion/warp-rent/pagina-nosotros",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent página nosotros",
+        "página nosotros"
+      ],
+      "contentId": null,
+      "contentHash": "265a26df6d37cd42ab1dc86b54a1edfe473b51e8f285a2b7476b23ad34bd647c",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-pie-de-pagina",
+      "label": "Warp Rent: Pie de página",
+      "href": "/documentacion/warp-rent/pie-de-pagina",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent pie de página",
+        "pie de página"
+      ],
+      "contentId": null,
+      "contentHash": "f178fc9aae896239bbd497812c93399ae151673674327096104334bea7853c33",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-probar-una-reserva",
+      "label": "Warp Rent: Probar una reserva",
+      "href": "/documentacion/warp-rent/probar-una-reserva",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent probar una reserva",
+        "probar una reserva"
+      ],
+      "contentId": null,
+      "contentHash": "11c9dfb06d7c6fdd34d94471b408bee8f6dc445e5c7fae32a80e93a6bbe8ff30",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-warp-rent-textos-de-la-portada",
+      "label": "Warp Rent: Textos de la portada",
+      "href": "/documentacion/warp-rent/textos-de-la-portada",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent textos de la portada",
+        "textos de la portada"
+      ],
+      "contentId": null,
+      "contentHash": "e77145ac3d6a736c5c34a2c737dadac17484b58afb03dd2cb4c693ba9b750e87",
       "status": "published"
     },
     {
@@ -273,45 +460,7 @@
         "desarrollo a medida"
       ],
       "contentId": null,
-      "contentHash": "014f472cdfa83e75c1d0dab8f1508dc3c319b831f6f98e2d681bd7026e3a8daf",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "nav-inscripciones",
-      "label": "Inscripciones",
-      "href": "/inscripciones",
-      "area": "primary_navigation",
-      "access": "public",
-      "action": "browse",
-      "intents": [
-        "inscripciones",
-        "cupos",
-        "registro de participantes",
-        "formulario de inscripción",
-        "cómo funcionan las inscripciones"
-      ],
-      "contentId": null,
-      "contentHash": "73fb4e988e5bea7839c0c66f7ef9c1492857f6fab9f93221bfea4cd5291ff53b",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "nav-medidor-qr",
-      "label": "Medidor QR",
-      "href": "/medidor-qr",
-      "area": "primary_navigation",
-      "access": "public",
-      "action": "browse",
-      "intents": [
-        "medidor qr",
-        "encuesta con qr",
-        "medir interés",
-        "código qr",
-        "cómo funciona medidor qr"
-      ],
-      "contentId": null,
-      "contentHash": "f247cdaccc8b2041aac067610137e6f9e5e8e10e8ec83e95fb8eac8b4798982d",
+      "contentHash": "d82b3682006ad2ad36ba2384a11dc1f8f0f522c3b030ccc15c5c05c08c6bda3f",
       "status": "published"
     },
     {
@@ -324,32 +473,97 @@
       "action": "browse",
       "intents": [
         "contratos universales",
-        "plugin de contratos",
         "contratos de arriendo",
-        "arriendo de vehículos",
-        "contratos para wordpress",
-        "contrato de arriendo con firma y pdf"
+        "licencia anual"
       ],
       "contentId": null,
-      "contentHash": "8237872f60ed8d91654405a6de47eca59c4aec630efa4e78ca4b6b3912388c10",
+      "contentHash": "83eafd55bedb84aebe2c6faff9c95a7fae763fa8398636e4ec4bdec62378683c",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-hosting",
+      "label": "Hosting",
+      "href": "/hosting",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "hosting",
+        "requisitos",
+        "dónde alojar"
+      ],
+      "contentId": null,
+      "contentHash": "5a3e270435cc3b6e7044982faa309c81c5f2d001b946d96b4a6d0a02022a0e6a",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-integraciones",
+      "label": "Integraciones",
+      "href": "/integraciones",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "integraciones",
+        "next.js",
+        "instalación asistida"
+      ],
+      "contentId": null,
+      "contentHash": "da4c2c6c8a79a6fd890e06b4c9820df07baa3037d364d65c7582e0de0b94bdb1",
       "status": "published"
     },
     {
       "kind": "navigation",
       "id": "page-planes",
-      "label": "Comisión",
+      "label": "Precios",
       "href": "/planes",
       "area": "commercial",
       "access": "public",
       "action": "browse",
       "intents": [
-        "comisión",
-        "planes",
         "precios",
-        "cuánto cobra"
+        "planes",
+        "cuánto cuesta",
+        "licencias"
       ],
       "contentId": null,
-      "contentHash": "ad9333f026def0cc9cdaa614d31c697e2486ee36d9d41636f5b209b048f4d976",
+      "contentHash": "b124ac51b311fbdc9f2cbf8c7ef32d814587aae988363e732603d90796a05d9b",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-plugins",
+      "label": "Plugins",
+      "href": "/plugins",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "plugins",
+        "plugins wordpress",
+        "complementos"
+      ],
+      "contentId": null,
+      "contentHash": "e79435a269c7892fd53b726aa13f02b4a369382d33514fe5970221f9da74e95e",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-temas",
+      "label": "Temas",
+      "href": "/temas",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "temas",
+        "temas wordpress",
+        "tema para arriendo"
+      ],
+      "contentId": null,
+      "contentHash": "35216a36b2652dc8089090180bb60f8fe2fea1a1a34f4afedf01a6b37776be5d",
       "status": "published"
     },
     {
@@ -361,18 +575,53 @@
       "access": "public",
       "action": "browse",
       "intents": [
-        "asistente de ia",
         "asistente de ia para mi sitio web",
-        "contratar el asistente de ia",
-        "asistente de inteligencia artificial para mi sitio",
-        "asistente ia para sitio web",
+        "asistente de ia en next.js",
+        "asistente de ia en php",
+        "instalación asistida del asistente",
         "chatbot para mi web",
-        "warp conversacional",
-        "solicitar piloto de warp",
-        "precio de warp"
+        "warp conversacional"
       ],
       "contentId": null,
-      "contentHash": "6e406c302b438adf5c8b0018fa5a842a6700bd93a8797ea7bebce10a1895358a",
+      "contentHash": "f4a37339f6f4b27e709edc76d1b790e2b3e20dc785608a4a069a43258137fd45",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-warp-rent",
+      "label": "Warp Rent",
+      "href": "/warp-rent",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent",
+        "tema de arriendo",
+        "arriendo de vehículos",
+        "arriendo de maquinaria",
+        "reservas woocommerce"
+      ],
+      "contentId": null,
+      "contentHash": "48c30eacbbeca2ca0808ced2b08423825a8b118c54ed56502570aa0a8aa6ab93",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-wordpress",
+      "label": "Asistente de IA para WordPress",
+      "href": "/wordpress",
+      "area": "commercial",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "asistente de ia para wordpress",
+        "plugin de ia",
+        "warp assistant",
+        "chatbot para wordpress",
+        "saldo prepago"
+      ],
+      "contentId": null,
+      "contentHash": "662d22e9cb1c427fb112037a226168e62e555769945cde69b816d1564483de01",
       "status": "published"
     },
     {
@@ -384,10 +633,7 @@
       "access": "public",
       "action": "read",
       "intents": [
-        "confianza",
-        "verificación de identidad",
-        "es seguro rifex",
-        "controles de rifex"
+        "confianza"
       ],
       "contentId": "content-confianza",
       "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
@@ -404,13 +650,59 @@
       "intents": [
         "contacto",
         "soporte",
-        "hablar con el equipo",
-        "correo de contacto",
-        "teléfono",
-        "whatsapp"
+        "hablar con el equipo"
       ],
       "contentId": "content-contacto",
       "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-documentacion",
+      "label": "Documentación",
+      "href": "/documentacion",
+      "area": "support",
+      "access": "public",
+      "action": "read",
+      "intents": [
+        "documentación",
+        "cómo instalar",
+        "guía paso a paso"
+      ],
+      "contentId": "content-documentacion",
+      "contentHash": "c324d78d1449f593b711dfd019211fe04a83eaa107e12ffa2a254806466d0528",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-documentacion-warp-rent-contacto-y-mapa",
+      "label": "Warp Rent: Contacto y mapa",
+      "href": "/documentacion/warp-rent/contacto-y-mapa",
+      "area": "support",
+      "access": "public",
+      "action": "contact",
+      "intents": [
+        "warp rent contacto y mapa",
+        "mapa en mi sitio warp rent"
+      ],
+      "contentId": "content-documentacion-warp-rent-contacto-y-mapa",
+      "contentHash": "9cf1ffbd2dc610ede46d5c7ebbe17a29c4dc0901d29e67c20b35264175595a88",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-documentacion-warp-rent-preguntas-frecuentes",
+      "label": "Warp Rent: Cosas a tener en cuenta",
+      "href": "/documentacion/warp-rent/preguntas-frecuentes",
+      "area": "support",
+      "access": "public",
+      "action": "read",
+      "intents": [
+        "warp rent cosas a tener en cuenta",
+        "preguntas frecuentes de warp rent"
+      ],
+      "contentId": "content-documentacion-warp-rent-preguntas-frecuentes",
+      "contentHash": "2a700bf904853305c6a725c9380faa69397b0eafe7c2518f61e932ef1b0df732",
       "status": "published"
     },
     {
@@ -422,10 +714,12 @@
       "access": "public",
       "action": "read",
       "intents": [
-        "preguntas frecuentes"
+        "preguntas frecuentes",
+        "dudas frecuentes",
+        "qué pasa con mis datos anteriores"
       ],
       "contentId": "content-preguntas-frecuentes",
-      "contentHash": "b0d6dd3430c2278e1b4522588033d6c02d4bed675cc81d66b3ffc0e9de3ab5eb",
+      "contentHash": "b6d1d71b9994e4ce68380c4aa2e714495b8d3e97d5cea30cd7c12943dc677115",
       "status": "published"
     },
     {
@@ -437,12 +731,10 @@
       "access": "public",
       "action": "read",
       "intents": [
-        "reportar",
-        "denunciar una iniciativa",
-        "reportar un creador"
+        "reportar"
       ],
       "contentId": "content-reportar",
-      "contentHash": "fd70ede90abe1aea58b552e2f89b1e757a846edde8e6c5bfbf41d0eb09b57763",
+      "contentHash": "19cbb490a63ffcca4846e2093c2ee765e583236b1e64b0645aab3a6ec5ef62a9",
       "status": "published"
     },
     {
@@ -457,7 +749,7 @@
         "seguridad"
       ],
       "contentId": "content-seguridad",
-      "contentHash": "1fc9899750dc32c0b16c8ead2d6001d18b4542e196f6a215b7abbe7e217dd449",
+      "contentHash": "309dcbdb63d609b22fd9e1fcc001173cc9d1a201bb9f87bcb57df62cdece41ff",
       "status": "published"
     }
   ],
@@ -472,7 +764,7 @@
       "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
@@ -492,7 +784,7 @@
       "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
@@ -517,7 +809,7 @@
       "contentHash": "48b3dbc0d5255c8b8780a318671df87ed59175c5871220b061d65a8217c06591",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
@@ -559,15 +851,15 @@
       "href": "/cumplimiento",
       "area": "legal",
       "access": "public",
-      "contentHash": "cce7752ff5fbfa55963a63ca09560cb38541b76cf28f3b01b7a9e8fa0805d374",
+      "contentHash": "80295897981f1b094ce0119d7f823e4c61f97b1b68d4a272535b3da226896661",
       "effectiveDate": null,
       "updatedAt": "2026-09-01",
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
           "heading": "Rifex Cumplimiento",
-          "text": "Rifex Cumplimiento incorpora controles de seguimiento, confirmación y revisión posterior para determinadas iniciativas realizadas en la plataforma."
+          "text": "Rifex Cumplimiento incorpora controles de seguimiento, confirmación y revisión posterior para determinadas iniciativas realizadas en la plataforma.\nAplica a las iniciativas creadas con los módulos anteriores de Rifex, que ya no se ofrecen."
         },
         {
           "id": "s2",
@@ -594,95 +886,110 @@
     },
     {
       "kind": "public_content",
-      "id": "content-politica-campanas",
-      "title": "Política de Campañas",
-      "href": "/politica-campanas",
-      "area": "legal",
+      "id": "content-documentacion",
+      "title": "Documentación",
+      "href": "/documentacion",
+      "area": "support",
       "access": "public",
-      "contentHash": "8f88cad78c27a05939abf405cc55997130eabc4794b266bb01e524bdac03fcf0",
-      "effectiveDate": "2026-09-01",
+      "contentHash": "c324d78d1449f593b711dfd019211fe04a83eaa107e12ffa2a254806466d0528",
+      "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
-          "heading": "Política de Campañas",
-          "text": "Versión 1.0 · Publicada 01/09/2026"
+          "heading": null,
+          "text": "Menú de la documentación\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nDocumentación"
         },
         {
           "id": "s2",
-          "heading": "Identificación del organizador",
-          "text": "Cada campaña muestra a su organizador registrado en Rifex."
+          "heading": "Documentación de Rifex",
+          "text": "Guías paso a paso para instalar y usar los productos de Rifex en tu propio sitio. Elige tu producto y sigue los pasos en orden."
         },
         {
           "id": "s3",
-          "heading": "Finalidad y aportes",
-          "text": "El organizador declara la finalidad de la campaña. Los aportes son voluntarios y, salvo que se indique expresamente lo contrario en la campaña, no generan contraprestación."
+          "heading": "Guías disponibles",
+          "text": "Cada guía parte desde cero: descargar el plugin, instalarlo en WordPress y dejarlo funcionando."
         },
         {
           "id": "s4",
-          "heading": "Pagos directos",
-          "text": "Los aportes se procesan mediante el proveedor de pagos conectado del organizador y se acreditan directo en su cuenta, descontada la comisión de Rifex. Rifex no custodia los aportes."
+          "heading": "Requisitos generales",
+          "text": "Un sitio WordPress 6.0 o superior, con PHP 7.4 o superior.\nUna cuenta con permisos de administrador en ese WordPress.\nPoder subir plugins en formato ZIP (Plugins › Añadir nuevo › Subir plugin)."
         },
         {
           "id": "s5",
-          "heading": "Cambios, pausa y cierre",
-          "text": "El organizador puede pausar o cerrar su campaña. Un cambio material de su finalidad debe informarse a quienes ya aportaron."
+          "heading": "Otros sistemas: instalación asistida",
+          "text": "Si tu sitio no usa WordPress (por ejemplo, JavaScript, Next.js o React, PHP, Java u otra plataforma), la instalación se hace con nuestro equipo. Solicítala por cualquiera de estos canales:\nCorreo: [dato omitido] →\nTeléfono: [dato omitido] →\nWhatsApp →"
         },
         {
           "id": "s6",
-          "heading": "Uso de los aportes",
-          "text": "El uso de los aportes recibidos es responsabilidad del organizador. Rifex no fiscaliza materialmente el destino de cada aporte — puede revisar denuncias y aplicar medidas dentro de sus capacidades reales ante información engañosa comprobada."
-        },
-        {
-          "id": "s7",
-          "heading": "Reportes",
-          "text": "Cualquier persona puede reportar una campaña con información engañosa o incumplimiento."
+          "heading": "¿Necesitas ayuda?",
+          "text": "Si algo no coincide con lo que ves en pantalla, escríbenos. No envíes contraseñas, claves ni datos bancarios.\nContacto →\nPreguntas frecuentes →\nEn esta página\nGuías disponibles\nRequisitos generales\nOtros sistemas: instalación asistida\n¿Necesitas ayuda?"
         }
       ],
       "status": "published"
     },
     {
       "kind": "public_content",
-      "id": "content-politica-eventos",
-      "title": "Política de Eventos",
-      "href": "/politica-eventos",
-      "area": "legal",
+      "id": "content-documentacion-warp-rent-contacto-y-mapa",
+      "title": "8. Contacto y mapa",
+      "href": "/documentacion/warp-rent/contacto-y-mapa",
+      "area": "support",
       "access": "public",
-      "contentHash": "1aebbab04b8f63e608595d38aa345ecb12352d5c06dd43783d0a6bd3e9b6ff32",
-      "effectiveDate": "2026-09-01",
+      "contentHash": "9cf1ffbd2dc610ede46d5c7ebbe17a29c4dc0901d29e67c20b35264175595a88",
+      "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
-          "heading": "Política de Eventos",
-          "text": "Versión 1.0 · Publicada 01/09/2026"
+          "heading": null,
+          "text": "Pasos · 8 de 18\n1 Antes de empezar\n2 Instalar WordPress y WooCommerce\n3 Instalar el tema y el core\n4 Logo e ícono\n5 Datos del negocio\n6 Textos de la portada\n7 Pie de página\n8 Contacto y mapa\n9 Correo (SMTP) Obligatorio\n10 Cómo cobrar\n11 Cuentas de clientes\n12 Categorías\n13 Crear un vehículo\n14 Página Nosotros\n15 Probar una reserva\n16 Licencia y Contratos\n17 Asistente de IA\n18 Cosas a tener en cuenta\nWarp Rent desde cero\nTema 0.2.17 · Core 0.2.19\n1 Antes de empezar\n2 Instalar WordPress y WooCommerce\n3 Instalar el tema y el core\n4 Logo e ícono\n5 Datos del negocio\n6 Textos de la portada\n7 Pie de página\n8 Contacto y mapa\n9 Correo (SMTP) Obligatorio\n10 Cómo cobrar\n11 Cuentas de clientes\n12 Categorías\n13 Crear un vehículo\n14 Página Nosotros\n15 Probar una reserva\n16 Licencia y Contratos\n17 Asistente de IA\n18 Cosas a tener en cuenta\nGuía Warp Rent · Paso 8 de 18"
         },
         {
           "id": "s2",
-          "heading": "Responsabilidad del organizador",
-          "text": "El organizador define y responde por su evento: fecha, horario, ubicación o modalidad, condiciones, restricciones de edad y accesibilidad cuando corresponda."
+          "heading": "Contacto y mapa",
+          "text": "Tiempo estimado: 5 min\nCorreo, WhatsApp, celular, dirección y el pin del mapa que sale en la portada («Dónde estamos») y en la página de Contacto.\nEn el menú WooCommerce , entra a Warp Rent .\nLlena Correo , WhatsApp , Número de celular y, si quieres, Dirección .\nPega la Latitud y la Longitud de tu local (abajo te explicamos cómo sacarlas).\nPulsa Guardar contacto y mapa .\nCómo sacar la latitud y la longitud:\nAbre Google Maps y busca tu local.\nHaz clic derecho sobre el lugar exacto.\nEl primer ítem del menú son dos números (ej. -33.4372, -70.6506 ). Haz clic en ellos: se copian.\nPega el primer número en «Latitud» y el segundo en «Longitud».\nLos textos de la página de Contacto se cambian como los de la portada: Páginas → Contacto → Editar ."
         },
         {
           "id": "s3",
-          "heading": "Entradas y precio",
-          "text": "Cada evento define sus propios tipos de entrada, precio total, cupo (aforo) y cargos. El total de cupos comprometidos entre todos los tipos de entrada nunca puede superar la capacidad del evento — Rifex lo valida automáticamente al crear y al editar cada tipo de entrada."
+          "heading": "Cosas a tener en cuenta",
+          "text": "El mapa usa Google Maps sin clave de API: no tienes que registrarte en nada.\nSi tienes local en tu casa, piensa si quieres mostrar la dirección exacta: el mapa es público."
+        }
+      ],
+      "status": "published"
+    },
+    {
+      "kind": "public_content",
+      "id": "content-documentacion-warp-rent-preguntas-frecuentes",
+      "title": "18. Cosas a tener en cuenta y preguntas frecuentes",
+      "href": "/documentacion/warp-rent/preguntas-frecuentes",
+      "area": "support",
+      "access": "public",
+      "contentHash": "2a700bf904853305c6a725c9380faa69397b0eafe7c2518f61e932ef1b0df732",
+      "effectiveDate": null,
+      "updatedAt": null,
+      "scannedAt": "2026-12-28",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": null,
+          "text": "Pasos · 18 de 18\n1 Antes de empezar\n2 Instalar WordPress y WooCommerce\n3 Instalar el tema y el core\n4 Logo e ícono\n5 Datos del negocio\n6 Textos de la portada\n7 Pie de página\n8 Contacto y mapa\n9 Correo (SMTP) Obligatorio\n10 Cómo cobrar\n11 Cuentas de clientes\n12 Categorías\n13 Crear un vehículo\n14 Página Nosotros\n15 Probar una reserva\n16 Licencia y Contratos\n17 Asistente de IA\n18 Cosas a tener en cuenta\nWarp Rent desde cero\nTema 0.2.17 · Core 0.2.19\n1 Antes de empezar\n2 Instalar WordPress y WooCommerce\n3 Instalar el tema y el core\n4 Logo e ícono\n5 Datos del negocio\n6 Textos de la portada\n7 Pie de página\n8 Contacto y mapa\n9 Correo (SMTP) Obligatorio\n10 Cómo cobrar\n11 Cuentas de clientes\n12 Categorías\n13 Crear un vehículo\n14 Página Nosotros\n15 Probar una reserva\n16 Licencia y Contratos\n17 Asistente de IA\n18 Cosas a tener en cuenta\nGuía Warp Rent · Paso 18 de 18"
+        },
+        {
+          "id": "s2",
+          "heading": "Cosas a tener en cuenta y preguntas frecuentes",
+          "text": "Tiempo estimado: 5 min\nProblemas reales que aparecieron al instalar un sitio desde cero, y cómo resolverlos.\nAl reservar aparece «No hay métodos de pago disponibles».\nNo hay ningún método de pago activo. Ve a WooCommerce → Ajustes → Pagos y activa al menos uno, por ejemplo «Pagar al retirar el vehículo» (paso 10).\nEl correo de prueba falla con el error 535 5.7.139 .\nEstás usando Hotmail u Outlook. Microsoft bloquea este tipo de acceso en cuentas personales. Usa Gmail (paso 9).\nEl correo falla con «Username and Password not accepted».\nLa contraseña de aplicación de Gmail está mal copiada, es de otra cuenta, o cambiaste de proveedor sin volver a escribir el correo y la clave. Crea una nueva y pégala sin espacios.\nCreé una categoría y no aparece en el catálogo.\nUna categoría aparece cuando tiene al menos un vehículo. Crea un vehículo en ella (paso 13).\nNo veo mi categoría al crear un vehículo.\nEn la caja de categorías, haz clic en «Todas las categorías». «Más utilizadas» solo muestra las que ya tienen vehículos.\nMi vehículo no aparece en el catálogo.\nRevisa que esté publicado (no en borrador) y que tenga marcada la casilla «Es un vehículo de arriendo».\nSiguen apareciendo vehículos «(ejemplo)».\nSon del contenido de ejemplo. Bórralos o edítalos (paso 13).\nLas páginas Requisitos y Términos dicen «Contenido de ejemplo».\nEs un texto de partida. Reemplázalo por tus condiciones reales, revisadas por un profesional del derecho: son las reglas que aceptan tus clientes.\nCambié el ícono y"
+        },
+        {
+          "id": "s3",
+          "heading": "Cosas a tener en cuenta y preguntas frecuentes (cont.)",
+          "text": "no se ve.\nEl navegador lo guarda. Recarga con Ctrl + F5 o ábrelo en una ventana de incógnito.\nWordPress escribe «4×4» en vez de «4x4».\nWordPress cambia la «x» entre números por el signo «×» en algunos lugares. Es solo visual.\n¿Rifex cobra una comisión por mis reservas?\nNo. El tema y el core son gratis y, si usas Contratos, pagas solo su licencia anual. El dinero de tus arriendos va directo a ti por el método de pago que elijas."
         },
         {
           "id": "s4",
-          "heading": "Entrada digital (QR)",
-          "text": "Cada entrada se emite como un código QR único. Un QR admite un solo check-in válido: una vez validado en el ingreso, un segundo intento con el mismo QR es rechazado automáticamente. La duplicación, alteración o reventa no autorizada de una entrada está prohibida."
-        },
-        {
-          "id": "s5",
-          "heading": "Cambios, cancelación o reprogramación",
-          "text": "El organizador es responsable de comunicar cualquier cambio a los compradores. Ver Cancelaciones y devoluciones para el tratamiento de pagos ante estos casos."
-        },
-        {
-          "id": "s6",
-          "heading": "Rol de Rifex",
-          "text": "Rifex provee la infraestructura tecnológica para publicar el evento, vender entradas, emitir QR y validar el acceso. Rifex no organiza el evento ni es responsable de su ejecución — esa responsabilidad es del organizador."
+          "heading": "Cosas a tener en cuenta",
+          "text": "¿Algo no coincide con lo que ves en pantalla? Escríbenos desde la página de contacto. No envíes contraseñas, claves ni datos bancarios."
         }
       ],
       "status": "published"
@@ -694,50 +1001,50 @@
       "href": "/preguntas-frecuentes",
       "area": "support",
       "access": "public",
-      "contentHash": "b0d6dd3430c2278e1b4522588033d6c02d4bed675cc81d66b3ffc0e9de3ab5eb",
+      "contentHash": "b6d1d71b9994e4ce68380c4aa2e714495b8d3e97d5cea30cd7c12943dc677115",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
           "heading": "Preguntas frecuentes",
-          "text": "Respuestas rápidas sobre cómo funciona Rifex. Para más detalle legal, revisa los Términos y Condiciones ."
+          "text": "Respuestas rápidas sobre Rifex. Para más detalle legal, revisa los Términos y Condiciones ."
         },
         {
           "id": "s2",
           "heading": "¿Qué es Rifex?",
-          "text": "Rifex es una plataforma para crear eventos con entradas digitales y campañas de recaudación en línea, cobrando pagos directo a la cuenta del organizador."
+          "text": "Rifex crea temas, plugins, inteligencia artificial, automatización y módulos que puedes integrar en tu propia web. Revisa el catálogo en Temas , Plugins , Integraciones y Hosting ."
         },
         {
           "id": "s3",
-          "heading": "¿Cómo creo un evento y vendo entradas?",
-          "text": "Desde Crear evento defines el evento, uno o más tipos de entrada y su cupo. Cada entrada vendida se emite como un código QR de un solo uso. Más detalle en la Política de Eventos ."
+          "heading": "¿Qué es gratis y qué se paga?",
+          "text": "El tema Warp Rent y Warp Rent Core son gratis, para arriendo de vehículos y de maquinaria. El plugin del Asistente de IA también es gratis; las respuestas del modelo se pagan con saldo prepago, sin mensualidad. Contratos Universales es un complemento de pago: US$12,90 al año por sitio ."
         },
         {
           "id": "s4",
-          "heading": "¿Cómo funciona el control de acceso (QR / check-in)?",
-          "text": "El día del evento, el staff del organizador escanea el código QR de cada entrada desde el panel de Rifex. Cada QR es de un solo uso: si ya fue escaneado, un segundo intento se marca como inválido."
+          "heading": "¿Qué módulos de Contratos Universales están a la venta?",
+          "text": "Hoy, Arriendo de vehículos. El módulo de Maquinaria sigue en pruebas y todavía no se vende."
         },
         {
           "id": "s5",
-          "heading": "¿Cómo creo una campaña de recaudación?",
-          "text": "Desde Crear campaña defines el objetivo y compartes tu enlace para recibir aportes. Más detalle en la Política de Campañas ."
+          "heading": "¿Dónde se compran las licencias?",
+          "text": "La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra. Rifex no cobra comisión por las ventas o reservas de tu sitio: ese dinero va directo a tu cuenta por la pasarela que elijas."
         },
         {
           "id": "s6",
-          "heading": "¿Cuánto cobra Rifex?",
-          "text": "Comisión de lanzamiento: solo 1 %. Publica sin costo y sin mensualidad. Rifex cobra el 1 % únicamente sobre ventas o aportes efectivamente cobrados, descontado automáticamente por Mercado Pago al momento del pago. Mercado Pago puede aplicar sus propios costos. Es una tarifa promocional de lanzamiento. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior. Más detalle en Comisión ."
+          "heading": "¿Rifex guarda los datos de mi sitio?",
+          "text": "No. Reservas, contratos, firmas y finanzas quedan en tu WordPress. Rifex guarda tu cuenta, tus sitios registrados, tus licencias y tu saldo de IA. Más detalle en la Política de Privacidad ."
         },
         {
           "id": "s7",
-          "heading": "¿Cómo se procesan los pagos?",
-          "text": "Los pagos se procesan mediante Mercado Pago y los fondos se acreditan en la cuenta del organizador conectada al proveedor de pagos. Rifex aplica su comisión de servicio mediante la integración con el proveedor. Más detalle en Seguridad ."
+          "heading": "Usé Rifas, Campañas, Eventos, Inscripciones o Medidor QR. ¿Qué pasa con mis datos?",
+          "text": "Esos módulos ya no se ofrecen, pero tus datos y enlaces siguen disponibles en Mi cuenta , en «Tus herramientas anteriores». Los cobros que se hicieron con ellos mantienen sus condiciones: se procesaron con Mercado Pago, los fondos se acreditaron en la cuenta del organizador y Rifex aplica su comisión de servicio mediante la integración con el proveedor. Comisión de lanzamiento: solo 1 %. Publica sin costo y sin mensualidad. Rifex cobra el 1 % únicamente sobre ventas o aportes efectivamente cobrados, descontado automáticamente por Mercado Pago al momento del pago. Mercado Pago puede aplicar sus propios costos. Es una tarifa promocional de lanzamiento. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior."
         },
         {
           "id": "s8",
-          "heading": "Tengo un problema con una iniciativa o un pago",
-          "text": "Puedes reportar una iniciativa o comportamiento sin necesidad de iniciar sesión, o escribirnos desde Contacto ."
+          "heading": "Tengo un problema con un producto o un pago",
+          "text": "Escríbenos desde Contacto . También puedes reportar un problema o comportamiento sin iniciar sesión."
         }
       ],
       "status": "published"
@@ -749,23 +1056,23 @@
       "href": "/privacidad",
       "area": "legal",
       "access": "public",
-      "contentHash": "566065333b9cc5c81ed7c208eb06b4b5a3ee0c4648461c083f4e4f3003ef4e0c",
+      "contentHash": "6f3863bfd4315daa5b0e146f6980b50b51a6f0f1dd5d1d4b210d6a07631cb47f",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "keyFacts": [
         {
-          "id": "edad-minima-creador",
+          "id": "edad-minima-titular",
           "label": "Menores de edad",
-          "sectionId": "s9",
-          "quote": "Rifex requiere que todo creador de una iniciativa declare ser mayor de 18 años"
+          "sectionId": "s10",
+          "quote": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años"
         }
       ],
       "sections": [
         {
           "id": "s1",
           "heading": "Política de Privacidad",
-          "text": "Versión 1.0 · Publicada 01/09/2026"
+          "text": "Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)"
         },
         {
           "id": "s2",
@@ -775,7 +1082,7 @@
         {
           "id": "s3",
           "heading": "Datos que recopilamos",
-          "text": "Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.\nDatos de iniciativas: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones realizadas mediante la plataforma.\nDatos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos)."
+          "text": "Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.\nDatos de productos: sitios registrados, licencias, descargas, saldo y consumo del asistente de IA, y solicitudes de instalación o soporte.\nDatos de módulos anteriores: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones que se hicieron con Rifas, Campañas, Eventos, Inscripciones o Medidor QR. Se conservan para quienes los usaron.\nDatos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos)."
         },
         {
           "id": "s4",
@@ -785,40 +1092,45 @@
         {
           "id": "s5",
           "heading": "Finalidades",
-          "text": "Operar la plataforma: creación y administración de eventos, campañas e iniciativas.\nProcesar pagos a través de proveedores conectados.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
+          "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas, saldo de IA y el historial de los módulos anteriores.\nProcesar pagos a través de proveedores conectados.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
         },
         {
           "id": "s6",
           "heading": "Proveedores técnicos y de pagos",
-          "text": "Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
+          "text": "Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
         },
         {
           "id": "s7",
-          "heading": "Conservación",
-          "text": "Los datos se conservan mientras exista la cuenta o la iniciativa asociada, y por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
+          "heading": "Datos que quedan en tu sitio",
+          "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins se guardan en el WordPress de cada cliente, no en Rifex. Cada cliente es responsable de esos datos ante sus propios clientes."
         },
         {
           "id": "s8",
+          "heading": "Conservación",
+          "text": "Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada, y por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
+        },
+        {
+          "id": "s9",
           "heading": "Tus derechos",
           "text": "Puedes solicitar acceso, corrección o eliminación de tus datos personales, sujeto a las obligaciones legales y de auditoría que Rifex deba conservar. Escribe a [dato omitido] ."
         },
         {
-          "id": "s9",
+          "id": "s10",
           "heading": "Menores de edad",
-          "text": "Rifex requiere que todo creador de una iniciativa declare ser mayor de 18 años. No está dirigido a la creación de cuentas por menores de edad."
+          "text": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años. No está dirigido a la creación de cuentas por menores de edad."
         },
         {
-          "id": "s10",
+          "id": "s11",
           "heading": "Cookies y analítica",
           "text": "Ver la Política de Cookies para el detalle de qué tecnologías usamos y cómo controlarlas."
         },
         {
-          "id": "s11",
+          "id": "s12",
           "heading": "Incidentes y contacto",
           "text": "Ante un incidente de seguridad o una consulta de privacidad, escribe a [dato omitido] ."
         },
         {
-          "id": "s12",
+          "id": "s13",
           "heading": "Actualizaciones de esta política",
           "text": "Rifex puede actualizar esta política para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página."
         }
@@ -832,38 +1144,53 @@
       "href": "/reembolsos",
       "area": "legal",
       "access": "public",
-      "contentHash": "bf05d446ed3fb58f4daa9b95d16c08cb6a38867cf051a152991bd0676c02898e",
+      "contentHash": "ed48dfe418ed5e61ac54e46d1327aa41aa335f276b82167ced6aa022eb73bdfd",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
           "heading": "Cancelaciones y devoluciones",
-          "text": "Versión 1.0 · Publicada 01/09/2026\nRifex es una plataforma tecnológica que no custodia el dinero de las ventas ni de los aportes — los pagos se acreditan directo en la cuenta del proveedor conectada del organizador, descontada la comisión de Rifex. Rifex no puede iniciar por sí sola una devolución de un pago ya acreditado al organizador."
+          "text": "Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)"
         },
         {
           "id": "s2",
+          "heading": "Licencias de software",
+          "text": "La licencia de Contratos Universales tiene garantía de devolución de 14 días desde la compra. Pídela desde Contacto o a [dato omitido] , indicando el sitio donde la compraste. Warp Rent y el plugin del Asistente de IA son gratis: no hay cobro que devolver."
+        },
+        {
+          "id": "s3",
+          "heading": "Saldo de IA",
+          "text": "Si tienes un problema con una recarga de saldo de IA, escríbenos desde Contacto con la fecha y el monto. Cada caso se revisa individualmente."
+        },
+        {
+          "id": "s4",
+          "heading": "Módulos anteriores",
+          "text": "Las secciones siguientes aplican a los pagos hechos con Rifas, Campañas, Eventos e Inscripciones, que ya no se ofrecen.\nRifex es una plataforma tecnológica que no custodia el dinero de las ventas ni de los aportes — los pagos se acreditan directo en la cuenta del proveedor conectada del organizador, descontada la comisión de Rifex. Rifex no puede iniciar por sí sola una devolución de un pago ya acreditado al organizador."
+        },
+        {
+          "id": "s5",
           "heading": "Pago rechazado o pendiente",
           "text": "Si tu pago fue rechazado o quedó pendiente, no se te cobra y no se emite ninguna entrada, ticket ni número. Consulta con el proveedor de pagos si el cargo aparece en tu estado de cuenta."
         },
         {
-          "id": "s3",
+          "id": "s6",
           "heading": "Cobro duplicado o error de pago",
           "text": "Repórtalo con evidencia (comprobante, fecha, monto) a través de Reportar o a [dato omitido] . Cada caso se revisa individualmente contra la evidencia del proveedor de pagos."
         },
         {
-          "id": "s4",
+          "id": "s7",
           "heading": "Evento cancelado o reprogramado",
           "text": "El organizador es responsable de comunicar y ejecutar cualquier cancelación o reprogramación de su evento. Rifex no dispone hoy de un flujo automatizado que cancele masivamente entradas y devuelva pagos — este es un mecanismo pendiente de diseño y confirmación de producto. Si un evento fue cancelado y el organizador no responde, usa Reportar ."
         },
         {
-          "id": "s5",
+          "id": "s8",
           "heading": "Aportes a campañas",
           "text": "Los aportes son pagos directos al organizador de la campaña. Rifex no gestiona su devolución."
         },
         {
-          "id": "s6",
+          "id": "s9",
           "heading": "Iniciativas con premio",
           "text": "Las iniciativas con premio tienen condiciones específicas adicionales, disponibles para el organizador dentro de su cuenta."
         }
@@ -877,14 +1204,14 @@
       "href": "/reportar",
       "area": "support",
       "access": "public",
-      "contentHash": "fd70ede90abe1aea58b552e2f89b1e757a846edde8e6c5bfbf41d0eb09b57763",
+      "contentHash": "19cbb490a63ffcca4846e2093c2ee765e583236b1e64b0645aab3a6ec5ef62a9",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
-          "heading": "Reportar una iniciativa o creador",
+          "heading": "Reportar un problema",
           "text": "Cualquier persona puede reportar sin iniciar sesión. Cada denuncia se revisa contra la evidencia disponible antes de tomar una decisión — no compartimos tus datos con el creador reportado."
         }
       ],
@@ -897,10 +1224,10 @@
       "href": "/seguridad",
       "area": "support",
       "access": "public",
-      "contentHash": "1fc9899750dc32c0b16c8ead2d6001d18b4542e196f6a215b7abbe7e217dd449",
+      "contentHash": "309dcbdb63d609b22fd9e1fcc001173cc9d1a201bb9f87bcb57df62cdece41ff",
       "effectiveDate": null,
       "updatedAt": "2026-08-27",
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "keyFacts": [
         {
           "id": "edad-minima-creador",
@@ -913,7 +1240,7 @@
         {
           "id": "s1",
           "heading": "Seguridad y confianza en Rifex",
-          "text": "Estas son las medidas reales que usamos hoy para proteger a usuarios y organizadores. Las iremos actualizando a medida que sigamos mejorando la plataforma."
+          "text": "Estas son las medidas reales que usamos hoy para proteger a usuarios y organizadores. Las iremos actualizando a medida que sigamos mejorando la plataforma.\nRifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las medidas sobre iniciativas, organizadores y cobros con Mercado Pago siguen aplicando a lo que se creó con esos módulos. Los temas y plugins se instalan en el sitio de cada cliente y sus datos quedan ahí."
         },
         {
           "id": "s2",
@@ -975,72 +1302,87 @@
       "href": "/terminos",
       "area": "legal",
       "access": "public",
-      "contentHash": "b5de9ddfc32347fd736994dd8fdeb21593de026f8df27f9c6865c4612d79eb07",
+      "contentHash": "14b7f451d9b4c34eddd45cf39b8cd16d14ff1ec27bc0551c8f38bf2223601bef",
       "effectiveDate": null,
-      "updatedAt": "2026-09-01",
-      "scannedAt": "2026-12-16",
+      "updatedAt": "2026-12-28",
+      "scannedAt": "2026-12-28",
       "keyFacts": [
         {
-          "id": "edad-minima-creador",
-          "label": "Edad mínima para crear una iniciativa",
-          "sectionId": "s3",
+          "id": "edad-minima-cuenta",
+          "label": "Edad mínima para tener cuenta",
+          "sectionId": "s6",
           "quote": "declaración de ser mayor de 18 años"
         },
         {
           "id": "edad-minima-usuario",
-          "label": "Edad mínima del usuario, comprador o aportante",
-          "sectionId": "s6",
-          "quote": "Del usuario, comprador o aportante. Ser mayor de 18 años"
+          "label": "Edad mínima del usuario",
+          "sectionId": "s9",
+          "quote": "Ser mayor de 18 años"
         }
       ],
       "sections": [
         {
           "id": "s1",
           "heading": "Términos y Condiciones",
-          "text": "Última actualización: 01/09/2026"
+          "text": "Última actualización: 28/12/2026"
         },
         {
           "id": "s2",
           "heading": "Qué es Rifex",
-          "text": "Rifex (rifex.pro) es una plataforma tecnológica que permite a organizadores publicar eventos con entradas digitales y campañas de recaudación, y a usuarios comprar entradas o realizar aportes. Rifex no es organizador de los eventos ni beneficiario de las campañas — esa responsabilidad es de cada organizador."
+          "text": "Rifex (rifex.pro) desarrolla y distribuye software para sitios web: temas y plugins para WordPress, un asistente de inteligencia artificial, integraciones y módulos que cada cliente instala en su propio sitio. Rifex no es parte de las ventas, reservas ni contratos que cada cliente haga con sus propios clientes desde su sitio."
         },
         {
           "id": "s3",
-          "heading": "Cuentas y usuarios",
-          "text": "Registro. Para crear una iniciativa es necesario completar un registro: nombre (persona natural o empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la aceptación de estos Términos y de la Política de Privacidad.\nCuenta y acceso. Mantén tus credenciales seguras; Rifex puede suspender el acceso ante una violación de estas condiciones.\nVeracidad de los datos. Eres responsable de que los datos que declares sean veraces y estén actualizados."
+          "heading": "Productos, licencias y módulos",
+          "text": "Productos gratuitos. El tema Warp Rent, el plugin Warp Rent Core y el plugin del Asistente de IA se descargan y usan sin costo.\nContratos Universales. Es un complemento de pago: US$12,90 al año por sitio ( US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00) ). Una licencia sirve para un solo sitio y dura un año. Sin prueba gratis: se cobra al comprar. Garantía de devolución de 14 días.\nDónde se compra. La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.\nAl vencer. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.\nMódulos en pruebas. Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales, es Arriendo de vehículos. Un módulo en pruebas, como Maquinaria, no se vende ni se cobra.\nUso del software. El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse."
         },
         {
           "id": "s4",
-          "heading": "Eventos, entradas digitales y Campañas de recaudación",
-          "text": "Qué es un Evento en Rifex. Un organizador publica un evento con uno o más tipos de entrada digital, cada una con su propio cupo. Cada entrada se emite como un código QR de un solo uso para el control de acceso.\nQué es una Campaña en Rifex. Un organizador publica una campaña de recaudación y quienes aportan reciben confirmación de su aporte; el detalle operativo está en la Política de Campañas .\nMás detalle por producto. Política de Eventos y Política de Campañas ."
+          "heading": "Saldo de inteligencia artificial",
+          "text": "El asistente responde sin costo en modo guía. Las respuestas del modelo de IA se pagan con saldo prepago, que se recarga desde la cuenta de Rifex y se descuenta según el uso. No hay mensualidad."
         },
         {
           "id": "s5",
-          "heading": "Pagos y comisión",
-          "text": "Procesamiento. Los pagos se procesan mediante el proveedor de pagos conectado por el organizador (Mercado Pago). Los fondos se acreditan directo en la cuenta del organizador, descontada la comisión de Rifex.\nComisión. Durante el período de lanzamiento, Rifex cobra una comisión promocional de solo 1 % sobre cada entrada vendida o aporte efectivamente cobrado, descontada automáticamente por el proveedor de pagos al momento del pago. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior. Es una tarifa promocional y puede actualizarse con aviso razonable. No hay planes, suscripciones ni cobro por publicar — ver Comisión .\nTarifas del proveedor. El proveedor de pagos puede aplicar sus propias tarifas de procesamiento o retiro, independientes de la comisión de Rifex."
+          "heading": "Datos de tu sitio",
+          "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins quedan en el sitio de cada cliente. Rifex guarda la cuenta, los sitios registrados, las licencias y el saldo de IA. Más detalle en la Política de Privacidad ."
         },
         {
           "id": "s6",
-          "heading": "Responsabilidades",
-          "text": "Del organizador. Describir con veracidad su evento o campaña, cumplir la normativa aplicable, y respetar las condiciones publicadas antes y después de recibir pagos.\nDel usuario, comprador o aportante. Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.\nDe la plataforma. Rifex provee la infraestructura técnica; no es responsable por el contenido, la ejecución o el cumplimiento de cada evento o campaña individual más allá de los controles descritos en Seguridad y Cumplimiento . En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
+          "heading": "Cuentas y usuarios",
+          "text": "Registro. Para usar la cuenta de Rifex es necesario completar un registro: nombre (persona natural o empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la aceptación de estos Términos y de la Política de Privacidad.\nCuenta y acceso. Mantén tus credenciales seguras; Rifex puede suspender el acceso ante una violación de estas condiciones.\nVeracidad de los datos. Eres responsable de que los datos que declares sean veraces y estén actualizados."
         },
         {
           "id": "s7",
+          "heading": "Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación",
+          "text": "Rifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las condiciones de esta sección y de «Pagos y comisión» siguen rigiendo para las iniciativas, entradas, aportes y datos que se crearon con esos módulos. Sus enlaces y datos siguen disponibles para quienes los usaron.\nQué es un Evento en Rifex. Un organizador publica un evento con uno o más tipos de entrada digital, cada una con su propio cupo. Cada entrada se emite como un código QR de un solo uso para el control de acceso.\nQué es una Campaña en Rifex. Un organizador publica una campaña de recaudación y quienes aportan reciben confirmación de su aporte; el detalle operativo está en la Política de Campañas .\nMás detalle por producto. Política de Eventos y Política de Campañas ."
+        },
+        {
+          "id": "s8",
+          "heading": "Pagos y comisión",
+          "text": "Productos de software. Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.\nProcesamiento (módulos anteriores). Los pagos se procesan mediante el proveedor de pagos conectado por el organizador (Mercado Pago). Los fondos se acreditan directo en la cuenta del organizador, descontada la comisión de Rifex.\nComisión (módulos anteriores). Durante el período de lanzamiento, Rifex cobra una comisión promocional de solo 1 % sobre cada entrada vendida o aporte efectivamente cobrado, descontada automáticamente por el proveedor de pagos al momento del pago. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior. Es una tarifa promocional y puede actualizarse con aviso razonable. No hay planes, suscripciones ni cobro por publicar — ver Comisión .\nTarifas del proveedor. El proveedor de pagos puede aplicar sus propias tarifas de procesamiento o retiro, independientes de la comisión de Rifex."
+        },
+        {
+          "id": "s9",
+          "heading": "Responsabilidades",
+          "text": "Del organizador (módulos anteriores). Describir con veracidad su evento o campaña, cumplir la normativa aplicable, y respetar las condiciones publicadas antes y después de recibir pagos.\nDel usuario, comprador o aportante. Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.\nDel cliente de software. Usar los productos conforme a la ley, mantener su sitio y sus respaldos, y revisar los textos legales que publica.\nDe la plataforma. Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por el contenido, la ejecución o el cumplimiento de cada evento o campaña individual más allá de los controles descritos en Seguridad y Cumplimiento . En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
+        },
+        {
+          "id": "s10",
           "heading": "Cancelaciones, reembolsos y disputas",
           "text": "Ver la Política de Reembolsos para el detalle real de qué es posible hoy en la plataforma — Rifex no inventa mecanismos que el sistema no soporta. Ante un cargo duplicado o un error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de un organizador, puedes reportarlo ."
         },
         {
-          "id": "s8",
+          "id": "s11",
           "heading": "Suspensión",
-          "text": "Un incumplimiento verificado de estos Términos, de la Política de Uso Aceptable o de la normativa aplicable puede derivar en la suspensión de una cuenta y el bloqueo para crear nuevas iniciativas, de forma proporcional a la gravedad. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente."
+          "text": "Un incumplimiento verificado de estos Términos, de la Política de Uso Aceptable o de la normativa aplicable puede derivar en la suspensión de una cuenta y el bloqueo para usar los productos, de forma proporcional a la gravedad. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente."
         },
         {
-          "id": "s9",
+          "id": "s12",
           "heading": "Contacto",
           "text": "[dato omitido] — también puedes escribirnos desde Contacto ."
         },
         {
-          "id": "s10",
+          "id": "s13",
           "heading": "Modificaciones de las condiciones",
           "text": "Rifex puede actualizar estos Términos para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página."
         }
@@ -1054,15 +1396,15 @@
       "href": "/uso-aceptable",
       "area": "legal",
       "access": "public",
-      "contentHash": "6f3717d507b3ef9b17df6d3c96c684953df579d66bf8b563309222aa17c3ef65",
+      "contentHash": "f6bb9c72af9a1a97c1c4a5fa64599877c995f83ad6f794dfa2ca3cfd8e2dbb8a",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
           "heading": "Uso Aceptable",
-          "text": "Versión 1.0 · Publicada 31/08/2026"
+          "text": "Versión 1.0 · Publicada 31/08/2026\nEsta política aplica al uso de la cuenta, los productos de Rifex y las iniciativas creadas con los módulos anteriores (Rifas, Campañas, Eventos, Inscripciones y Medidor QR), que ya no se ofrecen."
         },
         {
           "id": "s2",
@@ -1078,5 +1420,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "1cbf59b58aab4886bc48f893f2944ec450927777f0f48bc8d92c43204b1e57e5"
+  "mapHash": "e96a3c18db27bb950a7ac8641ae02aefce9676f7cd6c7278c5829e73a1891799"
 }
