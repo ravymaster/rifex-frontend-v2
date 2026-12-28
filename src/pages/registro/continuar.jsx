@@ -34,7 +34,7 @@ import Layout from '@/components/Layout';
 import styles from '@/styles/onboarding.module.css';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { sanitizeNextPath } from '@/lib/countryPolicy';
-import { defaultAccountPath } from '@/lib/moduleVisibility';
+import { anyLegacyVisible, defaultAccountPath } from '@/lib/moduleVisibility';
 
 const FIELD_ERROR_MESSAGES = {
   invalid_person_name: 'Ingresa tu nombre.',
@@ -364,7 +364,8 @@ export default function RegistroContinuar() {
   // mencionar Mercado Pago, ni expone connected/matched/mismatch/
   // unavailable -- toda esa experiencia específica de proveedor vive
   // exclusivamente en /panel/bancos, con un único CTA de salida acá.
-  if (localComplete && mpState?.required && !readyForWelcome) {
+  // Con los módulos anteriores ocultos no se pide Mercado Pago (cierre comercial 2026-12-28).
+  if (localComplete && mpState?.required && !readyForWelcome && anyLegacyVisible()) {
     return (
       <>
         <Head><title>Conecta tu medio de pago — Rifex</title></Head>

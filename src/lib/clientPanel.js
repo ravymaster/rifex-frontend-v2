@@ -93,11 +93,6 @@ export const PANEL_SECTIONS = Object.freeze([
     links: [{ label: 'Mis solicitudes', href: '/panel/warp' }, { label: 'Solicitar instalación', href: '/warp-conversacional#solicitar' }],
   },
   {
-    id: 'pagos', title: 'Conexiones de pago',
-    text: 'Conecta tu cuenta de Mercado Pago para recibir pagos directo en los módulos que lo usan.',
-    links: [{ label: 'Administrar conexiones de pago', href: '/panel/bancos' }, { label: 'Perfil', href: '/perfil' }],
-  },
-  {
     id: 'soporte', title: 'Soporte',
     support: true,
     links: [{ label: 'Contacto', href: '/contacto' }, { label: 'Documentación', href: '/documentacion' }, { label: 'Preguntas frecuentes', href: '/preguntas-frecuentes' }],

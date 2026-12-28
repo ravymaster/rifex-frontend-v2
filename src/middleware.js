@@ -5,6 +5,9 @@
 //   reescriben a /modulo-retirado (aviso con enlaces, 200 + noindex, nunca 500);
 // - /mis-iniciativas lleva al panel de cliente nuevo (/mi-cuenta), 307.
 // - /wizard («¿Qué quieres crear?», embudo de los módulos anteriores) lleva a la portada, 307 (2026-12-28).
+// - /panel/bancos (Mercado Pago de los módulos anteriores) lleva a /mi-cuenta, 307 (2026-12-28). El código,
+//   las APIs y los datos de Mercado Pago se conservan para los futuros módulos embebidos.
+// - /perfil (ficha de creador de los módulos anteriores) lleva a /mi-cuenta, 307 (2026-12-28). Código conservado.
 // Solo coincidencias exactas (ver `matcher`): las páginas de cada rifa, evento,
 // colecta, inscripción o medidor, los paneles y las APIs no pasan por aquí.
 import { NextResponse } from 'next/server';
@@ -20,10 +23,10 @@ export function middleware(req) {
     return NextResponse.redirect(url, 307);
   }
 
-  if (pathname === '/wizard') {
+  if (pathname === '/wizard' || pathname === '/panel/bancos' || pathname === '/perfil') {
     if (anyLegacyVisible()) return NextResponse.next();
     const url = req.nextUrl.clone();
-    url.pathname = '/';
+    url.pathname = pathname === '/wizard' ? '/' : '/mi-cuenta';
     url.search = '';
     return NextResponse.redirect(url, 307);
   }
@@ -42,6 +45,8 @@ export const config = {
   matcher: [
     '/mis-iniciativas',
     '/wizard',
+    '/panel/bancos',
+    '/perfil',
     '/soluciones/rifas',
     '/campanas',
     '/eventos',

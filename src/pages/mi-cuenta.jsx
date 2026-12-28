@@ -51,7 +51,7 @@ export default function MiCuenta({ legacy = [], warpRequests = null }) {
       <p className={styles.eyebrow}>Mi cuenta</p>
       <h1 className={styles.title}>Tu panel Rifex<span className={styles.dot}>.</span></h1>
       <p className={styles.lead}>
-        Tus sitios, licencias, descargas, saldo de IA, integraciones, pagos y soporte en un solo lugar.
+        Tus sitios, licencias, descargas, saldo de IA, integraciones y soporte en un solo lugar.
       </p>
 
       <nav className={styles.chips} aria-label="Secciones del panel">
@@ -95,7 +95,7 @@ export default function MiCuenta({ legacy = [], warpRequests = null }) {
 }
 
 MiCuenta.getLayout = (page) => (
-  <Layout title="Mi cuenta — Rifex" description="Tus sitios, licencias, descargas, saldo de IA, integraciones, pagos y soporte." noindex noarchive>
+  <Layout title="Mi cuenta — Rifex" description="Tus sitios, licencias, descargas, saldo de IA, integraciones y soporte." noindex noarchive>
     {page}
   </Layout>
 );
