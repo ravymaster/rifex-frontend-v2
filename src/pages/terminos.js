@@ -1,21 +1,13 @@
 // pages/terminos.js
-// 2026-12-28 (cierre comercial): el documento describe primero el modelo vigente — temas, plugins,
-// licencias e IA prepago — y conserva, en #plataforma y #pagos, las condiciones de los módulos
-// anteriores (Eventos, Campañas) que siguen rigiendo para los cobros y datos ya existentes.
-// STAGE 2 REPAIR — /terminos es ahora exclusivamente el documento
-// corporativo público de Rifex (Eventos, entradas digitales, Campañas,
-// plataforma). Las condiciones históricas/específicas de Rifas
-// (Comprador, Creador, Condiciones de Rifex-Rifas) se movieron
-// verbatim a /terminos-rifas — mismo texto, mismos anchors — para que
-// crear-rifa.jsx, rifas/[id].jsx y rifas/[id]/checkout.jsx sigan apuntando a la
-// aceptación contractual real sin ninguna referencia rota. #privacidad
-// y #cookies se conservan aquí sin cambios porque ConsentBanner.jsx y
-// registro/continuar.jsx dependen de esos anchors exactos.
+// 2026-12-28 (Rifex 2027, orden de Rodrigo «saca todo lo antiguo»): el documento describe solo el
+// modelo vigente — temas, plugins, licencias e IA prepago. Las operaciones anteriores quedan cubiertas
+// por la cláusula de vigencia de #cambios (versión vigente a su fecha), sin nombrar módulos retirados.
+// #privacidad y #cookies se conservan porque ConsentBanner.jsx y registro/continuar.jsx
+// dependen de esos anchors. Las condiciones históricas de otros productos viven en sus propias páginas.
 import Layout from "@/components/Layout";
-import { commissionStaticProps } from "@/lib/commissionPolicy";
 import { LICENCIA } from "@/lib/licenciaWarp";
 
-export default function Terminos({ commission }) {
+export default function Terminos() {
   return (
     <>
       <main style={{maxWidth:900, margin:"0 auto", padding:"24px 16px"}}>
@@ -30,13 +22,11 @@ export default function Terminos({ commission }) {
           <a href="#productos">Productos y licencias</a>{" · "}
           <a href="#ia">Saldo de IA</a>{" · "}
           <a href="#datos">Datos de tu sitio</a>{" · "}
-          <a href="#plataforma">Módulos anteriores</a>{" · "}
-          <a href="#pagos">Pagos y comisión</a>{" · "}
+          <a href="#pagos">Pagos</a>{" · "}
           <a href="#responsabilidades">Responsabilidades</a>{" · "}
           <a href="#reembolsos">Reembolsos</a>{" · "}
           <a href="/uso-aceptable">Uso aceptable</a>{" · "}
           <a href="/seguridad">Seguridad</a>{" · "}
-          <a href="/cumplimiento">Cumplimiento</a>{" · "}
           <a href="/privacidad">Privacidad</a>{" · "}
           <a href="/cookies">Cookies</a>{" · "}
           <a href="#suspension">Suspensión</a>{" · "}
@@ -102,29 +92,12 @@ export default function Terminos({ commission }) {
 
         <hr style={{margin:"24px 0"}}/>
 
-        <section id="plataforma">
-          <h2>Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación</h2>
-          <p>
-            Rifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las condiciones de esta
-            sección y de «Pagos y comisión» siguen rigiendo para las iniciativas, entradas, aportes y datos que
-            se crearon con esos módulos. Sus enlaces y datos siguen disponibles para quienes los usaron.
-          </p>
-          <ol>
-            <li><strong>Qué es un Evento en Rifex.</strong> Un organizador publica un evento con uno o más tipos de entrada digital, cada una con su propio cupo. Cada entrada se emite como un código QR de un solo uso para el control de acceso.</li>
-            <li><strong>Qué es una Campaña en Rifex.</strong> Un organizador publica una campaña de recaudación y quienes aportan reciben confirmación de su aporte; el detalle operativo está en la <a href="/politica-campanas">Política de Campañas</a>.</li>
-            <li><strong>Más detalle por producto.</strong> <a href="/politica-eventos">Política de Eventos</a> y <a href="/politica-campanas">Política de Campañas</a>.</li>
-          </ol>
-        </section>
-
-        <hr style={{margin:"24px 0"}}/>
-
         <section id="pagos">
-          <h2>Pagos y comisión</h2>
+          <h2>Pagos</h2>
           <ol>
             <li><strong>Productos de software.</strong> Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.</li>
-            <li><strong>Procesamiento (módulos anteriores).</strong> Los pagos se procesan mediante el proveedor de pagos conectado por el organizador (Mercado Pago). Los fondos se acreditan directo en la cuenta del organizador, descontada la comisión de Rifex.</li>
-            <li><strong>Comisión (módulos anteriores).</strong> {commission.termsClause} — ver <a href="/planes">Comisión</a>.</li>
-            <li><strong>Tarifas del proveedor.</strong> El proveedor de pagos puede aplicar sus propias tarifas de procesamiento o retiro, independientes de la comisión de Rifex.</li>
+            <li><strong>Saldo de IA.</strong> Se paga por adelantado y se descuenta según el uso, como se indica en <a href="#ia">Saldo de inteligencia artificial</a>.</li>
+            <li><strong>Tarifas del medio de pago.</strong> El medio de pago puede aplicar sus propias tarifas, independientes de Rifex.</li>
           </ol>
         </section>
 
@@ -133,10 +106,9 @@ export default function Terminos({ commission }) {
         <section id="responsabilidades">
           <h2>Responsabilidades</h2>
           <ol>
-            <li><strong>Del organizador (módulos anteriores).</strong> Describir con veracidad su evento o campaña, cumplir la normativa aplicable, y respetar las condiciones publicadas antes y después de recibir pagos.</li>
-            <li><strong>Del usuario, comprador o aportante.</strong> Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.</li>
+            <li><strong>Del usuario.</strong> Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.</li>
             <li><strong>Del cliente de software.</strong> Usar los productos conforme a la ley, mantener su sitio y sus respaldos, y revisar los textos legales que publica.</li>
-            <li><strong>De la plataforma.</strong> Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por el contenido, la ejecución o el cumplimiento de cada evento o campaña individual más allá de los controles descritos en <a href="/seguridad">Seguridad</a> y <a href="/cumplimiento">Cumplimiento</a>. En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante.</li>
+            <li><strong>De la plataforma.</strong> Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por las ventas, reservas o contratos que cada cliente haga en su sitio, más allá de los controles descritos en <a href="/seguridad">Seguridad</a>. En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante.</li>
           </ol>
         </section>
 
@@ -147,8 +119,8 @@ export default function Terminos({ commission }) {
           <p>
             Ver la <a href="/reembolsos">Política de Reembolsos</a> para el detalle real de qué es posible hoy en
             la plataforma — Rifex no inventa mecanismos que el sistema no soporta. Ante un cargo duplicado o un
-            error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de un
-            organizador, puedes <a href="/reportar">reportarlo</a>.
+            error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de estas
+            condiciones, puedes <a href="/reportar">reportarlo</a>.
           </p>
         </section>
 
@@ -181,7 +153,8 @@ export default function Terminos({ commission }) {
           <p>
             Rifex puede actualizar estos Términos para reflejar cambios en la plataforma, sus proveedores y los
             requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se
-            indica al comienzo de esta página.
+            indica al comienzo de esta página. Las operaciones, cobros y datos generados antes de una
+            actualización se rigen por la versión de estos Términos vigente a la fecha en que se realizaron.
           </p>
         </section>
 
@@ -193,7 +166,7 @@ export default function Terminos({ commission }) {
 Terminos.getLayout = (page) => (
   <Layout
     title="Términos y Condiciones — Rifex"
-    description="Condiciones de uso de Rifex: temas y plugins para WordPress, licencias, saldo de IA y las condiciones que se mantienen para los módulos anteriores."
+    description="Condiciones de uso de Rifex: temas y plugins para WordPress, licencias y saldo de IA."
     canonicalPath="/terminos"
   >
     {page}
@@ -201,8 +174,3 @@ Terminos.getLayout = (page) => (
 );
 
 
-// Comisión desde la fuente central (src/lib/commissionPolicy.js), leída en el
-// servidor al construir la página; el navegador solo recibe el texto.
-export function getStaticProps() {
-  return commissionStaticProps();
-}

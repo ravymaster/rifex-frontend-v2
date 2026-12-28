@@ -24,8 +24,7 @@ export default function Privacidad() {
         <ul>
           <li>Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.</li>
           <li>Datos de productos: sitios registrados, licencias, descargas, saldo y consumo del asistente de IA, y solicitudes de instalación o soporte.</li>
-          <li>Datos de módulos anteriores: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones que se hicieron con Rifas, Campañas, Eventos, Inscripciones o Medidor QR. Se conservan para quienes los usaron.</li>
-          <li>Datos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos).</li>
+          <li>Datos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca datos bancarios).</li>
         </ul>
       </section>
 
@@ -41,8 +40,8 @@ export default function Privacidad() {
       <section>
         <h2>Finalidades</h2>
         <ul>
-          <li>Operar la plataforma: cuentas, registro de sitios, licencias, descargas, saldo de IA y el historial de los módulos anteriores.</li>
-          <li>Procesar pagos a través de proveedores conectados.</li>
+          <li>Operar la plataforma: cuentas, registro de sitios, licencias, descargas y saldo de IA.</li>
+          <li>Procesar pagos de licencias y saldo de IA a través de proveedores de pago.</li>
           <li>Seguridad, prevención de usos indebidos y controles de identidad y titularidad.</li>
           <li>Soporte, comunicaciones operativas y cumplimiento legal.</li>
         </ul>
@@ -51,7 +50,7 @@ export default function Privacidad() {
       <section>
         <h2>Proveedores técnicos y de pagos</h2>
         <p>
-          Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de
+          Supabase (base de datos y autenticación), PayPal (pago de
           licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver <a href="/cookies">Cookies</a>.
         </p>
       </section>
@@ -67,7 +66,7 @@ export default function Privacidad() {
       <section>
         <h2>Conservación</h2>
         <p>
-          Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada, y por los plazos adicionales que
+          Los datos se conservan mientras exista la cuenta o la licencia asociada, y por los plazos adicionales que
           exijan obligaciones legales, de auditoría o de resolución de disputas.
         </p>
       </section>

@@ -123,8 +123,8 @@ test("10. /reglas-iniciativas-premio: PRIVATE_AUTHENTICATED + ssr_redirect real 
 test("11. /reembolsos: ya no enlaza a /reglas-iniciativas-premio (ahora privada) — copy neutral sin link, no es un dead link porque no hay link", () => {
   const src = read("src/pages/reembolsos.js");
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);
-  assert.match(src, /Iniciativas con premio/);
-  assert.match(src, /disponibles para el organizador/);
+  // Rifex 2027 (2026-12-28): sin secciones de módulos de prueba anteriores.
+  assert.doesNotMatch(src, /Iniciativas con premio|organizador|Eventos|Campañas|Rifas/);
 });
 
 // ---------- 12. "Cómo funciona" fuera del navbar ----------

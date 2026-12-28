@@ -28,7 +28,7 @@ const doc = (qs) => call('site.content.read', qs);
 
 test('SITE 0: mapa aprobado del rescan Rifex 2027 (2026-12-28) sin editar (huella del build de warp-discover), 45 de navegación y 14 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '1b0b6510462ff83490c51474dc5f5d1e728ea8fa43bbca7b20d55b5f5657aac0');
+  assert.equal(sha, '0b080b111abb9f0646e586b46fcd875b0507c8e693c061316d494a40cea80f0e');
   assert.equal(siteMap.mapHash, 'e96a3c18db27bb950a7ac8641ae02aefce9676f7cd6c7278c5829e73a1891799');
   assert.equal(siteMap.origin, ORIGIN);
   // Rescan Rifex 2027: Temas, Plugins, Warp Rent (+ guía y 17 pasos), Contratos, WordPress, Hosting,

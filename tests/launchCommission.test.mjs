@@ -171,7 +171,8 @@ test('COMISIÓN 8: la variable es de servidor y no existe ninguna variable públ
   // El módulo antiguo de Eventos ya no existe: no hay una segunda constante.
   assert.ok(!files.includes('src/lib/platformFee.js'));
   // Las páginas reciben el texto ya resuelto en el servidor.
-  for (const p of ['src/pages/planes.js', 'src/pages/preguntas-frecuentes.js', 'src/pages/terminos.js', 'src/pages/eventos/index.jsx', 'src/pages/campanas.jsx']) {
+  // Rifex 2027 (2026-12-28): FAQ y Términos ya no publican comisión.
+  for (const p of ['src/pages/planes.js', 'src/pages/eventos/index.jsx', 'src/pages/campanas.jsx']) {
     const s = read(p);
     assert.match(s, /export function getStaticProps\(\) \{\n  return commissionStaticProps\(\);\n\}/, p);
     assert.doesNotMatch(s, /commissionMode|commissionBpsFor|process\.env/, p);

@@ -17,7 +17,6 @@ const links = [
   { href: "/privacidad", title: "Privacidad", text: "Qué datos usamos, para qué y cómo ejercer tus derechos." },
   { href: "/uso-aceptable", title: "Uso aceptable", text: "Qué está prohibido en Rifex y qué medidas pueden aplicarse." },
   { href: "/reportar", title: "Reportar", text: "Reporta un problema o un comportamiento sin necesidad de iniciar sesión." },
-  { href: "/cumplimiento", title: "Cumplimiento", text: "Seguimiento y escalación posteriores al cierre de una iniciativa." },
   { href: "/preguntas-frecuentes", title: "Preguntas frecuentes", text: "Respuestas a las dudas más comunes sobre Rifex." },
 ];
 
@@ -27,7 +26,7 @@ export default function Confianza() {
       <h1 style={{ marginBottom: 4 }}>Centro de confianza</h1>
       <p style={{ color: "#6B7280", marginBottom: 24 }}>
         Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar
-        determinadas operaciones, y procesa los pagos mediante el proveedor conectado. Estos son los controles y
+        determinadas operaciones, y entrega su software con descargas verificadas. Estos son los controles y
         canales disponibles hoy.
       </p>
 

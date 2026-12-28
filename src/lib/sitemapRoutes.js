@@ -3,7 +3,7 @@
 // src/pages/sitemap.xml.js con esta lista: las landings de los módulos
 // anteriores entran solo si el interruptor central las deja visibles
 // (src/lib/moduleVisibility.js). Pura y sin JSX: la usan node:test.
-import { isModuleVisible } from './moduleVisibility.js';
+import { isModuleVisible, anyLegacyVisible } from './moduleVisibility.js';
 import { WARP_RENT_STEPS, warpRentStepPath } from './docs/warpRentGuide.js';
 
 const ORIGIN = 'https://rifex.pro';
@@ -39,13 +39,14 @@ const ROUTES = [
   ['/politica-eventos', 'eventos'],
   ['/politica-campanas', 'campanas'],
   ['/reembolsos', null],
-  ['/cumplimiento', null],
+  ['/cumplimiento', 'any-legacy'],
   ['/contacto', null],
   ['/preguntas-frecuentes', null],
 ];
 
 export function sitemapPaths(raw) {
-  return ROUTES.filter(([, mod]) => !mod || isModuleVisible(mod, raw)).map(([p]) => p);
+  // 'any-legacy': páginas que solo existen junto a los módulos anteriores (p. ej. Rifex Cumplimiento).
+  return ROUTES.filter(([, mod]) => !mod || (mod === 'any-legacy' ? anyLegacyVisible(raw) : isModuleVisible(mod, raw))).map(([p]) => p);
 }
 
 export function sitemapXml(raw) {

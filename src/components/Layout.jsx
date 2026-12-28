@@ -396,7 +396,6 @@ export default function Layout({
               <Link href="/cookies">Cookies</Link>
               <Link href="/uso-aceptable">Uso aceptable</Link>
               <Link href="/seguridad">Seguridad</Link>
-              <Link href="/cumplimiento">Rifex Cumplimiento</Link>
               <Link href="/reportar">Reportar</Link>
             </div>
           </div>

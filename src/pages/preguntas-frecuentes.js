@@ -1,16 +1,13 @@
 // pages/preguntas-frecuentes.js
 // 2026-12-28 (cierre comercial): reescrita para el catálogo vigente — temas, plugins, IA, integraciones
-// y hosting. Los módulos anteriores (Rifas, Campañas, Eventos, Inscripciones, Medidor QR) ya no se
-// ofrecen: solo queda una respuesta para clientes con datos existentes, con sus condiciones históricas
-// (comisión desde src/lib/commissionPolicy.js, que sigue aplicando a esos cobros).
+// y hosting. Rifex 2027 (2026-12-28): sin referencias a los módulos de prueba anteriores ni comisión.
 import Head from "next/head";
 import Layout from "@/components/Layout";
-import { commissionStaticProps } from "@/lib/commissionPolicy";
 import { LICENCIA } from "@/lib/licenciaWarp";
 
 const HR = <hr style={{ margin: "24px 0" }} />;
 
-export default function PreguntasFrecuentes({ commission }) {
+export default function PreguntasFrecuentes() {
   return (
     <>
       <Head><title>Preguntas frecuentes — Rifex</title></Head>
@@ -77,19 +74,6 @@ export default function PreguntasFrecuentes({ commission }) {
         {HR}
 
         <section>
-          <h2>Usé Rifas, Campañas, Eventos, Inscripciones o Medidor QR. ¿Qué pasa con mis datos?</h2>
-          <p>
-            Esos módulos ya no se ofrecen, pero tus datos y enlaces siguen disponibles en{" "}
-            <a href="/mi-cuenta">Mi cuenta</a>, en «Tus herramientas anteriores». Los cobros que se hicieron con
-            ellos mantienen sus condiciones: se procesaron con Mercado Pago, los fondos se acreditaron en la cuenta del
-            organizador y Rifex aplica su comisión de servicio mediante la integración con el proveedor.{" "}
-            {commission.faqAnswer}
-          </p>
-        </section>
-
-        {HR}
-
-        <section>
           <h2>Tengo un problema con un producto o un pago</h2>
           <p>
             Escríbenos desde <a href="/contacto">Contacto</a>. También puedes{" "}
@@ -112,8 +96,3 @@ PreguntasFrecuentes.getLayout = (page) => (
 );
 
 
-// Comisión desde la fuente central (src/lib/commissionPolicy.js), leída en el
-// servidor al construir la página; el navegador solo recibe el texto.
-export function getStaticProps() {
-  return commissionStaticProps();
-}
