@@ -103,7 +103,7 @@ export function createRifexConnector(source = { listServices, readSupport, readH
     description:
       'Lista los productos y servicios vigentes de Rifex (Warp Rent, Contratos Universales, Asistente de IA para WordPress, Asistente de IA en otros sitios, ' +
       'Desarrollo a medida, Hosting e Integraciones): para qué sirve cada uno, su costo, si requiere Mercado Pago, si usa QR y qué recibe el cliente. ' +
-      'Rifas, Eventos, Campañas, Inscripciones, Medidor QR, Perfil y Bancos & Pagos ya no se ofrecen: si preguntan por ellos, dilo y orienta a estos productos. ' +
+      'Rifex no ofrece otros productos ni servicios: si preguntan por algo que no está en esta lista, dilo y orienta a estos productos. ' +
       'Sobre el Asistente de IA responde solo con lo que dice este resultado (precio, condiciones, compatibilidad y límites), ' +
       'sin inventar descuentos, prueba gratuita, plazos, instalación automática ni compatibilidad garantizada, y para instalarlo entrega create_url ' +
       '(la persona elige el plugin para WordPress o pide la instalación asistida por WhatsApp; el asistente nunca lo envía ni crea solicitudes).',
@@ -143,8 +143,8 @@ export function createRifexConnector(source = { listServices, readSupport, readH
       'Un tema por consulta, de una lista cerrada: elegir-producto (qué producto necesito), instalar-warp-rent (pasos y guía), licencias-y-pagos ' +
       '(Warp Rent gratis; licencia de Contratos Universales), saldo-ia (saldo prepago de la IA; la guía con botones no gasta saldo), hosting-requisitos, ' +
       'integraciones, mi-cuenta (secciones de Mi cuenta), warp-requests (Mis solicitudes de instalación asistida), support (Contacto) y logout ' +
-      '(dónde está Cerrar sesión). Mis iniciativas, Perfil, Bancos & Pagos, Mercado Pago, Eventos, Campañas, Inscripciones, Medidor QR y Difusión ya no existen ' +
-      'para el cliente: no des pasos de esos módulos. Solo orienta: no ve ni puede afirmar el estado de la cuenta de la persona, no actúa por ella, no cierra sesión ' +
+      '(dónde está Cerrar sesión). Fuera de estos temas no hay otras secciones para el cliente: no inventes menús ni pasos. ' +
+      'Solo orienta: no ve ni puede afirmar el estado de la cuenta de la persona, no actúa por ella, no cierra sesión ' +
       'y no muestra datos de otras cuentas. Ante una pregunta por un dato privado, indica dónde revisarlo la propia persona y repite safety_notice cuando venga.',
     inputSchema: obj(
       { topic: str({ enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' }) },

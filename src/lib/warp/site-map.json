@@ -1,7 +1,7 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-12-28T23:18:22.648Z",
+  "generatedAt": "2026-12-28T23:33:55.082Z",
   "navigation": [
     {
       "kind": "navigation",
@@ -76,21 +76,6 @@
     },
     {
       "kind": "navigation",
-      "id": "legal-cumplimiento",
-      "label": "Rifex Cumplimiento",
-      "href": "/cumplimiento",
-      "area": "legal",
-      "access": "public",
-      "action": "read",
-      "intents": [
-        "rifex cumplimiento"
-      ],
-      "contentId": "content-cumplimiento",
-      "contentHash": "80295897981f1b094ce0119d7f823e4c61f97b1b68d4a272535b3da226896661",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
       "id": "legal-privacidad",
       "label": "Privacidad",
       "href": "/privacidad",
@@ -101,7 +86,7 @@
         "privacidad"
       ],
       "contentId": "content-privacidad",
-      "contentHash": "6f3863bfd4315daa5b0e146f6980b50b51a6f0f1dd5d1d4b210d6a07631cb47f",
+      "contentHash": "11e0934f683f1fb2e883e16da8339a54a4784464be35029915ac3a124fca2598",
       "status": "published"
     },
     {
@@ -118,7 +103,7 @@
         "cancelaciones"
       ],
       "contentId": "content-reembolsos",
-      "contentHash": "ed48dfe418ed5e61ac54e46d1327aa41aa335f276b82167ced6aa022eb73bdfd",
+      "contentHash": "0cd993a5cf3b09f350876b13cffbaa09b92ccc711c05cd6423694fd74bf931de",
       "status": "published"
     },
     {
@@ -133,7 +118,7 @@
         "términos"
       ],
       "contentId": "content-terminos",
-      "contentHash": "14b7f451d9b4c34eddd45cf39b8cd16d14ff1ec27bc0551c8f38bf2223601bef",
+      "contentHash": "62327b17e6c5c72be2ebbb4f6cab22a1e80cfb48639d967db1d8596443d13578",
       "status": "published"
     },
     {
@@ -148,7 +133,7 @@
         "uso aceptable"
       ],
       "contentId": "content-uso-aceptable",
-      "contentHash": "f6bb9c72af9a1a97c1c4a5fa64599877c995f83ad6f794dfa2ca3cfd8e2dbb8a",
+      "contentHash": "bdd4bc8119b4443c14e8f05c6902f1d3397e3ca7ebbee151fd06d32dab989a73",
       "status": "published"
     },
     {
@@ -636,7 +621,7 @@
         "confianza"
       ],
       "contentId": "content-confianza",
-      "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
+      "contentHash": "e92478d45fca507bb482b2b9c51a90cd953d8636d677e4c7fd7dd8cbead1d976",
       "status": "published"
     },
     {
@@ -719,7 +704,7 @@
         "qué pasa con mis datos anteriores"
       ],
       "contentId": "content-preguntas-frecuentes",
-      "contentHash": "b6d1d71b9994e4ce68380c4aa2e714495b8d3e97d5cea30cd7c12943dc677115",
+      "contentHash": "6d4c75daf750e4773b82607704dbd8b1307ceca5708e37c1cf5c45845ea35e5a",
       "status": "published"
     },
     {
@@ -749,7 +734,7 @@
         "seguridad"
       ],
       "contentId": "content-seguridad",
-      "contentHash": "309dcbdb63d609b22fd9e1fcc001173cc9d1a201bb9f87bcb57df62cdece41ff",
+      "contentHash": "819091b25ec86953bd2293b40f11afa2100a63b45de19389be04a47f8bf3c8e9",
       "status": "published"
     }
   ],
@@ -761,7 +746,7 @@
       "href": "/confianza",
       "area": "support",
       "access": "public",
-      "contentHash": "140e3679a5d44713ca64daf771fe392f370229264fe0e16b3f94a960107fc5ac",
+      "contentHash": "e92478d45fca507bb482b2b9c51a90cd953d8636d677e4c7fd7dd8cbead1d976",
       "effectiveDate": null,
       "updatedAt": null,
       "scannedAt": "2026-12-28",
@@ -769,7 +754,7 @@
         {
           "id": "s1",
           "heading": "Centro de confianza",
-          "text": "Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones, y procesa los pagos mediante el proveedor conectado. Estos son los controles y canales disponibles hoy."
+          "text": "Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones, y entrega su software con descargas verificadas. Estos son los controles y canales disponibles hoy."
         }
       ],
       "status": "published"
@@ -840,46 +825,6 @@
           "id": "s6",
           "heading": "Cómo cambiar tu elección",
           "text": "Puedes volver a esta página en cualquier momento desde el enlace \"Preferencias de cookies\" en el pie de cualquier página de Rifex, o desde la configuración de tu navegador."
-        }
-      ],
-      "status": "published"
-    },
-    {
-      "kind": "public_content",
-      "id": "content-cumplimiento",
-      "title": "Rifex Cumplimiento",
-      "href": "/cumplimiento",
-      "area": "legal",
-      "access": "public",
-      "contentHash": "80295897981f1b094ce0119d7f823e4c61f97b1b68d4a272535b3da226896661",
-      "effectiveDate": null,
-      "updatedAt": "2026-09-01",
-      "scannedAt": "2026-12-28",
-      "sections": [
-        {
-          "id": "s1",
-          "heading": "Rifex Cumplimiento",
-          "text": "Rifex Cumplimiento incorpora controles de seguimiento, confirmación y revisión posterior para determinadas iniciativas realizadas en la plataforma.\nAplica a las iniciativas creadas con los módulos anteriores de Rifex, que ya no se ofrecen."
-        },
-        {
-          "id": "s2",
-          "heading": "Qué busca Rifex Cumplimiento",
-          "text": "Rifex Cumplimiento busca ayudar a verificar que, tras finalizar una iniciativa con un compromiso de entrega, ese compromiso se cumpla bajo las condiciones que fueron informadas antes de participar.\nRifex Cumplimiento no reemplaza a los tribunales, no garantiza materialmente la entrega, y no realiza arbitraje legal. Busca registrar confirmaciones, hacer seguimiento de plazos, detectar discrepancias y aumentar la transparencia entre las partes involucradas."
-        },
-        {
-          "id": "s3",
-          "heading": "Cómo funciona, en términos generales",
-          "text": "Cuando corresponde, Rifex hace un seguimiento por plazos e invita a las partes involucradas a confirmar el estado del compromiso. El silencio nunca se interpreta como incumplimiento , y ninguna respuesta por sí sola genera una sanción automática — una discrepancia puede derivar en una revisión administrativa antes de cualquier decisión."
-        },
-        {
-          "id": "s4",
-          "heading": "Qué se registra",
-          "text": "Rifex mantiene un registro interno del seguimiento de cada caso. Nunca se publica información personal (PII) de las personas involucradas — ni en esta página, ni en ningún historial visible públicamente. El registro es interno y solo accesible para revisión administrativa."
-        },
-        {
-          "id": "s5",
-          "heading": "Rifex Cumplimiento no es lo mismo que Seguridad",
-          "text": "Seguridad (ver nuestra página de Seguridad ) reúne controles aplicables antes o durante determinadas operaciones. Rifex Cumplimiento incorpora seguimiento posterior cuando corresponde. Son dos capas distintas, con datos y lógica separados.\nÚltima actualización: 01/09/2026. Consulta también nuestros Términos y Condiciones y nuestra página de Seguridad ."
         }
       ],
       "status": "published"
@@ -1001,7 +946,7 @@
       "href": "/preguntas-frecuentes",
       "area": "support",
       "access": "public",
-      "contentHash": "b6d1d71b9994e4ce68380c4aa2e714495b8d3e97d5cea30cd7c12943dc677115",
+      "contentHash": "6d4c75daf750e4773b82607704dbd8b1307ceca5708e37c1cf5c45845ea35e5a",
       "effectiveDate": null,
       "updatedAt": null,
       "scannedAt": "2026-12-28",
@@ -1038,11 +983,6 @@
         },
         {
           "id": "s7",
-          "heading": "Usé Rifas, Campañas, Eventos, Inscripciones o Medidor QR. ¿Qué pasa con mis datos?",
-          "text": "Esos módulos ya no se ofrecen, pero tus datos y enlaces siguen disponibles en Mi cuenta , en «Tus herramientas anteriores». Los cobros que se hicieron con ellos mantienen sus condiciones: se procesaron con Mercado Pago, los fondos se acreditaron en la cuenta del organizador y Rifex aplica su comisión de servicio mediante la integración con el proveedor. Comisión de lanzamiento: solo 1 %. Publica sin costo y sin mensualidad. Rifex cobra el 1 % únicamente sobre ventas o aportes efectivamente cobrados, descontado automáticamente por Mercado Pago al momento del pago. Mercado Pago puede aplicar sus propios costos. Es una tarifa promocional de lanzamiento. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior."
-        },
-        {
-          "id": "s8",
           "heading": "Tengo un problema con un producto o un pago",
           "text": "Escríbenos desde Contacto . También puedes reportar un problema o comportamiento sin iniciar sesión."
         }
@@ -1056,7 +996,7 @@
       "href": "/privacidad",
       "area": "legal",
       "access": "public",
-      "contentHash": "6f3863bfd4315daa5b0e146f6980b50b51a6f0f1dd5d1d4b210d6a07631cb47f",
+      "contentHash": "11e0934f683f1fb2e883e16da8339a54a4784464be35029915ac3a124fca2598",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
       "scannedAt": "2026-12-28",
@@ -1082,7 +1022,7 @@
         {
           "id": "s3",
           "heading": "Datos que recopilamos",
-          "text": "Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.\nDatos de productos: sitios registrados, licencias, descargas, saldo y consumo del asistente de IA, y solicitudes de instalación o soporte.\nDatos de módulos anteriores: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones que se hicieron con Rifas, Campañas, Eventos, Inscripciones o Medidor QR. Se conservan para quienes los usaron.\nDatos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos)."
+          "text": "Datos de cuenta: nombre o razón social, correo, RUT, teléfono, IP y actividad técnica de la sesión.\nDatos de productos: sitios registrados, licencias, descargas, saldo y consumo del asistente de IA, y solicitudes de instalación o soporte.\nDatos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca datos bancarios)."
         },
         {
           "id": "s4",
@@ -1092,12 +1032,12 @@
         {
           "id": "s5",
           "heading": "Finalidades",
-          "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas, saldo de IA y el historial de los módulos anteriores.\nProcesar pagos a través de proveedores conectados.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
+          "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas y saldo de IA.\nProcesar pagos de licencias y saldo de IA a través de proveedores de pago.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
         },
         {
           "id": "s6",
           "heading": "Proveedores técnicos y de pagos",
-          "text": "Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
+          "text": "Supabase (base de datos y autenticación), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
         },
         {
           "id": "s7",
@@ -1107,7 +1047,7 @@
         {
           "id": "s8",
           "heading": "Conservación",
-          "text": "Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada, y por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
+          "text": "Los datos se conservan mientras exista la cuenta o la licencia asociada, y por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
         },
         {
           "id": "s9",
@@ -1144,7 +1084,7 @@
       "href": "/reembolsos",
       "area": "legal",
       "access": "public",
-      "contentHash": "ed48dfe418ed5e61ac54e46d1327aa41aa335f276b82167ced6aa022eb73bdfd",
+      "contentHash": "0cd993a5cf3b09f350876b13cffbaa09b92ccc711c05cd6423694fd74bf931de",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
       "scannedAt": "2026-12-28",
@@ -1166,33 +1106,8 @@
         },
         {
           "id": "s4",
-          "heading": "Módulos anteriores",
-          "text": "Las secciones siguientes aplican a los pagos hechos con Rifas, Campañas, Eventos e Inscripciones, que ya no se ofrecen.\nRifex es una plataforma tecnológica que no custodia el dinero de las ventas ni de los aportes — los pagos se acreditan directo en la cuenta del proveedor conectada del organizador, descontada la comisión de Rifex. Rifex no puede iniciar por sí sola una devolución de un pago ya acreditado al organizador."
-        },
-        {
-          "id": "s5",
-          "heading": "Pago rechazado o pendiente",
-          "text": "Si tu pago fue rechazado o quedó pendiente, no se te cobra y no se emite ninguna entrada, ticket ni número. Consulta con el proveedor de pagos si el cargo aparece en tu estado de cuenta."
-        },
-        {
-          "id": "s6",
-          "heading": "Cobro duplicado o error de pago",
-          "text": "Repórtalo con evidencia (comprobante, fecha, monto) a través de Reportar o a [dato omitido] . Cada caso se revisa individualmente contra la evidencia del proveedor de pagos."
-        },
-        {
-          "id": "s7",
-          "heading": "Evento cancelado o reprogramado",
-          "text": "El organizador es responsable de comunicar y ejecutar cualquier cancelación o reprogramación de su evento. Rifex no dispone hoy de un flujo automatizado que cancele masivamente entradas y devuelva pagos — este es un mecanismo pendiente de diseño y confirmación de producto. Si un evento fue cancelado y el organizador no responde, usa Reportar ."
-        },
-        {
-          "id": "s8",
-          "heading": "Aportes a campañas",
-          "text": "Los aportes son pagos directos al organizador de la campaña. Rifex no gestiona su devolución."
-        },
-        {
-          "id": "s9",
-          "heading": "Iniciativas con premio",
-          "text": "Las iniciativas con premio tienen condiciones específicas adicionales, disponibles para el organizador dentro de su cuenta."
+          "heading": "Pago rechazado o cobro duplicado",
+          "text": "Si un pago fue rechazado o quedó pendiente, no se te cobra. Ante un cobro duplicado o un error de pago, escríbenos con evidencia (comprobante, fecha y monto) a través de Reportar o a [dato omitido] . Cada caso se revisa individualmente."
         }
       ],
       "status": "published"
@@ -1220,27 +1135,27 @@
     {
       "kind": "public_content",
       "id": "content-seguridad",
-      "title": "Seguridad y verificación de organizadores",
+      "title": "Seguridad y confianza",
       "href": "/seguridad",
       "area": "support",
       "access": "public",
-      "contentHash": "309dcbdb63d609b22fd9e1fcc001173cc9d1a201bb9f87bcb57df62cdece41ff",
+      "contentHash": "819091b25ec86953bd2293b40f11afa2100a63b45de19389be04a47f8bf3c8e9",
       "effectiveDate": null,
-      "updatedAt": "2026-08-27",
+      "updatedAt": "2026-12-28",
       "scannedAt": "2026-12-28",
       "keyFacts": [
         {
-          "id": "edad-minima-creador",
+          "id": "edad-minima-titular",
           "label": "Declaración de mayoría de edad",
-          "sectionId": "s5",
-          "quote": "Todo creador debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex"
+          "sectionId": "s4",
+          "quote": "Todo titular de una cuenta debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex"
         }
       ],
       "sections": [
         {
           "id": "s1",
           "heading": "Seguridad y confianza en Rifex",
-          "text": "Estas son las medidas reales que usamos hoy para proteger a usuarios y organizadores. Las iremos actualizando a medida que sigamos mejorando la plataforma.\nRifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las medidas sobre iniciativas, organizadores y cobros con Mercado Pago siguen aplicando a lo que se creó con esos módulos. Los temas y plugins se instalan en el sitio de cada cliente y sus datos quedan ahí."
+          "text": "Estas son las medidas reales que usamos hoy para proteger tu cuenta, tus licencias y tu sitio. Las iremos actualizando a medida que sigamos mejorando."
         },
         {
           "id": "s2",
@@ -1249,48 +1164,43 @@
         },
         {
           "id": "s3",
-          "heading": "Registro obligatorio antes de crear iniciativas",
-          "text": "Antes de poder crear un evento, una campaña u otra iniciativa, todo creador debe completar un registro: nombre (de persona natural o de una empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la aceptación de nuestros Términos y Política de Privacidad."
+          "heading": "Registro de la cuenta",
+          "text": "Para usar la cuenta de Rifex se completa un registro: nombre (de persona natural o de una empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la aceptación de nuestros Términos y Política de Privacidad. El RUT se valida en el servidor contra su dígito verificador."
         },
         {
           "id": "s4",
-          "heading": "Validación formal del RUT",
-          "text": "El RUT que declara cada creador se valida server-side contra su dígito verificador real — nunca se acepta un RUT con formato incorrecto."
+          "heading": "Declaración de mayoría de edad",
+          "text": "Todo titular de una cuenta debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex."
         },
         {
           "id": "s5",
-          "heading": "Declaración de mayoría de edad",
-          "text": "Todo creador debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex."
+          "heading": "Verificación de la cuenta",
+          "text": "Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones. Los resultados de estas verificaciones son privados y no se muestran a otros usuarios."
         },
         {
           "id": "s6",
-          "heading": "Verificación del organizador y la cuenta receptora",
-          "text": "Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones. Algunas operaciones pueden requerir comprobaciones adicionales antes de quedar habilitadas.\nLos resultados de estas verificaciones son privados y no se muestran a otros usuarios."
+          "heading": "Tu sitio y tus datos",
+          "text": "Los temas y plugins se instalan en el sitio de cada cliente. Las reservas, contratos, firmas, documentos y finanzas quedan en tu WordPress, no en Rifex. Las descargas se entregan desde Rifex con su huella verificada y las actualizaciones llegan firmadas desde el canal oficial."
         },
         {
           "id": "s7",
           "heading": "Pagos",
-          "text": "Los pagos se procesan mediante el proveedor de pagos conectado y se acreditan en la cuenta del organizador. Rifex aplica su comisión de servicio mediante la integración con el proveedor."
+          "text": "Las licencias se pagan desde el panel de WordPress con el medio de pago que allí se indica, y el saldo de IA se paga por adelantado. Rifex nunca te pedirá contraseñas, códigos de verificación ni datos de tarjeta por chat, correo o formulario."
         },
         {
           "id": "s8",
           "heading": "Denuncias",
-          "text": "Cualquier persona puede reportar a Rifex una iniciativa o un creador que incumple lo anunciado. Cada denuncia se revisa contra la evidencia disponible antes de tomar una decisión."
+          "text": "Cualquier persona puede reportar a Rifex un uso indebido de sus productos o una cuenta que incumple los Términos. Cada denuncia se revisa contra la evidencia disponible antes de tomar una decisión."
         },
         {
           "id": "s9",
-          "heading": "Evidencia posterior a la transacción",
-          "text": "Rifex mantiene determinados registros o evidencias asociados a operaciones cuando son necesarios para soporte, reportes o revisiones."
-        },
-        {
-          "id": "s10",
           "heading": "Protección de datos",
           "text": "Tus datos privados (RUT, teléfono, domicilio, documentos) nunca se muestran públicamente ni se entregan automáticamente a otros usuarios. Se usan únicamente para proteger la operación, reducir usos indebidos y cumplir las obligaciones aplicables. Más detalle en nuestra Política de Privacidad ."
         },
         {
-          "id": "s11",
+          "id": "s10",
           "heading": "Medidas ante incumplimientos",
-          "text": "Un incumplimiento verificado puede derivar en suspensión de una cuenta y bloqueo para crear nuevas iniciativas. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente, con la que Rifex coopera ante una solicitud válida.\nÚltima actualización: 27/08/2026. Consulta también nuestros Términos y Condiciones ."
+          "text": "Un incumplimiento verificado puede derivar en la suspensión de una cuenta y de sus licencias. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente, con la que Rifex coopera ante una solicitud válida.\nÚltima actualización: 28/12/2026. Consulta también nuestros Términos y Condiciones ."
         }
       ],
       "status": "published"
@@ -1302,7 +1212,7 @@
       "href": "/terminos",
       "area": "legal",
       "access": "public",
-      "contentHash": "14b7f451d9b4c34eddd45cf39b8cd16d14ff1ec27bc0551c8f38bf2223601bef",
+      "contentHash": "62327b17e6c5c72be2ebbb4f6cab22a1e80cfb48639d967db1d8596443d13578",
       "effectiveDate": null,
       "updatedAt": "2026-12-28",
       "scannedAt": "2026-12-28",
@@ -1316,7 +1226,7 @@
         {
           "id": "edad-minima-usuario",
           "label": "Edad mínima del usuario",
-          "sectionId": "s9",
+          "sectionId": "s8",
           "quote": "Ser mayor de 18 años"
         }
       ],
@@ -1353,38 +1263,33 @@
         },
         {
           "id": "s7",
-          "heading": "Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación",
-          "text": "Rifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las condiciones de esta sección y de «Pagos y comisión» siguen rigiendo para las iniciativas, entradas, aportes y datos que se crearon con esos módulos. Sus enlaces y datos siguen disponibles para quienes los usaron.\nQué es un Evento en Rifex. Un organizador publica un evento con uno o más tipos de entrada digital, cada una con su propio cupo. Cada entrada se emite como un código QR de un solo uso para el control de acceso.\nQué es una Campaña en Rifex. Un organizador publica una campaña de recaudación y quienes aportan reciben confirmación de su aporte; el detalle operativo está en la Política de Campañas .\nMás detalle por producto. Política de Eventos y Política de Campañas ."
+          "heading": "Pagos",
+          "text": "Productos de software. Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.\nSaldo de IA. Se paga por adelantado y se descuenta según el uso, como se indica en Saldo de inteligencia artificial .\nTarifas del medio de pago. El medio de pago puede aplicar sus propias tarifas, independientes de Rifex."
         },
         {
           "id": "s8",
-          "heading": "Pagos y comisión",
-          "text": "Productos de software. Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.\nProcesamiento (módulos anteriores). Los pagos se procesan mediante el proveedor de pagos conectado por el organizador (Mercado Pago). Los fondos se acreditan directo en la cuenta del organizador, descontada la comisión de Rifex.\nComisión (módulos anteriores). Durante el período de lanzamiento, Rifex cobra una comisión promocional de solo 1 % sobre cada entrada vendida o aporte efectivamente cobrado, descontada automáticamente por el proveedor de pagos al momento del pago. La comisión se calcula sobre el monto bruto cobrado y, cuando el resultado contiene una fracción de peso, se redondea al peso superior. Es una tarifa promocional y puede actualizarse con aviso razonable. No hay planes, suscripciones ni cobro por publicar — ver Comisión .\nTarifas del proveedor. El proveedor de pagos puede aplicar sus propias tarifas de procesamiento o retiro, independientes de la comisión de Rifex."
+          "heading": "Responsabilidades",
+          "text": "Del usuario. Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.\nDel cliente de software. Usar los productos conforme a la ley, mantener su sitio y sus respaldos, y revisar los textos legales que publica.\nDe la plataforma. Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por las ventas, reservas o contratos que cada cliente haga en su sitio, más allá de los controles descritos en Seguridad . En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
         },
         {
           "id": "s9",
-          "heading": "Responsabilidades",
-          "text": "Del organizador (módulos anteriores). Describir con veracidad su evento o campaña, cumplir la normativa aplicable, y respetar las condiciones publicadas antes y después de recibir pagos.\nDel usuario, comprador o aportante. Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.\nDel cliente de software. Usar los productos conforme a la ley, mantener su sitio y sus respaldos, y revisar los textos legales que publica.\nDe la plataforma. Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por el contenido, la ejecución o el cumplimiento de cada evento o campaña individual más allá de los controles descritos en Seguridad y Cumplimiento . En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
+          "heading": "Cancelaciones, reembolsos y disputas",
+          "text": "Ver la Política de Reembolsos para el detalle real de qué es posible hoy en la plataforma — Rifex no inventa mecanismos que el sistema no soporta. Ante un cargo duplicado o un error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de estas condiciones, puedes reportarlo ."
         },
         {
           "id": "s10",
-          "heading": "Cancelaciones, reembolsos y disputas",
-          "text": "Ver la Política de Reembolsos para el detalle real de qué es posible hoy en la plataforma — Rifex no inventa mecanismos que el sistema no soporta. Ante un cargo duplicado o un error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de un organizador, puedes reportarlo ."
-        },
-        {
-          "id": "s11",
           "heading": "Suspensión",
           "text": "Un incumplimiento verificado de estos Términos, de la Política de Uso Aceptable o de la normativa aplicable puede derivar en la suspensión de una cuenta y el bloqueo para usar los productos, de forma proporcional a la gravedad. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente."
         },
         {
-          "id": "s12",
+          "id": "s11",
           "heading": "Contacto",
           "text": "[dato omitido] — también puedes escribirnos desde Contacto ."
         },
         {
-          "id": "s13",
+          "id": "s12",
           "heading": "Modificaciones de las condiciones",
-          "text": "Rifex puede actualizar estos Términos para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página."
+          "text": "Rifex puede actualizar estos Términos para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página. Las operaciones, cobros y datos generados antes de una actualización se rigen por la versión de estos Términos vigente a la fecha en que se realizaron."
         }
       ],
       "status": "published"
@@ -1396,29 +1301,29 @@
       "href": "/uso-aceptable",
       "area": "legal",
       "access": "public",
-      "contentHash": "f6bb9c72af9a1a97c1c4a5fa64599877c995f83ad6f794dfa2ca3cfd8e2dbb8a",
-      "effectiveDate": "2026-08-31",
+      "contentHash": "bdd4bc8119b4443c14e8f05c6902f1d3397e3ca7ebbee151fd06d32dab989a73",
+      "effectiveDate": null,
       "updatedAt": null,
       "scannedAt": "2026-12-28",
       "sections": [
         {
           "id": "s1",
           "heading": "Uso Aceptable",
-          "text": "Versión 1.0 · Publicada 31/08/2026\nEsta política aplica al uso de la cuenta, los productos de Rifex y las iniciativas creadas con los módulos anteriores (Rifas, Campañas, Eventos, Inscripciones y Medidor QR), que ya no se ofrecen."
+          "text": "Versión 1.1 · Actualizada 28/12/2026\nEsta política aplica al uso de la cuenta de Rifex y de sus productos: temas, plugins, licencias y el asistente de IA."
         },
         {
           "id": "s2",
           "heading": "Prohibido en Rifex",
-          "text": "Fraude, suplantación de identidad e información falsa.\nIniciativas, bienes, servicios o contenidos falsos, engañosos o no autorizados.\nBienes o servicios ilegales o restringidos.\nUso de fondos de origen ilícito o lavado de activos.\nVulneración de propiedad intelectual de terceros.\nContenido de odio, violencia, explotación o abuso.\nSpam, etiquetado masivo y automatización no autorizada.\nManipulación de resultados o evidencias de una iniciativa.\nUso de cuentas múltiples para evadir suspensiones.\nUso de datos de compradores o aportantes fuera de la finalidad informada.\nCambio material de las condiciones de una iniciativa después de recibir pagos."
+          "text": "Fraude, suplantación de identidad e información falsa.\nSitios, bienes, servicios o contenidos falsos, engañosos o no autorizados.\nBienes o servicios ilegales o restringidos.\nUso de fondos de origen ilícito o lavado de activos.\nVulneración de propiedad intelectual de terceros.\nContenido de odio, violencia, explotación o abuso.\nSpam, etiquetado masivo y automatización no autorizada.\nEludir, compartir o revender licencias, o alterar el software para saltar sus controles.\nUso de cuentas múltiples para evadir suspensiones.\nUso del asistente de IA para engañar, suplantar o recolectar datos de terceros sin autorización.\nUso de datos de tus clientes fuera de la finalidad informada."
         },
         {
           "id": "s3",
           "heading": "Consecuencias",
-          "text": "Dentro de las capacidades reales de Rifex como plataforma tecnológica, un incumplimiento verificado puede derivar en:\nRevisión de la cuenta y la iniciativa.\nDespublicación de la iniciativa.\nSuspensión de la cuenta y bloqueo de nuevas iniciativas.\nComunicación al proveedor de pagos o a la autoridad competente cuando corresponda.\nRifex no custodia los fondos de las ventas ni de los aportes — no puede retener dinero que nunca recibe. El proveedor de pagos conectado procesa cargos, contracargos y disputas según sus propias políticas.\nRifex actualiza periódicamente sus políticas para reflejar mejoras en la plataforma y los requisitos aplicables en los países donde opera."
+          "text": "Dentro de las capacidades reales de Rifex como plataforma tecnológica, un incumplimiento verificado puede derivar en:\nRevisión de la cuenta.\nSuspensión de licencias, del saldo de IA o de las actualizaciones.\nSuspensión de la cuenta.\nComunicación a la autoridad competente cuando corresponda.\nRifex actualiza periódicamente sus políticas para reflejar mejoras en la plataforma y los requisitos aplicables en los países donde opera."
         }
       ],
       "status": "published"
     }
   ],
-  "mapHash": "e96a3c18db27bb950a7ac8641ae02aefce9676f7cd6c7278c5829e73a1891799"
+  "mapHash": "ee613f6e0afa4cc550a3d04f4a7db5498880f67ff2c82b4c4be7a8f7202f0a33"
 }
