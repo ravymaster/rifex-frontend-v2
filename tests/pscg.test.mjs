@@ -5,6 +5,8 @@
 // debería pasar.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -17,7 +19,7 @@ import {
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const sitemap = read("public/sitemap.xml");
+const sitemap = sitemapXml("all");
 const robots = read("public/robots.txt");
 
 // ---------- 1. cada ruta clasificada tiene categoría válida ----------
@@ -79,6 +81,12 @@ test("PSCG: hay al menos una ruta PUBLIC_INDEXABLE registrada", () => {
 
 for (const entry of publicEntries) {
   test(`PUBLIC_INDEXABLE ${entry.path}: presente en sitemap.xml`, () => {
+    // Ruta dinámica (p. ej. /documentacion/warp-rent/[paso]): basta una URL concreta bajo su prefijo.
+    if (entry.path.includes("[")) {
+      const prefix = entry.path.slice(0, entry.path.indexOf("["));
+      assert.match(sitemap, new RegExp(`<loc>https://rifex\\.pro${prefix.replace(/\//g, "\\/")}[^<\\[]+</loc>`));
+      return;
+    }
     assert.match(sitemap, new RegExp(`<loc>https://rifex\\.pro${entry.path === "/" ? "/" : entry.path}</loc>`));
   });
 

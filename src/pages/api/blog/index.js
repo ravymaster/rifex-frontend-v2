@@ -16,15 +16,15 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
   res.setHeader('Cache-Control', 'no-store');
 
-  const category = CATEGORIES.includes(req.query.category) ? req.query.category : null;
-  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1), 30);
-  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
-
   const authz = req.headers.authorization || '';
   const token = authz.startsWith('Bearer ') ? authz.slice(7) : null;
   if (!token) return res.status(401).json({ ok: false, error: 'missing_auth' });
   const { data: ures, error: uerr } = await supabase.auth.getUser(token);
   if (uerr || !ures?.user) return res.status(401).json({ ok: false, error: 'invalid_auth' });
+
+  const category = CATEGORIES.includes(req.query.category) ? req.query.category : null;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || DEFAULT_LIMIT, 1), 30);
+  const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
   try {
     let q = supabase

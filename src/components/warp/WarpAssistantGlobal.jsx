@@ -16,6 +16,7 @@ import {
   shouldHideLauncher,
   readAssistantStatus,
   shouldMountAssistant,
+  listenForOpen,
 } from '@/lib/warp/assistantGlobal';
 import { pageContextFor } from '@/lib/warp/pageContexts';
 import { listenForPrefill } from '@/lib/warp/assistantPrefill';
@@ -151,6 +152,7 @@ export default function WarpAssistantGlobal() {
     let stopHiding = null;
     let stopFocus = null;
     let stopPrefill = null;
+    let stopOpen = null;
     let cancelled = false;
     const html = document.documentElement;
     import('@warp-ai/assistant')
@@ -176,6 +178,7 @@ export default function WarpAssistantGlobal() {
           widget,
           focus: () => window.setTimeout(() => focusComposer(host), 0),
         });
+        stopOpen = listenForOpen(window, { widget, focus: () => window.setTimeout(() => focusComposer(host), 0) });
         stopWatching = watchBottomBars();
         html.classList.add('rifex-assistant-active');
       })
@@ -187,6 +190,7 @@ export default function WarpAssistantGlobal() {
       if (stopHiding) stopHiding();
       if (stopFocus) stopFocus();
       if (stopPrefill) stopPrefill();
+      if (stopOpen) stopOpen();
       widgetRef.current = null;
       if (widget) widget.destroy();
     };

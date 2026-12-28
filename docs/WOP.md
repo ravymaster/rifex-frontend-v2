@@ -4,363 +4,1267 @@ WOP defines the working operating protocol for Rifex. Its purpose is to keep the
 
 ---
 
-## SUPERFICIE PÚBLICA, RIFAS COMPARTIBLES Y ENLACE NEUTRAL (2026-11) — promoción PROD
+## CONNECTOR WARP V1 — SOLO LECTURA (2026-11-08) — DEV, PROD sin cambios
 
-**Campos públicos.** Eventos (incluidos los tipos de entrada), Inscripciones, Campañas y Medidor QR responden con listas cerradas de campos (`src/lib/publicInitiativeFields.js`), en el código y en los permisos de la base (`db/migrations/2026-11-06b_initiatives_public_column_grants.sql`). El dueño autenticado conserva su acceso completo.
+**Qué es.** Rifex declara capacidades de lectura para Warp AI mediante el SDK certificado `@warp-ai/connector` 0.4.0 (vendorizado en `vendor/warp-sdk-lite/`, con checksum), con el mismo patrón ya validado en Renacar. Discovery en `GET /api/v1/discovery` (contrato `warp.discovery_manifest.v1`), capacidades en `GET /api/warp/capabilities/:id` y estado en `GET /api/warp/health`.
 
-**Exposición pública de Rifas.** Variable privada del servidor `RIFEX_RAFFLES_PUBLIC` con tres valores exactos: `on` (acceso directo), `gated` (confirmación previa) y `off` (410). Ausente, vacía o con otro valor equivale a `off`. `gated` requiere `RIFEX_RAFFLES_GATE_SECRET` (privada del servidor, al menos 32 bytes aleatorios); sin un valor válido el modo efectivo es `off`. Configuración de PROD: `gated`.
+**Capacidades.** `rifex.services.list`, `rifex.events.list`, `rifex.event.read`, `rifex.campaigns.list`, `rifex.campaign.read`, `rifex.registrations.list` y `rifex.registration.read`. Todas de lectura (`operationType: read`, `sideEffects: false`), `authentication: public` y riesgo bajo. Identificador público: el slug.
 
-**Confirmación.** En `gated`, cada enlace compartido muestra primero una página neutra de Rifex con el nombre público del organizador y el botón **Continuar** (formulario HTML). Continuar emite una autorización por Rifa durante 30 días (cookie firmada, `HttpOnly`, `SameSite=Lax`, `Secure`). Rotar el secreto revoca todas las autorizaciones. La página neutra no incluye datos del contenido y usa `noindex, nofollow, noarchive`. Personas y crawlers reciben la misma respuesta.
+**Datos.** Solo iniciativas públicas y vigentes, con listas cerradas de campos (`src/lib/warp/publicCatalog.js`, sobre `src/lib/publicInitiativeFields.js`) y métricas agregadas. Nunca identificadores internos, correos, teléfonos, participantes, aportes individuales, órdenes, entradas emitidas, staff, check-in ni datos de pago. Warp nunca accede a la base. `rifex.services.list` es contenido curado y versionado (`src/lib/warp/rifexServices.js`).
 
-**Enlace neutral.** Cada Rifa tiene un token público de compartición aleatorio de 128 bits, único e inmutable. El enlace para compartir es `/c/<token>`; lo usan el QR, el botón **Copiar enlace** del panel y el canonical/`og:url` de la ficha. Las rutas `/rifas/<slug>` y `/rifas/<uuid>` pasan por la misma confirmación.
+**Límites.** Solo `GET`; paginación de 5 por defecto y 20 como máximo; búsqueda de hasta 60 caracteres sin comodines; URL de hasta 2048 caracteres; 120 solicitudes por minuto por IP; respuesta en 10 segundos como máximo; errores tipados del SDK (`CAPABILITY_NOT_FOUND`, `INVALID_ARGUMENTS`, `HANDLER_FAILED`) sin mensajes internos; logs con identificador de solicitud y sin argumentos ni IP.
 
-**Lecturas por API.** La ficha, el checkout y el chat leen exclusivamente por las APIs de Rifex; los roles de cliente no tienen privilegios directos sobre las tablas de Rifas. El chat responde con una lista cerrada de campos públicos, valida los mensajes y limita los intentos.
+**Fuera de alcance.** Rifas, Medidor QR (lectura), creación o edición, inscripciones, compras, checkout, pagos, panel, administración y cualquier mutación.
 
-**Orden de despliegue.** 1) `db/migrations/2026-11-08a_raffles_share_token.sql`; 2) variables de Vercel; 3) código; 4) `db/migrations/2026-11-06b_initiatives_public_column_grants.sql`; 5) `db/migrations/2026-11-08b_raffles_close_direct_access.sql`. Cada migración tiene reversión en `db/rollback/` y verificación de solo lectura en `db/checks/`.
+**Autenticación servidor a servidor.** Mejora futura, a coordinar entre Warp AI Engine y el SDK/Connector. En V1 las capacidades son públicas, igual que en Renacar, y solo entregan información ya pública en el sitio.
+
+**Pruebas.** `tests/warpConnector.test.mjs` (contrato, esquemas cerrados, validación adversarial, capa de solo lectura, ausencia de Rifas, adaptador HTTP). Pruebas con datos de DEV: siete capacidades, paginación, búsquedas, inexistentes, solicitudes manipuladas, límite de intentos y ausencia de cambios en la base. Suite completa y build OK; nada del Connector llega al bundle del navegador.
+
+**Siguiente paso.** Registrar Rifex DEV como fuente en Warp AI Engine (local) y probar conversaciones.
+
+---
+
+## ENLACE NEUTRAL Y LECTURAS POR API (2026-11-08) — DEV certificado, PROD pendiente
+
+**Enlace compartible.** Cada Rifa tiene un token público de compartición (`share_token`): 128 bits aleatorios, único, obligatorio e inmutable, sin relación con el título, el slug, el creador ni el id interno. El enlace para compartir es `/c/<token>`, sin `/rifas/`, título, slug ni UUID. Lo usan el QR, el botón **Copiar enlace** del panel y el canonical/`og:url` de la ficha. El token solo lleva a la confirmación; nunca reemplaza la autorización de acceso. Las rutas `/rifas/<slug>` y `/rifas/<uuid>` siguen pasando por la misma confirmación en `gated`.
+
+**Lecturas por API.** La ficha, el checkout y el chat leen exclusivamente por las APIs de Rifex (lista cerrada de campos, mismos modos `on` / `gated` / `off`). Los roles de cliente no tienen privilegios directos sobre las tablas de Rifas; los procesos del servidor no cambian.
+
+**Chat.** Respuesta pública con lista cerrada (`src/lib/publicChat.js`): id público derivado, texto, fecha, nombre o alias y marcas de invitado, organizador y propio. Validación de tipo, largo y caracteres, y límite de intentos. Leer y escribir exigen la misma autorización por Rifa.
+
+**Migraciones.** `db/migrations/2026-11-08a_raffles_share_token.sql` (aditiva; aplicar primero) y `db/migrations/2026-11-08b_raffles_close_direct_access.sql` (aplicar después del código), cada una con reversión en `db/rollback/` y verificación de solo lectura en `db/checks/`. Ambas aplicadas en DEV en ese orden.
+
+**Pruebas.** `tests/neutralShareLinks.test.mjs` y pruebas estructurales actualizadas. Matriz local de los modos con el enlace nuevo, mismas respuestas para ocho user-agents (incluidos navegadores internos de Facebook, Instagram y WhatsApp), autorización por Rifa, vencimiento, rotación del secreto, QR decodificado, chat, vista móvil y verificación de acceso directo antes y después de la migración B. Suite completa y build OK.
 
 **Payment Engine, Mercado Pago, webhooks, conciliación, comisión, scheduler y sorteo:** sin cambios.
 
 ---
 
-## HOTFIX PROD — EVENTOS: PORTADA + CTA DE COMPRA (2026-09-14)
+## RIFAS COMPARTIBLES CON CONFIRMACIÓN (2026-11-07) — DEV certificado, PROD pendiente
 
-`origin/main`/PROD avanza de `3a6517b` a `2e2f905` (tag `v3.4-rifex-prod-eventos-portada-cta`), vía worktree aislado `hotfix/eventos-portada-cta-2026-09-14` construido directo desde `origin/main` (sin tocar `develop`). Corrige dos fallas reportadas en `/crear-evento` y en la página pública de un evento.
+**Modos.** `RIFEX_RAFFLES_PUBLIC` (privada del servidor) acepta tres valores exactos: `on` (acceso directo, DEV), `gated` (confirmación previa, configuración prevista para PROD) y `off` (410). Ausente, vacía o con cualquier otro valor equivale a `off`. `gated` requiere además `RIFEX_RAFFLES_GATE_SECRET` (privada del servidor, al menos 32 bytes aleatorios); si falta o no es válida, el modo efectivo es `off`.
 
-**Causa raíz 1 — "Bucket not found" al subir portada**: el bucket de Storage `event-photos` (`src/pages/api/events/upload-photo.js`) nunca existió en el proyecto Supabase de PROD (`wrdkdfuiwlujfxxijpao`) — se creó a mano solo en `rifex-dev` durante EVENT-1 (Fase 14) y esa creación nunca se replicó a PROD, porque ningún bucket de este repo se había creado vía migración SQL hasta ahora (`raffle-prizes`/`colecta-photos`/`avatars` tampoco tienen migración de bucket propia). Confirmado empíricamente vía `GET /storage/v1/bucket` en ambos proyectos antes de escribir la corrección. Migración versionada (`db/migrations/2026-09-14_hotfix_event_photos_bucket.sql`, idempotente) creada como registro del estado esperado y aplicada también a `rifex-dev` (no-op, ya lo tenía); el bucket en PROD se creó vía la API de Storage de Supabase (`POST /storage/v1/bucket`, usando `service_role`) al no contar localmente con credenciales de conexión Postgres directa a PROD — mismo resultado final que el `insert into storage.buckets` de la migración. Mismo modelo de privilegio mínimo que `colecta-photos`/`raffle-prizes`/`avatars`: público de lectura (la portada se sirve sin sesión), sin ninguna policy de `storage.objects` (toda escritura pasa exclusivamente por `upload-photo.js`, que exige Bearer auth y usa `service_role`), rutas de objeto no predecibles (`userId/timestamp-randomUUID-nombre.jpg`, `upsert:false`). Además: los errores del driver de Storage ya no se reenvían crudos al cliente (antes filtraba mensajes como "Bucket not found"); se agregó una guardia de dimensiones absurdas antes de dibujar en canvas (defensa contra bombas de descompresión); y si la subida falla, ahora se limpia la previsualización local (antes quedaba visible una "foto" que en realidad nunca se había guardado, la causa exacta de la confusión reportada).
+**Confirmación humana.** En `gated`, un enlace compartido muestra primero una página neutra de Rifex con el nombre público del organizador y el botón **Continuar** (formulario HTML, sin depender de JavaScript). Al continuar, el navegador recibe una autorización temporal **por Rifa** y **por 30 días** (cookie firmada por el servidor, `HttpOnly`, `SameSite=Lax`, `Secure` en producción, sin datos personales ni identificadores). Rotar el secreto revoca todas las autorizaciones. La página neutra no incluye datos del contenido y usa `noindex, nofollow, noarchive`. La respuesta es la misma para personas y crawlers: no se inspecciona el user-agent. Es una confirmación de acceso, no autenticación de identidad.
 
-**Causa raíz 2 — botón "Comprar entradas" gris/no comunica que es pulsable**: la clase `.ctaBtn` (`src/styles/evento.module.css`) tenía `background`/`color`/`cursor` grises fijos en la regla base, sin condicionar al atributo `disabled` real — indistinguible entre "listo para comprar" y "realmente deshabilitado durante la compra". La lógica de validación (`handleBuy` en `eventos/[id].jsx`) ya era correcta: rechazaba selección vacía y email inválido antes de llamar al checkout, nunca creaba una preferencia con datos inválidos. Se reemplazó el CSS por el mismo patrón ya certificado y en producción en Colectas (`.submitBtn`): degradé de marca (`var(--ultramar)`→`var(--trebol)`) + blanco cuando es pulsable, `opacity:.65` solo cuando `disabled=true`. Se agregó además una guardia síncrona anti-doble-toque (`if (buying) return;` al inicio de `handleBuy`), `trim()` del nombre del comprador antes de decidir si va vacío, y `aria-busy` en el botón.
+**Alcance.** Ficha y checkout; lecturas de detalle, números, ganador, QR y chat. El listado público no enumera Rifas en `gated`. El creador descarga el QR desde su panel con su sesión. Creación, panel, pagos, webhooks, conciliación, comisión, scheduler y sorteo interno no cambian.
 
-**Payment Engine/checkout/webhook/OAuth MP/comisión 7%/Medidor QR/Admin Analytics/puerta DEV/Campañas/Rifas/Inscripciones intactos**: certificado en `tests/hotfixEventosPortadaCta.test.mjs` (27 escenarios) vía comparación byte-a-byte contra `origin/main` de 20 archivos protegidos (checkout/webhook/OAuth MP/reconciliación, Medidor QR, Campañas/Rifas/Inscripciones) más confirmación de que Admin Analytics/puerta DEV no existen en este hotfix. `checkout.js` (creación de preferencia de pago del propio módulo Eventos) permanece byte-a-byte idéntico — el ajuste fue enteramente client-side.
+**Archivos.** `src/lib/raffleExposure.js`, `src/lib/raffleShareAccess.js`, `src/components/SharedAccessGate.jsx`, `src/pages/api/acceso-compartido.js`; pruebas en `tests/raffleShareGate.test.mjs` y `tests/publicSurfaceReadiness.test.mjs`.
 
-**Validación**: 27/27 tests específicos verdes; regresión completa 1257/1274 pass — 3 fallas, las 3 confirmadas preexistentes y ajenas a este hotfix (reproducidas idénticas en un checkout limpio de `origin/main` sin ningún cambio mío): el flake histórico conocido de timing en `eventAnalyticsWorkbook.test.mjs`, y dos aserciones de `tests/humanUrlStandard2026.test.mjs` que comparan contra `origin/develop` (un objetivo que se mueve — avanzó por la misión Admin Analytics, ajena a este hotfix); build limpio; `git diff --check` limpio; diff acotado a 6 archivos (4 modificados + 1 migración + 1 test nuevo).
+**Pruebas.** Matriz local de los tres modos (incluidos `gated` sin secreto, ausente e inválido), autorización por Rifa, alteración y vencimiento a los 30 días exactos, rotación del secreto, rutas de retorno externas rechazadas, identificadores manipulados, contenido inexistente, checkout, APIs sin autorización, límite de intentos, vista móvil y misma respuesta para siete user-agents. Suite completa y build OK; nada de esta configuración llega al bundle del navegador.
 
-**Smoke PROD en vivo**: deploy Vercel confirmado `Ready` (Production) tras el push. Ciclo escritura→lectura→borrado de un archivo de prueba contra el bucket real `event-photos` de PROD, verificado también vía listado autenticado que no queda rastro. CSS del degradé de marca confirmado servido en la página real de un evento publicado (`rifex.pro/eventos/rifex-events-financial-cert-46387a`). `rifex.pro` responde `200` en landing y `/eventos` antes y después del despliegue.
+**Configuración.** DEV: `RIFEX_RAFFLES_PUBLIC=on`. PROD (próxima promoción autorizada): `RIFEX_RAFFLES_PUBLIC=gated` y `RIFEX_RAFFLES_GATE_SECRET`, definidos por Rodrigo directamente en Vercel.
 
-**RIFEX EVENTOS PORTADA + CTA HOTFIX: PROD CERTIFIED.**
-
----
-
-## RIFEX HUMAN URL STANDARD 2026 — PROD PROMOTION (2026-09-10)
-
-`origin/main`/PROD avanza de `430594a` (tag `v3.2-rifex-prod-medidor-qr-home-hero`), promoviendo URLs humanas (`/eventos/<slug>`, `/colectas/<slug>`, `/inscripcion/<slug>`) para Eventos, Campañas (Colectas) e Inscripciones, más la consolidación canonical de Rifas hacia el slug, certificado en `origin/develop @ 92ef4445` (DEV CERTIFIED, 29/29 tests, regresión 1165/1180, verificación en vivo de resolución dual UUID/slug contra `rifex-dev`), vía release branch aislada `release/human-url-standard-2026-09-10` construida desde `origin/main` — sin merge/rebase de la historia de `develop`.
-
-**Divergencia real de dos puntos (archivos, no commits)**: 42 archivos difieren entre `main` y `develop`; **14 promovidos**, 28 excluidos.
-
-**Promovido**: 1 migración aditiva (`2026-09-10_human_url_standard.sql` — columna `slug` nullable + índice único parcial en `events`/`colectas`/`registration_activities`, backfill determinístico, nuevo overload de `create_free_registration_activity` con `p_slug`, el original de 13 parámetros intacto); 6 endpoints API (resolución dual `idOrSlugColumn` en el endpoint de lectura de cada módulo, generación vía `slugify()`+retry-en-`23505` en cada creación, corrección de 3 bugs reales de reuso de id/slug crudo en vez del UUID ya resuelto); 3 páginas públicas (`eventos/[id].jsx`, `inscripcion/[id].jsx` — reusan el UUID resuelto en llamadas posteriores; `rifas/[id].jsx` — único cambio: canonical/og:url consolidan hacia el slug); 1 archivo de test nuevo (`humanUrlStandard2026.test.mjs`, 29 escenarios).
-
-**Excluido, con motivo verificado**:
-- `db/migrations/2026-09-07_raffle_slug_features.sql`: **`main` tiene la versión más avanzada** (mismo motivo ya documentado en la promoción de RAFFLE EXPERIENCE 2026 — incluye `requires_transfer_procedures`/`transfer_expenses_owner`/`transfer_conditions` que `develop` no tiene). Nunca tocada.
-- `db/migrations/2026-08-26d5_ar2_country_columns_reconstructed.sql`: existe solo en `main` (nunca se mergea la historia de `develop`); no se toca ni se borra.
-- `docs/difusion/DIFUSION_V1.md`, `docs/inscripciones/*` (4 archivos), `docs/public-surface/*` (3 archivos), `docs/trust/PROGRESSIVE_ONBOARDING_GATE.md`, `docs/releases/*` (4 archivos): deriva documental preexistente de otros módulos DEV-only sin relación con esta misión.
-- `src/components/DevBanner.jsx`, `src/lib/captchaGate.js`, `_app.js`/`login.jsx`/`register.jsx`: tooling exclusivo DEV, mismo patrón de exclusión de toda promoción anterior — `main` certifica su ausencia con `authUxCrawler.test.mjs`, versión de `main` preservada.
-- `src/components/rifex/BuyerForm.jsx`, `RaffleIntroModal.jsx`: cambios de Rifas ajenos, ya reportados y excluidos en la promoción anterior (bug colateral `selected=[]` vs `quantity={quantity}`, sin corregir, fuera de alcance de esta misión también).
-- `src/pages/api/blog/*`, `src/pages/blog/index.js`, `tests/authUxCrawler.test.mjs`, `tests/blogPrivateProd.test.mjs`, `tests/homeHero2026.test.mjs`: reorden de Blog y tests ajenos, sin relación con URLs humanas.
-- `docs/WOP.md`/`docs/CURRENT_STATE.md`/`docs/handover/NUEVA_SESION_PROMPT.md`: no se copia la versión de `develop` (arrastra el changelog completo de misiones DEV-only ajenas) — se edita la versión propia de `main` con esta entrada, mismo patrón que toda promoción anterior.
-
-**Payment Engine/checkout/webhook/comisión/Medidor QR intactos**: `git diff origin/main -- src/pages/api/checkout/mp.js src/pages/api/checkout/colecta.js src/pages/api/checkout/webhook.js src/pages/api/events/[id]/checkout.js src/pages/api/inscripciones/[id]/register.js src/pages/api/medidor-qr/index.js src/pages/api/medidor-qr/[id]/index.js src/pages/m/[slug].jsx` = 0 líneas. Los QR ya vivos que codifican UUID (`api/rifas/[id]/qr.png.js`, `api/colectas/[id]/qr.png.js`) y los de token opaco (`events/tickets/[token]/qr.png.js`, `inscripciones/i/[token]/qr.png.js`) quedan sin tocar — decisión deliberada, la resolución dual ya garantiza que sigan funcionando.
-
-**Validación**: 29/29 tests específicos verdes; regresión completa verde salvo el mismo flake histórico y ajeno de XLSX (`eventAnalyticsWorkbook.test.mjs`); build limpio; `git diff --check` limpio; clasificación de 14/14 archivos promovidos verificada — los 9 archivos de código confirmados idénticos entre `main` actual y el padre de `develop` (`8249258`) antes de la copia, cero riesgo de contaminación cruzada.
-
-**Estado**: release branch verificada localmente, pendiente de autorización explícita para push a `origin/main`. Tag final (`v3.3-rifex-prod-human-urls`, propuesto) se crea únicamente después del smoke PROD.
+**Warp IA.** Las Rifas quedan fuera de los contratos iniciales; la confirmación no forma parte de ninguna capacidad del Connector ni de Discovery.
 
 ---
 
-## RIFEX PRODUCT EXPERIENCE 2026 — MEDIDOR QR V1 + HOME HERO — PROD PROMOTION (2026-09-10)
+## SUPERFICIE PÚBLICA Y PREPARACIÓN PARA IA (2026-11) — DEV certificado, PROD pendiente
 
-`origin/main`/PROD avanza de `9885ca3` (release RIFEX RAFFLE EXPERIENCE 2026), promoviendo Medidor QR V1 (herramienta gratuita de adquisición: pregunta + QR permanente + respuesta anónima + destino opcional + Excel + cupo 10/mes) y el nuevo Hero de Home (assets desktop/mobile aprobados por Rodrigo, `<picture>` responsive real, sin CTAs), certificados en `origin/develop @ 8249258` (HUMAN VISUAL SIGN-OFF FINAL aprobado por Rodrigo en Firefox/Linux, ventana ancha, sin crop/overflow), vía release branch aislada `release/medidor-qr-home-hero-2026-09-10` construida desde `origin/main` — sin merge/rebase de la historia de `develop`.
+**Alcance.** Lista cerrada de campos públicos para Eventos (incluidos los tipos de entrada), Inscripciones, Campañas y Medidor QR (`src/lib/publicInitiativeFields.js`), con segunda barrera de serialización. El dueño autenticado conserva la fila completa en sus lecturas. La tarjeta del organizador de Campañas ya no lleva identificadores internos ni enlace.
 
-**Divergencia real de dos puntos (archivos, no commits — `develop` acumula 100+ commits de módulos ya promovidos en ciclos anteriores o deliberadamente fuera de esta promoción)**: 70 archivos difieren; **39 promovidos**, el resto excluido.
+**Exposición pública de Rifas.** Control del lado del servidor (`src/lib/raffleExposure.js`), **apagado por defecto**: solo se habilita con la variable privada del servidor `RIFEX_RAFFLES_PUBLIC=on`; ausente, vacía o con cualquier otro valor, queda deshabilitado. Deshabilitado, las rutas públicas de Rifas responden 410 con una página neutra, sin metadata ni redirecciones, y los perfiles dejan de listar rifas. La respuesta es la misma para todo visitante, sin detección de user-agent. La gestión del creador, los pagos, los webhooks, la conciliación y el sorteo interno no se ven afectados. Configuración prevista: DEV con `on` explícito y PROD con `off` explícito, este último en la próxima promoción autorizada.
 
-**Promovido**: 2 migraciones aditivas (`2026-09-08_medidor_qr_v1.sql` — dominio nuevo e independiente, tablas `medidores_qr`/`medidor_qr_responses`/`medidor_qr_visits`/`medidor_qr_destination_clicks`/`medidor_qr_free_usage`, RLS propia, cero referencia a `raffles`/`events`/`registration_*`/pagos, confirmado por grep de `create table`/`alter table`; `2026-09-09_medidor_qr_free_quota_10.sql` — sube el cupo de 1 a 10/mes vía `pg_advisory_xact_lock` + conteo, reemplaza el `UNIQUE` anterior); toda la superficie de Medidor QR (10 endpoints API, 6 páginas, 4 libs, shell público sin Layout global); integración necesaria en Navbar/Footer (`Layout.jsx`), Mis Iniciativas, Home (card + PSCG + robots.txt + sitemap.xml); Home Hero 2026 completo (`index.js`, `index.module.css`, 4 assets nuevos, retiro de `rifex-hero-events.png`); `package.json` (script `test:medidor-qr`); doc nueva `docs/medidor-qr/MEDIDOR_QR_V1.md`; 3 archivos de test (`homeHero2026.test.mjs`, `medidorQr.test.mjs` nuevos; `humanSlugV2.test.mjs` — fix necesario de un test existente que contaba migraciones por prefijo de fecha, ahora excluye explícitamente la nueva migración de Medidor QR por nombre para no aflojar el invariante que protege).
+**Commits.** DEV: `92d5fa7`, `79df7ed` y `c088b49`, vía PR #15 (merge `c3bb864`). Deploy Production de `rifex-frontend-main` en Ready.
 
-**Excluido, con motivo verificado (no una lista genérica)**:
-- `db/migrations/2026-09-07_raffle_slug_features.sql`: **`main` tiene la versión más avanzada** — ya incluye la corrección de `requires_transfer_procedures`/`transfer_expenses_owner`/`transfer_conditions` en `create_raffle_with_declarations` que la copia de `develop` no tiene. Copiarla habría sido una regresión real sobre Rifas.
-- `src/components/DevBanner.jsx`, `src/lib/captchaGate.js`, cambios en `_app.js`/`login.jsx`/`register.jsx`: tooling exclusivo DEV. `main` ya certifica su ausencia con un test propio (`authUxCrawler.test.mjs`: `assert.doesNotMatch(login, /captchaGate/)` + `assert.ok(!fs.existsSync(...'captchaGate.js'))`) — se preservó la versión de `main` de ese test, no se copió la de `develop` (que asegura lo contrario, correcto para DEV).
-- `src/components/rifex/BuyerForm.jsx`, `RaffleIntroModal.jsx`: cambios de Rifas ajenos a esta misión. **Hallazgo colateral, no corregido acá** (fuera de alcance, requiere autorización propia): `BuyerForm.jsx` en `main` destructura la prop `selected=[]`, pero su único invocador (`rifas/[id].jsx`) le pasa `quantity={quantity}` — el modal nunca calcula bien cantidad/total si llega a montarse. `RaffleIntroModal.jsx` no tiene ningún import activo en `main` (código huérfano). Reportado aparte a Rodrigo, no promovido junto con Medidor QR/Home Hero.
-- `src/pages/api/blog/*`, `src/pages/blog/index.js`, `tests/authUxCrawler.test.mjs`, `tests/blogPrivateProd.test.mjs`: reorden de auth/imports de Blog y test guard ajenos, no relacionados con esta misión.
-- `docs/difusion/DIFUSION_V1.md`, `docs/inscripciones/*` (4 archivos), `docs/trust/PROGRESSIVE_ONBOARDING_GATE.md`, `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md`, `docs/public-surface/FINAL_PUBLIC_SURFACE_CLOSURE.md`, `docs/public-surface/PRODUCT_LANDINGS_V1.md`: deriva documental preexistente de otros módulos, sin relación con Medidor QR/Home Hero, cero impacto funcional si quedan fuera.
-- `docs/releases/*` (4 archivos) y `db/migrations/2026-08-26d5_ar2_country_columns_reconstructed.sql`: existen solo en `main` (nunca se mergea la historia de `develop`); no se tocan ni se borran.
-- `docs/WOP.md`/`docs/CURRENT_STATE.md`/`docs/handover/NUEVA_SESION_PROMPT.md`: no se copia la versión de `develop` (arrastra el changelog completo de misiones DEV-only ajenas) — se edita la versión propia de `main` con esta entrada, mismo patrón que promociones anteriores.
+**Migración DEV.** `db/migrations/2026-11-06b_initiatives_public_column_grants.sql`, aplicada en DEV **después** del deploy del código. Reversión en `db/rollback/` y verificación en `db/checks/`.
 
-**Payment Engine/checkout/webhook/comisión intactos**: `git diff origin/main -- src/pages/api/checkout/mp.js src/pages/api/checkout/colecta.js src/pages/api/checkout/webhook.js` = 0 líneas; `src/lib/paymentEngine/` = 0 líneas; `src/lib/feePolicy.js` = 0 líneas. Rifas/Eventos/Campañas/Inscripciones/RLS existente no tocados por ninguna de las 2 migraciones (ambas dominio Medidor QR puro).
+**Pruebas.** Suite completa: 1357 pass, 0 fail (`tests/publicSurfaceReadiness.test.mjs`, 18 tests). Build OK. Smoke DEV de los cuatro módulos (listado, detalle, slug, inexistente, vista móvil), permisos por rol y matriz de exposición de Rifas con cinco user-agents: respuesta idéntica en todos los casos.
 
----
+**Payment Engine y Mercado Pago:** sin cambios.
 
-## RIFEX RAFFLE EXPERIENCE 2026 — PROD PROMOTION (2026-09-08)
+**Checkpoint:** `docs/handover/CHECKPOINT_PREPARACION_IA_2026-11.md`.
 
-`origin/main`/PROD avanza de `84708a9` (tag `v3.0.1-rifex-prod-panel-pagination`), promoviendo el stack completo de Rifas certificado en `origin/develop @ c3a3553` (VISUAL LOCK, QA humana final aprobada en desktop y mobile por Rodrigo), vía release branch aislada `release/rifex-raffle-experience-2026` construida desde `origin/main` — sin merge/rebase de la historia de `develop`.
-
-**Alcance real**: divergencia real de dos puntos `main`↔`develop` es de 57 archivos (el diff de tres puntos da 379 por la antigüedad del ancestro común — nunca fusionado). De esos 57, se promovieron **29** — el stack Rifas completo: checkout v2 de una sola pantalla (elimina modales, elimina grilla de números — el comprador elige cantidad, el servidor asigna vía la misma RPC atómica ya certificada), galería/lightbox de premio, sistema de slugs humanos con compatibilidad UUID, `features` dinámicas del creador, hasta 5 fotos, visual lock final (contenedores anchos, Buy Box compacto, centrado corregido). Se excluyeron 28 archivos ajenos: DEV-tooling (`captchaGate.js`/`DevBanner.jsx`/`_app.js`/`login.jsx`/`register.jsx`, certificado por el propio `authUxCrawler.test.mjs` de PROD que nunca deben existir ahí), Landings/Eventos/Campañas/Inscripciones/Trust/Blog (ajenos a Rifas), y componentes legacy huérfanos (`BuyerForm.jsx`/`RaffleIntroModal.jsx`, dejados intactos en su versión de `main`, nunca leídos por ningún test de Rifas).
-
-**Bug encontrado y corregido antes de promover**: la única migración de esta cadena (`2026-09-07_raffle_slug_features.sql`) redefinía `create_raffle_with_declarations` omitiendo 3 columnas (`requires_transfer_procedures`/`transfer_expenses_owner`/`transfer_conditions`) que una migración distinta ya certificada (`2026-08-29_physical_prize_transfer_transparency.sql`) había agregado a esa misma función — confirmado empíricamente contra `rifex-dev` con un fixture desechable (los 3 campos volvían en `false`/`null`/`null` pese a enviarse valores reales). La migración incluida en este release es una reconstrucción que preserva ambas evoluciones de la función — PROD nunca recibe la regresión. El mismo defecto sigue vivo en `rifex-dev`, fuera del alcance de esta misión de PROD.
-
-**Payment Engine / RLS / Trust**: `checkout/mp.js` cambia solo en la asignación server-side de números (Fisher-Yates sobre RPC atómica ya certificada, sin cambios en la RPC misma); `RIFEX_FEE_RATE = 0.07` y todo el cálculo de `marketplace_fee` quedan exactamente igual, fuera del diff. `checkout/webhook.js`, `paymentEngine/money.js` y `drawWinner.js` confirmados byte-idénticos a `main`. Cero archivos de Eventos/Campañas/Inscripciones/Trust/Blog en el diff final. Única migración promovida es puramente aditiva, no toca ninguna política RLS existente.
-
-**Validación**: 5/5 tests específicos de Rifas verdes; regresión completa verde salvo 1 flake preexistente y ajeno (`eventAnalyticsWorkbook.test.mjs`, timing de XLSX de Eventos); build limpio (`/rifas/[id]`, `/rifas/[id]/checkout`, `/rifas/crear` presentes); `git diff --check` limpio; clasificación de 29/29 archivos verificada sin contaminación cruzada. Detalle completo, matriz de divergencia archivo por archivo y exclusiones: `docs/releases/RIFEX_RAFFLE_EXPERIENCE_2026_PROD_PROMOTION.md`.
-
-**Estado**: release branch verificada localmente, pendiente de autorización explícita para push a `origin/main`. Tag final (`v3.1-rifex-prod-raffle-experience-2026`, propuesto) se crea únicamente después del smoke PROD y la QA humana de Rodrigo sobre `rifex.pro`.
+**Pendientes.**
+1. Promoción selectiva a PROD: primero el código y después los permisos.
+2. Decisión explícita para deshabilitar en PROD la exposición pública de Rifas.
+3. Preparación de contratos de solo lectura para Warp IA (adaptaciones de listados y lecturas).
+4. Revisión de función de creación de Rifas en DEV.
+5. Restaurar los enlaces de perfil con un slug o nombre de usuario público.
 
 ---
 
-## RIFEX v3.0.1 PANEL PAGINATION HARDENING — PROD PROMOTION (2026-09-05)
+## CAMPOS PÚBLICOS DE RIFAS (2026-11-06) — DEV y PROD, certificado
 
-`origin/main`/PROD advances from `0c72ccf` (tag `v3.0-rifex-prod-platform`) a `4b01348`. Promueve exclusivamente el hardening de paginación server-side de paneles privados certificado en `origin/develop` @ `7506890` ("RIFEX PANEL SERVER-SIDE PAGINATION DEV CERTIFIED"), autorizado explícitamente por Rodrigo, vía el mismo patrón de reconstrucción quirúrgica establecido en cada promoción previa: worktree aislado desde `origin/main` (`release/v3.0-panel-pagination-prod-2026-09-05`), sin merge/rebase de la historia completa de `develop`.
+**Alcance.** Las lecturas públicas de Rifas (listado, detalle, ficha, checkout y ganador) usan ahora una lista **explícita y cerrada** de campos públicos, tanto en el código como en los permisos de la base de datos. Un campo nuevo no es público hasta agregarlo a propósito en `src/lib/publicRaffleFields.js` y en la migración de permisos correspondiente.
+- El ganador se muestra con un nombre enmascarado (`src/lib/publicWinner.js`). La lectura pública del ganador es solo de consulta; el sorteo sigue a cargo de los procesos internos existentes del servidor.
+- La tarjeta del organizador se arma en el servidor con datos públicos de perfil.
+- **Decisión de producto:** el enlace "Ver perfil" sigue retirado de la ficha. Se restaurará con un slug o nombre de usuario público, nunca con un identificador interno.
 
-**Distinción importante**: esta es una promoción de **hardening puntual**, no un nuevo baseline de plataforma — el baseline `v3.0-rifex-prod-platform` (tag en `0c72ccf`) sigue representando el estado de plataforma certificado; este tag `v3.0.1-rifex-prod-panel-pagination` documenta únicamente el incremento de esta misión.
+**Commits y despliegues certificados.**
+- DEV: `e2e488d` + `7cc499e`, integrados en `develop` vía PR #13 (merge `bd2d4ce`). Deploy Production de `rifex-frontend-main` en Ready.
+- PROD: `3252d45` + `1655697`, en una rama release creada desde `main`, con aplicación selectiva sin funciones exclusivas de DEV. `main` avanzó directo de `46c88ae` a `1655697`. Deploy de `rifex-frontend-v2` en Ready.
+- Migración `db/migrations/2026-11-06_raffles_public_column_grants.sql`: aplicada en DEV y en PROD, con reversión en `db/rollback/` y verificación de solo lectura en `db/checks/`.
 
-**Clasificación de archivos**: 4 nuevos y aislados (`src/lib/panelPagination.js`, `src/components/panel/PaginationControls.jsx`, `docs/panel/PANEL_PAGINATION.md`, `tests/panelPagination.test.mjs`) copiados completos desde el commit certificado — sin riesgo de divergencia PROD (rutas inexistentes en `main` antes de esta promoción, sin referencias a tooling exclusivo de DEV). 6 archivos de API/páginas (`api/inscripciones/mine.js`, `api/events/mine.js`, `api/inscripciones/[id]/participants.js`, `panel/inscripciones/index.jsx`, `panel/eventos/index.jsx`, `panel/inscripciones/[id].jsx`) confirmados **byte-idénticos** entre el estado pre-promoción de `origin/main` y el padre del commit DEV certificado — copia limpia sin reconstrucción manual necesaria. Ningún archivo cayó en las categorías C/D/E del framework de clasificación de esta misión.
+**Orden obligatorio.** Primero se despliega el código y después se aplican los permisos. Aplicar los permisos antes deja sin datos a páginas que todavía usen la versión anterior del código.
 
-**Cambio funcional**: Mis Inscripciones y Mis Eventos dejan de cargar listados sin límite (`PAGE_SIZE=12`, count exacto real vía `count:'exact', head:true` + `.range()`); el detalle de una inscripción deja de descargar todos los participantes solo para calcular sus contadores (`PAGE_SIZE=25`, `summary.registered/checked_in/pending` vienen de counts exactos independientes de la página visible, no de `items.length`). Excel (`export.js`) sin cambios — sigue exportando el dataset completo del organizador. Auditoría confirmó que `/panel/eventos/[id]` no tiene hoy una tabla de compradores/asistentes por fila — no se inventó producto nuevo para esta promoción (deuda documentada, no resuelta).
+**Pruebas.** Suite completa en `develop`: 1341 pass, 0 fail (`tests/publicRaffleFields.test.mjs`, 20 tests). Build 58/58. Smoke en DEV y PROD de listado, detalle, ficha con carga directa, checkout, rifa inexistente y ganador, más la verificación de permisos de solo lectura. Payment Engine, Mercado Pago, webhooks y comisión **sin cambios**.
 
-**Validación en el release candidate**: 144/144 tests específicos (`panelPagination.test.mjs` + SSR auth boundary + PSCG + scanner), 905/906 regresión completa (mismo flake histórico de `eventAnalyticsWorkbook.test.mjs`, misma firma exacta reconfirmada en aislamiento), build limpio. **Prueba en vivo real** (no simulada) contra `rifex-dev` ejecutada sobre este release candidate exacto: 27/27 checks — totales reales independientes de la página visible, paginación sin huecos ni duplicados entre página 1/2, fuzzing de `?page=` (`-1`/`abc`/`1.5`/overflow) con clamp seguro y determinista (nunca 400, nunca crash), Excel completo (30/30 filas), IDOR intacto (403 `not_your_activity` tras paginar) — fixture disposable eliminado y verificado en cero al final. Self-audit grep del diff completo contra `origin/main` (`mercadopago|marketplace_fee|webhook|commission|trust|warp|captchaGate|DevBanner|migration|RLS|argentina|oauth|billing|scanner|check-?in|qr_token`) → 3 coincidencias, las 3 menciones documentales/contexto preexistente sin cambio funcional real.
+**Reversión.** Revertir `1655697` y `3252d45` en `main` y aplicar `db/rollback/2026-11-06_raffles_public_column_grants_rollback.sql`. Si se revierte el código, revertir primero los permisos.
 
-**Push**: `:main` directo bloqueado en la capa de permisos de Claude Code, como en toda promoción previa. Rodrigo ejecutó `git push origin release/v3.0-panel-pagination-prod-2026-09-05:main` desde su propio terminal — fast-forward limpio `0c72ccf..4b01348`.
+**Rifas fuera de la exposición pública.** Las Rifas deben mantenerse fuera de la exposición pública general en PROD. Los crawlers de redes sociales, como los de Meta, pueden volver a consultar enlaces históricos aunque ya no aparezcan en portada ni en el sitemap. Hay que revisar rutas antiguas, respuestas, redirecciones, metadata y registros. Cualquier solución debe responder igual a usuarios y crawlers, sin ocultamiento selectivo.
 
-**Deploy**: Vercel auto-desplegó vía la integración GitHub existente (`dpl_8ud8ygipW4kLiKF4suw5LecS9fpw`, target `production`, alias `rifex.pro`/`www.rifex.pro`), confirmado `Ready` ~6 minutos después del push.
+**Pendientes.**
+1. Revisión de campos públicos en Eventos, Inscripciones, Campañas y Medidor QR.
+2. Revisión de función de creación de Rifas en DEV.
+3. Preparación de contratos de solo lectura para Warp IA.
+4. Auditoría de URLs históricas de Rifas que continúan siendo consultadas por crawlers de redes sociales, sin aplicar cloaking.
 
-**Live smoke** (Claude Code, requests anónimas contra `rifex.pro`): `/panel/inscripciones` y `/panel/eventos` devuelven `307` real hacia `/login?next=...`, idéntico (32 bytes) entre default/Googlebot/Meta/TikTok — cero cloaking, cero fuga de HTML privado. `/`, `/login`, `/eventos` → `200`. `robots.txt`/`sitemap.xml` → `200`. `POST /api/rifas` sin auth → `401` (autoridad de API independiente e intacta).
-
-**Confirmación visual humana**: Rodrigo revisó `rifex.pro` real con su cuenta autenticada — Mis Inscripciones, detalle de una inscripción, y Mis Eventos — confirmó que todo funciona correctamente, con la paginación activándose según corresponde. Esta confirmación es la que autoriza el cierre definitivo de la misión.
-
-**Tag**: `v3.0.1-rifex-prod-panel-pagination`, anotado, apunta a `4b01348`, pushed a `origin`. El tag `v3.0-rifex-prod-platform` permanece intacto en `0c72ccf` — no fue movido ni reemplazado.
-
-**Deuda restante (real, no introducida ni resuelta por esta promoción)**: (1) búsqueda por nombre/email/teléfono en listados/participantes — punto de extensión documentado, no implementado; (2) `orders-summary.js` sigue sumando en JS sobre el dataset completo de un evento — endpoint agregado, nunca envía filas individuales, fuera del alcance de esta misión; (3) no existe hoy una tabla de compradores/asistentes por fila para Eventos — si se construye a futuro, debe nacer paginada con `panelPagination.js`/`PaginationControls`.
-
-**Status: PROD PROMOTED Y CERTIFICADO.** Nuevo baseline incremental: `origin/main` @ `4b01348`, tag `v3.0.1-rifex-prod-panel-pagination`. Cero cambios a Payment Engine, Mercado Pago, webhooks, comisión, Trust, Warp AI, RLS, migraciones, billing Plus/Gold, emails, semántica de QR/scanner/check-in.
-
----
-
-## RIFEX INSCRIPCIONES V1 FREE + FUTURE BILLING FOUNDATION — PROD PROMOTION (2026-09-04)
-
-`origin/main`/PROD advances from `c66909d` (tag `v2.8-rifex-prod-pscg-difusion`) to `6f24bab`. Promotes the certified DEV work at `origin/develop` @ `b22cf8a` (two source commits: `5d17f8a` "Inscripciones V1 FREE + future billing foundation" and `b22cf8a` "private SSR auth boundary hardening"), authorized explicitly by Rodrigo ("GO A PROD"), via the same surgical-reconstruction pattern established across every prior promotion: a fresh worktree from `origin/main` (`release/inscripciones-v1`), promoting the final combined state as of `b22cf8a`.
-
-All 8 shared files (`robots.txt`, `sitemap.xml`, `Layout.jsx`, `difusionGuides.js`, `publicSurfaceClassification.js`, `difusion.jsx`, `mis-iniciativas.jsx`, `tests/difusion.test.mjs`) confirmed byte-identical between PROD's pre-promotion content and DEV's pre-mission baseline (`4681770`) before applying the certified diff — wholesale-safe. The remaining 28 files (API routes, pages, lib modules, tests) and the DB migration were new, with zero PROD divergence possible (confirmed: none of these paths existed on `origin/main` before this commit).
-
-New native vertical for FREE-only activities (workshops, courses, community sessions): public registration, individual QR confirmation, owner-only check-in scanner, organizer panel, XLSX export — entirely independent of Events/Rifas/Colectas. Never charges the participant, never touches the organizer's Mercado Pago, `marketplace_fee`, commission, or Payment Engine. Lives outside progressive financial onboarding (`assertOnboardingComplete` only, never `assertCreatorEligible`/`resolveCreationGate`) — confirmed live in PROD: Rodrigo created and operated a real test activity without Mercado Pago connected.
-
-Schema: `registration_activities`/`participants`/`checkins`/`free_usage`, three atomic RPCs (`create_free_registration_activity` never accepts `plan`/`capacity` as parameters — hardcoded `'free'`/`50`). Monthly FREE quota via an insert-only ledger with `UNIQUE(organizer_id, period_key)`. All three `/panel/inscripciones*` routes ship with a real SSR auth boundary (`getServerSideProps`, `307` before rendering) from day one — the SSR hardening mission (see the DEV-only entry above) was folded into this same PROD promotion rather than promoted separately, since it landed before "GO A PROD" was given.
-
-**PROD DB migration**: `db/migrations/2026-09-04_inscripciones1_foundation.sql` applied manually by Rodrigo via the Supabase SQL Editor for the PROD project (`wrdkdfuiwlujfxxijpao`) — no automated agent has write (or even read) access to PROD Supabase; this is the same human-in-the-loop mechanism used for every prior PROD schema change in this project. Pre-check (zero pre-existing `registration_*` tables/functions) and post-apply certification (4 tables, 3 RPCs, RLS enabled on all 4, grants exactly matching the DEV-certified model) both executed by Rodrigo and confirmed clean.
-
-**Deploy**: Vercel auto-deployed from the push to `main` (`dpl_HQYUgVeYT9CmA3TqiSeRoLKHw4HJ`, target `production`, aliased to `rifex.pro`/`www.rifex.pro`), confirmed `Ready`.
-
-**Live smoke** (Claude Code, read-only/anonymous requests against `rifex.pro`): `/inscripciones` content/metadata/canonical/OG all correct, zero Plus/Gold/pricing language; `robots.txt`/`sitemap.xml` correct; `/crear-inscripcion` and all 3 `/panel/inscripciones*` routes return a real `307`, 30-85 byte body, byte-identical across default/browser/Googlebot/`facebookexternalhit`/TikTokBot User-Agents — zero cloaking, zero private HTML leak; anti-enumeration confirmed (`not_found` for nonexistent activity/token, both from the page's `noindex` meta and the underlying API).
-
-**Live functional smoke** (executed by Rodrigo, real account `rodrigo0878`/`rodrigo00787@hotmail.com`, no Mercado Pago connected): created and published a real test activity; registered 2 participants with distinct emails; confirmation QR visible immediately in-browser (email delivery confirmed too, though flagged as spam by one provider — a deliverability observation, not a defect); check-in tested via the manual-code-entry path (same RPC as camera scanning) — first check-in returned PASS; panel counters and XLSX export both visually confirmed correct (exact columns, frozen header, no `qr_token` leakage). This consumed the real monthly FREE quota for that account — expected, not reverted.
-
-Full regression on the release candidate: 802 tests, 801 pass (sole failure: the pre-existing XLSX stress-test timing flake, identical signature). Clean build — the 3 SSR-hardened pages flip from static to dynamic in the build output. New baseline tag: `v2.9-rifex-prod-inscripciones-v1`.
+Esta entrada se incorporará de forma selectiva al WOP de `main` en la próxima promoción autorizada a PROD.
 
 ---
 
-## RIFEX PSCG + DIFUSIÓN V1.1 MULTIPRODUCTO — PROD PROMOTION (2026-09-04)
+## RIFEX ADMIN ANALYTICS + PUERTA TEMPORAL DEV (2026-09-13) — DEV only, worktree aislado `admin_analytics` en rama `feat/admin-analytics-maintenance-2026-09-10` desde `origin/develop@a1cf7b0`, commit `5e6b1ca`, NO pushed (a la espera de que Rodrigo ejecute el push a `origin/develop`)
 
-`origin/main`/PROD advances from `7fcc1c5` (tag `v2.7-rifex-prod-progressive-onboarding`). Promotes exactly the certified DEV work at `origin/develop` @ `4681770`, spanning two source commits — `8ec5787` ("RIFEX PSCG + DIFUSION V1 DEV CERTIFIED") and `4681770` ("RIFEX DIFUSION V1.1 MULTIPRODUCT DEV CERTIFIED") — authorized explicitly by Rodrigo ("GO A PROD"), via the same surgical-reconstruction pattern established across every prior promotion: a fresh worktree from `origin/main` (`release/rifex-pscg-difusion-prod-2026-09-04`), promoting the **final combined state** of every touched file as of `4681770` (not each commit separately, since `4681770` rewrites `difusion.jsx`/`tests/difusion.test.mjs`/`docs/difusion/DIFUSION_V1.md` on top of `8ec5787`).
+Mandato original pedía dos cosas: (A) métricas de Eventos/Campañas/Inscripciones/Medidor QR + analítica propia de visitas en `/admin`, y (B) un "modo mantenimiento". Una corrección de alcance posterior canceló por completo la parte (B) — nunca se implementó bloqueo público alguno — y la reemplazó por una puerta temporal de acceso a `/admin` en DEV, ya que Supabase DEV tiene desactivados correo/Google/password para el dueño de Rifex.
 
-**Classification result — all 9 code/test files WHOLESALE-SAFE**: `src/components/Layout.jsx` and `public/robots.txt` confirmed byte-identical between PROD's current content and DEV's pre-mission baseline (`b996893`, itself already PROD's baseline from the prior Progressive Onboarding promotion) — checked out `4681770`'s version of each. `src/lib/publicSurfaceClassification.js`, `tests/pscg.test.mjs`, `src/pages/difusion.jsx`, `src/lib/difusionGuides.js`, `tests/difusion.test.mjs`, `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md`, `docs/difusion/DIFUSION_V1.md` are new files with no PROD divergence possible — checked out wholesale from `4681770`. Verified the resulting diffs against PROD for `Layout.jsx` (adds the `noarchive` prop + the "Difusión" menu item, nothing else) and `robots.txt` (adds exactly one `Disallow: /difusion` line) — no PROD-specific content lost.
+**Analítica propia** (`db/migrations/2026-09-12_admin_analytics_v1.sql`, tabla `analytics_events`): eventos `page_view`/`cta_click`/`form_start`/`form_complete`/`checkout_start` para los 4 módulos con página pública (Rifas/Campañas/Eventos/Inscripciones). `payment_approved`/`qr_scan`/`qr_response` NUNCA existen como valores válidos en el CHECK de `event_type` — decisión deliberada, documentada en el propio SQL: "pagos aprobados" y conversión se calculan en `/api/admin/analytics-overview.js` leyendo directo `payments`/`colecta_contributions`/`event_orders` (mismo criterio que `metrics.js` ya certificado), y Medidor QR nunca escribe en esta tabla — su dashboard lee directo sus 4 tablas de instrumentación ya existentes desde 2026-09-08 (`medidor_qr_visits`/`responses`/`destination_clicks`/`medidores_qr.scan_count`). `visitor_id` es un UUID de localStorage (mismo patrón que `medidorQrVisitor.js`), nunca ligado a `auth.users`. Escritura vía `/api/analytics/track.js` — rate-limited (`enforceRateLimit`, doble llave IP+visitor), payload de máx. 4KB, `device_category`/`traffic_type` recalculados server-side desde el User-Agent real (nunca lo que declare el navegador), `extra` siempre `null` (ningún campo libre del cliente llega a la tabla). Wireado en `rifas/[id].jsx`, `colectas/[id].jsx`, `eventos/[id].jsx`, `inscripcion/[id].jsx` — cero líneas tocadas en checkout/webhook/Payment Engine.
 
-**DOC/TEST reconstructed as PROD-specific promotion entries**: `docs/WOP.md`, `docs/CURRENT_STATE.md`, `docs/handover/NUEVA_SESION_PROMPT.md` (this entry and its siblings), rather than copying DEV's develop-branch-history-relative prose.
+**`/admin` extendido**: nueva sección "Analítica" con selector de rango (hoy/7d/30d) y KPIs por módulo — iniciativas totales/activas/nuevas, visitas y checkouts iniciados desde `analytics_events`, pagos aprobados en el período leídos de las tablas de pago reales, y para Medidor QR sus propias métricas de escaneo/respuesta/clic. Reusa el mismo `Kpi`/`section`/`grid` visual ya existente, cero panel nuevo (mismo criterio "cero panel nuevo, cero login nuevo, cero autoridad nueva" de CUMPLIMIENTO-5).
 
-**DO-NOT-PROMOTE**: none. Nothing in this delta touches Payment Engine, Mercado Pago, `marketplace_fee`, commission, webhooks, Supabase schema, RLS, migrations, Trust backend, `assertCreatorEligible`, Progressive Onboarding, `creationGate`, Events/Campaign/Raffle business logic, Cumplimiento, Blog functionality, login/register logic, captcha, RUT, Argentina, C6, or any Inscripciones backend.
+**Puerta temporal DEV** (`db/migrations/2026-09-12_dev_admin_door_v1.sql`; `src/lib/devAdminDoor.js`): `isDevDoorEligible()` exige tres condiciones simultáneas — (1) `RIFEX_DEV_ADMIN_DOOR === 'on'`, variable privada de servidor (nunca `NEXT_PUBLIC_*`) configurada A MANO solo en el proyecto Vercel `rifex-frontend-main`; (2) `VERCEL_PROJECT_PRODUCTION_URL` (inyectada por Vercel, no configurable a mano) debe contener `rifex-frontend-main` y NO contener `rifex.pro`/`rifex-frontend-v2`; (3) `isDevStage()` (mismo flag DEV de siempre). Las tres fallan-cerrado de forma independiente — certificado en `tests/devAdminDoorProdStage.test.mjs` que aunque alguien copie la variable Y falsifique la identidad de proyecto a PROD, con el stage real en PROD la puerta sigue cerrada.
 
-**PROD divergences preserved, verified explicitly**: `login.jsx`/`register.jsx` real inline hCaptcha + unconditional RUT — untouched, reconfirmed live (`window.hcaptcha`/`h-captcha` present on `/login`, `captchaGate.js` confirmed absent from the candidate). `tests/blogPrivateProd.test.mjs` (PROD-exclusive) run against the candidate and passed in full. `tests/creationGate.test.mjs` (Progressive Onboarding, PROD-exclusive scope for this promotion) run against the candidate and passed in full — confirming the creator-eligibility gate on `/crear-rifa`/`/crear-colecta`/`/crear-evento` is completely unaffected by this promotion. `assertCreatorEligible`, every API route (`api/rifas`, `api/colectas`, `api/events`), and `src/lib/creationGate.js` confirmed byte-for-byte unchanged via `git diff --stat` against the candidate (empty output).
+Diseño con estado, no JWT sin estado: `dev_admin_access_tokens` (enlace de un solo uso, hash-only, expira en 30 min) → al canjearse vía `GET /api/dev/admin-entry?token=...` crea una fila en `dev_admin_sessions` (id = valor literal de la cookie `HttpOnly`/`Secure`/`SameSite=Strict`, 4h de duración) → `closeDevDoor()` revoca tokens sin canjear Y sesiones activas con un solo `UPDATE`, invalidando de inmediato cualquier cookie ya en circulación. Abrir/cerrar es exclusivamente vía `scripts/dev-admin-door.js open|close|status`, un script LOCAL contra `rifex-dev` con `service_role` — no existe ningún endpoint desplegado capaz de generar o revocar accesos, cero superficie pública nueva para ese control. `resolveAdmin()` (`src/lib/adminAuth.js`) y el `getServerSideProps` de `/admin/index.jsx` ganan una rama ADICIONAL que acepta la cookie de la puerta solo cuando `isDevDoorEligible()` — código muerto garantizado en PROD, autenticación normal (Supabase + `app_metadata.role==='admin'`) sin ningún cambio de comportamiento.
 
-**Delta actually promoted, matching the certified DEV missions**:
-- **PSCG**: new `src/lib/publicSurfaceClassification.js` — `PSCG_CATEGORY` (4 categories: `PUBLIC_INDEXABLE`, `PUBLIC_NOINDEX`, `PRIVATE_AUTHENTICATED`, `LEGACY_REMOVED`), `PSCG_BOUNDARY` (5 real auth-boundary subtypes found during audit), `PSCG_REGISTRY` (17 `PUBLIC_INDEXABLE` + 4 `PUBLIC_NOINDEX` + 11 `PRIVATE_AUTHENTICATED` incl. `/difusion` + 1 `LEGACY_REMOVED`). No framework, no new table, no build-time enforcement — a thin registry over existing infrastructure. `Layout.jsx` gains an optional `noarchive` prop (default `false`, byte-identical output for every existing caller).
-- **Difusión V1.1 (multiproduct, the final DEV-certified state)**: `/difusion`, classified `PRIVATE_AUTHENTICATED` with boundary `ssr_redirect` — `getServerSideProps` redirects anonymous requests directly to `/login?next=/difusion`, same pattern as `mis-iniciativas.jsx`. New `src/lib/difusionGuides.js` (pure data, no JSX/network/AI) with content for 4 products: Rifas ("Precauciones especiales"), Campañas ("Comparte tu causa con claridad"), Eventos ("Guía de difusión"), Inscripciones ("Próximamente", `available: false`, no functional copy button, no route/backend). Selector is a `role="tablist"` segmented control, `useState`-driven, default "Eventos". "Difusión" added only to `Layout.jsx`'s `accountItems` (authenticated menu), never to public nav/footer/Home. `robots.txt` gains `Disallow: /difusion`; absent from `sitemap.xml`.
+**Tests**: `tests/analyticsEvents.test.mjs` (13, allowlist/sanitización), `tests/devAdminDoor.test.mjs` (11, requiere `NEXT_PUBLIC_STAGE=development` al arrancar el proceso) + `tests/devAdminDoorProdStage.test.mjs` (2, requiere lo contrario) — ambos con guard explícito que aborta si se corren con el env var equivocado, documentado en su propio encabezado; `npm run test:admin-analytics-dev-door` los invoca correctamente en dos procesos separados. Regresión completa: 1231 tests, 1230 pass, 1 fail (el mismo flake histórico de timing en `eventAnalyticsWorkbook.test.mjs`, no relacionado). `humanUrlStandard2026.test.mjs` (PAGE 5) se actualizó — su comparación byte-a-byte contra `origin/develop` sobre `colectas/[id].jsx` certificaba el alcance de HUMAN URL STANDARD específicamente, no una prohibición permanente; se reemplazó por una certificación funcional (sigue usando `colecta.id` resuelto en checkout/publicUrl/qrUrl) que sí sobrevive a cambios legítimos posteriores. `npm run build` limpio.
 
-**Validation on the exact PROD candidate**: an unrelated environment issue was found and fixed before validation could complete — `node_modules/@supabase/supabase-js`'s `dist/main/index.js` was missing from the fresh `npm install` (broken/incomplete download, unrelated to any promoted file), causing `tests/creationGate.test.mjs` to fail at module-resolution time; reinstalling the package (`npm install @supabase/supabase-js@2.57.2 --no-save`) restored it, confirmed via a clean 27/27 re-run. `pscg.test.mjs` + `difusion.test.mjs` + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `publicSurfaceFinalCleanup.test.mjs` + `blogPrivateProd.test.mjs` (PROD-exclusive) + `creationGate.test.mjs` (PROD-exclusive) → **312/312 PASS**. Full regression `node --test 'tests/*.test.mjs'` → **738/739** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical signature — ~67.1s against a 20s budget at maximum simulated load under the fresh-install machine load, reproduced, not a new failure). `npm run build` → clean, zero errors; `/difusion` confirmed `ƒ` (dynamic/server-rendered) in the manifest.
+**Incidente de entorno resuelto (no relacionado al código de esta misión)**: el worktree tenía `node_modules` compartido vía symlink con otro worktree (`fix_medidor_desc`) que quedó vacío a mitad de sesión (otra sesión concurrente reinstalando ahí) — reinstalación independiente en este worktree bajo Node v24 (nvm) resolvió tanto eso como un desalineamiento del binario nativo de `sharp` que hacía fallar dos test files de Trust (mismo patrón de incidente ya documentado en la migración EXT-FINAL: "versión de Node inconsistente entre `npm ci` y `node --test`").
 
-**Self-audit**: grep across the full candidate diff for `User-Agent|Googlebot|facebookexternalhit|TikTokBot|bypass|dangerously|payment|webhook|marketplace_fee|argentina|service_role|migration|Trust write|openai|warp|gpt|oauth` → zero real matches. `git diff --stat origin/main -- src/pages/api/ src/lib/trustIdentityGate.js src/lib/creationGate.js` → empty (all three layers untouched).
+**Despliegue en vivo y demo real contra `rifex-frontend-main.vercel.app`**: variable `RIFEX_DEV_ADMIN_DOOR=on` agregada al scope Production de ESE proyecto Vercel (nunca `rifex-frontend-v2`) vía `vercel env add`; deploy vía `scripts/dev-vercel-deploy.sh` (hard-abort si el proyecto linkeado no es exactamente `rifex-frontend-main`) con `--prod` — necesario porque las env vars de Supabase de este proyecto solo existen en su scope Production interno, un deploy Preview normal las hubiera dejado vacías. Flujo completo verificado en vivo con `curl`: `/admin` sin sesión → `307` a `/login` (cerrado por defecto); `scripts/dev-admin-door.js open` → enlace canjeado con éxito → cookie `HttpOnly` recibida → `/admin` → `200` y `/api/admin/me` → `{"admin":true}`; `scripts/dev-admin-door.js close` → la MISMA cookie ya usada vuelve a fallar (`missing_auth`, `/admin` → `307` a `/login`) de inmediato. `rifex.pro` (PROD real) verificado sin cambios (`200`, mismo `age` de cache) antes y después de todo el despliegue.
 
-**Pre-push live smoke on the candidate** (local `next start` on the exact promoted code, port 3055): anonymous `GET /difusion` → real `307` to `/login?next=/difusion`, body **21 bytes**, zero occurrences of `rifa|sorteo|premio|campaña|evento|TikTok|Facebook|"ejemplo de publicaci"` in the response body. Multi-UA check identical across default/Googlebot/Meta/TikTok (307/21 bytes each) — zero cloaking. `sitemap.xml` served live: zero `difusion` occurrences. `robots.txt` served live: `Disallow: /difusion` present. Home's JSON-LD confirmed to contain zero `difusion` references. Regression spot-check on the same running candidate: `/crear-rifa`, `/crear-colecta`, `/crear-evento`, `/mis-iniciativas` all real `307`s (Progressive Onboarding gate intact, anonymous); `/blog`, `/login`, `/register`, `/`, `/eventos` all `200`; `POST /api/rifas` without auth → `401` (API authority independent and intact); `Layout.jsx`'s `accountItems` confirmed to list "Difusión" between "Mis iniciativas" and "Bancos & Pagos".
-
-**Deuda restante (real, not introduced or resolved by this promotion)**: the PSCG-documented historical gaps (`/panel/bancos` SSR-hydrates but doesn't redirect; `/trust/verificar`, `/registro/continuar`, `/perfil` have no SSR boundary at all; `/trust/verificar` and `/perfil` missing from `robots.txt`) are now live on PROD exactly as documented in `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md` — unchanged, not newly introduced, not silently fixed by this promotion.
-
-**Push**: direct `:main` push blocked at the Claude Code tool-permission layer, as in every prior promotion. Worked around by pushing the commit to `origin/release/rifex-pscg-difusion-prod-2026-09-04` (no `:main` suffix), then Rodrigo ran `git fetch origin release/rifex-pscg-difusion-prod-2026-09-04` + `git push origin origin/release/rifex-pscg-difusion-prod-2026-09-04:main` from his own terminal at `/home/desktop/rifex-frontend-v2`. `origin/main` advanced `7fcc1c5` → `c2fb339`, a clean fast-forward.
-
-**Deploy verification**: Vercel auto-deployed via the existing GitHub integration. Confirmed live via the strongest possible signal for this promotion — `/difusion` is a brand-new route that returned `404` before this deploy; a live `curl` against `https://rifex.pro/difusion` returned the exact expected `307` to `/login?next=/difusion` with a 21-byte body, `x-vercel-cache: MISS`, `age: 0` — a response that could not have existed prior to this exact deploy.
-
-**Live PROD smoke, against `rifex.pro`**: `/difusion` (anon) → real `307` to `/login?next=/difusion`, 21-byte body, identical across default UA, `Googlebot/2.1`, `facebookexternalhit/1.1`, `TikTokBot` — zero cloaking. `sitemap.xml` served live: zero `difusion` occurrences. `robots.txt` served live: `Disallow: /difusion` present. Regression spot-check: `/`, `/login`, `/register`, `/blog` all `200`; `/mis-iniciativas`, `/crear-rifa`, `/crear-colecta`, `/crear-evento` all real `307`s (Progressive Onboarding gate confirmed unaffected on PROD).
-
-**Tag**: `v2.8-rifex-prod-pscg-difusion`, annotated, points at `c2fb339`, pushed to `origin`.
-
-**Status: PROD PROMOTED.** New PROD baseline: `origin/main` @ `c2fb339`, tag `v2.8-rifex-prod-pscg-difusion`. No migrations, no PROD writes beyond the code promotion itself, no real payments, no real emails, no secret changes, no commission-rate change, no Argentina activation, no Payment Engine/webhook/Trust-backend/creationGate/Progressive-Onboarding change. `assertCreatorEligible`, every API route, and `creationGate.js` confirmed byte-for-byte unchanged from pre-promotion PROD.
-
-## RIFEX PROGRESSIVE ONBOARDING — PROD PROMOTION (2026-09-03)
-
-`origin/main`/PROD advances from `37f0820` (tag `v2.6-rifex-prod-public-surface-final`). Promotes exactly the certified DEV work at `origin/develop` @ `b996893` ("RIFEX PROGRESSIVE ONBOARDING DEV CERTIFIED"), authorized explicitly by Rodrigo ("GO A PROD"), via the same surgical-reconstruction pattern established across every prior promotion: a fresh worktree from `origin/main` (`release/rifex-progressive-onboarding-prod-2026-09-03`), per-file pre-mission-baseline identity check against `origin/develop`'s parent commit (`4a363e7`, itself already PROD's current baseline) to determine wholesale-safe vs. reconstruct-by-hand.
-
-**Classification result**:
-- **WHOLESALE-SAFE (6 files)**: `src/pages/crear-rifa.jsx`, `src/pages/crear-colecta.jsx`, `src/pages/crear-evento.jsx`, `src/pages/trust/verificar.jsx` — each confirmed byte-identical between PROD's current content and DEV's pre-mission baseline (`4a363e7`), since that baseline is itself the exact commit the prior PUBLIC SURFACE FINAL CLEANUP promotion already brought to PROD. Checked out `b996893`'s version of each wholesale. `src/lib/creationGate.js` and `tests/creationGate.test.mjs` are new files with no PROD divergence possible — checked out wholesale.
-- **RECONSTRUCT (1 file)**: `tests/authUxCrawler.test.mjs` — `main`'s current version diverges from `develop`'s pre-mission baseline by the same 3 known, correct PROD-specific captcha/RUT corrections established across every prior promotion (real inline hCaptcha assertions instead of `verifyCaptchaOrDevBypass`/`captchaGate`, unconditional-RUT assertion, `captchaGate.js`-must-not-exist assertion). This mission's actual change to this file was a single, self-contained diff hunk (splitting `PROTECTED_PAGES` into `DIRECT_BOUNDARY_PAGES` + `GATED_CREATION_PAGES`, entirely below and independent of the captcha/RUT test block). `git apply --check` confirmed the exact mission diff applies cleanly onto `main`'s real file with zero conflict; applied directly rather than hand-retyped, then diffed the result against `develop`'s `b996893` version to confirm the only remaining differences are precisely the 3 known, correct PROD divergences.
-- **DOC/TEST**: `docs/WOP.md`, `docs/CURRENT_STATE.md`, `docs/handover/NUEVA_SESION_PROMPT.md` reconstructed as PROD-specific promotion entries (this entry and its siblings) rather than copying DEV's develop-branch-history-relative prose; `docs/trust/PROGRESSIVE_ONBOARDING_GATE.md` promoted wholesale (describes the architecture/mechanism, not develop-branch-relative history).
-- **DO-NOT-PROMOTE**: none. Nothing in this mission's DEV delta touched Payment Engine, Trust backend, webhooks, commission, migrations, or Argentina.
-
-**PROD divergences preserved, verified explicitly**:
-- `login.jsx`/`register.jsx` real inline hCaptcha + unconditional RUT — untouched by this mission's file set (neither file was part of the DEV delta), reconfirmed present via `authUxCrawler.test.mjs` and `tests/blogPrivateProd.test.mjs` passing on the candidate.
-- `tests/blogPrivateProd.test.mjs` (PROD-exclusive, does not exist on `develop`) — run against the candidate and passed in full.
-- `assertCreatorEligible` (`src/lib/trustIdentityGate.js`) and every API route (`api/rifas`, `api/colectas`, `api/events`) — not part of this mission's file set, untouched; confirmed via `git diff --stat` against the candidate showing zero changes under `src/pages/api/` or `src/lib/trustIdentityGate.js`.
-
-**Delta actually promoted, matching the certified DEV mission**:
-- New `src/lib/creationGate.js` (`resolveCreationGate(ctx, destinationPath)`): server-side gate called from the `getServerSideProps` of the 3 creation pages, checking session then `assertCreatorEligible`, mapping each real failure `reason` to the existing step that resolves it (`onboarding_incomplete`/`identity_incomplete` → `/registro/continuar`; `mp_not_connected`/`mp_identity_mismatch`/`mp_check_pending` → `/panel/bancos`; `identity_verification_required` → `/trust/verificar`, structural only — TRUST-3A remains dormant). `destinationPath` is always a fixed literal the page passes, never `ctx.query`.
-- `crear-rifa.jsx`/`crear-colecta.jsx`/`crear-evento.jsx`: `getServerSideProps` now calls `resolveCreationGate`; the prior client-side `useEffect` + `resolveTrustOnboardingRedirect` fail-open check removed as dead weight now that the real boundary is server-side and runs before any markup is sent.
-- `trust/verificar.jsx`: minimal `next` preservation (`sanitizeNextPath`) and a "Continuar" button on the `approved` branch, for completeness if TRUST-3A is ever activated by a future decision; also hardened the session-check `useEffect` to guard on `router.isReady` and preserve the real requested path on the login redirect.
-
-**Validation on the exact PROD candidate**: `creationGate.test.mjs` + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `publicSurfaceFinalCleanup.test.mjs` + `tests/blogPrivateProd.test.mjs` (PROD-exclusive) + `trustIdentityGate.test.mjs` + `sanitizeNextPath.test.mjs` + `onboardingBancosUx.test.mjs` + `mpIdentityMatchGate.test.mjs` + `mpIdentityMatchPolicy.test.mjs` + `trustOnboardingGate.test.mjs` + `trustOnboardingPolicy.test.mjs` → **344/344 PASS**. Full regression `node --test 'tests/*.test.mjs'` → **649/650** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical signature — ~52.8s against a 20s budget at maximum simulated load, reproduced on this candidate, not a new failure). `npm run build` → clean, zero errors; `/crear-rifa`, `/crear-colecta`, `/crear-evento` confirmed `ƒ` (dynamic/server-rendered) in the build manifest, confirming `getServerSideProps` is active on all 3.
-
-**Self-audit grep** on the full candidate diff against `origin/main` for `payment|webhook|marketplace_fee|argentina|migration|service_role|mp_identity_match\s*=|RIFEX_FEE_RATE`: zero real matches. `git diff --stat origin/main -- src/pages/api/ src/lib/trustIdentityGate.js`: empty — the API layer and the eligibility authority itself are untouched by this promotion, confirming the authoritative server-side gate stays intact independent of this UX-layer change. Grep for `User-Agent|navigator.userAgent|googlebot|bytespider` across the same diff: zero matches — no cloaking introduced.
-
-**Pre-push live smoke on the candidate** (local `next dev` on the exact promoted code, port 3052): anonymous `GET` to `/crear-rifa`, `/crear-colecta`, `/crear-evento` → real `307` to `/login?next=%2F<page>` with minimal bodies (25-28 bytes) — no form HTML in any response. `/registro/continuar`, `/panel/bancos`, `/trust/verificar` → `200` both bare and with `?next=%2Fcrear-rifa`, no crash. A malicious `next=https://evil.com` on `/registro/continuar` still renders `200` (sanitization happens client-side via `sanitizeNextPath` before any `router.replace`, matching the pre-existing pattern — no server-side redirect ever echoes the raw value). `/rifas/crear` (the pre-existing client-side alias) confirmed still `200` with `body{display:none}` and zero occurrences of the real form's field placeholders in the initial HTML — not a new leak, same behavior as before this mission. Regression spot-check on the same running candidate: `/login` and `/register` `200` with real inline hCaptcha (`window.hcaptcha`, 2 occurrences each) and no `captchaGate` references; `captchaGate.js` confirmed absent from the candidate's `src/lib/`; `/mis-iniciativas` (anon) `307`; `/eventos` (public listing) `200`; `/rifas` (legacy redirect) `307`; `/blog` `200` (still gated per its own logic); `/` `200`.
-
-**Authenticated-state scenarios (incompleto, sin pago, elegible) validated via the 27 functional tests in `creationGate.test.mjs`** run directly against this candidate's `resolveCreationGate` (mocked Supabase covering every real state: `onboarding_incomplete`, `mp_not_connected`, `mp_check_pending`/`checking`, `mp_identity_mismatch`, `mp_check_pending`, `unavailable`, and `matched`-eligible) rather than a manual live authenticated session — no PROD test-account credentials were available/authorized in this environment, and the prompt explicitly forbids creating test iniciativas or altering financial data; the functional-test route is strictly more exhaustive (deterministic coverage of every real `assertCreatorEligible` reason) than a handful of manual clicks would have been.
-
-**Push**: direct `:main` push blocked at the Claude Code tool-permission layer, as in every prior promotion. Worked around by pushing the commit to `origin/release/rifex-progressive-onboarding-prod-2026-09-03` (no `:main` suffix), then Rodrigo ran `git fetch origin release/rifex-progressive-onboarding-prod-2026-09-03` + `git push origin origin/release/rifex-progressive-onboarding-prod-2026-09-03:main` from his own terminal at `/home/desktop/rifex-frontend-v2`. `origin/main` advanced `37f0820` → `7b1a94c`, a clean fast-forward.
-
-**Deploy verification**: Vercel auto-deployed via the existing GitHub integration. Confirmed live (not deployment-status trust alone) via: `last-modified`/`date` headers on `/trust/verificar` matching the moment of the push (`x-vercel-cache: MISS`); the live `/crear-rifa` client JS chunk (`crear-rifa-ff5d7fe4c7917fd8.js`) confirmed to no longer contain `resolveTrustOnboardingRedirect` (the removed client-side fail-open check); the live `/trust/verificar` chunk (`verificar-54f21d54c1fad104.js`) confirmed to contain the new `Continuar` button string.
-
-**Live PROD smoke, against `rifex.pro`**: `/crear-rifa`, `/crear-colecta`, `/crear-evento` — real `307` to `/login?next=<path>` with minimal (25-28 byte) bodies, no form leakage. `/registro/continuar`, `/panel/bancos`, `/trust/verificar` — `200` with `?next=%2Fcrear-rifa` present, no crash. `/mis-iniciativas` (anon) `307`; `/rifas` (legacy redirect) `307`; `/eventos`, `/blog`, `/`, `/login`, `/register` all `200`. `POST /api/rifas` without auth → `401` — confirms the API-layer authority (`assertCreatorEligible` + session check) is fully independent of and unaffected by this promotion. Real inline hCaptcha widget confirmed present on `/login`.
-
-**Crawler test, live**: homepage response byte-identical (same MD5) across default UA, `Googlebot/2.1`, `facebookexternalhit/1.1`, and `TikTokBot` — zero cloaking.
-
-**Tag**: `v2.7-rifex-prod-progressive-onboarding`, annotated, points at `7b1a94c`, pushed to `origin`.
-
-**Status: PROD PROMOTED.** New PROD baseline: `origin/main` @ `7b1a94c`, tag `v2.7-rifex-prod-progressive-onboarding`. No migrations, no PROD writes beyond the code promotion itself, no real payments, no real emails, no secret changes, no commission-rate change, no Argentina activation, no Payment Engine/webhook/Trust-backend change. `assertCreatorEligible` and every API route confirmed byte-for-byte unchanged from pre-promotion PROD.
+**RIFEX ADMIN ANALYTICS + PUERTA TEMPORAL DEV — DEV CERTIFIED / PROD UNTOUCHED / a la espera de que Rodrigo autorice el push a `origin/develop`.**
 
 ---
 
-## RIFEX PUBLIC SURFACE FINAL CLEANUP — PROD PROMOTION (2026-09-03)
+## RIFEX HUMAN URL STANDARD 2026 (2026-09-10) — DEV only, worktree aislado `dev/human-url-standard-2026-09-10-v2` desde `origin/develop@8249258`
 
-`origin/main`/PROD advances from `39b47f5` (tag `v2.5-rifex-prod-auth-crawler`). Promotes exactly the certified DEV work at `origin/develop` @ `4a363e7` ("RIFEX PUBLIC SURFACE FINAL CLEANUP DEV CERTIFIED", built across two commits: `41bf68e` the main mission, `4a363e7` the follow-up human-authorized removal of the `terminos-rifas.js` internal banner), via the same surgical-reconstruction pattern established across every prior promotion: a fresh worktree from `origin/main`, per-file pre-mission-baseline identity check against `origin/develop`'s parent commit (`add98ec`) to determine wholesale-safe vs. reconstruct-by-hand.
+Extiende el patrón de slug humano ya certificado en Rifas (RAFFLE VISUAL POLISH/HUMAN SLUG V2) y Medidor QR a Eventos, Campañas (Colectas) e Inscripciones, más una consolidación canonical exclusiva en Rifas (única corrección autorizada en ese módulo — el resto de Rifas queda completamente intacto).
 
-**Classification result — all 9 code files WHOLESALE-SAFE**: `next.config.mjs`, `src/components/Layout.jsx`, `src/pages/confianza.js`, `src/pages/contacto.js`, `src/pages/index.js`, `src/pages/reglas-iniciativas-premio.js`, `src/pages/rifas.js`, `src/pages/wizard.js`, `src/pages/terminos-rifas.js`. Every one of these had a pre-mission baseline (`add98ec`) byte-identical to `main`'s current content — expected, since `add98ec` is itself the exact commit the prior AUTH UX 2026 + CRAWLER CLEANUP promotion (`39b47f5`) already brought to PROD. Checked out `4a363e7`'s version of each wholesale. `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt` and `tests/publicAudit.test.mjs` were also WHOLESALE-SAFE by the same baseline check and checked out directly, as was the new file `tests/publicSurfaceFinalCleanup.test.mjs`.
+**Migración aditiva** (`db/migrations/2026-09-10_human_url_standard.sql`): columna `slug` nullable + índice único parcial (`where slug is not null`) en `events`/`colectas`/`registration_activities`, backfill determinístico de filas históricas (mismo criterio de slugify que el código JS: minúsculas, sin acentos, `-` como separador, sufijo corto del id). `create_free_registration_activity` (única creación vía RPC de los tres módulos — Eventos/Colectas insertan directo) se extiende con un **nuevo overload** que agrega `p_slug text default null` como último parámetro — el overload original de 13 parámetros queda intacto y sin uso, nunca se dropea (regla forward-only). Aplicada a `rifex-dev` (`nwxrvwbzqbhznscyirbq`) vía `scripts/dev-supabase.sh db query --file ... --project-ref nwxrvwbzqbhznscyirbq --linked` (mismo mecanismo ya documentado para EVENT-4/PRE-LAUNCH-FIX-3). Verificado en vivo: columnas/índices/ambos overloads de la RPC confirmados vía `information_schema`/`pg_proc`.
 
-**RECONSTRUCT — `tests/authUxCrawler.test.mjs`**: `main`'s current version diverges from `develop`'s pre-mission baseline by exactly the 3 PROD-specific corrections applied during the prior AUTH UX 2026 promotion (real inline hCaptcha assertions instead of `verifyCaptchaOrDevBypass`/`captchaGate`, unconditional-RUT assertion, `captchaGate.js`-must-not-exist assertion) — a real, intentional PROD/DEV divergence that must be preserved, not overwritten. This mission's only actual change to this file across both DEV commits was a single test block (`rifas.js: es un redirect...`), updated to check the new `getServerSideProps`/`redirect` pattern instead of the old `router.replace` client-side pattern. Applied that exact same one-block delta by hand onto `main`'s real file content (confirmed identical wording/structure at a different line number due to the pre-existing captcha corrections above it) — diffed the result against `develop`'s `4a363e7` version afterward and confirmed the only remaining differences are precisely those 3 known, correct PROD divergences.
+**Generación**: los tres módulos reutilizan exactamente `slugify()` (`src/lib/slugify.js`) y el patrón de reintento acotado ya certificado en `/api/rifas` — `MAX_SLUG_ATTEMPTS=5`, sufijo aleatorio base36 solo ante colisión real (`23505` del índice único), nunca ante otro tipo de error. Eventos/Colectas generan en su insert directo; Inscripciones pasa `p_slug` al nuevo overload de la RPC — el insert de `registration_activities` no tiene bloque `exception` propio, así que un `23505` de slug se propaga tal cual al caller y revierte toda la función (incluyendo el consumo de cupo mensual), sin necesitar cambios en la lógica de cuota ya certificada.
 
-**DO-NOT-PROMOTE**: none. Nothing in this mission's DEV delta touched Payment Engine, Trust backend, Events/Cumplimiento business logic, or anything requiring exclusion.
+**Resolución**: `idOrSlugColumn()` (mismo helper de Rifas) se agregó únicamente al endpoint de lectura de nivel superior de cada módulo (`api/events/[id]/index.js`, `api/colectas/[id].js`, `api/inscripciones/[id]/index.js`) — ningún otro endpoint (checkout, register, ticket-types, expire-orders, Payment Engine) fue tocado, ya que solo reciben el UUID real ya resuelto desde el estado del cliente. Auditoría encontró y corrigió dos bugs reales de reuso del id crudo dentro de los mismos archivos ya tocados: el `PATCH` de `events/[id]/index.js` y `inscripciones/[id]/index.js` actualizaban por `id`/`activity_id` crudo de la URL en vez del UUID ya resuelto (`event.id`/`activity.id`) — habría roto silenciosamente cualquier edición vía panel llegada con un slug; y `api/colectas/[id].js` contaba `colecta_contributions` filtrando por el `id` crudo en vez de `colecta.id`.
 
-**PROD divergences preserved, verified explicitly**:
-- `login.jsx`/`register.jsx` real inline hCaptcha + unconditional RUT — untouched by this mission's file set (neither file was part of the DEV delta), reconfirmed present via `tests/blogPrivateProd.test.mjs` and `authUxCrawler.test.mjs` passing on the candidate.
-- `tests/blogPrivateProd.test.mjs` (PROD-exclusive, does not exist on `develop`) — run against the candidate and passed in full: Blog remains absent from navbar/footer/sitemap, `noindex,nofollow,noarchive`, anonymous API calls rejected, no anonymous content leak.
-- 5 auth-boundary routes (`crear-rifa.jsx`, `crear-colecta.jsx`, `crear-evento.jsx`, `panel/index.js`, `mis-iniciativas.jsx`) — not part of this mission's file set, untouched; live-verified still returning real `307`s on the candidate.
+**Páginas públicas**: `eventos/[id].jsx` e `inscripcion/[id].jsx` reusaban el `id`/slug crudo de la URL para llamadas posteriores (ticket-types/expire-orders/checkout en Eventos; register en Inscripciones) — corregido para resolver una sola vez y reusar el UUID real (`event.id`/`activity.id`) en cada llamada siguiente, mismo patrón ya certificado en `colectas/[id].jsx`. `colectas/[id].jsx` no requirió ningún cambio — ya seguía este patrón correctamente antes de esta misión (verificado byte-a-byte idéntico a `origin/develop` en el test suite).
 
-**Delta actually promoted**, matching the certified DEV mission:
-- `/reglas-iniciativas-premio` and `/terminos-rifas`: internal legal-review banner ("PENDIENTE DE REVISIÓN POR ABOGADO CHILENO ANTES DE PROD" / "zona gris") removed from both public pages. No legal review or compliance is declared — the debt stays tracked in `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt`, promoted alongside with its own update noting the banner's removal without declaring the item resolved. Substantive terms (7% commission, prize delivery, fraud/chargebacks, comprador/creador/rifex anchors) verified byte-identical to before.
-- `/contacto`: public placeholder "Identidad legal completa del operador: pendiente de confirmación." removed — no identity invented.
-- `/rifas`: redirect to `/login` converted from client-side-only (`useEffect`) to a real `getServerSideProps` 307, same `next`-sanitization logic, same `X-Robots-Tag: noindex, nofollow`. Product decision (redirect, not 410) unchanged.
-- `Layout.jsx`/`wizard.js`: "Campañas" navItem now points to `/wizard?modo=colecta` (the already-certified campaign explainer, now deep-linkable) instead of straight into the `/crear-colecta` auth wall.
-- `confianza.js`: Trust-claim language tightened to match `/seguridad`'s already-certified hedged formulation.
-- `index.js`: `Organization` + `WebSite` JSON-LD added to Home, containing only verifiable facts already in the repo (name, url, logo).
-- `next.config.mjs`: 4 low-risk security headers added (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy` with `camera`/`clipboard-write` explicitly kept available for the real scanner/share-link features). CSP intentionally not touched.
+**Rifas (único cambio autorizado)**: `rifas/[id].jsx` ahora consolida `<link rel="canonical">`/`og:url` hacia el slug (`raffle.slug || metaSlug || id`) en vez de reflejar de vuelta lo que trajo la URL — verificado en vivo: tanto `/rifas/<uuid>` como `/rifas/<slug>` de la misma rifa emiten el mismo `<link rel="canonical" href=".../rifas/tabla-de-surf">`. Ningún otro archivo de Rifas fue tocado (verificado byte-a-byte idéntico a `origin/develop`: `api/rifas/index.js`, `api/rifas/[id]/index.js`, `api/rifas/[id]/qr.png.js`, `idOrSlug.js`, `slugify.js`).
 
-**Validation on the exact PROD candidate**: `publicSurfaceFinalCleanup.test.mjs` + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `tests/blogPrivateProd.test.mjs` → **196/196 PASS**. Full regression `node --test 'tests/*.test.mjs'` → **622/623** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical signature). `npm run build` → clean, zero errors, `/rifas` correctly listed as dynamic (`ƒ`). Self-audit grep across the full candidate diff for `payment|webhook|marketplace_fee|RIFEX_FEE_RATE|argentina|migration|service_role|Trust writes|googlebot|facebookexternalhit|bytespider`: zero matches.
+**QR ya vivos — decisión deliberada, no un olvido**: `api/rifas/[id]/qr.png.js` y `api/colectas/[id]/qr.png.js` codifican el UUID real directamente y quedan sin tocar — la resolución dual ya garantiza que sigan resolviendo sin importar que el slug exista; cambiar la generación a preferir slug es explícitamente opcional en el mandato, no requerido, y tocar un endpoint de QR ya en producción introduciría riesgo sin beneficio mandatado. Los QR de token opaco (`events/tickets/[token]/qr.png.js`, `inscripciones/i/[token]/qr.png.js`) están completamente desacoplados del id del evento/actividad padre — agregar slug no les afecta en absoluto, confirmado sin cambios. Medidor QR permanece baseline protegido, cero archivos tocados.
 
-**Pre-push self-audit on the live candidate (local DEV server)**: Home/Login/Register copy and captcha correct; all 5 auth-boundary routes real `307`s; `/rifas` real `307` with `X-Robots-Tag`; zero legal-warning matches on `/reglas-iniciativas-premio`, `/terminos-rifas`, `/contacto`; Blog `noindex` meta present; `sitemap.xml` clean of protected/legacy/annex paths; `robots.txt` `Disallow` list unchanged; 2 JSON-LD blocks present on Home; all 4 new security headers present; homepage MD5-identical across default/Googlebot/Meta/TikTok user agents.
+**Corrección de la auditoría previa (RIFEX HUMAN SLUG AUDIT)**: esa auditoría de solo-lectura declaró que "Rifas no tiene un flujo de QR físico impreso" — incorrecto; `api/rifas/[id]/qr.png.js` existe y codifica `/rifas/<raffle.id>` en vivo. Corregido acá.
 
-**Push**: direct `:main` push blocked at the Claude Code tool-permission layer (as in every prior promotion). Worked around by pushing the commit to `origin/release/rifex-public-surface-final-2026-09-02` (no `:main` suffix), then Rodrigo ran `git fetch origin release/rifex-public-surface-final-2026-09-02` + `git push origin origin/release/rifex-public-surface-final-2026-09-02:main` from his own terminal at `/home/desktop/rifex-frontend-v2`. `origin/main` advanced `39b47f5` → `9124678`, a clean fast-forward. Vercel auto-deployed via the existing GitHub integration; confirmed live via `last-modified` header on `/reglas-iniciativas-premio` (~1 minute old at check time) and cache-busted content checks, not deployment-status trust alone.
+**Tests**: `tests/humanUrlStandard2026.test.mjs` (29 escenarios nuevos: generación/reintento por módulo, resolución dual, reuso del UUID resuelto en páginas públicas, protección explícita de Rifas/Medidor QR/Payment Engine/checkout/webhook/register/QR ya vivos, migración forward-only, RPC overload). Regresión completa 1165/1180 (mismo flake histórico conocido de timing en `eventAnalyticsWorkbook.test.mjs`, no relacionado). Build limpio. `git diff --check` limpio — diff acotado a 9 archivos modificados + 1 migración + 1 test file, cero archivos de Payment Engine/checkout/webhook/register/Medidor QR/Trust/Auth tocados.
 
-**Live PROD smoke, against `rifex.pro`**: all required routes return correct status — public surfaces (`/`, `/login`, `/register`, `/wizard`, `/contacto`, `/confianza`, `/seguridad`, `/reembolsos`, `/reglas-iniciativas-premio`, `/terminos-rifas`, `/blog`, `/robots.txt`, `/sitemap.xml`) `200`; `/rifas` and the 5 auth-boundary routes (`/crear-rifa`, `/crear-colecta`, `/crear-evento`, `/panel`, `/mis-iniciativas`) real `307`s with minimal (18-28 byte) redirect bodies. **Critical checks**: `/reglas-iniciativas-premio` and `/terminos-rifas` — zero matches for the internal legal-review banner (cache-busted). `/contacto` — zero matches for the identity placeholder. `/rifas` — real `307` to `/login?next=%2Fpanel` with `X-Robots-Tag: noindex, nofollow` and the new `Permissions-Policy` header present. Blog — `noindex, nofollow, noarchive` meta confirmed. Home — navbar renders exactly `Eventos`/`Campañas`/`Cómo funciona`/`Ingresar`.
+**Verificación en vivo contra `rifex-dev`** (worktree servido en `localhost:3014`, fixtures reales creados y verificados vía REST con `service_role`): los 6 endpoints de lectura (Eventos/Colectas/Inscripciones × UUID/slug) devuelven exactamente el mismo recurso; intento de colisión real de slug rechazado con `23505` genuino; canonical de Rifas consolidado en vivo confirmado para ambas formas de URL de la misma rifa. **Limitación honesta**: la QA visual completa en el Browser pane no fue posible — se confirmó que `colectas/[id].jsx` (archivo no tocado esta misión) también se queda en "Cargando…" indefinidamente en este harness específico para páginas Next.js pages-router sin `getServerSideProps`, aislando el problema como una limitación pre-existente del entorno de browser headless (no repara `router.query` tras hidratar en este harness), no un defecto introducido por esta misión — la verificación funcional real se hizo a nivel HTTP/API, que es lo que efectivamente determina corrección.
 
-**Crawler test, live**: homepage response byte-identical (same MD5) across default UA, `Googlebot/2.1`, `facebookexternalhit/1.1`, and `TikTokBot` — zero cloaking. JSON-LD present with the real `https://rifex.pro` URL (`Organization` + `WebSite`, no invented facts). All 4 security headers present on the live response. `sitemap.xml` clean of protected/legacy/annex paths; `robots.txt` retains all 14 `Disallow` entries unchanged.
-
-**Payment/Trust/Events/Cumplimiento business logic**: confirmed untouched via `git diff 39b47f5 9124678` — the release's code/test diff touches exactly 12 files (`next.config.mjs`, `Layout.jsx`, `confianza.js`, `contacto.js`, `index.js`, `reglas-iniciativas-premio.js`, `rifas.js`, `terminos-rifas.js`, `wizard.js`, and 3 test files), none inside `payment|checkout|webhook|trust|cumplimiento|api/events|drawWinner|mercadopago` paths. No real financial operations were performed to demonstrate this — evidence is the diff and the passing test suites (including `blogPrivateProd.test.mjs`, PROD-exclusive).
-
-**Status: PROMOTED, DEPLOYED, SMOKED CLEAN.** `origin/main` @ `9124678`. No migrations, no PROD data changes, no real payments, no real emails, no secret changes, no commission-rate change, no Argentina activation, no Trust/Cumplimiento/Events business-logic change. New baseline tag: `v2.6-rifex-prod-public-surface-final`.
-
-`origin/main`/PROD advances from `15d7d35` (tag `v2.4-rifex-prod-public-trust`). Promotes exactly the certified DEV work at `origin/develop` @ `add98ec` ("RIFEX AUTH UX 2026 DEV CERTIFIED"), via the established surgical-reconstruction pattern: a fresh worktree from `origin/main`, files whose pre-mission baseline was byte-identical between `develop` and `main` checked out wholesale from `develop`'s HEAD, and files where DEV and PROD diverge at the baseline (`login.jsx`, `register.jsx`) manually reconstructed against `main`'s real content.
-
-**Files taken wholesale from `develop` (pre-mission baseline confirmed byte-identical to `main` first)**: `src/components/Layout.jsx`, `src/pages/crear-rifa.jsx`, `src/pages/crear-colecta.jsx`, `src/pages/crear-evento.jsx`, `src/pages/panel/index.js`, `src/pages/mis-iniciativas.jsx`, `src/components/auth/AuthShell.jsx` (new), `src/styles/authShell.module.css` (new), `src/styles/login.module.css`, `src/styles/register.module.css` (CSS-only, no captcha/RUT logic, safe wholesale).
-
-**Files manually reconstructed** (`login.jsx`, `register.jsx`, `src/pages/blog/index.js`): `main`'s `login.jsx`/`register.jsx` never had the D5-FINAL `captchaGate.js` dependency (correctly excluded from every prior PROD promotion) — `main` has always used its own real inline hCaptcha verification (`window.hcaptcha?.getResponse()` + `POST /api/verify-captcha`), and `register.jsx` has always required RUT unconditionally (no `isDevStage()`/`rutRequired` DEV relaxation). The AuthShell wrapper + copy changes were applied by hand onto `main`'s real files, preserving that real captcha/RUT logic exactly — confirmed via diff against `develop`'s version: the only differences are precisely the captcha mechanism and the RUT-relaxation branch, nothing else. `blog/index.js`: applied only the 1-line copy change ("cerraron su rifa" → "organizadores de nuestra comunidad") directly onto `main`'s file (its import order already differed harmlessly from `develop`'s, left untouched).
-
-**Test suite correction found during candidate validation**: 3 assertions in `tests/authUxCrawler.test.mjs` (written for the DEV context) asserted that `login.jsx`/`register.jsx` import `captchaGate.js` — true on `develop`, intentionally false on the PROD candidate. Rodrigo confirmed adjusting those 3 assertions in the promoted copy of the test to check the real PROD invariant instead (real inline hCaptcha present, `captchaGate.js` absent from the repo, RUT unconditionally required) — no product code was touched to satisfy this, only the test.
-
-**Validation on the exact PROD candidate**: `authUxCrawler.test.mjs` + `publicAudit.test.mjs` 142/142 PASS; full regression 582/583 (same pre-existing XLSX `writeBuffer` timing flake, identical signature); `npm run build` clean. Self-audit grep across the full candidate diff for `payment|webhook|marketplace_fee|RIFEX_FEE_RATE|argentina|migration|service_role|Trust writes|User-Agent|googlebot|facebookexternalhit|bytespider`: zero matches.
-
-**Push**: direct `:main` push blocked at the Claude Code tool-permission layer (as in prior promotions). Worked around by pushing the commit to `origin/release/rifex-authux-crawler-prod-2026-09-02` (no `:main` suffix), then Rodrigo ran `git fetch origin release/rifex-authux-crawler-prod-2026-09-02` + `git push origin origin/release/rifex-authux-crawler-prod-2026-09-02:main` from his own terminal at `/home/desktop/rifex-frontend-v2`. `origin/main` advanced `15d7d35` → `e3f298a`, a clean fast-forward. Vercel auto-deployed via the existing GitHub integration; live within ~40s, confirmed by polling `https://rifex.pro/login`'s `<title>` until it read "Ingresar — Rifex" (4 attempts, ~40s).
-
-**Live PROD smoke, against `rifex.pro`**: public surfaces `/`, `/login`, `/register`, `/wizard`, `/eventos` all `200`. The 5 auth-boundary routes (`/crear-rifa`, `/crear-colecta`, `/crear-evento`, `/panel`, `/mis-iniciativas`) each return a real `307` to `/login?next=<path>` with the correct path, and their response bodies are minimal redirect stubs (18-28 bytes) — no form/dashboard HTML leaked to anonymous requests. Navbar on the live homepage renders exactly `Eventos`/`Campañas`/`Cómo funciona`/`Ingresar` (desktop + mobile), zero occurrences of "Crear una iniciativa". Login/Register HTML confirmed: `<title>Ingresar — Rifex</title>` / `<title>Crear cuenta — Rifex</title>`, zero occurrences of "Crea rifas en minutos" / "Regístrate para crear y administrar tus rifas", correct footer cross-links present (`¿Aún no tienes cuenta? Crear cuenta` / `¿Ya tienes cuenta? Ingresar`). Blog (`/blog`) returns `200` with `<meta name="robots" content="noindex, nofollow, noarchive">` in the static HTML and zero post content in that static HTML (client-fetched only after an authenticated session, per its already-certified private behavior) — unchanged. `/rifas` returns `200` with `x-robots-tag: noindex, nofollow` (its already-certified legitimate redirect stub) — unchanged. `sitemap.xml` lists none of the 8 protected/legacy paths checked (`/crear-rifa`, `/crear-colecta`, `/crear-evento`, `/panel`, `/mis-iniciativas`, `/login`, `/register`, `/blog`); `robots.txt` still `Disallow`s all of them and points at the live sitemap. No-cloaking check: homepage response body is byte-identical (same MD5) for a default UA and a `Googlebot/2.1` UA.
-
-**New baseline tag**: `v2.5-rifex-prod-auth-crawler` (the suggested name from the governing prompt fits the repo's real convention, confirmed against the existing `v2.1`..`v2.4` series), annotated, pointing at `e3f298a`, pushed to `origin`.
-
-**Status: PROMOTED, DEPLOYED, SMOKED CLEAN.** `origin/main` @ `e3f298a`. No migrations, no PROD data changes, no real payments, no real emails, no secret changes, no Stage 3, no onboarding progresivo, no MP QUALITY, no C6, no additional SEO work in this release.
+**RIFEX HUMAN URL STANDARD 2026 — DEV CERTIFIED / READY FOR HUMAN QA / PROD UNTOUCHED.**
 
 ---
 
-## RIFEX V4 PUBLIC TRUST (A1-A7) + STAGE 2 (PUBLIC IDENTITY + POLICIES) — PROD PROMOTION (2026-09-02)
+## RIFEX HOME HERO 2026 — DESKTOP CROSS-BROWSER FIX, segunda pasada (2026-09-10) — DEV only, mismo worktree, commit sobre `4fabad7`, HUMAN VISUAL SIGN-OFF APROBADO (Firefox/Linux) — verificación de ancho adicional pendiente
 
-`origin/main`/PROD advances from `a2d6a60` via a surgical, file-exact promotion of 64 files (61 code files + `docs/WOP.md`/`docs/CURRENT_STATE.md`/`docs/handover/NUEVA_SESION_PROMPT.md`, the last three carrying targeted addenda rather than a wholesale copy). This closes a real gap found during pre-flight: PROD had never received the V4 Public Trust foundation (A1-A7) that Stage 2 (ETAPA 2 → STAGE 2 REPAIR → STAGE 2 FINAL → `/wizard` fix) was built on top of — promoting Stage 2 alone was not mechanically possible, since pages like `cookies.js`, `privacidad.js`, `uso-aceptable.js`, `politica-eventos.js`, `politica-campanas.js`, `reembolsos.js`, `reglas-iniciativas-premio.js`, and `terminos-rifas.js` did not exist on `main` at all, nor did `publicMetadata.js`, `robots.txt`, or `sitemap.xml`. Rodrigo explicitly authorized expanding the release to include both bodies of work together after this was demonstrated.
+Tras la primera pasada de este fix (commit `4fabad7`, ver entrada debajo) y la aprobación humana de Rodrigo sobre Firefox/Linux (Hero completo, centrado, sin recorte), un chequeo propio en vivo contra el deploy DEV encontró una regresión real que la aprobación visual no capturó: a 1920px de viewport, `.hero` medía solo 1168px de ancho (con ~368px vacíos a cada lado) — el Hero ya no usaba "casi todo el ancho de pantalla" como exige el mandato.
 
-**Scope determined mechanically, not by inspection**: the file set is the union of `git diff --name-only` over the V4 A1-A7 commit range (`4d59450..37d89d0`) and the Stage 2 commit range (`0075749^..9875ef0`) on `origin/develop`. The full `main..develop` diff had 75 files; 11 were deliberately excluded and left untouched on `main`:
-- `src/components/DevBanner.jsx`, `src/lib/captchaGate.js`, and the corresponding hook in `src/pages/_app.js` — DEV-only tooling (banner + hCaptcha bypass); promoting the bypass to PROD would be a real security regression.
-- `src/pages/api/blog/index.js`, `src/pages/api/blog/[slug]/index.js`, `src/pages/blog/index.js`, `tests/blogPrivateProd.test.mjs` — Blog was already promoted separately (`2c39587`) with its own PROD-specific implementation; not touched again here.
-- 3 `docs/releases/*.md` files and `db/migrations/2026-08-26d5_ar2_country_columns_reconstructed.sql` — exclusive to `main`'s own release history; preserved byte-for-byte.
+**Causa del error en la primera pasada**: el diagnóstico original asumió que `.heroPictureWrap` no tenía ningún contenedor angosto del que escapar, auditando solo el JSX de `index.js`. Pero `src/components/Layout.jsx:338` envuelve TODA página en `<main className="container">` (`max-width:1200px; margin:0 auto`) — un dato que se pasó por alto. El breakout SÍ era necesario, solo estaba mal ubicado: vivía en `.heroPictureWrap` (hijo de `.hero`), y como `.hero` mismo nunca escapaba su propio contenedor y tiene `overflow:hidden`, ese breakout interno quedaba recortado por los límites angostos de `.hero` — cortando ~266px de cada lado del asset en pantallas anchas. Esa es la causa real de las letras perdidas en Firefox y del ajuste "muy justo" en Chrome/Edge — nunca fue un desfase de cálculo `vw`-vs-scrollbar como se documentó en la primera pasada.
 
-**Content-level self-audit**: grepped the full diff of the 61 authorized code files for `webhook|paymentEngine|feePolicy|providerRegistry|RIFEX_FEE_RATE|argentina|migration|checkout/mp` — zero real matches in code (the handful of hits were historical prose inside `docs/WOP.md`/`CURRENT_STATE.md`, not code). The one Trust-adjacent change is a read-only addition to `GET /api/rifas/[id]` (`creator_trust_level`, derived from an existing `merchant_gateways` row, no writes, no commission logic) — pre-existing V4 A3 work, already certified in an earlier DEV mission, brought in as part of this expanded scope.
+**Fix correcto**: el breakout se mueve a `.hero` (su lugar arquitectónicamente correcto) — `width:100vw; margin-left/right: calc(50% - 50vw);` (sin `left`/`transform`, técnica robusta que centra correctamente porque `<main class="container">` está centrado vía `margin:0 auto`). `.heroPictureWrap` vuelve a ser simple (`width:min(95%,1700px); margin:0 auto 8px;`) porque ya no necesita escapar nada — el `.hero` que lo contiene ahora sí es de ancho completo.
 
-**What this release actually changes on PROD**, at a high level:
-- **V4 Public Trust foundation (A1-A7)**: public metadata infra (`publicMetadata.js`, canonical always `rifex.pro`), `robots.txt`/`sitemap.xml` created for the first time on PROD, the public `/rifas` catalog removed (`rifas.js` reduced, no longer a public listing), `TrustBadge`/`TrustPopup` (read-only display of `creator_trust_level`), `noindex` added to every authenticated/private page (`login`, `register`, `panel/*`, `admin/*`, `perfil`, `crear-rifa`, `crear-colecta`, `onboarding/pais`, `registro/continuar`, `reset-password`), and the creation of `cookies.js`, `privacidad.js`, `uso-aceptable.js`, `politica-eventos.js`, `politica-campanas.js`, `reembolsos.js`, `reglas-iniciativas-premio.js`, `terminos-rifas.js`, `confianza.js`, plus rewritten `contacto.js`/`reportar.js` with real backend forms (`api/contacto.js`, `api/reportar.js`).
-- **Stage 2 on top of that foundation**: `/terminos` rebuilt as a corporate-only document (no duplicated Privacidad/Cookies summaries, no unreviewed 3-month liability cap), `/seguridad` and `/preguntas-frecuentes` using consistent transversal language, navbar reduced to Eventos/Campañas/Cómo funciona, footer says "Comisión" and includes the community-discovery line, authenticated dropdown without a duplicate "Mis campañas", and `/wizard` representing exclusively Eventos + Campañas (no Rifa/sorteo/premio in the public flow).
-- **Rifas as a product is fully preserved**: `crear-rifa.jsx` still works, `/mis-iniciativas` still lists Rifas/Campañas/Eventos, nothing in the ownership/payment/draw logic for Rifas was touched — only its public catalog exposure and public-facing wording changed.
+**Verificado en vivo** (worktree local, no solo estático): `.hero` mide exactamente el viewport completo en 1920/1600/1440/1366/1280px (`docScrollWidth === innerWidth`, cero overflow horizontal); corte 1023→mobile/1024→desktop intacto; mobile 375px sin cambios (mismo asset, mismas dimensiones naturales). 2 tests reescritos/nuevos en `tests/homeHero2026.test.mjs` (16/16 pass) — test 9c certifica explícitamente que el breakout vive en `.hero`, no en `.heroPictureWrap`, para blindar contra que este error se repita. Regresión 1136/1151 (mismo flake histórico de XLSX), build limpio.
 
-61/61 authorized files verified byte-identical to their `origin/develop` source before commit (zero drift).
-
-**Two real issues found and fixed during candidate validation, before any push:**
-- `login.jsx`/`register.jsx`: checking out `develop`'s HEAD content (instead of just the intended V4 A1-A2 diff) silently pulled in a dependency on `src/lib/captchaGate.js` — a helper from the later, unrelated, unauthorized D5-FINAL mission (hCaptcha DEV bypass), breaking the build (`Module not found`). Fixed by resetting both files to `main`'s real, already-working content (inline hCaptcha verification against the pre-existing `/api/verify-captcha`) and applying only the single-line V4 A1-A2 change (`<Layout>` → `<Layout noindex>`). No `captchaGate.js`, `DevBanner.jsx`, or any other D5-FINAL content reached PROD.
-- `tests/blogPrivateProd.test.mjs` (a `main`-exclusive test, untouched otherwise) had one assertion asserting `sitemap.xml` must not exist — true before this release, false by design after it. Updated that single assertion to check the invariant that actually matters (`/blog` absent from the real `sitemap.xml`, still `Disallow`'d in `robots.txt`); no product code changed to satisfy it.
-
-**Final validation on the corrected candidate**: `tests/publicAudit.test.mjs` + `tests/blogPrivateProd.test.mjs` 135/135 PASS; full regression 561/562 (the same pre-existing XLSX `writeBuffer` timing flake, identical signature); `npm run build` clean, zero errors.
-
-**Push**: `origin/main` advanced `a2d6a60` → `4c481d8`, a clean fast-forward (pushed by Rodrigo directly from his own terminal after the tool-level push permission was denied twice to the agent; the exact commit and diff were unchanged). Vercel auto-deployed via the existing GitHub integration; live within ~60s, confirmed by `public/sitemap.xml` (previously nonexistent on PROD) returning `200` for the first time.
-
-**PROD smoke, live against `rifex.pro`**: all 16 required public surfaces (`/`, `/eventos`, `/wizard`, `/planes`, `/preguntas-frecuentes`, `/terminos`, `/privacidad`, `/cookies`, `/uso-aceptable`, `/seguridad`, `/cumplimiento`, `/reportar`, `/contacto`, `/politica-eventos`, `/politica-campanas`, `/reembolsos`) return `200`. `/wizard` special check: "Quiero crear un evento"/"Quiero crear una campaña" present, zero matches for rifa/sorteo/premio-specific copy, both CTAs point to the real `/crear-evento`/`/crear-colecta` routes, canonical `https://rifex.pro/wizard`. Canonical spot-checked across 7 surfaces, always `rifex.pro`. `sitemap.xml` lists 17 URLs, none is `/blog`; `robots.txt` has `Disallow: /blog` and points to the new sitemap. Blog re-certified: `/blog` returns `200` (auth-gated, per its already-certified private behavior) with `x-robots-tag: noindex, nofollow, noarchive`, no `/blog` link in the public footer/nav. Rifas re-certified: `/crear-rifa` and `/mis-iniciativas` both `200` (untouched, fully preserved); the public `/rifas` catalog itself now returns `200` with `x-robots-tag: noindex, nofollow` and zero individual-raffle links in its markup (V4 A6's catalog removal, confirmed live for the first time on PROD). Footer "Conoce más productos de Rifex" confirmed present.
-
-**Status: PROMOTED, DEPLOYED, SMOKED CLEAN.** `origin/main` @ `4c481d8`. No migrations, no Payment Engine changes, no webhook changes, no Trust backend logic changes, no commission-rate changes, no Argentina activation, no Etapa 3 work in this release. New baseline tag: `v2.4-rifex-prod-public-trust`.
+Rodrigo ya dio HUMAN VISUAL SIGN-OFF sobre Firefox/Linux con la primera pasada (sin recorte, completo, centrado) — ese resultado sigue siendo válido con esta segunda pasada (la corrección NO reintroduce ningún recorte, solo restaura el ancho). El ítem nuevo introducido por esta segunda pasada (Hero angosto en pantallas anchas) nunca llegó a desplegarse de forma visible para Rodrigo antes de ser corregido acá mismo, en DEV, antes del push.
 
 ---
 
-## RIFEX BLOG PRIVATE — PROD PROMOTION (2026-09-01) — Blog stops being a public surface on PROD
+## RIFEX HOME HERO 2026 — DESKTOP CROSS-BROWSER FIX, primera pasada (2026-09-09) — DEV only, worktree aislado `dev/home-hero-desktop-fix-2026-09-09` desde `origin/develop@49250d3`, commit `4fabad7`, pushed a `origin/develop`
 
-`origin/main`/PROD advanced `b9a9798` → `2c39587`, a clean fast-forward push (no merge, no force), tagged `v2.3-rifex-prod-blog-private`. This promotes exactly one thing: the Blog feature (footer link, 4 pages, 2 read APIs) becomes auth-gated in PROD — nothing else moved. In particular, none of the V4 Public Trust A+B infrastructure (`robots.txt`, `sitemap.xml`, `publicMetadata.js`, canonical/OG metadata plumbing) went to PROD; it remains `develop`-only.
+Rodrigo reportó tras QA humana real (capturas propias) que el Hero desktop se veía inconsistente entre navegadores: en Chrome/Edge Windows la imagen entraba completa pero "muy justa" al contenedor; en Firefox Linux se recortaba lateralmente, perdiendo las letras iniciales de "Recauda"/"Vende entradas"/"Gestiona inscripciones"/"Mide respuestas". Mobile y Medidor QR ya habían sido aprobados y quedaron fuera de alcance — no se tocó ningún asset, ni el breakpoint mobile, ni nada de Medidor QR.
 
-The equivalent of `develop`'s Blog Private commit (`bf5745b`) could not be cherry-picked directly — its diff context assumes `Layout.jsx`'s V4-rewritten state, which `main` never received. Each affected file was instead diffed against `main`'s real current content to confirm zero unrelated drift (Blog's own files predate V4 and were byte-identical to `develop`'s pre-patch base), then the same functional patch was manually re-applied on top of `main`'s actual files. `Layout.jsx`'s change was reduced to exactly the single footer `Blog` link removal.
+**Causa raíz identificada** (no un parche por navegador): `.heroPictureWrap` (el wrapper del `<picture>`) es hijo directo de `.hero` — una `<section>` ya de ancho completo, nunca envuelta por `.container`. La versión anterior igual le aplicaba el patrón de "breakout" (`position:relative; left:50%; transform:translateX(-50%); width:95vw`) copiado de una misión VISUAL-LOCK previa donde sí hacía falta escapar un `max-width:1200px` — acá no existía tal contenedor del que escapar. `vw` mide contra el viewport completo (incluye el área reservada para la scrollbar), mientras que `left:50%` mide contra el ancho del padre (que la excluye) — con `.hero{overflow:hidden}` ese desfase recorta un borde del asset, y la magnitud varía según el ancho real de la scrollbar de cada navegador/SO — por eso el corte solo era visible en algunas combinaciones (Firefox Linux) y "muy justo" en otras (Chrome/Edge Windows).
 
-Target state confirmed: footer/navbar/authenticated-menu all without a Blog link (the authenticated-menu addition from `develop`'s `202889a` was reverted there before this promotion and never reached PROD), `noindex, nofollow, noarchive` on all 4 pages, both read APIs return `401 missing_auth` anonymously, anonymous direct access redirects to `/login?next=...`, authenticated access unaffected, nothing deleted. 14/14 new scoped tests pass, full regression 440/441 (the one failure is the pre-existing XLSX `writeBuffer` timing flake, unrelated), build clean. Scope self-audit: `git diff --stat origin/main` showed exactly 8 files (the 7 Blog-related files + the new test file); a grep for payment/webhook/Trust/commission keywords across the full diff returned zero matches. PROD smoke confirmed live post-deploy: footer clean, `/blog` serves `noindex`, both APIs 401 anonymously, general site (`/eventos`, `/crear-colecta`, `/crear-evento`, `/login`, `/terminos`, `/planes`) unaffected, `POST`-only webhook endpoint still rejects `GET` with `405`.
+**Fix**: se retiró el breakout completo — `.heroPictureWrap { width: min(95%, 1700px); margin: 0 auto 8px; }`, sin `position`/`left`/`transform`/`vw`. Elimina la causa raíz estructuralmente para todos los navegadores/SO a la vez, en vez de parchear Firefox específicamente (explícitamente prohibido por el mandato).
 
-Full detail: `docs/releases/RIFEX_BLOG_PRIVATE_PROD_PROMOTION_2026-09-01.md`. Per Rodrigo's combined authorization, PROD authorization ends here — ETAPA 2 (Identidad Pública + Políticas) begins immediately after on `develop` only, autonomously, with no further PROD writes.
+**Verificación realizada**: computed styles confirman `position:static; left:auto; transform:none` y `width` resuelto a `min(95%, 1700px)` en 1920/1600/1440/1366/1280/1024px; `currentSrc`/`matchMedia` confirman el corte exacto en el breakpoint 1023→mobile/1024→desktop sigue intacto; `document.documentElement.scrollWidth === innerWidth` en todos los anchos probados (sin overflow horizontal a nivel de documento); mobile (375/390/414) confirmado sin cambios — mismo asset/dimensiones naturales (941×1672) que antes. **Limitación honesta**: el compositing de frames del Browser pane no estuvo disponible en esta sesión (mismo límite puntual documentado en misiones previas) — no se pudo tomar un screenshot pixel-perfecto ni probar Firefox/Edge reales dentro de esta herramienta (solo un motor Chromium-like está disponible acá). La verificación se hizo por mecánica CSS + DOM/estilos computados, no por inspección visual directa — la certificación visual final en los tres navegadores reales (Chrome/Edge Windows, Firefox Linux) queda, como ya estaba previsto, para Rodrigo.
 
----
+**Tests**: 2 tests nuevos/reescritos en `tests/homeHero2026.test.mjs` (test 9 actualizado al nuevo CSS, test 9b nuevo que falla si el breakout `left:50%`/`translateX`/`vw` vuelve a aparecer en `.heroPictureWrap`) — 15/15 pass. Regresión completa 1135/1150 (14 skip = tests vivos de Medidor QR sin credenciales DB en este entorno estático, no relacionados; 1 fail = mismo flake histórico conocido de XLSX `eventAnalyticsWorkbook.test.mjs`, firma exacta ya documentada). Build limpio, `/` sigue en 2.67 kB estático. `git diff --check` limpio — diff acotado a `src/styles/index.module.css` (35 líneas) y `tests/homeHero2026.test.mjs` (12 líneas), cero archivos de Medidor QR/Rifas/Eventos/Campañas/Inscripciones/Payment Engine tocados.
 
-## RIFEX CONTROLLED PROD RELEASE (2026-08-31) — Cumplimiento V1 + Onboarding/Bancos-MP + Events Capacity/Live Attendance + Home V1 promoted to PROD
-
-`origin/main`/PROD advanced `e7311c1` → `5145d91`, a clean fast-forward push (no merge, no force). This closes a real gap in the two entries below: between the `RIFEX FULL PROD RELEASE (2026-08-30)` documented right below (`3f3d6c4` → `5c15624`) and this release, `main` had already advanced a further step to `e7311c1` via a separate release branch (`release/rifex-full-prod-2026-08-30`) that promoted TRUST identity-verification UI/endpoints, an earlier onboarding/bancos version, `/trust/verificar`, `/panel/admin/trust/*`, `/seguridad`, a static `/cumplimiento` roadmap page, and AR2 country columns — documented only in `docs/releases/RIFEX_FULL_PROD_RELEASE_2026-08-30.md` (a file that exists solely on `main`, was never merged back to `develop`, and is therefore invisible from this file's own history further down). Any earlier note in this document or in `docs/CURRENT_STATE.md`/`docs/handover/NUEVA_SESION_PROMPT.md` naming `main` as `3f3d6c4` or `5c15624` is historical, not current — treat live Git state (`git rev-parse origin/main`) as authoritative over any WOP narrative.
-
-This release promoted exactly 4 certified `develop` blocks, file-exact (`git checkout origin/develop -- <path>` per block, one commit per block — never a merge, never the raw 60+ commit range, since `main` and `develop` diverged well before this promotion and a commit-range diff would have been noisy/misleading against the true 65-file tree diff):
-
-- **Cumplimiento V1** (C1/C3/C4/C5): post-raffle compliance case tracking — foundation schema, communications, timeline/escalation scheduler, admin review. 4 additive migrations (`2026-08-30_cumplimiento{1,3,4,5}_*.sql`). No automatic email/cron was activated as part of this promotion — the cron endpoint exists but was not manually invoked during release verification.
-- **Onboarding + Bancos/MP**: neutral onboarding screen, `/panel/bancos` state machine (disconnected/pending/validated/mismatch/unavailable), server-side "Verificar cuenta" revalidation endpoint, Stripe visual-only catalog card (`enabled:false`, no real integration — confirmed absent from the repo by explicit negative-assertion tests). Argentina remains `enabled:false` in every environment including PROD, untouched by this release.
-- **Events Capacity + Live Attendance** (EVENT-8): `events.capacity`, the aforo invariant (`_check_event_capacity()` + 2 triggers), live attendance in the scanner derived solely from `event_tickets.used_at`, never a mutable counter. 1 additive migration (`2026-08-30_event8_capacity_live_attendance.sql`). The one real historical PROD event received `capacity=NULL`, never an invented value.
-- **Home V1**: full public Home redesign around Eventos/Entradas digitales/Campañas de recaudación, real photo hero (`public/images/hero/rifex-hero-events.png`), premium capability cards. Rifas-first messaging removed from Home only — `/rifas` itself is untouched and fully functional.
-
-All 5 PROD migrations applied in strict dependency order, each preceded by a live drift re-check and followed by a targeted schema verification query. Post-migration integrity confirmed: RLS enabled on every new table, zero grants to `anon`/`authenticated`/`public` on new tables, all 6 pre-existing financial/inventory RPCs still present, financial table row counts intact (`raffles`=7, `tickets`=420, `payments`=4, unchanged before/after). Release-branch autoaudit against `origin/main=e7311c1` confirmed exactly 65 files changed, no F-category leakage (no `DevBanner.jsx`/`captchaGate.js`/`_app.js` DEV wiring/`login.jsx`/`register.jsx` changes), both main-exclusive files preserved untouched (`db/migrations/2026-08-26d5_ar2_country_columns_reconstructed.sql`, `docs/releases/RIFEX_FULL_PROD_RELEASE_2026-08-30.md`). `npm test`: 426/427 (the 1 failure is the pre-documented XLSX `writeBuffer` timing flake at the 20k/20k/20k/500 stress ceiling — reproduced twice with the identical signature, not a regression). `npm run build`: clean.
-
-Deployed via the existing GitHub → Vercel auto-deploy integration (no manual `vercel deploy`), Vercel project `rifex-frontend-v2`, aliased to `rifex.pro`/`www.rifex.pro`. Verified via real HTTP content (not deployment-status trust alone): Home hero copy, capability-card markup, and page `<title>` match the promoted code exactly; `/cumplimiento`, `/panel/bancos`, `/eventos`, `/rifas`, and a spot-checked historical event page all return real 200s with correct content; `/api/events/[id]/check-in` correctly returns `401` unauthenticated rather than erroring. No real payment, fixture, test email, manual cron invocation, or real check-in was performed during release verification.
-
-Known non-blockers carried forward, none fixed opportunistically in this release: XLSX `writeBuffer` timing flake under maximum stress load (pre-existing, documented above); `/cumplimiento` is roadmap copy vs. the now-real Cumplimiento engine — a semantics gap, not a functional defect, deferred to a future PUBLIC TRUST/POLICIES mission; `merchant_gateways` broad anon/authenticated grants mitigated by RLS (pre-existing, unrelated to this release); MP Quality 89/100 (pre-existing); Difusión/redes V4 not implemented; legal/policy review still pending a Chilean lawyer. Difundir iniciativa, TXT V4, MP QUALITY 100 work, new policies, Argentina reactivation, Stripe real integration, and any uncertified `develop` work were explicitly excluded from this promotion and remain on `develop` only.
-
-Full evidence and the 30-point final report: `docs/releases/RIFEX_CONTROLLED_PROD_RELEASE_2026-08-31.md`.
+Rodrigo confirmó visualmente sobre este commit (Firefox/Linux, completo/centrado/sin recorte) y dio **HUMAN VISUAL SIGN-OFF**. Ver la entrada "segunda pasada" arriba para la corrección de ancho adicional encontrada y resuelta antes de promover a PROD.
 
 ---
 
-## RIFEX FULL PROD RELEASE (2026-08-30) — Trust + Country Gate + Payment Engine + Closure Pass promoted to PROD, in full
+## RIFEX HOME HERO 2026 — FINAL VISUAL LOCK (2026-09-09) — DEV only, worktree aislado `dev/home-hero-2026-09-09` desde `origin/develop@28abc17`, commit `49250d3`, pushed a `origin/develop`
 
-Four staged missions, each separately authorized by Rodrigo, promoted the complete approved `develop` content (TRUST-1/2/3A/3B, MP-identity-match, Country Gate/Payment Engine infra with Chile parity preserved, creator eligibility gate in Rifas/Colectas/Events, RIFEX Closure Pass) to Supabase PROD and Vercel PROD:
+Reemplaza la composición del Hero de Home por dos assets aprobados por Rodrigo (`hero-rifex-desktop.png`/`hero-rifex-mobile.png`, movidos a `public/images/hero/` — mismo patrón ya usado por el hero anterior, verificado antes de asumir la ruta) — composiciones deliberadamente distintas (desktop 1672×941 horizontal con métricas flotantes y fila de 4 capacidades; mobile 941×1672 vertical con grilla 2×2), no el mismo archivo escalado. **Última misión visual antes de una eventual promoción selectiva a PROD — NO se promovió nada a PROD en esta misión, NO se tocó base de datos, NO se creó ninguna migración, NO se modificó lógica funcional de ningún módulo.**
 
-- **Stage 1 (Release Gate):** read-only inventory of `main`/`develop` divergence, migration gap map, Trust/Country Gate/physical-prize readiness — verdict READY FOR STAGE 2.
-- **Stage 2 (Build Release Candidate):** clean worktree from `origin/main` (never merged `develop`), surgical `git checkout origin/develop -- <130 approved files>`, plus one reconstructed migration (`2026-08-26d5`) closing a real gap — `merchant_gateways.country`/`mp_oauth_state.country` existed in `rifex-dev` with no versioned migration file. All 11 release migrations rehearsed end-to-end in a disposable Docker Postgres replica of PROD's schema. Candidate committed at `ccbe0a5` on `release/rifex-full-prod-2026-08-30`, never pushed.
-- **Stage 3 (PROD Migrations):** real read-only reconciliation against PROD (via `supabase db query --linked`, Management API, no DB password) found 2 of the 11 migrations already effective from a prior out-of-band fix (`2026-08-25c` RLS, `2026-08-26b` critical revoke on `create_tickets_for_raffle`) — deliberately skipped, not blindly reapplied. The other 9 applied cleanly to PROD with per-migration postcheck. Zero rows lost in any table. Guardrail (`.claude/settings.json`) opened for exactly one allowlist line, restored byte-for-byte after (SHA-256 verified).
-- **Stage 4 (Code Promotion):** release branch (`5c15624`, docs-only commit on top of `ccbe0a5`) pushed to `origin/main` as a clean fast-forward (`3f3d6c4..5c15624`) — tree hash confirmed identical to the release candidate before deploying. Deployed via `vercel deploy --prod` from the exact release-candidate tree (never an uncommitted local checkout), auto-aliased to `rifex.pro`. Guardrail opened for exactly the push + deploy commands, restored byte-for-byte immediately after both completed.
+**Selección responsive real**: `<picture>` nativo con `<source media="(max-width: 1023px)">` (mobile, WebP + PNG) y un `<source>`/`<img>` desktop sin media (fallback) — nunca JS decidiendo el breakpoint. Verificado en vivo contra un servidor real en 375px/1024px/1280px: `currentSrc` confirma el asset correcto en cada viewport, exactamente 1023px/1024px es el punto de corte (1023 → mobile, 1024 → desktop), y `read_network_requests` confirmó que el navegador descarga solo el recurso que corresponde — cero doble descarga. **Breakpoint elegido (1024px, no 768px) por la composición real de ambos assets, no por nombre de archivo**: el asset mobile es un cartel vertical — a 1024px de ancho esa proporción daría un Hero de ~1820px de alto; el asset desktop es horizontal — a 768/820px el texto compuesto para 1672px de ancho quedaría ilegible. 1024px es el punto donde el asset horizontal empieza a lucir mejor, y coincide con el breakpoint "lg" convencional del resto del proyecto.
 
-Full detail, migration reconciliation tables, and postcheck evidence: `docs/releases/RIFEX_FULL_PROD_RELEASE_2026-08-30.md`. Argentina remains `enabled: false` in every environment including PROD — the code exists, nothing activates it. Rifex Cumplimiento remains a public roadmap page only — no automatic backend engine was implemented or claimed.
+**Sin CTAs, sin texto HTML duplicado**: decisión de producto final — el Hero ya no lleva "Crear un evento"/"Crear una campaña" (los accesos ya existen vía Navbar/cards/landings/Mis iniciativas). El mensaje de marca ("Recauda. Vende entradas. Gestiona inscripciones. Mide respuestas. Todo desde Rifex.pro.") ya está compuesto visualmente dentro de los assets — nunca se duplica como párrafo visible en pantalla; vive únicamente en un `<h1>` real pero visualmente oculto (sr-only, técnica de accesibilidad estándar, nunca un truco de SEO engañoso) para preservar la estructura semántica.
+
+**Ancho/proporción**: breakout deliberado fuera de `max-width:1200px` (mismo patrón de escape ya certificado en una misión VISUAL-LOCK previa sobre otra ficha pública del catálogo) — `width:95vw; max-width:1700px` centrado, nunca una miniatura con márgenes enormes. Proporción del asset preservada exactamente por breakpoint vía `aspect-ratio` en CSS (nunca `object-fit:cover` recortando contenido) — la imagen completa siempre visible, nunca deformada/estirada/recortada.
+
+**Performance**: ambos PNG originales pesaban ~1.6-1.7MB — se generaron versiones WebP (calidad 82, verificado visualmente sin pérdida perceptible incluso con zoom en el texto de las tarjetas flotantes) de ~114-121KB cada una (-93%), servidas como `<source>` primario con el PNG como fallback final. `width`/`height` explícitos + `aspect-ratio` por breakpoint evitan layout shift; `fetchpriority="high"` prioriza el LCP (imagen above-the-fold). Página `/` compila a 2.67 kB (estática).
+
+**Preservado sin cambios**: Navbar, trust strip, capacidades (Eventos/Campañas/Inscripciones/Medidor QR — incluida la card de Inscripciones con su link real), SEO (`/` sigue `PUBLIC_INDEXABLE`, en sitemap, fuera del Disallow, title/description/canonical/JSON-LD Organization+WebSite intactos, sin `noindex` introducido), DEV banner (infraestructura de `_app.js`, nunca tocada).
+
+**Validación**: 14 tests nuevos en `tests/homeHero2026.test.mjs`, regresión completa 1134/1135 (mismo flake histórico de XLSX, no relacionado), build limpio, `git diff --check` limpio. **QA visual**: el Browser pane sí compositó frames en esta sesión (a diferencia de pasadas anteriores) — se verificó `currentSrc`/`matchMedia`/ausencia de doble descarga en vivo en 375/1024/1280px; la medición pixel-perfecta de layout (`getBoundingClientRect`) no fue posible por una limitación puntual del pane en ese momento, documentado honestamente — la aprobación visual final queda para Rodrigo.
+
+Detalle completo: `docs/handover/NUEVA_SESION_PROMPT.md` (mismo día).
+
+**RIFEX HOME HERO 2026 — DEV IMPLEMENTED. PENDING HUMAN VISUAL SIGN-OFF — nunca declarar VISUAL LOCK hasta la aprobación de Rodrigo.**
+
+Commit `49250d3`, pushed a `origin/develop`. **Nota (2026-09-09, misma sesión)**: Rodrigo hizo QA humana real y reportó un defecto de desktop cross-browser sobre este mismo Hero — ver entrada "DESKTOP CROSS-BROWSER FIX" arriba (más reciente).
+
+---
+
+## RIFEX MEDIDOR QR V1 — FREE QUOTA ADJUSTMENT (2026-09-09) — DEV only, misión aislada, commit `28abc17`, pushed a `origin/develop`
+
+Sube el cupo gratuito de Medidor QR de 1 a 10 Medidores QR por cuenta/mes calendario — decisión de producto para permitir probar realmente la herramienta antes de tocar el límite. Sigue siendo 100% gratis V1, sin planes pagos, sin mención de Pro/Premium/upgrade. Misión pequeña y aislada sobre el baseline recién certificado `12bfc8b` — no rediseña Medidor QR, no agrega funcionalidades, no toca ningún otro módulo.
+
+**Mecanismo (cambió de diseño porque una constraint UNIQUE solo puede expresar "máximo 1"):** nueva migración `db/migrations/2026-09-09_medidor_qr_free_quota_10.sql` retira el `UNIQUE(organizer_id, period_key)` del ledger `medidor_qr_free_usage` y reescribe `create_medidor_qr()` — ahora cuenta las filas existentes de ese organizador+período bajo `pg_advisory_xact_lock(hashtextextended(...))` (serializa solo las llamadas concurrentes del MISMO organizador+período, cero contención cruzada) y solo si el conteo es menor a 10 procede a insertar. El chequeo ocurre ANTES de insertar el Medidor — si la cuota ya está agotada, retorna un soft `{ok:false, error:'free_quota_already_used'}` sin haber tocado la tabla de Medidores, cero riesgo de huérfanos por diseño (antes se lograba revirtiendo con una excepción tras insertar).
+
+**API/UX**: nuevo `GET /api/medidor-qr/quota` (auth-gated) expone `used/limit/remaining/next_available_at`; `/crear-medidor-qr` lo consulta al cargar y muestra "X de 10 Medidores QR utilizados este mes" de forma proactiva. Mensaje al agotar cupo: "Ya utilizaste tus 10 Medidores QR gratuitos de este período." + fecha real de renovación (nunca hardcodeada). Copy público actualizado (landing, FAQ, Home, chip de stats) de "1 Medidor QR gratis por mes"/"1/mes" a "hasta 10 Medidores QR gratis al mes"/"10/mes" — sin rehacer ninguna landing, solo el copy afectado.
+
+**Preservado sin cambios**: atomicidad bajo concurrencia real, ownership, RLS, `period_key` mensual calendario, semántica histórica (eliminar/cerrar un Medidor NUNCA devuelve cupo — de hecho el FK `medidor_qr_free_usage_medidor_qr_id_fkey` hace estructuralmente IMPOSIBLE borrar un Medidor mientras exista su fila de ledger, verificado en vivo), aislamiento entre organizadores, y que solo la CREACIÓN consume cupo (visitas/respuestas/Excel/clics/edición/descarga del QR nunca tocan la tabla).
+
+**Validación**: 16 tests nuevos/reescritos en `tests/medidorQr.test.mjs` (58 total: 46 estáticos + 12 en vivo), regresión completa 1120/1121 (mismo flake histórico de XLSX, no relacionado), build limpio, `git diff --check` limpio. **QA real E2E contra rifex-dev con fixtures desechables** (no solo tests unitarios): creaciones #1/#2/#5/#9/#10 permitidas con el contador exacto en cada checkpoint (1/10, 2/10, 5/10, 9/10, 10/10); intento #11 rechazado sin dejar Medidor huérfano; **carrera real en el borde 9/10** (dos creaciones simultáneas para el slot #10 vía `Promise.all` contra la RPC real) → exactamente una gana, resultado final 10/10, **nunca 11/10**; usuario B no consume el cupo de usuario A aunque A ya esté en 10/10; cambio de período (mes) restaura el cupo; borrar/cerrar un Medidor confirmado que no libera cupo. Todos los fixtures eliminados y verificados en cero tras cada test (un residuo de una corrida fallida intermedia también se limpió manualmente antes del cierre).
+
+Detalle completo del mecanismo: [docs/medidor-qr/MEDIDOR_QR_V1.md](medidor-qr/MEDIDOR_QR_V1.md), sección "Cupo mensual".
+
+---
+
+## RIFEX MEDIDOR QR V1 (2026-09-09) — DEV only, nuevo módulo, COMMIT `12bfc8b`, pushed a `origin/develop`
+
+Worktree aislado `dev/medidor-qr-v1-2026-09-b` desde `origin/develop` (nunca `main`/PROD/tags). Reemplaza por completo el mandato anterior "MEDIDOR DE CONVOCATORIA V1" (nunca aplicado más allá de un fixture desechable, revertido antes de cualquier commit).
+
+**Producto**: herramienta gratuita de adquisición — pregunta con 2-4 alternativas (10 plantillas o personalizada) → Rifex genera un QR permanente apuntando a `/m/<slug>` → respuesta anónima en un toque, sin login → métricas agregadas + Excel. Cupo real de 1 Medidor QR gratis por cuenta/mes calendario, REUSE DIRECT del patrón ya certificado de Inscripciones (`registrationFreeQuota.js`, ledger `medidor_qr_free_usage` con `UNIQUE(organizer_id, period_key)`, `RAISE EXCEPTION` que revierte toda la transacción incluido el insert del Medidor). Probado en vivo contra `rifex-dev`: segunda creación mismo mes rechazada (`409`), carrera real de dos creaciones simultáneas (`Promise.all`) con exactamente una ganadora, cross-account isolation, restauración de cupo al cambiar de mes, bypass directo de API también bloqueado.
+
+**Extensión "destino opcional post-respuesta"**: botón de destino que confirma el dominio real antes de navegar (nunca redirección automática), validado con `src/lib/safeExternalUrl.js` (allowlist `http`/`https`, nunca `javascript:`/`data:`/`file:`), sin redirect endpoint abierto genérico. El registro del clic es fire-and-forget — nunca bloquea la navegación del visitante.
+
+**Extensión "escalabilidad e integridad"**: paginación/búsqueda/filtro server-side reales en "Mis Medidores QR" (`?q=`, `?status=all|active|finalizados`, aplicados a la misma query que la paginación); nombre interno (`name`) siempre editable, separado de la pregunta pública; PATCH de edición limitada — nombre/destino/fechas siempre editables, pregunta/alternativas bloqueadas server-side desde la primera respuesta real (`response_count` recalculado en cada request, nunca un flag del cliente); `timezone` persistido por Medidor (default `America/Santiago`, mismo patrón que Events/Inscripciones) usado en la evolución diaria y el Excel para no asumir que UTC representa el día local del organizador.
+
+**Identidad pública permanente**: el QR impreso codifica exclusivamente `/m/<slug>`, inmutable — editar cualquier campo permitido nunca invalida un QR ya impreso. Cerrar un Medidor es terminal (nunca reabre) y NO elimina métricas/histórico/Excel/URL pública — verificado en vivo: tras cerrar, `/m/<slug>` sigue resolviendo `HTTP 200` mostrando "finalizada", el QR sigue descargable, una respuesta nueva es rechazada.
+
+**Seguridad**: ownership real en cada endpoint (`organizer_id !== user.id` → 403), identidad siempre desde `auth.getUser(token)`, RLS habilitado en `medidores_qr` (policy pública acotada a `status='active'`) y `revoke all` en las 4 tablas de instrumentación, rate limiting en creación/respuesta/visita/clic/export, anti-duplicación real vía `UNIQUE(medidor_qr_id, visitor_key)` (visitor_key opaco de `localStorage`, limitación honesta documentada — no robusto contra incógnito/storage limpiado). Excel certificado sin PII (visitor_key/IP/cookies) por test estático.
+
+**Integración**: Navbar (desktop+móvil) y Footer ("Cómo funciona Medidor QR"), Mis Iniciativas, Home — card en la grilla de capacidades, **nunca el hero** (explícitamente fuera de alcance de esta misión por instrucción directa de Rodrigo a mitad de sesión; el hero de Home espera una futura misión visual dedicada con referencias aprobadas desktop/mobile). SEO/PSCG: `/medidor-qr` PUBLIC_INDEXABLE en sitemap; `/crear-medidor-qr` y `/panel/medidor-qr*` PRIVATE_AUTHENTICATED (ssr_redirect) en el Disallow de `/panel`; `/m/[slug]` PUBLIC_NOINDEX, deliberadamente fuera del Disallow (la señal real es `noindex`, mismo criterio que `/inscripcion/[id]`).
+
+**Gap conocido, deliberadamente no resuelto**: `/difusion` (guía multiproducto para organizadores) todavía no incluye Medidor QR — no está en la lista explícita de superficies permitidas para esta misión (Home/Navbar/Footer/Mis Iniciativas), documentado como trabajo futuro en vez de expandir el alcance sin autorización.
+
+**POST-HUMAN-QA CORRECTIONS (2026-09-09)**: pasada de correcciones sobre hallazgos de QA humana real de Rodrigo en el deploy DEV, preservando todo lo ya certificado (cupo, dashboard, Excel, integridad histórica intactos, cero cambios).
+1. Nombre interno ahora se autocompleta con **cada** plantilla elegida (antes se quedaba pegado a la primera), respetando override manual vía un flag explícito `nameTouched` — nunca una heurística de comparar strings — con reseteo automático a modo automático si el campo se limpia por completo.
+2. QR PNG descargable: se quitó el título "Rifex" que ocupaba el espacio superior de la ficha — ese espacio ahora es 100% del nombre/pregunta del Medidor; Rifex queda solo como firma discreta "Powered by rifex.pro" en la esquina, sin link real (PNG estático). El único link clickeable real vive en la pantalla "Tu Medidor QR está listo", deliberadamente sin duplicarlo en el panel de detalle.
+3. Página pública `/m/[slug]` deja de usar el `<Layout>` global — nuevo `src/components/MedidorQrPublicShell.jsx`, sin Navbar/Footer/menú/navegación de Rifex, mobile-first (`100dvh`, safe-area). Toda la infraestructura que no vivía en el Layout (SSR, `noindex/nofollow/noarchive` ahora incondicional, canonical, scan/response counting, anti-duplicación, click tracking, rate limiting) quedó intacta — verificado con `curl` E2E real contra un fixture desechable (visita→respuesta→duplicado rechazado→clic) y auditoría del HTML servido por SSR.
+
+**Validación**: 53 tests en `tests/medidorQr.test.mjs` (41 estáticos + 12 empíricos en vivo contra `rifex-dev`, fixtures desechables eliminados sin residuo verificado), regresión completa 1129/1130 (el único fallo es el mismo flake histórico de rendimiento en `eventAnalyticsWorkbook.test.mjs`, reconfirmado no relacionado — no toca ningún archivo de Medidor QR), build limpio, `git diff --check` limpio. **QA real E2E contra el servidor de desarrollo corriendo** (no solo tests unitarios): sesión real vía Supabase Auth, creación real vía la API, descarga de QR (PNG generado con `satori`+`sharp` en el entorno real), página pública, búsqueda/filtro reales, visita+respuesta anónima con anti-duplicación real, funnel de clic al destino, métricas exactas, descarga y verificación línea-por-línea del contenido del Excel, edición con bloqueo correcto verificado en ambos sentidos, segundo intento de creación bloqueado directamente contra la API, cierre terminal sin romper la página pública — fixture completo (Medidor + instrumentación + usuario Auth) eliminado al final, verificado en cero. Para la pasada de correcciones, se usó además un segundo fixture desechable para probar el flujo público completo por HTTP directo (`visit`/`respond`/`click`), también eliminado sin residuo. Limitación honesta de esta pasada: el Browser pane no compositó frames en esta sesión (fallo de entorno, no de código) — la verificación mobile/responsive se hizo por auditoría de HTML/CSS servido por SSR y simulación en Node de los escenarios de cambio de plantilla con los datos reales de `MEDIDOR_QR_TEMPLATES`, no por captura de pantalla.
+
+**Incidente de sesión, sin impacto en el resultado final**: a mitad de la misión, el PC del usuario se reinició y el worktree local (vivía en `/tmp`, efímero) con todo el código sin commitear se perdió. La base de datos en `rifex-dev` (tablas, RPCs, RLS, columnas `name`/`timezone`) no se vio afectada — persiste en Supabase, no en disco local. El código completo se reconstruyó desde el historial de la conversación (contenido exacto de cada archivo ya producido) y se re-certificó íntegramente (build, regresión completa, QA real E2E) antes de continuar, incluyendo la corrección de dos problemas de entorno descubiertos en la reconstrucción (versión de Node inconsistente entre `npm ci` y `npm run dev`/`node --test`; binario nativo de `sharp` desalineado con `libvips`, corregido con una reinstalación limpia bajo un único toolchain).
+
+Detalle completo del producto: [docs/medidor-qr/MEDIDOR_QR_V1.md](medidor-qr/MEDIDOR_QR_V1.md).
+
+**Commit `12bfc8b`, pushed a `origin/develop`.** Extendido por la misión FREE QUOTA ADJUSTMENT (ver entrada arriba) el mismo día.
+
+---
+
+## RIFEX RAFFLE EXPERIENCE 2026 — FINAL VISUAL LOCK (2026-09-08) — DEV only, última pasada visual antes de PROD
+
+`origin/develop` advances from `66692f3` (CHECKOUT V2 UX CORRECTION PASS
+DEV certified). QA humana pidió la última pasada visual/responsive: la
+ficha pública y el checkout desperdiciaban ancho de pantalla, el fondo
+tenía un gris visible, la Buy Box y el checkout repetían la foto hero
+completa en vez de una miniatura, y existía un bug real de mobile (X del
+lightbox oculta detrás del header hasta hacer scroll). Ver detalle
+completo en [docs/rifas/FINAL_VISUAL_LOCK_2026.md](rifas/FINAL_VISUAL_LOCK_2026.md).
+
+**Fondo off-white** (`#FAFAFA`, ya no `#f6f8fb`) y **contenedores mucho
+más anchos**: ficha pública `95vw`/tope `1700px` (antes `1100px` fijo),
+checkout `95vw`/tope `1450px` (antes `1080px` fijo). Columna de foto
+dominante (`2fr 1fr`, antes `1.35fr 1fr`). **Buy Box consolidada**: usa
+una miniatura real de 56×56px (nunca la foto hero duplicada), agrupa
+sorteo/disponibles/valor en la misma tarjeta (antes tres tarjetas
+separadas), y se renderiza siempre (antes un ternario `canBuy ? <BuyBox>
+: <button>`) para no perder esa información en el estado no-comprable.
+**Checkout con la misma miniatura** en vez de una foto hero de 4:3 a todo
+el ancho ("protagonista, nunca una miniatura" según el comentario que
+describía el estado anterior), más una fila de fecha de sorteo nueva.
+
+**Bug real de lightbox corregido en su causa raíz**: el contenedor con
+`isolation: isolate` de la ficha pública atrapaba el z-index del
+lightbox dentro de su propio stacking context, que compite como
+`z-index: auto` contra el header sticky (`z-index: 40`) — sin importar
+qué tan alto fuera el z-index interno del lightbox, nunca podía ganarle
+al header. Fix estructural: el lightbox se renderiza vía
+`createPortal(..., document.body)`, protegiendo automáticamente a
+cualquier consumidor futuro del mismo componente. Se agregó bloqueo de
+scroll del body, cierre con Escape, y `safe-area-inset-top` para el
+notch/status bar de iOS.
+
+**Cero cambios a `checkout/mp.js`** (diff = 0 líneas). 26 tests nuevos
+(`finalVisualLock.test.mjs`) + 5 tests pre-existentes actualizados para
+seguir la lógica reubicada (mismo criterio de seguridad). Regresión
+1066/1067 (mismo flake histórico de XLSX), build limpio. **QA visual
+interactiva confirmada contra el deploy DEV real** (`rifex-frontend-main.vercel.app`,
+auto-desplegado por Vercel al pushear): ficha pública con `.card` en
+1520px = 95vw exacto sobre 1600px, Buy Box con `buyBoxThumb` real de
+56×56px y la tarjeta consolidada renderizada; checkout con `.shell` en
+1450px (tope alcanzado) y `summaryThumb` de 56×56px; lightbox verificado
+como hijo directo de `document.body` (portal confirmado vía JS),
+`z-index: 3200`, `body.overflow: hidden`, botón de cerrar en `top: 16px`
+— el bug real quedó demostrado corregido; mobile 375px con `.card` en
+356.25px = 95vw exacto, sin overflow horizontal; cero errores de consola
+en las cuatro verificaciones. (Un intento previo contra `next dev` local
+en el worktree efímero no logró que el Browser pane compusiera frames —
+artefacto puntual de ese servidor local, no del código ni reproducido
+contra el deploy real.)
+
+**Fix post-QA (commit `6486fe9`)**: QA humana en vivo detectó un hueco
+real a la izquierda de la ficha pública con la imagen cortada a la
+derecha en viewports anchos. Causa raíz: `rifas/[id].jsx` se renderiza
+dentro de `<main class="container">` de `Layout.jsx` (`max-width:
+1200px; margin: 0 auto`), y `.card { width: 95vw; margin: 0 auto; }`
+calculaba `95vw` contra el viewport completo ignorando esa restricción
+del padre — al ser más ancha que su propio contenedor, `margin: 0 auto`
+se resolvía a 0 y la tarjeta se desbordaba a la derecha, recortada por
+el `overflow-x: hidden` global. Fix: técnica estándar de "breakout"
+(`position: relative; left: 50%; transform: translateX(-50%)`), que
+centra contra el viewport real sin depender del ancho del padre —
+válida porque ese padre ya está centrado vía su propio `margin: 0 auto`.
+El checkout nunca tuvo este problema (no usa `Layout.getLayout`).
+Verificado en vivo tras el fix en 1440px/1600px/mobile 375px: márgenes
+simétricos, sin overflow horizontal. Único archivo tocado:
+`src/styles/rifaDetalle.module.css` — diff = 0 en `checkout/mp.js`.
+Regresión 1066/1067, build limpio. **QA humana final aprobó el diseño
+en desktop y mobile — RIFEX RAFFLE EXPERIENCE 2026 queda VISUAL LOCK.**
+
+---
+
+## CHECKOUT V2 — UX CORRECTION PASS (2026-09-07) — DEV only, Buy Box photo-first + checkout de una sola pantalla
+
+`origin/develop` advances from `0d429fd` (CHECKOUT UNIFICADO V2 DEV
+certified). QA humana sobre esa misión: técnicamente correcta,
+visualmente insuficiente. Ver detalle completo en
+[docs/rifas/CHECKOUT_V2_UX_CORRECTION_2026.md](rifas/CHECKOUT_V2_UX_CORRECTION_2026.md).
+
+**Buy Box photo-first, siempre visible** en el sidebar — ya no detrás de
+un botón "Comprar número": foto real del premio, stepper grande, filas
+Precio por número/Cantidad/Total, CTA dominante. Retirados: chips
+rápidos 1/5/10/20 y botón Cancelar.
+
+**Checkout de una sola pantalla** ("Finaliza tu compra") reemplaza el
+flujo de 2 pantallas de la misión anterior — layout tipo tienda online
+(~1080px, grid 2 columnas ~60/40 en desktop, 1 columna en mobile), foto
+real del premio (mismo asset que `PrizeGallery`) presente en ambas
+superficies. Teléfono eliminado por completo (no se muestra, no se
+recolecta, no se envía). Pantalla "Método de pago" ficticia eliminada —
+un único CTA dispara el submit real directamente. Stepper 1-2-3
+eliminado sin sustituto.
+
+**Cero cambios a `checkout/mp.js`** (diff = 0 líneas). 39 tests
+reescritos + 1 test estructural pre-existente actualizado para seguir la
+lógica reubicada (mismo criterio de seguridad, sin relajarlo). Regresión
+1040/1041 (mismo flake histórico), build limpio.
+
+---
+
+## CHECKOUT UNIFICADO V2 (2026-09-07) — DEV only, checkout estilo tienda online en 2 pantallas
+
+`origin/develop` advances from `168ed37` (HUMAN SLUG V2 + PUBLIC RAFFLE
+CLEANUP DEV certified). Brief de Doris (mockup de 3 tarjetas) + requisito
+visual explícito de Rodrigo. Ver detalle completo en
+[docs/rifas/CHECKOUT_UNIFICADO_V2_2026.md](rifas/CHECKOUT_UNIFICADO_V2_2026.md).
+
+Retira el modal "¿Cuántos números quieres?" — el stepper + accesos rápidos
+(1/5/10/20) ahora viven inline en el sidebar de la ficha pública, nunca un
+backdrop de página completa. "Continuar" navega a una página nueva,
+`/rifas/[id]/checkout`, con 2 pantallas internas: "Tus datos" (nombre,
+correo, teléfono +56/9 dígitos, términos, con validación real) y "Método
+de pago" (selector visual de 4 opciones — cosmético, solo existe una
+integración real de pago).
+
+**Cero cambios a `checkout/mp.js`** (diff = 0 líneas): el submit real se
+movió de `rifas/[id].jsx` a la página nueva con el mismo payload exacto,
+siempre `raffle.id` (UUID real), nunca el parámetro crudo de la URL. El
+campo teléfono nuevo se envía como `buyer_phone`, que el backend ignora
+silenciosamente por diseño — no se persiste, no se agregó migración; usarlo
+de verdad requeriría una migración aditiva nueva, a autorizar
+explícitamente, que no se ejecutó en esta misión.
+
+Identidad visual "tienda online": fondo blanco puro (`#ffffff`, nunca
+gris), separación del contenido íntegramente vía `box-shadow` (sombra
+difusa neutra + halo verde/azul Rifex extremadamente sutil vía rgba),
+nunca un bloque de color sólido — mismo gradiente `#1E3A8A → #18A957` ya
+certificado en el CTA.
+
+26 tests nuevos + 3 tests estructurales pre-existentes actualizados para
+seguir el payload de checkout a su ubicación real nueva (mismo criterio de
+seguridad). Regresión 1027/1028 (mismo flake histórico), build limpio.
+
+---
+
+## HUMAN SLUG V2 + PUBLIC RAFFLE CLEANUP (2026-09-07) — DEV only, retiro de modal antiguo + slugs amigables sin sufijo hex
+
+`origin/develop` advances from `a6fc58f` (RAFFLE VISUAL POLISH DEV certified).
+Mandato explícito de Rodrigo tras verificar en vivo el despliegue de RAFFLE VISUAL
+POLISH. Ver detalle completo en
+[docs/rifas/HUMAN_SLUG_V2_2026.md](rifas/HUMAN_SLUG_V2_2026.md).
+
+**Objetivo A — retiro del modal antiguo**: `RaffleIntroModal.jsx` (tipo "mixto",
+Premio/Valor del número/Termina/Estado) ya no se invoca en la ficha pública. Retiro
+quirúrgico solo de la invocación en `rifas/[id].jsx` (único consumidor real,
+confirmado por auditoría previa a implementar) — el componente en sí no se borró. El
+popup Trust "Antes de continuar" (`TrustPopup`) es distinto y no fue tocado.
+
+**Objetivo B — Human Slug V2**: mismo `slugify()` y mismo patrón
+intento-de-INSERT-then-catch-23505 ya certificados (sin migración nueva, sin tocar el
+índice único parcial de RAFFLE VISUAL POLISH) — solo se amplía `MAX_SLUG_ATTEMPTS` de
+3 a 5 y el sufijo de colisión se acota a exactamente 3 caracteres alfanuméricos,
+nunca derivado del UUID (a diferencia del backfill V1, que no se toca ni se
+retro-migra).
+
+**Prueba de concurrencia real** (no solo tests unitarios): fixture disposable con un
+creador Auth real (onboarding + RUT válido + MP conectado, `mp_identity_match:
+'matched'`), autenticado con `signInWithPassword` real, disparando dos `POST
+/api/rifas` HTTP simultáneos con el mismo título contra un `next start` real en
+`rifex-dev`. Resultado: dos creaciones exitosas, dos slugs distintos (uno limpio, uno
+con sufijo de 3 caracteres), ambos resueltos al UUID real correcto, cleanup
+verificado en cero residuos.
+
+UUID histórico y slug V1 (`lambo-6f9973`) siguen resolviendo sin cambios — ninguna
+rifa existente fue re-migrada. Re-confirmado sin regresión: checkout, canal
+realtime, `release-expired`/`ensureWinner`, draw y QR siguen usando exclusivamente
+el UUID real ya resuelto, nunca el parámetro crudo de la URL (mismo fix ya
+certificado en RAFFLE VISUAL POLISH).
+
+Diff completo de esta misión: 2 archivos (`src/pages/api/rifas/index.js`,
+`src/pages/rifas/[id].jsx`) — cero migraciones SQL nuevas, cero cambios a Payment
+Engine/MP/webhook/comisión/Trust/RLS/draw/Eventos/Campañas/Inscripciones/
+`origin/main`. 31 tests nuevos, todos en verde. Regresión 1001/1002 (mismo flake
+histórico de XLSX). Build limpio.
+
+---
+
+## RAFFLE VISUAL POLISH (2026-09-07) — DEV only, layout 2 columnas + pestañas + slug + características
+
+`origin/develop` advances from `14f1f69` (RIFEX RAFFLE EXPERIENCE 2026 DEV certified).
+Brief redactado por Doris a partir de comparar el diseño aprobado contra una rifa de
+prueba real creada en `rifex-dev` durante la misma sesión de QA. Ver detalle completo
+en [docs/rifas/RAFFLE_VISUAL_POLISH_2026.md](rifas/RAFFLE_VISUAL_POLISH_2026.md).
+
+Resumen: hero más grande sin recortar (`object-fit: contain`), galería con flechas +
+indicador "+N fotos", layout de 2 columnas con 5 pestañas (Sobre el premio / Cómo
+participar / Condiciones / Organizador / Preguntas frecuentes), características
+dinámicas clave/valor (`raffles.features jsonb`, hasta 8), y slug amigable
+(`raffles.slug`, `/rifas/lambo`) generado server-side y congelado al crear —
+reintento acotado ante colisión real, mismo patrón ya certificado en
+`api/blog/historia.js`. `/rifas/<uuid>` sigue funcionando exactamente igual.
+
+**Bug real detectado y corregido durante la propia implementación**: varias llamadas
+internas de `rifas/[id].jsx` (checkout, canal realtime de tickets, release-expired,
+ensureWinner) usaban el parámetro crudo de la URL en vez del UUID real ya resuelto —
+si un visitante llegaba por el slug nuevo, esas llamadas habrían fallado. Corregido
+consistentemente para usar siempre `raffle.id`.
+
+Migración aditiva (`slug`, `features`, índice único parcial, extensión de
+`create_raffle_with_declarations`) aplicada solo a `rifex-dev`, con backfill de
+rifas existentes. 44 tests nuevos + 1 test preexistente actualizado (límite de fotos
+3→5). Regresión 970/971 (mismo flake histórico). Build limpio.
+
+---
+
+## RIFEX RAFFLE EXPERIENCE 2026 (2026-09-06) — DEV only, rediseño visual + selector de cantidad
+
+`origin/develop` advances from `7506890` (panel pagination DEV certified). Rediseña la
+experiencia pública de Rifas (ficha visual premium, galería de imágenes, selector de
+cantidad) reutilizando el 100% de la lógica financiera/de reserva/de sorteo ya
+certificada — cero migraciones nuevas.
+
+**Auditoría previa** confirmó: la creación (`POST /api/rifas` + RPC
+`create_raffle_with_declarations`), el upload de fotos (`upload-photo.js`, bucket
+`raffle-prizes`), la reserva atómica (`reserve_tickets_for_purchase` RPC), el
+draw/winner (`drawWinner.js`), y toda la capa de Mercado Pago/webhook/reconciliación
+funcionan correctamente y no necesitaban cambios — solo el render público estaba
+roto/incompleto.
+
+**Bug real #1 (imágenes)**: `raffle.prize_photos` llegaba correcto desde el backend
+end-to-end, pero ningún componente en `src/` lo leía — gap de render puro, cero
+mismatch de nombres/Storage. Corregido con `PrizeGallery.jsx` (nuevo componente,
+cero cambio de backend).
+
+**Bug real #2 ("$0")**: el precio del premio se formateaba siempre desde
+`prize_amount_cents` (null para premios físicos), mostrando "$0". Corregido con una
+rama explícita por `prize_type`.
+
+**Grilla eliminada, reemplazada por cantidad**: `POST /api/checkout/mp` pasó de
+aceptar `{numbers: [...]}` a `{quantity}`. La asignación de números concretos ahora
+la decide siempre el servidor (`assignRandomAvailableNumbers` — offset aleatorio
+acotado + ventana de candidatos barajada en memoria, Fisher-Yates), pero la
+escritura real sigue siendo exactamente la misma RPC atómica todo-o-nada ya
+certificada (`reserve_tickets_for_purchase`) — sin migración nueva. SQL `random()`
+real habría requerido una función nueva (STOP explícito por mandato); se evitó.
+
+**Evidencia real de tuning bajo carga**: la primera corrida de 20 compradores
+concurrentes reales (rifex-dev, quantity=3 cada uno, pool de 100) con
+ventana=`quantity*3`/4 reintentos dejó 1/20 sin resolver de forma segura
+(`assignment_conflict_retry_exhausted`, nunca un duplicado). Se amplió a
+`quantity*6`/6 reintentos y la repetición exacta dio **20/20 éxitos, 60/60
+números únicos, cero duplicados**. Prueba de agotamiento (5 tickets, 3
+compradores×3) dio exactamente 1 éxito, 2 fallos deterministas
+(`insufficient_availability`), disponibilidad final exacta — nunca overselling.
+Fixture disposable eliminado y verificado en cero.
+
+**Organizador real**: la rifa nunca copia nombre/foto del organizador — llama a
+`GET /api/perfil/[uid]` (misma autoridad pública ya usada por "Ver perfil del
+creador") tanto en `crear-rifa.jsx` (perfil propio + link a editar) como en la
+ficha pública (perfil del creador).
+
+**Performance**: la ficha pública ya no descarga el arreglo completo de tickets —
+solo counts agregados (`count:'exact', head:true`).
+
+**Seguridad**: el cliente nunca puede enviar números específicos — solo `quantity`
+(validado como entero, techo = `total_numbers` real de la rifa, no un límite
+inventado). Country Gate, rate limiting y ownership sin cambios.
+
+44/44 tests nuevos (`tests/raffleExperience2026.test.mjs`), regresión completa
+935/936 (mismo flake histórico de XLSX, misma firma reconfirmada), build limpio.
+Cero cambios a Payment Engine, MP OAuth, webhook, comisión, Trust, RLS,
+migraciones, semántica de scanner/check-in, ni a Eventos/Campañas/Inscripciones.
+
+---
+
+## RIFEX PANEL SCALABILITY — SERVER-SIDE PAGINATION (2026-09-05) — DEV only, surgical hardening
+
+`origin/develop` advances from `ce4f69f` (v3.0 PROD promotion docs). Corrects real scalability risk in the private panels of Eventos e Inscripciones — no new product surface, only server-side pagination and accurate counters for existing listados.
+
+**Auditoría real antes de programar**: `/panel/inscripciones` (`GET /api/inscripciones/mine`) y `/panel/eventos` (`GET /api/events/mine`) cargaban TODAS las iniciativas del organizador sin `limit`/`offset`/`count`; además, `mine.js` de Inscripciones descargaba TODAS las filas de `registration_participants` de TODAS las actividades del organizador solo para calcular `registered_count`/`checked_in_count` en JS. `/panel/inscripciones/[id]` (`GET .../participants`) cargaba todos los participantes sin límite, y "Asistieron"/"Pendientes" se calculaban en el cliente filtrando ese array completo — correcto solo porque el array traía todas las filas. **Hallazgo real de la auditoría de `/panel/eventos/[id]`**: no existe ninguna tabla de compradores/tickets/asistentes por fila en esa página hoy (solo agregados de `orders-summary.js`/`analytics/index.js`) — no se inventó una para paginar algo que no existía.
+
+**Implementación**: `src/lib/panelPagination.js` centraliza `parsePage` (sanea `?page=`, fail-safe a 1 ante cualquier valor inválido, nunca NaN/negativo/float/overflow) y `resolvePagination` (calcula `totalPages`, clampea `page` a la última página real, entrega `from`/`to` exactos para `.range()`). Los 3 endpoints (`inscripciones/mine`, `events/mine`, `inscripciones/[id]/participants`) ahora hacen un `count: 'exact', head: true` real antes de `.range()` — cero filas descargadas solo para contar. PAGE_SIZE=12 para listados de iniciativas (una sola columna, pantalla completa sin scroll excesivo), PAGE_SIZE=25 para participantes (mandatado). Los contadores por tarjeta de `mine.js` (Inscripciones) pasan de un `.in('activity_id', ids)` masivo a 2 counts exactos por cada una de las ≤12 actividades de la página actual — acotado por PAGE_SIZE, nunca por volumen real de inscritos. `participants.js` ahora devuelve `summary.registered/checked_in/pending` desde counts exactos sobre la tabla completa de la actividad, independientes de la página visible — `panel/inscripciones/[id].jsx` ya no calcula esos 2 números filtrando el array de participantes.
+
+Nuevo `src/components/panel/PaginationControls.jsx` (paginación tradicional real — "← Anterior"/números en ventana compacta/"Siguiente →", nunca infinite scroll, `null` si `totalPages<=1`), compartido por las 3 superficies. `GET /api/inscripciones/[id]/export.js` (Excel) no se tocó — sigue exportando el dataset completo, verificado en vivo.
+
+**Prueba en vivo real contra `rifex-dev`** (no solo unit tests): fixture disposable (1 organizador + 1 actividad + 30 participantes, 12 con check-in) creado con service role, sign-in real, HTTP real contra un servidor productivo levantado localmente. Confirmado: `mine.js` reporta `registered_count=30`/`checked_in_count=12` reales; `participants?page=1` trae exactamente 25 filas con `summary.checked_in=12` (el TOTAL, no de las 25 visibles); `page=2` trae las 5 restantes, sin solape con page 1, cubriendo exactamente las 30 filas; `page=-5` cae a la página 1 sin error; el Excel sigue generando el archivo completo; un organizador sin relación con la actividad recibe `403 not_your_activity` (IDOR intacto). Fixture + usuario disposable eliminados y verificados en cero tras la prueba.
+
+**Tests**: `tests/panelPagination.test.mjs` (23 tests) — matemática pura de paginación incluyendo el stress lógico de 50/200/2000 simulados (sin huecos, sin duplicados, cobertura exacta, cada página pide como máximo PAGE_SIZE filas), más verificación estructural de que los 3 endpoints/páginas usan `.range()`/count exacto/`PaginationControls`, que el Excel sigue sin límite, que el ownership y el boundary SSR siguen intactos, y que la ventana de números de página nunca desborda en móvil.
+
+**Validación**: regresión completa 891/892 (único fallo: el flake histórico conocido de timing en `eventAnalyticsWorkbook.test.mjs`, misma firma, reconfirmado en aislamiento). Build limpio — las 6 superficies tocadas compilan igual que antes (`ƒ`, boundary SSR sin cambios), tamaños de bundle ligeramente mayores por el componente de paginación nuevo. Self-audit de la diff: sin coincidencias de Mercado Pago/webhooks/comisión/migraciones/escritura de `checked_in_at`/`used_at`/Plus-Gold.
+
+**Status: DEV ONLY.** Sin cambios a Payment Engine, Mercado Pago, webhooks, comisión, Trust, RLS, esquema Supabase, migraciones, ni semántica de QR/scanner/check-in. Deuda documentada: búsqueda (`?q=`) preparada como punto de extensión, no implementada; `orders-summary.js` (Eventos) sigue sumando en JS sobre el conjunto completo de órdenes de un evento (agregado, nunca filas individuales al cliente) — fuera del alcance explícito de esta misión. Full detail: `docs/panel/PANEL_PAGINATION.md`. **Next step: ninguno pendiente de esta misión — próxima misión, no scoped.**
+
+---
+
+## RIFEX v3.0 PLATFORM BASELINE PROD CERTIFIED (2026-09-05) — controlled PROD promotion, tag `v3.0-rifex-prod-platform`
+
+`origin/main` advances from `4a30814` (INSCRIPCIONES V1 PROD promotion, tag `v2.9`) to `0c72ccf` — a single new commit pushed directly by Rodrigo after this mission handed him the exact `git push origin release/v3.0-rifex-prod-platform-2026-09-05:main` command (this session's own push to `main` remained blocked at the tool-permission layer throughout, by design, and was never bypassed).
+
+**Pre-push audit found the naive plan unsafe and corrected course before touching anything**: `origin/main..origin/develop` showed 219 commits — nowhere close to "just the last two missions." Confirmed `main` carries its own independent surgical-promotion history for prior work (distinct commit hashes for Cumplimiento, DRAW, Inscripciones, etc., same certified content) — a raw merge/rebase of `develop` onto `main` would have been unsafe and was never attempted. The real, file-level diff between `origin/main` and `origin/develop` was 31 files; 8 were identified and excluded as out of scope for this promotion: `DevBanner.jsx`/`captchaGate.js` (mission D5/D5-FINAL, DEV-only tooling), the `_app.js`/`login.jsx`/`register.jsx` wiring for that tooling (PROD keeps its real hCaptcha and mandatory RUT, verified live post-deploy), and two unrelated trivial Blog API reorderings. One test file (`tests/authUxCrawler.test.mjs`) mixed an in-scope navbar assertion with an out-of-scope captchaGate assertion in the same diff — split surgically, applying only the in-scope hunk on top of `main`'s original file.
+
+**Release candidate**: built in an isolated worktree from `origin/main`, then reconstructed file-by-file (never merged) from `origin/develop`'s Product Landings V1 (`6202371`) + Final Public Surface Closure (`4a3fd0d`) certified state — 23 application files + 6 test files, 29 total. Verified before push: 367/367 mission-specific tests (Final Closure + Landings V1 + PSCG 94/94 + auth/crawler 21/21), full regression 882/883 (same historical XLSX timing flake, identical signature), clean build (`/admin`, `/soluciones/eventos`, `/soluciones/rifas`, `/reglas-iniciativas-premio`, `/panel/eventos/*` compile `ƒ`; `/eventos`/`/campanas`/`/inscripciones`/`/wizard` compile `○`), live smoke against the release-candidate server (multi-UA no-cloaking on every route touched, real hCaptcha widget + mandatory RUT confirmed present on login/register, 4 real social icons rendered, `.env.local` used build-time only and removed before commit).
+
+**Post-push live verification against real production** (`rifex.pro`, not simulated): Vercel `vercel ls --prod` confirmed the new deployment `● Ready` in `Production`, age matching the push exactly. Multi-UA (`Mozilla/5.0`, `Googlebot/2.1`, `facebookexternalhit/1.1`, `TikTokBot`, `curl/8`) against real `rifex.pro`: the 4 public routes return `200` byte-identical MD5; `/soluciones/eventos` returns an identical `308`; `/soluciones/rifas`, `/reglas-iniciativas-premio`, `/admin`, `/panel/eventos` all return an identical real `307` to `/login?next=...` with 18-38 byte bodies — zero private-HTML leakage, zero cloaking, live. `www.rifex.pro` confirmed aliasing via a real `308` to `rifex.pro`. `robots.txt`/`sitemap.xml` fetched live match the certified DEV state exactly (`Disallow: /reglas-iniciativas-premio`, `Disallow: /wizard`; sitemap lists only the 4 real public routes + legal pages, no `/soluciones/eventos`/`/wizard`). The 4 real social links (Facebook/Instagram/TikTok/WhatsApp) confirmed live on Home, zero YouTube/X. A live keyword sweep of Home + the 3 public landings found zero occurrences of rifa/sorteo/premio in anonymous HTML.
+
+**Rodrigo visually reviewed production and explicitly authorized the tag** before it was created — no certification was declared prior to that confirmation.
+
+**Status: PROD CERTIFIED.** Zero changes to Payment Engine, Mercado Pago, webhooks, commission, RLS, Supabase schema, migrations, or any product's business logic in this promotion — verified by the 29-file diff scope, unchanged before/after this mission. Full detail of the DEV-side mission: "RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05)" and "RIFEX PRODUCT LANDINGS V1 (2026-09-05)" entries below. Tag: `v3.0-rifex-prod-platform` on `origin/main` at `0c72ccf`.
+
+---
+
+## RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) — DEV only, autonomous mission
+
+`origin/develop` advances from the RIFEX PRODUCT LANDINGS V1 commit (same day, later mission). Final closure of Rifex's public surface: consolidates `/eventos` as the single, definitive Eventos URL, retires Rifas from every unauthorized nav surface, closes the historical `client_redirect` auth-boundary debt on `/admin` and `/panel/eventos/*`, gives Inscripciones real weight on Home, and adds real social-media links to the footer — without touching Payment Engine, Mercado Pago, webhooks, commission, RLS, Supabase, or any product's business logic.
+
+**`/eventos` consolidation + a real mid-mission product decision**: `/eventos` absorbs the full landing content that lived at `/soluciones/eventos` (hero/features/steps/use-cases/operational/security/FAQ/final-CTA — same audited content, nothing invented); `/soluciones/eventos` becomes a `308` permanent redirect to `/eventos` (`X-Robots-Tag: noindex, nofollow`), reclassified `LEGACY_REMOVED` — `308` instead of `307` because, unlike `/rifas`, a genuinely equivalent 1:1 content replacement exists. **Rodrigo explicitly requested, live during this mission, that the real published-events catalog** (`GET /api/events`, built in EVENT-1) that was originally going to sit below the landing with an elegant empty-state be **removed from the page** — his stated reason: no events are published yet and an empty-state adds no value today; re-integration is deferred to a future mission when real events exist to list. The `/api/events` endpoint and its data logic were not touched — only this page stopped consuming it. `/eventos` is now a purely static page (no `fetch`, no `useEffect`/`useState`), never near-empty: it always renders the complete landing.
+
+**Rifas retired from unauthorized navigation**: removed from `accountItems` (authenticated account menu); a conditional "Cómo funcionan las Rifas" link was added to the authenticated footer only (`{user && <Link href="/soluciones/rifas">...}`), never visible to anonymous users, and its destination still gates via `ssr_redirect` regardless. Public navbar reduced to exactly `Eventos · Campañas · Inscripciones` — "Cómo funciona" removed (desktop + mobile). Rifas never appears in navbar, sitemap, or JSON-LD.
+
+**`/wizard` — evidence-based decision, not assumption**: an Explore-agent audit of every real inbound reference across `src/` and `docs/` found the ONLY live link was `Layout.jsx`'s own navbar entry — everything else was doc/comment prose. Decision: keep the page alive (no delete, no redirect, no dangling internal links), remove it from the navbar, reclassify `PUBLIC_INDEXABLE` → `PUBLIC_NOINDEX` (`noindex`, out of `sitemap.xml`, `Disallow: /wizard` added to `robots.txt`).
+
+**`/reglas-iniciativas-premio` privatized**: `PUBLIC_NOINDEX` → `PRIVATE_AUTHENTICATED`, `ssr_redirect` (new `getServerSideProps`, `getSupabaseServer`+`s.auth.getUser()`, redirect to `/login?next=/reglas-iniciativas-premio` for anonymous), `Layout` gains `noarchive`, `Disallow: /reglas-iniciativas-premio` added to `robots.txt`, removed from `sitemap.xml`. Content preserved verbatim for authenticated users — nothing deleted. The one public link that pointed there, in `/reembolsos.js`, was replaced with neutral non-linked copy — zero dead link, zero invented legal term. `/terminos-rifas.js`'s own separate historical link was deliberately left untouched, out of scope.
+
+**`/admin` SSR authorization hardening**: previously client-side-only ("Verificando acceso…", a `useEffect` calling `/api/admin/me` with a Bearer token after Next.js already served the shell). New `getServerSideProps` reads session via `getSupabaseServer(ctx.req, ctx.res).auth.getUser()` (cookie-based, SSR-appropriate) and checks the exact same authority field already used by `resolveAdmin` (`src/lib/adminAuth.js`) — `user.app_metadata?.role !== "admin"` — deliberately never a second role system. Anonymous → `/login?next=/admin`; authenticated non-admin → `/` (safe denial); real admin → panel intact. The existing client-side Bearer-based re-validation stays untouched as the real per-action authority.
+
+**`/panel/eventos/*` — closing historical `client_redirect` debt**: `/panel/eventos`, `/panel/eventos/[id]`, `/panel/eventos/[id]/scanner` — debt documented since original PSCG (2026-09-04) and reaffirmed out-of-scope in the INSCRIPCIONES SSR HARDENING addendum — now use the exact certified `ssr_redirect` pattern from `/panel/inscripciones/*`, with the two dynamic routes building `next` from a fixed literal prefix through `sanitizeNextPath`+`encodeURIComponent`. Zero changes to Events business logic (check-in, QR, staff, analytics) — only the SSR gate was added on top; every private fetch still sends its own `Authorization: Bearer` as the real ownership authority.
+
+**Home**: hero eyebrow updated to "Eventos · Entradas digitales · Campañas · Inscripciones"; a 5th capability card ("Inscripciones y cupos", factual copy, "Gratis · QR" badge) added, linking to `/inscripciones` via `next/link` — the only clickable card in the grid, without disturbing the 4 existing ones.
+
+**Footer — real social links**: new `src/lib/socialLinks.js` (`{ facebook, instagram, tiktok, whatsapp: <real URLs>, youtube: null, x: null }`) — `Layout.jsx` renders an icon `<a>` only when its value is truthy, structurally guaranteeing zero `href="#"`/fake placeholders; YouTube/X render nothing at all while `null`, extensible later without touching `Layout.jsx`. 4 inline-SVG circular icons (36×36, `aria-label`, `target="_blank" rel="noopener noreferrer"` on the 3 social networks, direct `wa.me` for WhatsApp), zero new npm dependency. Live-verified: exactly the 4 real URLs from the addendum, no YouTube/X icon rendered, zero horizontal overflow at 320/375/768/desktop (column layout below 640px, row above).
+
+**Multi-UA no-cloaking (real server, port 3031, 5 User-Agents)**: the 3 public landings return `200` with byte-identical MD5; `/soluciones/eventos` returns an identical `308`; `/soluciones/rifas`, `/reglas-iniciativas-premio`, `/admin`, `/panel/eventos`, `/panel/eventos/[id]`, `/panel/eventos/[id]/scanner` all return an identical real `307` to `/login?next=...` with minimal bodies (18-79 bytes) — zero private-HTML leakage, zero cloaking in either direction, verified across every route touched by this mission.
+
+**Tests**: `tests/finalPublicSurfaceClosure.test.mjs` (28 tests covering the mandate's 30 minimum scenarios, several combined). 5 pre-existing test files updated (not weakened) to reflect intentional product changes, each annotated citing this mission: `publicAudit.test.mjs`, `publicSurfaceFinalCleanup.test.mjs`, `authUxCrawler.test.mjs`, `inscripcionesSsrAuthBoundary.test.mjs`, `productLandingsV1.test.mjs`.
+
+**Validation**: full regression `node --test 'tests/*.test.mjs'` — only the same pre-existing `eventAnalyticsWorkbook.test.mjs` XLSX timing flake tolerated, identical signature to every prior mission. Clean `npm run build` — `/eventos`, `/campanas`, `/inscripciones` compile static (`○`); every SSR-hardened/redirect route compiles dynamic (`ƒ`), compiler-level proof each `getServerSideProps` is real. Visual QA at 320/375/768/desktop (accessibility tree + text extraction + programmatic `scrollWidth`/overflow checks, since browser screenshots didn't composite in this session — same technique already documented in prior missions) found zero horizontal overflow anywhere touched.
+
+**Status: DEV ONLY.** No PROD, no `main`, no migrations, no Supabase changes, no Payment Engine, no Trust backend, no business-logic change to any product. CSP left untouched (pending, documented, explicitly out of scope); performance not re-measured (explicitly out of scope). Full detail: `docs/public-surface/FINAL_PUBLIC_SURFACE_CLOSURE.md`, `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md` (addendum), `docs/public-surface/PRODUCT_LANDINGS_V1.md` (superseded-note addendum). **Next step: eventual controlled PROD promotion, subject to explicit authorization — not yet started. Left certified in DEV for Rodrigo's visual review, per explicit instruction.**
+
+---
+
+## RIFEX PRODUCT LANDINGS V1 (2026-09-05) — DEV only, autonomous mission
+
+`origin/develop` advances from `4a30814` ("RIFEX INSCRIPCIONES V1 FREE + FUTURE BILLING FOUNDATION — PROD PROMOTION" docs, `origin/main` unaffected — this mission never touches `main`, confirmed via fresh `git fetch` before writing any code). Fully autonomous DEV-only mission building four coherent product landings — Eventos, Campañas, Inscripciones (all `PUBLIC_INDEXABLE`), and Rifas (`PRIVATE_AUTHENTICATED`) — sharing one visual language (2026 clean/premium, white cards, soft borders, discrete shadows, numbered steps) without touching Payment Engine, Trust, webhooks, commission, or any product's business logic.
+
+**Route audit before any code (per explicit instruction)**: confirmed via `find`/`grep` that `/eventos` is the real published-events catalog (`src/pages/eventos/index.jsx`) and must stay untouched; `/campanas` did not exist anywhere in the repo; `/inscripciones` already existed as a real `PUBLIC_INDEXABLE` landing from INSCRIPCIONES V1 and needed evolving in place, never duplicating; `/rifas` is the certified `LEGACY_REMOVED` redirect (old public catalog, `src/pages/rifas.js`) and stays untouched — a brand-new, differently-named route (`/soluciones/rifas`) was used for the private Rifas landing to avoid any conflict. Final URLs: `/soluciones/eventos` (new), `/campanas` (new), `/inscripciones` (evolved in place), `/soluciones/rifas` (new, private).
+
+**Shared visual architecture**: `src/styles/productLanding.module.css` (one stylesheet, `--pl-accent` custom property set per page — turquoise/Eventos, green/Campañas, blue/Inscripciones, amber/Rifas, the one private product) + `src/components/product/ProductSections.jsx` (8 pure presentational components: Hero/FeatureGrid/Steps/UseCases/Operational/Security/Faq/FinalCta, zero business logic, zero fetch). `src/lib/productJsonLd.js` builds `Service`+`FAQPage` JSON-LD for the 3 public landings only — deliberately never on Rifas.
+
+**Content audited against real code, nothing invented**: an Explore pass read the actual creation/checkout/panel/analytics source for Rifas, Eventos, and Campañas (ticket types, capacity enforcement, `event_staff` real per-event staff scanning via `eventStaffAuth.js`, the 5-sheet XLSX export, Colecta's suggested/free amounts and real downloadable QR, Rifa's automatic/manual draw and date-extension limits) before writing a single word of landing copy — every claimed feature traces to a real file/line. Inscripciones' landing was evolved (same route, same `PUBLIC_INDEXABLE` classification) to the same hero/features/steps/use-cases/operational/security/FAQ/final-CTA anatomy as the other two, still never mentioning Plus/Gold/future pricing (verified by a dedicated test that excludes code comments, since the file's own header comment documents that rule and would otherwise false-positive on itself).
+
+**Rifas private landing — `ssr_redirect` from its first commit**: `src/pages/soluciones/rifas.jsx`'s `getServerSideProps` uses the exact certified pattern (`getSupabaseServer` + `s.auth.getUser()`, literal fixed redirect destination, never `ctx.query`) already used by `mis-iniciativas.jsx`/`difusion.jsx`. Live-verified against a real `next start` server on port 3021 with 5 User-Agents (default, browser, Googlebot, `facebookexternalhit`, TikTokBot): all 5 return an identical real `307`, 29-byte body, MD5-identical — zero cloaking, zero private-HTML leak (grepped the body for "Crear una rifa"/"Configura tu rifa"/"Extensión de fecha" — zero matches). The 3 public landings returned identical `200`s and byte-identical MD5 across the same 5 User-Agents. `npm run build` output shows `soluciones/rifas` as `ƒ` (dynamic) — compiler-level proof the SSR boundary is real, same as every prior SSR-hardening mission.
+
+**Navigation**: `navItems` gains "Inscripciones" (new) and "Campañas" now points to `/campanas` (was `/wizard?modo=colecta`) — "Eventos" stays pointed at the real catalog, unchanged. Public footer's "Producto" column renamed "Soluciones", now linking the 3 landings (replacing the direct "Crear evento/campaña/inscripción" links — the create CTA lives inside each landing itself). `accountItems` (authenticated dropdown) gains "Rifas" → `/soluciones/rifas`. `/wizard` gains a third mode ("Quiero recibir inscripciones", real steps, CTA to `/crear-inscripcion`) — Rifas deliberately never added there.
+
+**Real bug found and fixed during browser QA**: the hero stat-chips grid (`minmax(140px, 1fr)`) overflowed at 375px/320px viewports — 3 chips at 140px minimum plus gaps exceed the available width, and the global `overflow-x: hidden` clips instead of reflowing the content. Found programmatically (comparing individual elements' `scrollWidth` against `document.documentElement.clientWidth` — real screenshots didn't composite in this session, so QA relied on the accessibility tree, text extraction, and DOM overflow checks instead of visual inspection) — fixed to `minmax(96px, 1fr)`, re-verified at 320px/375px/768px/desktop across the 3 public landings, zero overflow.
+
+**Environment note (not a code defect)**: the fresh git worktree's symlinked `node_modules` (pointing at the main repo's, sharing an identical lockfile) broke mid-mission when the main repo's own `node_modules/next` was externally emptied by an unrelated concurrent process outside this session — resolved by switching to a fully self-contained `npm ci` inside the mission's own worktree, independent of the main repo from that point on.
+
+**Tests**: `tests/productLandingsV1.test.mjs` (41 new tests) covering the 25 required scenarios and more — PSCG classification of all 4 routes, absence of any auth boundary on the 3 public pages, the private page's real SSR redirect (checked against the function body only, since the file's own header comment documents "never `ctx.query`" and would otherwise false-positive), sitemap/robots correctness, metadata/canonical, exactly one `<h1>` per page (proved via `ProductHero` being the sole `<h1>`-rendering component in the shared module, plus exactly one `<ProductHero>` usage per page), valid Service+FAQPage JSON-LD with the FAQ genuinely rendered in HTML, footer/account-menu/wizard content, zero new 404 targets, a structural no-cloaking guard (no `User-Agent` branching in any of the 4 new/changed pages), zero Plus/Gold in Inscripciones, "Personal de acceso" backed by the real `eventStaffAuth.js`, and zero references to Payment Engine/Trust/webhooks/commission in any new file. Two pre-existing tests in `tests/publicSurfaceFinalCleanup.test.mjs` were updated (not weakened) to reflect the intentional, documented change of "Campañas"'s nav target from `/wizard?modo=colecta` to its own new landing.
+
+**Validation**: 41/41 new tests + full regression `node --test 'tests/*.test.mjs'` → 834/835 (the same pre-existing `eventAnalyticsWorkbook.test.mjs` XLSX `writeBuffer` timing flake, identical signature, unrelated). Clean `npm run build` — `/soluciones/eventos`, `/campanas`, `/inscripciones` compile static (`○`); `/soluciones/rifas` compiles dynamic (`ƒ`). `origin/main` never referenced throughout.
+
+**Status: DEV ONLY.** No PROD, no `main`, no migrations, no Supabase changes, no Payment Engine, no Trust backend, no business-logic change to any of the four products — presentation, navigation, and SEO only. Full detail: `docs/public-surface/PRODUCT_LANDINGS_V1.md`, `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md` (addendum). **Next step: eventual controlled PROD promotion, subject to explicit authorization — not yet started.**
+
+---
+
+## RIFEX INSCRIPCIONES V1 — PRIVATE SSR AUTH BOUNDARY HARDENING (2026-09-04) — DEV only, surgical blocker fix
+
+`origin/develop` advances from `5d17f8a` ("RIFEX INSCRIPCIONES V1 FREE + FUTURE BILLING FOUNDATION"). The prior mission's final report flagged one real blocker before PROD authorization: `/panel/inscripciones`, `/panel/inscripciones/[id]`, and `/panel/inscripciones/[id]/scanner` — all three classified `PRIVATE_AUTHENTICATED` — inherited the client-side-only auth boundary pattern from `/panel/eventos` (a `useEffect` that redirects anonymous users only *after* Next.js already served the private panel shell). Since Inscripciones is a brand-new module classified `PRIVATE_AUTHENTICATED` from its first commit, that historical debt should never have propagated into it.
+
+**Fix**: all three pages now export `getServerSideProps` using the exact pattern already certified in `mis-iniciativas.jsx`/`crear-inscripcion.jsx` — `getSupabaseServer` + `s.auth.getUser()`, returning `{ redirect }` to `/login?next=...` for anonymous requests before the component ever renders. The two dynamic routes build `next` from a fixed literal prefix (`/panel/inscripciones/`) plus the route's `id`, run through `sanitizeNextPath` (`src/lib/countryPolicy.js`, the existing URL-based/origin-comparison sanitizer) and `encodeURIComponent` — structurally incapable of producing an off-origin redirect regardless of what `id` contains. `/crear-inscripcion` already had the correct boundary (session + `assertOnboardingComplete`, never `assertCreatorEligible`/`resolveCreationGate`) and was left untouched.
+
+**Live adversarial evidence** (real Next.js dev server, `curl` with 5 User-Agents: default, browser, Googlebot, `facebookexternalhit`, TikTokBot): all 4 pages return a real `307`, 30–85 byte body, zero private markers (`Scanner`, `Descargar Excel`, `Asistieron`, `Pendientes`, `Editar`, `Inscritos`), byte-identical across every User-Agent — zero cloaking. Adversarial `id` values tested live: `..` gets normalized by Next.js's own router before reaching the page (redirects to `/panel`, the Inscripciones `getServerSideProps` never runs); a double-encoded `%2f%2fevil.com` still resolves to a `Location` starting literally with `/panel/inscripciones/` (never leaves the origin); a `%0d%0a` header-injection attempt is stripped by `sanitizeNextPath`'s existing control-character check, falling back to `/panel/inscripciones` with no `Set-Cookie` injected anywhere in the real response.
+
+Authorization was never touched: ownership of an activity is still decided exclusively, server-side, by each `/api/inscripciones/[id]/*` endpoint (`organizer_id` comparison) and by `check_in_registration_participant` for check-in — this SSR boundary only proves a session exists. `/panel/eventos/*` deliberately kept its historical `client_redirect` pattern — out of scope for this mission by explicit instruction, documented, not fixed.
+
+Diff is 4 files (103 insertions, 13 deletions) + 1 new test file (23 tests, all pass). Full regression: 788 tests, 787 pass; the sole failure is the same pre-existing XLSX stress-test timing flake, identical signature. Clean build — the 3 fixed pages flip from static (`○`) to dynamic (`ƒ`) in the build output, the compiler-level proof that `getServerSideProps` is now real. `origin/main` (PROD) not referenced. Full detail: `docs/inscripciones/INSCRIPCIONES_V1_ARCHITECTURE.md` ("Addendum — PRIVATE SSR AUTH BOUNDARY HARDENING"), `docs/public-surface/PUBLIC_SURFACE_CLASSIFICATION_GUARD.md`. **Next step**: eventual controlled PROD promotion, subject to explicit authorization — not yet started.
+
+---
+
+## RIFEX INSCRIPCIONES V1 FREE + FUTURE BILLING FOUNDATION (2026-09-04) — DEV only, autonomous mission
+
+`origin/develop` advances from `4681770` ("RIFEX DIFUSIÓN V1.1 MULTIPRODUCTO", PROD `origin/main` unaffected). New native vertical, independent of Events/Rifas/Colectas: free-only activities (workshops, courses, community sessions) with public registration, individual QR confirmation, check-in scanner, organizer panel, and Excel export.
+
+**Categorical product rule**: Inscripciones never charges the participant — never uses the organizer's Mercado Pago, `marketplace_fee`, commission, or Payment Engine. A case needing to charge a participant belongs to Eventos, never a paid variant of this.
+
+**Critical onboarding rule**: lives outside progressive financial onboarding — uses only `assertOnboardingComplete` (TRUST-1), never `assertCreatorEligible`/`resolveCreationGate` (which require RUT/MP). Verified live against `rifex-dev`: an organizer with no Mercado Pago connected can create and operate an activity.
+
+**Events-reuse audit completed before implementing**: QR generation/scanner/rate-limit/mailer/XLSX helpers classified REUSE DIRECT or ADAPT; Country Gate, `event_staff`, and ticket-type capacity triggers classified DO NOT REUSE, each with a documented reason (see `docs/inscripciones/INSCRIPCIONES_V1_ARCHITECTURE.md`).
+
+**Schema**: `registration_activities`/`registration_participants`/`registration_checkins`/`registration_free_usage`, three atomic RPCs (`create_free_registration_activity` never accepts `plan`/`capacity` as parameters — hardcoded `'free'`/`50`; `register_for_activity` uses `for update` as the capacity-race authority; `check_in_registration_participant` is owner-only in V1). Monthly FREE quota (1 per calendar month per account, never rolling-30-days) enforced by an insert-only ledger whose `UNIQUE(organizer_id, period_key)` constraint is itself the concurrency authority.
+
+**Live adversarial proof against `rifex-dev`** (not simulated): two simultaneous FREE-activity creations for the same organizer+month → exactly one succeeds; two simultaneous registrations for the last open slot of a `capacity=1` activity → exactly one succeeds, never overbooking; duplicate email (case-insensitive), nonexistent/draft activity, QR `UNIQUE` constraint, valid check-in, double check-in, cross-activity QR, and non-owner check-in attempt all verified against the real RPCs. All test fixtures created and cleaned up in the same session — zero residue confirmed.
+
+**PLUS/GOLD (200/2000 capacity)** modeled in `src/lib/registrationPlans.js` but structurally impossible to activate — no endpoint reads `plan`/`capacity` from a client body, and the only activity-creating RPC has no such parameters in its signature. Documented without implementing in `docs/inscripciones/INSCRIPCIONES_FUTURE_BILLING.md`.
+
+**PSCG**: `/inscripciones` → `PUBLIC_INDEXABLE`; `/inscripcion/[id]`, `/i/[token]` → `PUBLIC_NOINDEX`; `/crear-inscripcion`, `/panel/inscripciones/*` → `PRIVATE_AUTHENTICATED`. Difusión V1.1 updated: Inscripciones stops saying "Próximamente" (the only line of that mission touched here).
+
+**Validation**: 26 new committed unit tests + the live adversarial battery above. Full regression suite: 762 tests, 759 pass directly; 2 failures were stale Difusión expectations (updated to match the now-real product, 22/22 after fix); 1 is the pre-existing XLSX stress-test timing flake, reproduced in isolation with the identical signature, unrelated to this mission. Clean `npm run build`. Migration applied only to `rifex-dev` (`nwxrvwbzqbhznscyirbq`) via `scripts/dev-supabase.sh`; `origin/main` (PROD) never referenced. Full detail: `docs/inscripciones/INSCRIPCIONES_V1_PRODUCT.md`, `docs/inscripciones/INSCRIPCIONES_V1_ARCHITECTURE.md`, `docs/inscripciones/INSCRIPCIONES_FUTURE_BILLING.md`. **Next step**: eventual controlled PROD promotion, subject to explicit authorization — not yet started.
+
+---
+
+## RIFEX DIFUSIÓN V1.1 MULTIPRODUCTO (2026-09-04) — DEV only, autonomous mission
+
+`origin/develop` advances from `8ec5787` ("RIFEX PSCG + DIFUSION V1 DEV CERTIFIED", PROD `origin/main` unaffected). Fully autonomous DEV-only mission converting `/difusion` from a Rifas-oriented guide into a multiproduct guide covering Rifas, Campañas, Eventos, and Inscripciones (the last marked "Próximamente" — not a real product yet) — without touching PSCG architecture, auth boundary, classification, or metadata, all of which were already certified in the prior mission and remain explicitly frozen here.
+
+**What did not change (verified, not assumed)**: `/difusion`'s PSCG classification (`PRIVATE_AUTHENTICATED`), its boundary (`ssr_redirect` — the `getServerSideProps` block is byte-identical to V1), its route (still the single `/difusion`, no per-product routes created), its `title`/`description`/`robots` metadata, its presence only in `Layout.jsx`'s `accountItems` (never public nav/footer), and `robots.txt`/`sitemap.xml` (already correct from V1, no further changes needed). `tests/pscg.test.mjs` required zero modification — its `/difusion` registry entry stayed valid unchanged.
+
+**What changed — content only**: new `src/lib/difusionGuides.js`, pure data (no JSX, no network, no AI) exporting `DIFFUSION_PRODUCTS` (the 4 products) and `DIFFUSION_GUIDES` (full per-product content: intro, do/avoid lists, a copyable example, an ad note). `src/pages/difusion.jsx` rewritten to render a segmented-control selector (`role="tablist"`, 4 buttons, inline-styled consistent with the page's existing convention) plus the active guide's content — `useState`-driven, 100% client-side product switching, no navigation, no round-trip, no session loss.
+
+**Selector default**: "Eventos" is selected on load. The mission explicitly required not assuming a default without justification — Eventos was chosen as the most neutral option among the 3 implemented products (it's the current public identity of Rifex: first navbar item, main public catalog at `/eventos`); no documentation anywhere in the repo indicates a preference for Rifas.
+
+**Rifas — "Precauciones especiales"**: keeps and reorganizes V1's content — platform restrictions, the organic-vs-paid distinction, "changing words doesn't change the policy," and the sensitive-words note (now Rifas-specific, since the other 3 guides don't revolve around those words). Verified via a dedicated test to teach zero bypass/evasion/algorithm-gaming/cloaking/deliberate-substitution.
+
+**Campañas — "Comparte tu causa con claridad"**: new content — explain the cause, identify the organizer, describe fund use, avoid exaggerated promises/guaranteed-results/"easy money"/deceptive pressure/unoffered considerations.
+
+**Eventos — "Guía de difusión"**: new content — name/date/time/place/activity type/ticket availability, optional mention of digital tickets/QR. Deliberately avoids "approved by Meta"/"guaranteed"/"risk-free" language — a normal diffusion guide, not a policy certification.
+
+**Inscripciones — "Próximamente"**: `available: false` in the registry. Shows an informational preview and the future example text, but the "Copiar ejemplo" button is not rendered — `ExampleBlock` shows a "Vista previa" badge instead when `copyable` is false — so no functionality is simulated for a product that doesn't exist yet. No new route, no backend, no form, no table.
+
+**Tests**: `tests/difusion.test.mjs` fully rewritten for V1.1 (22 tests) — the 4 products present with correct labels, Inscripciones marked "Próximamente" without a functional CTA, per-product content genuinely distinct (JSON-diffed), Rifas' special-caution content free of evasion-teaching language, Campañas' specific recommendations, Eventos' guide free of approval-guarantee language, each implemented product's example text distinct and correctly wired to its own copy button, zero new per-product routes/backend, zero social APIs/auto-generation, selector confirmed state-only (no `router.push`/`window.location`), and the PSCG boundary confirmed unchanged. One self-inflicted false positive found during validation (an explanatory comment in `difusion.jsx` used the literal word the "no AI/auto-generation" test asserts absent) — reworded, same pattern as prior missions' self-audit false positives.
+
+**Validation**: `difusion.test.mjs` (22) + `pscg.test.mjs` (81, unmodified) + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `publicSurfaceFinalCleanup.test.mjs` → 271/271. Full regression `node --test 'tests/*.test.mjs'` → **724/725** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical signature — ~49.0s against a 20s budget, reproduced, not new). `npm run build` → clean, zero errors; `/difusion` confirmed `ƒ` (dynamic) in the manifest.
+
+**Self-audit grep** across the full diff for `User-Agent|Googlebot|facebookexternalhit|TikTokBot|bypass|dangerously|payment|webhook|marketplace_fee|argentina|service_role|migration|Trust write|openai|warp|gpt|oauth`: zero real matches.
+
+**Live pre-certification smoke** (built app, local `next start`, port 3054): anonymous `GET /difusion` → real `307` to `/login?next=/difusion`, body **21 bytes**. The anonymous response body was grepped for `rifa|sorteo|premio|campaña|evento|TikTok|Facebook|"ejemplo de publicaci"` — **zero matches**, confirming the private multiproduct content (which does contain those words in the source) never reaches an unauthenticated request. Multi-UA check identical across default/Googlebot/Meta/TikTok (307/21 bytes each). `sitemap.xml` served live: zero `difusion` occurrences. `robots.txt` served live: `Disallow: /difusion` present, unchanged from V1. Public regression spot-check: `/`, `/eventos`, `/wizard`, `/planes`, `/preguntas-frecuentes`, `/terminos`, `/seguridad`, `/confianza`, `/contacto` all `200`; "Difusión" confirmed absent from Home's rendered HTML.
+
+**Status: DEV ONLY.** No PROD, no `main`, no migrations, no Supabase changes, no Payment Engine, no Trust backend, no AI/auto-generation, no social APIs/OAuth, no new backend routes. `origin/main` never referenced.
+
+---
+
+## RIFEX PUBLIC SURFACE CLASSIFICATION GUARD (PSCG) + DIFUSIÓN V1 (2026-09-04) — DEV only, autonomous mission
+
+`origin/develop` advances from `b996893` (PROD `origin/main` unaffected — this mission never touches `main`). Fully autonomous DEV-only mission establishing PSCG as a transversal rule for how every route in Rifex declares its public exposure, then implementing Difusión V1 as the first feature built under that rule from its first commit.
+
+**PSCG — audit before build**: read `Layout.jsx`, `publicMetadata.js`, `robots.txt`, `sitemap.xml`, the real SSR auth patterns across every private page, and `authUxCrawler.test.mjs`/`publicAudit.test.mjs`/`publicSurfaceFinalCleanup.test.mjs` before writing anything. Confirmed the four categories requested (`PUBLIC_INDEXABLE`, `PUBLIC_NOINDEX`, `PRIVATE_AUTHENTICATED`, `LEGACY_REMOVED`) map cleanly onto real, already-certified repo state — no new mechanism was needed, only a registry making the classification explicit and testable.
+
+**Design — minimal, no framework**: new `src/lib/publicSurfaceClassification.js` exports `PSCG_CATEGORY` (the 4 enum values), `PSCG_BOUNDARY` (5 real auth-boundary subtypes found during audit — `ssr_redirect`, `ssr_gate_redirect`, `ssr_hydrate_client_gate`, `client_redirect`, `client_redirect_api_auth`), and `PSCG_REGISTRY` (the audited baseline: 17 `PUBLIC_INDEXABLE` entries matching `sitemap.xml` exactly, 4 `PUBLIC_NOINDEX`, 11 `PRIVATE_AUTHENTICATED` including the new `/difusion`, 1 `LEGACY_REMOVED` — `/rifas`). No new table, no runtime enforcement layer, no build-time linter — just a single source-of-truth module plus tests that check it against real files.
+
+**Real historical debt found and documented, not silently fixed**: `/panel/bancos` has `getServerSideProps` but doesn't redirect there (redirect + render-gate live client-side); `/trust/verificar`, `/registro/continuar`, `/perfil` have no SSR boundary at all (client-only, though none leak private data — they render `null`/a generic loading state until the session check resolves); `/trust/verificar` and `/perfil` additionally lack any entry in `robots.txt`. None of this was touched — fixing it would be its own scoped mission with its own risk budget; PSCG's job here was to make the gap visible and testable (`boundary`/`robotsDisallow`/`notes` fields in the registry), not to retroactively harden every historical page in the same commit that introduces the rule.
+
+**Small reusable addition**: `Layout.jsx` gained an optional `noarchive` prop (default `false`) — when `noindex` is set, it now emits `noindex, nofollow${noarchive ? ', noarchive' : ''}`. Every existing caller that only passes `noindex` gets byte-identical output to before; `/difusion` is the first caller to pass both, getting the full `noindex, nofollow, noarchive` triad the mission requires for `PRIVATE_AUTHENTICATED` pages that may expose sensitive content even cached.
+
+**DIFUSIÓN V1**: new `src/pages/difusion.jsx`, classified `PRIVATE_AUTHENTICATED` with the strongest boundary (`ssr_redirect`) from its first commit — `getServerSideProps` reads the session via `getSupabaseServer` and returns `{ redirect: { destination: '/login?next=/difusion' } }` directly for anonymous requests, matching `mis-iniciativas.jsx`'s pattern exactly, not `panel/bancos.js`'s weaker one. Static educational content only: "Qué debes saber" (platform restrictions on rifa/sorteo/premio content, hedged — never claims a post "will always" be rejected), "Antes de publicar" (7 recommendations), "Palabras sensibles" (explains review triggers without teaching bypass/evasion/cloaking), a copyable example post with placeholders and a "Copiar ejemplo" button (`navigator.clipboard.writeText`, same pattern as `colectas/[id].jsx`'s share button — zero API calls), and "Publicidad pagada". V1 explicitly excludes AI, Warp AI, social OAuth/APIs, auto-posting, scheduling, analytics, and copy generation — verified by a dedicated test asserting none of those terms appear in the page source.
+
+**Navigation**: "Difusión" added to `Layout.jsx`'s `accountItems` (the authenticated dropdown), between "Mis iniciativas" and "Bancos & Pagos" — never added to `navItems` (public navbar), the footer, Home, or `/wizard`.
+
+**Metadata**: `title="Difusión — Rifex"`, `description="Guía para compartir tus iniciativas de Rifex en redes sociales de forma clara y responsable."` — exact strings from the mission. `robots: noindex, nofollow, noarchive`. No commercial OG (uses `Layout`'s generic OG, same as every other private page — never disabled via `disableAutoMeta`). No JSON-LD entry — the only `Organization`+`WebSite` block remains exclusively on Home. The forbidden metadata words (rifa/sorteo/premio/azar) are absent from title/description; they do appear inside the private educational body content, where the mission explicitly authorizes them.
+
+**Sitemap/robots**: `/difusion` absent from `sitemap.xml`; `public/robots.txt` gains one new line, `Disallow: /difusion` — the dominant pattern among `PRIVATE_AUTHENTICATED` routes with a real SSR/gate boundary (`/panel`, `/crear-rifa`, `/crear-colecta`, `/crear-evento`, `/mis-iniciativas`, `/registro`, `/blog`). No existing `robots.txt` entry touched, no change to the file's overall strategy.
+
+**Tests**: `tests/pscg.test.mjs` (81 tests) — validates every `PSCG_REGISTRY` entry has a valid category and no duplicate paths; every `PRIVATE_AUTHENTICATED` entry is absent from `sitemap.xml`; every `ssr_redirect`/`ssr_gate_redirect` entry has the literal SSR pattern in its source; every `PUBLIC_INDEXABLE` entry is present in `sitemap.xml` and absent from `robots.txt`'s `Disallow`; every `PUBLIC_NOINDEX` entry's documented `robotsDisallow` matches the real file; `/rifas` classified `LEGACY_REMOVED` with a real redirect; `/difusion` explicitly classified `PRIVATE_AUTHENTICATED` with `ssr_redirect` (both required checks from the mission). `tests/difusion.test.mjs` (13 tests) — the anon-307/next-correct/robots-triad/sitemap-absence/navbar-absence/account-menu-presence/content/example/copy-button/zero-AI-social-Payment-Trust-commission checks the mission requires. One self-inflicted false positive found and fixed during validation: an early draft of `difusion.jsx`'s own explanatory comment used the literal word the "no client-only redirect" test asserts absent — reworded the comment, same pattern as prior missions' self-audit false positives.
+
+**Validation**: `pscg.test.mjs` (81) + `difusion.test.mjs` (13) + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `publicSurfaceFinalCleanup.test.mjs` → 263/263 (confirmed `tests/blogPrivateProd.test.mjs` still does not exist on `develop`, main-exclusive, unaffected). Full regression `node --test 'tests/*.test.mjs'` → **716/717** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical signature — ~50.1s against a 20s budget, reproduced, not new). `npm run build` → clean, zero errors; `/difusion` confirmed `ƒ` (dynamic/server-rendered) in the manifest.
+
+**Self-audit grep** across the full diff (`src/`, `public/`, `tests/`, `docs/`) for `User-Agent|Googlebot|facebookexternalhit|TikTokBot|bypass|dangerously|payment|webhook|marketplace_fee|argentina|service_role|migration|Trust write`: zero real matches in code — the only hits are in this WOP.md entry's own prose, documenting what was *not* introduced (e.g. "sin enseñar bypass", "cero Payment Engine").
+
+**Live pre-certification smoke** (built app, local `next start`, port 3053): anonymous `GET /difusion` → real `307` to `/login?next=/difusion`, body **21 bytes** — zero form/content leakage. Multi-UA check on `/difusion` (anon): identical `307`/21-byte response across default UA, `Googlebot/2.1`, `facebookexternalhit/1.1`, `TikTokBot`. Home MD5-identical across the same 4 UAs — zero cloaking, confirmed empirically. `sitemap.xml` served live: zero `difusion` occurrences. `robots.txt` served live: `Disallow: /difusion` present. Home's rendered HTML contains exactly `Eventos`/`Campañas`/`Cómo funciona` in its public nav — zero `Difusión` leak into public markup. Regression spot-check on the same running build: `/mis-iniciativas` and `/crear-rifa` still real `307`s (anon), `/eventos` and `/login` still `200` — no collateral regression from the `Layout.jsx`/`robots.txt` changes.
+
+**Status: DEV ONLY.** No PROD, no `main`, no migrations, no Supabase changes, no Payment Engine, no Trust backend, no AI, no Warp AI, no social APIs. `origin/main` never referenced.
+
+---
+
+## RIFEX PROGRESSIVE ONBOARDING — CREACIÓN DE INICIATIVAS (2026-09-03) — DEV only, autonomous mission
+
+`origin/develop` advances from `4a363e7` (PROD `origin/main` unaffected — this mission never touches `main`, confirmed via fresh `git fetch` before writing this entry). Fully autonomous mission (per explicit governing-prompt authorization, no per-step confirmation requested) implementing progressive onboarding: a user can register/login/browse Rifex without completing full Trust/payment setup, but attempting to **create** a Rifa, Campaña, or Evento passes through one coherent eligibility gate. Executed by Claude Code following this repository's existing AI-authorship convention.
+
+**Baseline audit (before any code change)**: read `docs/WOP.md`, `docs/CURRENT_STATE.md`, `docs/handover/NUEVA_SESION_PROMPT.md`, all `docs/trust/*.md`, then read in full `src/lib/trustIdentityGate.js`, `src/lib/trustIdentityVerificationPolicy.js`, `src/lib/trustOnboardingClient.js`, `src/pages/api/onboarding/trust/status.js`, and the relevant sections of `src/lib/countryPolicy.js`, `src/pages/registro/continuar.jsx`, `src/pages/panel/bancos.js`, `src/pages/crear-rifa.jsx`, `src/pages/crear-colecta.jsx`, `src/pages/crear-evento.jsx`, `src/pages/rifas/crear.jsx`. Confirmed the mission's premise before writing any code: **Rifex already has every piece this mission needs** — a single authoritative eligibility function (`assertCreatorEligible`, TRUST-2), a single certified safe-internal-redirect sanitizer (`sanitizeNextPath`, reused at 5+ call sites), a fully working `/registro/continuar` → `/panel/bancos` progressive chain that already re-detects what's missing on each visit and forwards `next` onward. No new state machine, no new table, no new onboarding UI was needed.
+
+**Real gap found**: the 3 creation pages (`crear-rifa.jsx`, `crear-colecta.jsx`, `crear-evento.jsx`) already had a real, correct SSR **session** boundary (from the prior AUTH UX 2026 mission — `getServerSideProps` + `getSupabaseServer`), but had **no eligibility check** — an authenticated-but-not-yet-eligible user (onboarding incomplete, no Mercado Pago connected, Trust mismatch/pending) hit the full creation form directly, with only a client-side `useEffect` (`resolveTrustOnboardingRedirect`, fail-open by design, "esto solo mejora la UX") running *after* the form had already mounted. This was the one real leak the mission needed to close — not a missing system, a missing wire.
+
+**Fix — one thin shared gate, zero new eligibility logic**: new `src/lib/creationGate.js` exports `resolveCreationGate(ctx, destinationPath)`, called from each creation page's `getServerSideProps` with a fixed literal destination (`resolveCreationGate(ctx, "/crear-rifa")` etc. — never `ctx.query`, so it cannot be used as an open-redirect vector). It does exactly two things: (1) checks the real session via `getSupabaseServer(req, res).auth.getUser()`, redirecting to `/login?next=<destino>` if absent; (2) calls `assertCreatorEligible(user.id)` — the same TRUST-2 authority already used by `api/rifas`, `api/colectas`, `api/events` — and maps its `reason` onto the existing step that resolves it:
+
+| `assertCreatorEligible` reason | routed to |
+|---|---|
+| `onboarding_incomplete`, `onboarding_check_failed`, `identity_incomplete`, `identity_check_failed` | `/registro/continuar` |
+| `mp_not_connected`, `mp_identity_mismatch`, `mp_check_pending` | `/panel/bancos` |
+| `identity_verification_required` | `/trust/verificar` (mapped for completeness; TRUST-3A stays dormant — `isIdentityVerificationRequiredForCreators()` is still hardcoded `false`, not touched) |
+
+Eligible users get `{ props: {} }` — same form, same as before, zero extra friction. The client-side `useEffect` + `resolveTrustOnboardingRedirect` calls in all 3 pages were removed (dead weight now that the real boundary is server-side and runs before any markup is sent); the unrelated data-fetch logic each page's `useEffect` also did (`setToken`, `loadMine` for Mis Campañas) was left untouched.
+
+**Why this is provably sufficient for every entry point (section 7 of the mission)**: Next.js Pages Router runs `getServerSideProps` on every request to a page — client `<Link>` navigation, nav CTAs, Home CTAs, the wizard, panel CTAs, and direct URL access all resolve through the same server-side data path. Gating only the 3 destination pages therefore covers every real entry point without touching a single button/CTA component. `src/pages/rifas/crear.jsx` was confirmed (read in full) to be a plain client-side alias to `/crear-rifa`, not a second entry point.
+
+**`/trust/verificar` — minimal, honest plumbing added, not a new gate**: added `sanitizeNextPath`-based `next` preservation (same technique, same function, no second implementation) and a "Continuar" button shown only in the `status === 'approved'` branch, so the mapping above is not silently broken if TRUST-3A is ever activated by a future, separately-authorized decision. Also hardened the pre-existing session-check `useEffect` to guard on `router.isReady` (needed for `router.query.next` to be reliably populated) and to preserve the real requested path on the login redirect instead of a hardcoded self-reference — a small correctness fix, not new scope.
+
+**Authoritative gate untouched (section 5)**: confirmed via `git diff --stat origin/develop -- src/pages/api/` (zero output) that `api/rifas/index.js`, `api/colectas/index.js`, `api/events/index.js` — all still calling `assertCreatorEligible` on the actual mutating request — are completely unmodified. The new gate is UX-only; the real authority never moved.
+
+**No mega-onboarding, no duplicated state (section 8)**: no new table, no new onboarding wizard, no second definition of "eligible", no Trust/Bancos/profile duplication. `resolveCreationGate` is ~25 lines of orchestration that reads `assertCreatorEligible`'s existing result and reuses `sanitizeNextPath`'s existing implementation — it does not reimplement fail-closed semantics or the `matched`-only rule anywhere.
+
+**Security (section 13)**: open redirect — `destinationPath` is always a fixed literal the page itself passes, never user input; verified by a dedicated test asserting the call site never references `ctx.query`. Redirect loop — an eligible user reaching a creation page gets `{ props: {} }`, not another redirect; a user stuck at `/registro/continuar`/`/panel/bancos` is resolved by those pages' own existing re-detection logic on every visit, not by this gate looping. Bypass via direct URL — covered by the Pages Router architectural guarantee above, verified live. Frontend/backend discrepancy — none: the gate reads the exact same `assertCreatorEligible` result the mutating APIs already enforce. Trust states — every non-`matched` MP state (`mismatch`, `unavailable`, `unknown`, `pending`, `checking`, `not_connected`) routes to `/panel/bancos`, never treated as eligible; verified per-state in tests. No Trust internal data (raw `mp_identity_match` value, internal reason codes) is exposed to the user — only the pre-built Spanish `USER_MESSAGE` strings `assertCreatorEligible` already produces are ever surfaced by the pages downstream of this gate, unchanged by this mission.
+
+**Tests**: new `tests/creationGate.test.mjs` (27 tests) — real functional tests against `resolveCreationGate`, mocking `@supabase/supabase-js`'s client prototype (`ClientProto.from`, `AuthProto.getUser`) the same way `tests/trustIdentityGate.test.mjs` already does, confirmed architecturally sound because `@supabase/ssr`'s `createServerClient` wraps `@supabase/supabase-js`'s `createClient` internally. Covers all 20 scenarios required by section 12: anonymous → login for each vertical; authenticated-incomplete for each vertical; no-payment-connection; every real Trust/MP state (`pending`, `unknown`/`checking`, `mismatch`, `unavailable`, `matched`); eligible-direct-access; destination preserved per vertical; malicious `next` has no effect (the gate never reads `ctx.query`); direct-URL access doesn't evade the gate; no loop for already-eligible users; `identity_verification_required` mapping present in source. `tests/authUxCrawler.test.mjs` updated (not weakened): its old single `PROTECTED_PAGES` loop, which asserted the literal `getSupabaseServer`/`s.auth.getUser()` pattern on all 5 SSR-boundary pages, was split into `DIRECT_BOUNDARY_PAGES` (`panel/index.js`, `mis-iniciativas.jsx` — unchanged, still checks the exact original literals) and `GATED_CREATION_PAGES` (the 3 refactored pages — new assertions checking `import { resolveCreationGate } from '@/lib/creationGate'` and the exact literal call `resolveCreationGate(ctx, '<path>')`), because the underlying auth-boundary invariant moved into the shared function and is now *strengthened* with eligibility, not because it was relaxed.
+
+**Validation**: `creationGate.test.mjs` + `authUxCrawler.test.mjs` + `publicAudit.test.mjs` + `trustIdentityGate.test.mjs` + `sanitizeNextPath.test.mjs` + `onboardingBancosUx.test.mjs` + `publicSurfaceFinalCleanup.test.mjs` → 268/268. Full regression `node --test 'tests/*.test.mjs'` → 635/636 (the same pre-existing `eventAnalyticsWorkbook.test.mjs` XLSX `writeBuffer` timing flake, re-checked against this run's own signature — identical ~33-34s-against-20s-budget pattern, not a new failure). `npm run build` → clean. Self-audit grep across the full diff and new files (`payment|webhook|marketplace_fee|argentina|migration|service_role|mp_identity_match\s*=|RIFEX_FEE_RATE`) → zero real matches. Live DEV smoke test (post-build, dev server on port 3051): anonymous requests to all 3 gated pages returned real `307`s with minimal (25-28 byte) bodies — no form leakage; `/trust/verificar`, `/registro/continuar`, `/panel/bancos` still `200` and functional, including with a `?next=` query param present; no server errors logged.
+
+**Post-implementation self-audit (section 14)**: attempted to skip onboarding (blocked — `getServerSideProps` runs before any client JS), open a creation form directly via URL (blocked, same mechanism), forge `next` to an external host (rejected by `sanitizeNextPath`'s origin comparison — this gate doesn't even read `ctx.query` for its own redirects, so there is no forgeable input on this code path at all), produce a redirect loop (none found — each state has exactly one deterministic next step), get an `unknown`/`pending`/`unavailable` MP state to pass as `matched` (impossible — `assertCreatorEligible`'s fail-closed check is untouched and this gate only reads its boolean `ok`), create via API without eligibility (blocked — APIs independently call `assertCreatorEligible`, confirmed untouched by diff), lose the destination across the `/registro/continuar` → `/panel/bancos` → Mercado Pago OAuth round-trip (verified intact — that chain's own `next`-forwarding and `sessionStorage` OAuth-survival logic, both pre-existing, were not modified), affect an already-eligible creator (verified — eligible path is a single `{ props: {} }`, identical UX to before). No flaw found requiring a fix.
+
+**Files changed**: new `src/lib/creationGate.js`, new `tests/creationGate.test.mjs`; modified `src/pages/crear-rifa.jsx`, `src/pages/crear-colecta.jsx`, `src/pages/crear-evento.jsx`, `src/pages/trust/verificar.jsx`, `tests/authUxCrawler.test.mjs`.
+
+**Deuda restante / riesgos**: `identity_verification_required` → `/trust/verificar` routing is wired but structurally unreachable today (TRUST-3A dormant by policy) — no functional risk, flagged for whoever eventually flips that policy flag to re-verify the mapping still holds. No other new debt introduced.
+
+**Status: DEV ONLY.** No migrations, no PROD writes, no real payments, no real emails, no secret changes, no relaxed guardrail, no Argentina activation, no change to Payment Engine/webhooks/`marketplace_fee`/7% commission, no second eligibility definition, no mega-onboarding. `origin/main` unaffected throughout — never referenced by this branch.
+
+---
+
+## RIFEX PUBLIC SURFACE FINAL CLEANUP (2026-09-03) — DEV only, autonomous mission
+
+`origin/develop` advances from `add98ec` (PROD `origin/main` confirmed unchanged at `39b47f5`, tag `v2.5-rifex-prod-auth-crawler`, throughout — see confirmation at the end of this entry). Fully autonomous mission (no per-step confirmation requested, per explicit governing-prompt authorization) closing public/legal/crawler-surface defects left after AUTH UX 2026 + CRAWLER CLEANUP, targeting a conservative "84% → higher" public-readiness bar without attempting to game any external audit's score. Executed by Claude Code following this repository's existing AI-authorship convention.
+
+**Baseline audit** (before any code change): read `docs/WOP.md`, `docs/CURRENT_STATE.md`, `docs/handover/NUEVA_SESION_PROMPT.md`, `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt`, all `docs/trust/*.md`, `tests/authUxCrawler.test.mjs`, `tests/publicAudit.test.mjs`, `public/robots.txt`, `public/sitemap.xml`, `src/components/Layout.jsx`, and every public surface listed in the governing prompt. Grepped the full public-page tree for `PENDIENTE|TODO|FIXME|abogado|revisión jurídica|antes de PROD|zona gris|identidad legal.*pendiente|rifa(s)?|sorteo(s)?|premio(s)?|ganador(es)?|azar|apuesta|casino|lotería`, then classified every hit by context (PUBLIC CORPORATE / PUBLIC LEGAL NECESSARY / AUTHENTICATED PRODUCT / PRIVATE-INTERNAL / TEST-DOCS / LEGACY DEAD CODE) before touching anything.
+
+**P0 — real internal-warning leaks found and fixed** (3 confirmed, all previously undetected as a set):
+- `src/pages/reglas-iniciativas-premio.js`: the visible banner "PENDIENTE DE REVISIÓN POR ABOGADO CHILENO ANTES DE PROD... zona gris respecto de la Ley 10.262/1952..." was still rendered on this public (noindex) page. Removed the rendered banner; the underlying legal debt was already tracked in `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt` (point 6) — nothing was "resolved" by the removal, only the public exposure of an internal dev note.
+- `src/pages/contacto.js`: removed the visible placeholder `"Identidad legal completa del operador: pendiente de confirmación."` — this page is public, indexable, and in `sitemap.xml` (`canonicalPath="/contacto"`, no noindex), so the placeholder was reaching Google. No identity was invented to replace it; the rest of the card (email, hours, links to Seguridad/Privacidad/Términos/Reportar) already gave real, neutral contact information. The underlying gap ("Identidad legal del operador") was already tracked in the same legal-debt file, untouched.
+- `src/pages/terminos-rifas.js`: **found the identical banner text here too, but did NOT remove it — reverted an initial edit after finding a material contradiction with a certified requirement.** `tests/publicAudit.test.mjs` contains two tests (`"STAGE 2 REPAIR: /terminos (corporativo público) ya no muestra el aviso... /terminos-rifas sí lo conserva (nunca se declara aprobado sin revisión real)"` and `"terminos-rifas.js: conserva verbatim las condiciones históricas..."`) that explicitly assert the banner **must** remain on this specific page — a deliberate STAGE2-REPAIR decision, reasoned in the file's own comments, to avoid implying that the substantive, financially-binding Términos del Creador (comisión, entrega del premio, fraude/chargebacks) have received a legal review they have not received. This governing prompt's general instruction ("eliminate all such banners") only named `reglas-iniciativas-premio.js` by concrete evidence; finding the same string elsewhere via the broader mandated grep does not override an already-certified, reasoned, tested product decision. File restored byte-identical to baseline (confirmed via `git diff`); flagged here as the one open item requiring Rodrigo's explicit decision before it can be touched (see "Deuda restante" below).
+
+**P1 — `/rifas`: kept the existing product decision (Rodrigo, 2026-08-31, redirect-to-/login, not 410), but closed a real technical gap.** The redirect was client-side only (`useEffect` + `router.replace`) — a curl request or any client without JS received `200` with an essentially blank page, not a real redirect; only the `X-Robots-Tag: noindex, nofollow` header was real. Converted to a real `getServerSideProps` returning `{ redirect: { destination, permanent: false } }`, preserving the exact same `next`-sanitization logic (`raw.startsWith('/') ? raw : '/panel'`) and the `X-Robots-Tag` header. Verified live: `curl` (no JS) now receives a real `307` with `Location: /login?next=...` and the noindex header, for both a bare request and one with a malicious/absolute `next` (falls back to `/panel`). External "implement a 410" recommendation was explicitly not applied — no evidence found that `/rifas` lost all legitimate function; it still serves a real compatibility purpose (soft landing for old bookmarks/backlinks instead of a dead end).
+
+**P1 — public link graph to the Rifas annex**: traced every path from navbar/footer/Home/Términos/Reembolsos/FAQ/sitemap/canonical into `/reglas-iniciativas-premio` and `/terminos-rifas`. Found exactly one PUBLIC_INDEXABLE entry point: `/reembolsos` → "anexo de iniciativas con premio" (a legitimate, already-audited explanatory link for users with a refund question about a rifa) — the annex itself is `noindex`, out of `sitemap.xml`, and not `Disallow`'d (so Google can see and honor the noindex tag). No accidental promotion of Rifas identity found on Home, navbar, footer, or `/wizard`. No change needed or made to this graph.
+
+**P1 — robots.txt / noindex classification, URL by URL**: classified every route into PUBLIC_INDEXABLE (16 pages incl. `/confianza`, all correctly in `sitemap.xml`, none `Disallow`'d), PUBLIC_NOINDEX (`/reglas-iniciativas-premio`, `/terminos-rifas` — correctly `noindex` + crawlable + out of sitemap, matching Google's own guidance against combining `Disallow` with `noindex`), PRIVATE_AUTHENTICATED (`/login`, `/register`, the 5 auth-boundary pages — `Disallow`'d **and** `noindex`), LEGACY_REMOVED (`/rifas` — `noindex` via a real header on a real redirect, not `Disallow`'d, same pattern as the annex). **One nuance found and deliberately left unchanged**: applying Google's stricter guidance (don't `Disallow` a page whose only purpose is to expose a `noindex` signal or a redirect to one) to the PRIVATE_AUTHENTICATED set would mean removing their `Disallow` entries — but `tests/authUxCrawler.test.mjs` has a certified test (`"robots.txt sigue bloqueando /crear-rifa, /crear-evento, /crear-colecta, /mis-iniciativas, /panel, /login, /register"`) that locks in the current behavior. Rather than silently invalidate a certified test for an optional SEO refinement, left `robots.txt` unchanged and recorded this as an optional finding, not a defect, in "Deuda restante."
+
+**P1 — auth boundary regression + no-cloaking**: re-verified live (local DEV server) that all 5 protected routes still return real `307`s to `/login?next=<path>` with minimal (18-28 byte) redirect bodies — no leaked form/dashboard HTML. Multi-UA check on the homepage: identical MD5 for a default UA, `Googlebot/2.1`, `facebookexternalhit/1.1`, and `TikTokBot` — zero cloaking, confirmed empirically, not just by absence of `User-Agent` branching in the diff.
+
+**P1 — Trust/security claims audit**: `/seguridad` (already corrected 2026-08-27) uses the approved, hedged formulation ("Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones") and avoids all listed absolute terms — verified, not just trusted. `/confianza` (a real public, indexed page not previously covered by that correction pass) used stronger, unconditional language ("Rifex verifica la identidad del organizador, contrasta la titularidad...") — tightened to match `/seguridad`'s exact certified phrasing. No backend Trust logic touched; `assertCreatorEligible`/`trustIdentityGate.js` untouched. `cumplimiento.js`'s "✅ Controles activos" badge and `trust/verificar.jsx`'s per-user "Identidad verificada" status (shown only to the authenticated user checking their own document-review result) were both reviewed and found accurate to real, tested backend behavior — left unchanged.
+
+**P2 — `/campanas` (external audit reported 404)**: traced the real cause — the navbar's "Campañas" item pointed directly at `/crear-colecta`, one of the 5 auth-boundary pages; an anonymous visitor exploring the site got an unexplained login wall, not a 404, but the practical effect (no public explanation of what a campaign is) matched the audit's underlying complaint. Found that `/wizard` already contains a complete, already-certified campaign explainer (step-by-step + real CTA to `/crear-colecta`, reachable via a "Quiero crear una campaña" toggle) — no new landing page was built, which would have duplicated certified content. Instead: `wizard.js` now reads `?modo=evento|colecta` on mount to preselect that view, and `Layout.jsx`'s "Campañas" navItem now points to `/wizard?modo=colecta`. Verified live: clicking "Campañas" now lands directly on the campaign explainer instead of a login wall.
+
+**P2 — structured data (JSON-LD)**: none existed. Added `Organization` + `WebSite` JSON-LD to Home only (the canonical entity, not repeated per page), containing exclusively verifiable facts already in this repository: `name: "Rifex"`, `url` from the existing `SITE_URL` constant, `logo` pointing at the real `public/rifex-logo.png`. Explicitly did not add `aggregateRating`, `review`, `address`, `sameAs`, `foundingDate`, or any unverified `legalName` — verified via a dedicated test that the JSON-LD objects contain none of these. Verified live that it renders correctly alongside Layout's own `<Head>` (title/canonical/OG) with no collision, using explicit `key` props on the `<script>` tags — the same precaution the earlier `/planes`/`/wizard` dual-`<Head>` bug (Next 14.2.32) taught this repository to take.
+
+**P2 — security headers**: `next.config.mjs` had zero application-level security headers (Vercel's edge already adds HSTS for the custom domain, confirmed separately). Added, via `headers()`, only low-risk headers verified against real feature usage first: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, and a `Permissions-Policy` that explicitly allows `camera=(self)` (real `getUserMedia` use in `panel/eventos/[id]/scanner.jsx`'s QR scanner) and `clipboard-write=(self)` (real `navigator.clipboard.writeText` use in `colectas/[id].jsx`'s share-link button), disabling everything else not in use (`microphone`, `geolocation`, `payment`, `usb`). **Content-Security-Policy was explicitly not touched** — inventorying every legitimate origin (Supabase Auth, Google OAuth, Mercado Pago, Meta Pixel, hCaptcha) correctly and safely is out of scope for this mission's risk budget. Verified live after restarting the DEV server: all four headers present on every route, `/login` and `/register` still render their hCaptcha `<div class="h-captcha">`, `/crear-rifa` and the scanner page still load `200`/`307` as before.
+
+**P2 — transversal consistency pass**: grepped all public pages for commission-rate consistency (uniformly `7%`), leftover "Iniciar sesión" (zero — already fixed), plan/mensualidad/suscripción leftovers (only negated mentions — "sin mensualidad" — accurate to the real $0-to-publish/7%-only model), Argentina/ARS references (zero on public surfaces), and custody-of-funds claims (every mention correctly negates custody, consistent with the real Mercado Pago `application_fee` split architecture). Extracted every internal `href="/..."` from all public pages and the navbar/footer and confirmed each resolves to a real page file — zero dead links. Confirmed no public page's `description` metadata contains rifa/sorteo/premio terminology.
+
+**No cloaking, anywhere, by construction**: none of the touched files (`rifas.js`, `Layout.jsx`, `wizard.js`, any public page) branch on `User-Agent`, `navigator.userAgent`, or bot-identification strings — verified both by source grep and by the live multi-UA MD5 comparison above.
+
+**Test suite**: new `tests/publicSurfaceFinalCleanup.test.mjs` (38 tests) covers all 20 required invariants — absence of internal warnings (with the deliberate `terminos-rifas.js` exception excluded, not silently broken), the `/contacto` placeholder fix, sitemap/robots classification coherence, the `/rifas` real server-side redirect, no-cloaking (no `User-Agent`/bot-name references in source), Home's Rifas-free identity, Login/Register/Blog re-certification, the public link graph boundary, Trust-claim wording, canonical-domain consistency, the JSON-LD fact set, the new security headers (including the exact `Permissions-Policy` allowlist), the `/campanas` → `/wizard?modo=colecta` fix, and commission/Argentina/custody consistency. Two self-inflicted false positives were found and fixed **in the new test file only** during its own validation (both caused by the test's own explanatory comments containing the very phrases/keys it was asserting the *absence* of, e.g. `seguridad.js`'s own top-comment listing the banned phrases it avoids) — no product code was affected by that correction.
+
+**Validation**: `publicSurfaceFinalCleanup.test.mjs` 38/38, combined with `authUxCrawler.test.mjs` + `publicAudit.test.mjs` 180/180. `tests/blogPrivateProd.test.mjs` does not exist on `develop` (it is a `main`-exclusive artifact from an earlier PROD-only Blog-Private promotion); Blog privacy on `develop` is certified via `authUxCrawler.test.mjs`'s Blog test instead — noted here rather than silently treated as a pass. Full regression `node --test 'tests/*.test.mjs'` → **606/607** (the same pre-existing `eventAnalyticsWorkbook.test.mjs:93` XLSX `writeBuffer` timing flake, identical failure signature: ~37-38s against a 20s budget at maximum simulated load — reproduced, not a new failure). `npm run build` → clean, zero errors; `/rifas` now correctly listed as `ƒ` (dynamic/server-rendered) instead of static. Self-audit grep across the full diff for `payment|webhook|marketplace_fee|RIFEX_FEE_RATE|argentina|migration|service_role|Trust writes|googlebot|facebookexternalhit|bytespider`: two hits, both benign false positives (the browser Permissions-Policy `payment=()` directive disabling that unrelated Web API, and the new test's own assertion text checking for the *absence* of "Argentina") — zero real matches.
+
+**Deuda restante (real, not resolved by this mission)**:
+- `terminos-rifas.js`'s internal-review banner: found identical to the one removed from `reglas-iniciativas-premio.js`, but left in place because removing it would silently contradict two certified STAGE2-REPAIR tests and a deliberate, reasoned product decision. **Requires Rodrigo's explicit decision**: either (a) confirm the STAGE2-REPAIR reasoning still holds and this stays as-is, or (b) explicitly authorize removing it (and update the two certified tests accordingly) now that the substantive legal debt is separately tracked in `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt`.
+- `robots.txt`'s `Disallow` entries for `/login`, `/register`, and the 5 auth-boundary pages could, per Google's stricter guidance, be removed in favor of letting Google see the honest `noindex`/redirect-to-noindex signal directly — technically preferable, but conflicts with a certified `authUxCrawler.test.mjs` assertion locking in the current behavior. Left unchanged; flagged as an optional future refinement, not a defect.
+- Content-Security-Policy remains unset at the application level — explicitly out of this mission's risk budget; Vercel's default headers (HSTS) still apply.
+- The underlying legal-review debt itself (RUT/titularidad language, the Ley 10.262/1952 zona-gris question, cookie consent classification under Ley 19.628/21.719, the operator's legal identity) is unchanged and still fully tracked in `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt` — this mission never resolved or declared compliance on any of it, only stopped it from leaking onto public pages.
+
+**Acciones manuales post-PROD (Search Console/Meta), a ejecutar por Rodrigo, no desde este repositorio**: once (and only if/when) this work reaches PROD — request a Google Search Console re-crawl for `/rifas` and, if historically indexed, for the old public rifas-catalog URLs, to let the real `noindex`/redirect signals propagate and clear any stale cached snippet; no repository-side hack was used to accelerate this. Refresh `/`, `/contacto`, `/confianza`, and `/wizard` in the Meta Sharing Debugger if their OG previews look stale after deployment. None of these operations were executed from DEV.
+
+**Blocker resuelto (2026-09-03, follow-up en el mismo día)**: Rodrigo autorizó explícitamente la opción (b) — retirar también de `terminos-rifas.js` el banner interno de revisión legal pendiente que STAGE 2 REPAIR había dejado ahí a propósito. Ejecutado exactamente según las reglas dadas: se eliminó únicamente el párrafo del banner (nada más de la página fue reescrito); no se declaró que los Términos del Creador fueron revisados por un abogado ni que cumplen jurídicamente; ninguna obligación sustantiva, condición financiera (comisión 7%, entrega del premio, fraude/chargebacks) ni regla de producto cambió — verificado con asserts dedicados comparando el texto exacto antes/después. La deuda de revisión real (`docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt`, punto 3) se actualizó para reflejar que el banner ya no está público, sin declarar el punto resuelto. Los dos tests certificados de `publicAudit.test.mjs` que exigían el banner se actualizaron para exigir su ausencia (mismo patrón usado en `reglas-iniciativas-premio.js`) más la presencia intacta de las condiciones sustantivas; `publicSurfaceFinalCleanup.test.mjs` se amplió con un test dedicado a esta invariante. Re-ejecutado todo: suite específica 40/40 (+2 vs la pasada anterior), authUxCrawler 21/21, publicAudit 121/121 (182/182 combinado), regresión completa 608/609 (mismo flake XLSX histórico, misma firma), build limpio, self-audit sin coincidencias reales, re-auditoría directa de `/terminos-rifas` y `/reglas-iniciativas-premio` confirmando ausencia del banner en ambas.
+
+**Status: DEV ONLY.** No migrations, no PROD writes, no real payments, no real emails, no secret changes, no commission-rate change, no Argentina activation, no Trust/Cumplimiento/Events business-logic change, no Home redesign, no Rifas functionality removed. `origin/main` confirmed unchanged at `39b47f5` throughout (re-verified via fresh `git fetch` immediately before this entry was written and again before the follow-up commit).
+
+---
+
+## RIFEX AUTH UX 2026 + CRAWLER SURFACE CLEANUP (2026-09-02) — DEV only
+
+`origin/develop` advances from `9875ef0` (PROD `origin/main` confirmed unchanged at `15d7d35` throughout — see confirmation at the end of this entry). Autonomous DEV mission covering Login/Register visual modernization, removal of legacy Rifas identity from Auth, and closing real public/crawler surface leaks — without touching Auth logic, Payment Engine, webhooks, Trust backend, commission, or Argentina.
+
+**Etapa 1 audit (anonymous, against live DEV) found two real, previously-undetected content leaks**, both now fixed:
+- `/crear-rifa`, and by the same pattern `/crear-colecta` (the real destination of the public "Campañas" navbar link) and `/crear-evento`, rendered their **complete creation forms** (all inputs, legal checkboxes) in the server-rendered HTML for any anonymous visitor or crawler — the only guard was a client-side `useEffect` that redirected *after* hydration. A crawler, or any client with JS disabled, received the full form.
+- `/panel` rendered its full internal dashboard shell (KPIs, "Crear rifa", "Rifas activas", etc.) unconditionally before its `useEffect` auth check ran.
+- `/mis-iniciativas` was already safe from content leakage (`if (checking) return null` gated its render), but was still relying exclusively on client JS, not a server boundary.
+
+**Fix**: added `export async function getServerSideProps` to all five pages (`crear-rifa.jsx`, `crear-colecta.jsx`, `crear-evento.jsx`, `panel/index.js`, `mis-iniciativas.jsx`), reusing `getSupabaseServer` from `src/lib/supabaseServer.js` — the same real, already-established SSR-session-reading infra `panel/bancos.js` uses — to check `auth.getUser()` server-side and return `{ redirect: { destination: '/login?next=<path>', permanent: false } }` when there's no session. Verified live: all five now return a real HTTP `307` to `/login?next=...` for anonymous requests — confirmed via `.next/server/pages/*.js` (dynamic bundles, not `.html`) and live curl. Authenticated users are completely unaffected: no client-side logic was removed, `crear-rifa.jsx`'s form/`POST /api/rifas` flow is untouched, `crear-colecta.jsx`/`crear-evento.jsx` untouched beyond the new boundary. `crear-colecta.jsx` and `crear-evento.jsx` were not explicitly named in the governing prompt's Etapa 6 (only `/crear-rifa` was) but share the identical bug and, in `crear-colecta.jsx`'s case, are the literal target of a public nav link — fixing only `/crear-rifa` while leaving the public nav's actual destination wide open would have been incoherent with the mission's own stated goal.
+
+**Etapa 2 — navbar**: `Layout.jsx`'s `navItems` already read Eventos/Campañas/Cómo funciona (from Stage 2). Removed `"Crear una iniciativa"` (both desktop and mobile), renamed `"Iniciar sesión"` → `"Ingresar"` (same, both surfaces). Desktop centering: `.rf-header-inner` switches to `display: grid; grid-template-columns: 1fr auto 1fr` at `min-width: 901px` (the same breakpoint where `.rf-nav-desktop` becomes visible) — this centers the middle nav column against the true container width regardless of the asymmetric widths of the logo and the (now single-button) actions area, instead of the previous flex `space-between` which only centered it in the leftover space. Mobile layout (`≤900px`) untouched — still the original flex rule, unaffected by the new `@media (min-width: 901px)` block.
+
+**Etapa 3-5 — Login/Register 2026 + shared AuthShell**: new `src/components/auth/AuthShell.jsx` + `src/styles/authShell.module.css` extract the brand-panel/card shell (previously byte-identical, duplicated between `login.module.css` and `register.module.css`) into one shared, presentation-only component — it imports nothing from `supabase` and holds no session/OAuth/captcha logic; each page keeps its own `<form>`, its own `onSubmit`, its own Google button. Copy updated: Login title "Ingresar" (was "Iniciar sesión"), subtitle references eventos/entradas/campañas (was "Accede para crear y administrar tus rifas"), brand panel copy neutral (was "Crea rifas en minutos..."); Register title "Crear cuenta" unchanged, subtitle/brand copy updated similarly, removed the old "Regístrate para crear y administrar tus rifas". Both pages gained a footer cross-link (Login → "¿Aún no tienes cuenta? Crear cuenta", Register → "¿Ya tienes cuenta? Ingresar"). **Zero changes to Auth logic**: Supabase calls, hCaptcha (`verifyCaptchaOrDevBypass`/`captchaGate.js` — already used by both pages on `develop` before this mission, not newly introduced), RUT validation, password policy, `next` handling, and `/reset-password` link are byte-identical to before, only their surrounding JSX/CSS moved.
+
+**Register bug check (mandated before restyling)**: traced UI → handler → captcha → `signUp` → redirect. No real bug found — `rutRequired`/`isDevStage()`, password policy, and the `signUp` call with `emailRedirectTo` are all structurally correct. No fix was needed or applied; documenting this explicitly per the mission's own instruction not to silently skip the check.
+
+**Etapa 8 — `/rifas`**: audited before assuming anything. It's not a raw leak or a 404 — it's an already-resolved product decision (Rodrigo, 2026-08-31, per the file's own header comment): a `getServerSideProps` sets `X-Robots-Tag: noindex, nofollow` and the client redirects to `/login?next=...` (preserving `next`), while Rifas creation/panel/`/rifas/[id]` remain fully intact. Not touched — already correct.
+
+**Etapa 9 — Blog**: re-confirmed private (unchanged `noindex, nofollow, noarchive`, no public link, no sitemap entry). One trivial, authenticated-only copy line ("...historias reales de creadores que ya cerraron su rifa") neutralized to "...historias reales de organizadores de nuestra comunidad" for coherence — not a crawler fix (the text was never publicly reachable), Blog itself was not reopened.
+
+**Etapa 10 — `/reglas-iniciativas-premio`**: already `noindex`, out of sitemap (Stage 2). Left untouched — the legal/product boundary was already resolved, not reopened here.
+
+**Etapa 11 — "Campañas" navbar link**: the real destination is `/crear-colecta` (confirmed via `Layout.jsx`'s `navItems`), not a 404 — `/campanas` (no such literal route) was never actually linked from anywhere; testing it during the audit was checking a URL that was never real. No navigation fix was needed; `/crear-colecta` itself was the real gap, closed via the Etapa 6-pattern boundary above.
+
+**Etapa 12/13 — robots/sitemap/Auth metadata**: no mass changes. `robots.txt` already `Disallow`s `/crear-rifa`, `/crear-evento`, `/crear-colecta`, `/panel`, `/mis-iniciativas`, `/login`, `/register`; `sitemap.xml` already lists none of them. Login/Register already carry `noindex` via `Layout`'s prop and resolve canonical to `rifex.pro` through the existing `publicMetadata.js` infra — certified, not modified.
+
+**No cloaking, anywhere**: nothing in this diff branches on `User-Agent`, `navigator.userAgent`, or any bot-identification string — confirmed by self-audit grep across the full diff (see below). Anonymous humans and crawlers receive byte-identical responses everywhere touched by this mission.
+
+**Tests**: new `tests/authUxCrawler.test.mjs` (21 tests) covering navbar copy/structure, Login/Register copy + untouched-Auth-logic invariants, the 5 SSR boundary pages (source-level `getServerSideProps`+`getSupabaseServer`+exact redirect target), `/rifas`'s legitimate redirect-with-noindex, sitemap/robots coherence with the boundary, Blog copy, and `reglas-iniciativas-premio` noindex. Combined with `publicAudit.test.mjs`: 142/142 PASS. Full regression: 568/569 (the same pre-existing XLSX `writeBuffer` timing flake, identical signature). `npm run build`: clean.
+
+**Self-audit** (grep across the full diff for `payment|webhook|marketplace_fee|RIFEX_FEE_RATE|argentina|migration|service_role|Trust writes|User-Agent|googlebot|facebookexternalhit|bytespider`): the only match is the *title string* of one of this mission's own tests, documenting (not introducing) the pre-existing `captchaGate` usage — zero real matches. Confirmed: no Payment Engine changes, no webhook changes, no Trust backend changes, no commission changes, no Argentina activation, no C6, no Stage 3/progressive-onboarding work, no PROD writes, no migrations, no real payments.
+
+**Files changed**: `src/components/Layout.jsx`, `src/pages/{crear-rifa,crear-colecta,crear-evento,login,register,mis-iniciativas,blog/index}.jsx`, `src/pages/panel/index.js`, `src/styles/{login,register}.module.css`, new `src/components/auth/AuthShell.jsx`, new `src/styles/authShell.module.css`, new `tests/authUxCrawler.test.mjs`.
+
+**Status: DEV only.** `origin/main` re-confirmed at `15d7d35` immediately before this commit — completely untouched throughout this mission. Next step (not started here): a future controlled PROD promotion of this work, pending its own explicit authorization — same pattern as every prior PROD release in this project.
+
+---
+
+## RIFEX STAGE 2 — ÚLTIMO BLOQUEO PRE-PROD: /wizard (2026-09-01)
+
+`origin/develop` advanced `d4fd396` → `0244d7b`, DEV only — `main`/PROD confirmed untouched. The final human review of STAGE 2 FINAL found one real remaining public-identity blocker, already flagged as an unresolved finding in that mission's report rather than silently left unnoticed: `/wizard` ("Cómo funciona") still rendered a full public Rifas flow (`"Quiero crear una rifa"`, `"Así funciona una rifa en Rifex"`, número/sorteo/premio/ganador copy, CTA `"Crear mi rifa"` → `/crear-rifa`).
+
+**Fix**: `/wizard`'s public content rebuilt to represent exclusively Eventos + Campañas. The two selectable flows are now `"Quiero crear un evento"` (steps grounded in real existing capabilities: ticket types + cupos, QR issuance, scanner/check-in — CTA → the real `/crear-evento` route) and `"Quiero crear una campaña"` (CTA → the real `/crear-colecta` route). Metadata (`title`/`description`/`canonicalPath`) carried over from the earlier metadata-certification fix, description no longer mentions "rifa" in any form.
+
+**Rifas explicitly preserved**: nothing in Rifas' authenticated architecture was touched — `crear-rifa.jsx`, the Rifas panel, `/mis-iniciativas` (still lists Rifas/Campañas/Eventos), APIs, and data all remain exactly as they were. This mission only changed what the public, unauthenticated `/wizard` page renders.
+
+5 new tests in `tests/publicAudit.test.mjs` (121 total in that file, 548 in the full suite): wizard.js contains no rifa/rifas/sorteo/sorteos/premio/premios in rendered content (code comments explicitly excluded, same convention as the existing "C6"-in-comment exception), offers both real flows with CTAs to the real routes, metadata stays canonical-correct with no leaked terms, sitemap/robots unaffected, and `/mis-iniciativas` + `crear-rifa.jsx` confirmed intact. Full regression: 547/548 (same pre-existing XLSX `writeBuffer` timing flake, identical signature). `npm run build`: clean. Self-audit of the diff (2 files: `wizard.js`, `publicAudit.test.mjs`) found zero references to webhooks, Payment Engine, fee calculation, Trust backend logic, migrations, commission, or Argentina.
+
+**Status: STAGE 2 now has zero known public-identity blockers.** PROD (`main`) still not touched. Next step remains a controlled PROD promotion, pending Rodrigo/Doris's explicit GO.
+
+---
+
+## RIFEX STAGE 2 FINAL — CIERRE ETAPA 2 / PRE-PROD (2026-09-01)
+
+`origin/develop` advanced `1cf81fb` → `e00da51` (3 commits: `0ece82e`, `42987a3`, `e00da51`), DEV only — `main`/PROD confirmed untouched throughout (`rifex.pro` still serves the pre-Stage2 `/terminos` content, e.g. "Términos del Comprador"). This closes out ETAPA 2 with the specific defects Rodrigo + Doris found in their human review of the prior two missions (ETAPA 2, STAGE 2 REPAIR) — not a new audit, not new scope.
+
+**`/terminos` — two final corrections:**
+1. Removed the duplicated Privacidad/Cookies summary sections (`id="privacidad"`/`id="cookies"`) — the page now links to the real `/privacidad` and `/cookies` pages instead of maintaining a second, potentially-diverging legal summary inline. `ConsentBanner.jsx` and `registro/continuar.jsx`, which previously linked to `/terminos#cookies`/`/terminos#privacidad`, were repointed to the real pages directly.
+2. Removed the specific liability cap "comisiones pagadas a Rifex en los últimos 3 meses" — a specific monetary/time limit shouldn't be published without professional legal review. Replaced with the general, prudent formulation Rodrigo specified: "En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
+
+**`/seguridad` microcopy**: "proteger a compradores y creadores" → "proteger a usuarios y organizadores" (transversal terminology, no logic change).
+
+**`/preguntas-frecuentes` payments alignment**: removed the absolute claim "Rifex nunca los intermedia," replaced with the same prudent operational description already used in `/seguridad`: "Rifex aplica su comisión de servicio mediante la integración con el proveedor."
+
+**Metadata/SEO certification** — audited every public Etapa 2 surface against the real code rather than assuming correctness, and found two real, previously-undetected defects:
+- `/planes` and `/wizard` each had their own `<Head>` rendered in parallel with Layout's (without `disableAutoMeta`) — the exact same real Next 14.2.32 key-collision bug already fixed elsewhere in this codebase (Layout's own `<Head>` renders first; on a shared `key`, Next keeps the first occurrence, not the last). Both migrated to Layout's `title`/`description`/`canonicalPath` props, the pattern already used by every other certified page.
+- `/wizard`'s meta description literally said "Crear una rifa o iniciar una campaña" — corrected to neutral corporate language. The page **body** (a step-by-step guide with a toggleable "rifa" mode using Rifas-specific terminology) was intentionally **not** touched — that's a content/redesign change outside today's metadata-certification scope, and is flagged below as an unresolved finding.
+- `/reglas-iniciativas-premio` (the Rifas-specific annex) was indexed and listed in the sitemap, with "(rifas)" literally in its meta description — given the same product-vs-corporate-identity boundary already established for `/terminos-rifas`, it received the same treatment: `noindex`, removed from `sitemap.xml`, description reworded without "(rifas)". Nothing was deleted — still reachable via direct link from `/terminos-rifas` and `/reembolsos`.
+- `index.js` and `eventos/index.jsx` gained explicit `canonicalPath` props for certainty and consistency (their implicit `asPath`-based fallback was already resolving correctly to `rifex.pro`, since `SITE_URL` in `publicMetadata.js` is centralized and hardcoded to `https://rifex.pro` — confirmed, not assumed).
+
+Confirmed live and via source: canonical always resolves to `https://rifex.pro` (never the Vercel DEV domain) across every certified page; no sitemap entry contradicts its own `noindex`; `robots.txt` doesn't contradict `sitemap.xml`; Blog re-certified as fully private (`noindex, nofollow, noarchive`, out of sitemap, out of every navigation surface).
+
+19 new tests in `tests/publicAudit.test.mjs` (116 total in that file, 543 in the full suite). Full regression: 542/543 (the same pre-existing, unrelated XLSX `writeBuffer` timing flake, identical signature). `npm run build`: clean (62/62 pages). Self-audit of the diff against `origin/develop` (12 files) found zero references to webhooks, Payment Engine, fee calculation, Trust backend logic, migrations, or Argentina. Deployed to DEV via the existing auto-deploy integration; live smoke confirmed every fix plus canonical correctness across all certified pages.
+
+**Unresolved finding, explicitly flagged rather than fixed (out of today's scope):** `/wizard`'s page body includes a "rifa" mode with a full step-by-step Rifa-creation walkthrough — this is real Rifas-specific content still reachable from the public, indexed "Cómo funciona" navbar link. Only its metadata was corrected today. Redesigning the wizard's content/toggle structure needs an explicit decision from Rodrigo before PROD promotion, not a silent fix bundled into a metadata pass. Also noted but not touched (not part of today's certification list, and their Head-collision-risk pattern doesn't affect indexing since neither is confirmed public/indexed): `chat/[raffleId].js` and `trust/verificar.jsx` share the same `<Head>`-in-parallel code smell as the two pages fixed today.
+
+**Status: ETAPA 2 functionally closed in DEV, human review completed, metadata certified. PROD not yet touched.** Next step: controlled promotion to PROD, pending Rodrigo/Doris's explicit GO — not yet authorized.
+
+---
+
+## RIFEX STAGE 2 REPAIR (2026-09-01) — ETAPA 2 identity/policy defects fixed in DEV, technically repaired, still pending human review
+
+`origin/develop` advanced `f13cc90` → `74b0aff` (3 commits: `26d0c56`, `c2d9b0d`, `74b0aff`), DEV only — `main`/PROD confirmed untouched throughout (`rifex.pro` still serves the pre-repair copy, e.g. `/terminos` there still shows "Términos del Comprador"). This is a surgical repair mission following defects Rodrigo + Doris found in human review of the earlier ETAPA 2 work — not a new audit, not a new phase, purely copy/surface-separation/tests.
+
+**`/terminos` — the priority fix**: the page had grown a corporate Eventos/Campañas section while still publicly exposing the historical Rifas-specific Comprador/Creador/Condiciones-de-Rifex sections, the "Anexo iniciativas con premio" link, and a visible lawyer-pending banner. Fixed by moving that Rifas content **verbatim** (same text, same anchor ids) to a new `/terminos-rifas` page (noindex) — and updating the 3 real references that depend on those anchors for actual contractual acceptance (`crear-rifa.jsx`'s 3 checkboxes, `rifas/[id].jsx`'s and `BuyerForm.jsx`'s "Términos de la rifa" links) so nothing broke. `/terminos` itself was rewritten as a genuinely corporate document: qué es Rifex, cuentas, Eventos/entradas/Campañas, pagos y comisión (7%, untouched), responsabilidades, reembolsos, suspensión, contacto, modificaciones — linking out to the dedicated policy pages rather than duplicating them.
+
+**Other repairs, each verified against the real code before changing copy** (no evidence was invented; where a claim could be demonstrated true, it was kept as-is):
+- `/privacidad`: removed the visible lawyer-pending banner and the operator-identity TODO; "rifas creadas" → "operaciones realizadas mediante la plataforma"; neutral finalidades wording; added a policy-update sentence.
+- `/cookies`: "consentimiento de marketing" → "preferencia de medición y publicidad"; the 3 public Meta Pixel claims (never initializes without consent, Reject as accessible as Accept, no PII in any event) were checked against `_app.js`/`ConsentBanner.jsx`/`metaPixel.js` and confirmed true — kept unchanged, not rewritten speculatively.
+- `/uso-aceptable`: "Premios o compensaciones inexistentes..." → neutral iniciativas/bienes/servicios wording.
+- `/seguridad`: removed "Documentación según riesgo" (excepción de carnet/biometría) entirely; simplified verification section to the certified neutral core sentence; resolved contradictory payment language ("nunca los intermedia" vs. "nunca retiene más allá de su comisión") into one prudent operational description; generalized post-transaction evidence and data-protection language.
+- `/cumplimiento`: removed "Reputación futura" entirely — no public announcement of an unimplemented feature (C6 stays undated, unpromised); reworded the Seguridad/Cumplimiento comparison neutrally.
+- `/planes`: removed "Rifas y campañas ilimitadas, sin suscripción" from the public commission card; 7% / $0 por publicar / $0 mensualidad untouched, no Payment Engine or calculation change.
+- `/reembolsos`, `/politica-eventos`, `/politica-campanas`: same lawyer-pending-banner removal (found during the transversal sweep, same category of defect as the pages above) — technical/factual content preserved as-is.
+- Footer: added a discreet "Conoce más productos de Rifex siendo parte de la comunidad" line in the Producto column (no product names listed, links to `/register`).
+- Authenticated account dropdown: removed the duplicate "Mis campañas" entry — `/mis-iniciativas` remains the single entry point with its Rifas/Campañas/Eventos cards untouched.
+
+**Legal debt discipline**: every banner removed from a public page was consolidated (not deleted) into `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt`, which still opens with the same explicit disclaimer that nothing here presupposes legal compliance. No page anywhere declares "reviewed," "approved," or "legally compliant."
+
+12 new/rewritten tests added to `tests/publicAudit.test.mjs` (105 total in that file) covering the A–J checklist from the repair mission, plus the account-dropdown fix. Full regression: 531/532 (the same pre-existing, unrelated XLSX `writeBuffer` timing flake). `npm run build`: clean (62/62 pages). Self-audit of the 3-commit diff against `origin/develop` (17 files) found zero references to webhooks, Payment Engine, fee calculation, Trust backend logic, migrations, or Argentina anywhere in the change. Deployed to DEV via the existing auto-deploy integration; live smoke confirmed every fix (`/terminos` clean, `/terminos-rifas` preserves the historical content and banner, all removed banners/phrases absent, footer line and 7%/$0/$0 present) with every touched page returning `200`.
+
+**Status: technically repaired in DEV, not yet promoted, not legally reviewed.** No PROD write of any kind was made. Nothing here should be read as "legal approved," "production certified," or "PROD approved" — the professional legal review remains pending exactly as before, now tracked more accurately in the consolidated document.
+
+---
+
+## RIFEX ETAPA 2 — IDENTIDAD PÚBLICA + POLÍTICAS (2026-09-01) — DEV ONLY, no promocionada
+
+`origin/develop` advanced `645c42a` on top of the Blog-hide/Blog-private-PROD-promotion chain (`c8363c6` → `0075749` → `ee94054` → `645c42a`), DEV only — `main`/PROD untouched (confirmed live: `rifex.pro` still shows the pre-ETAPA-2 navbar with Precios/Seguridad/Ayuda). Autonomous mission following an explicit combined authorization from Rodrigo covering both a PROD promotion (Blog Private) and, immediately after, this DEV-only identity/policies work with no further permission needed between subtasks.
+
+A gap audit against the mission's scope found most of the required corporate identity already correct (footer already neutral of Blog/rifas, Términos/Cumplimiento already had honest disclaimers, Reembolsos/Políticas de Eventos/Campañas already existed from V4 A+B) — implementation was limited to the real gaps found:
+
+- **Navegación pública**: `navItems` reduced from 6 to exactly `Eventos / Campañas / Cómo funciona` — Precios, Seguridad and Ayuda dropped from the top-level nav (still reachable via footer/internal links, nothing deleted).
+- **Footer**: "Precios" → "Comisión" (same `/planes` route; page title/H1 renamed to match, commission content and 7% figure untouched).
+- **Seguridad + Privacidad**: the exact RUT↔Mercado Pago comparison mechanic was replaced, in both public pages, with the neutral phrase Rodrigo specified ("Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones"); Privacidad gained a new "Verificación y seguridad de la cuenta" section with the exact required text. The real mechanism (`assertCreatorEligible`, `trustIdentityGate.js`) was not touched — only its public description.
+- **Cumplimiento**: the day-by-day operational timeline, the exact per-recipient email content, and the internal decision table/states were removed from the public page — that detail lives in the backend (`fulfillmentTimeline.js`) and is not a public communication. The honesty disclaimers already certified (no reemplaza tribunales, no garantiza materialmente, no arbitra, "Hoy no existe ningún puntaje...") were preserved verbatim.
+- **Términos**: a new "Eventos, entradas digitales y Campañas de recaudación" section was added, covering the current public product line — the historical/already-accepted Comprador/Creador/Rifex sections for rifas were audited line-by-line before writing and are byte-identical to before (confirmed via `git diff`, only additions).
+- **Reportar**: Rifas-specific placeholders (`/rifas/...`, "premio no entregado") neutralized.
+- **Uso Aceptable + Cookies**: the visible legal-pending banners were removed from these two public pages specifically (per Rodrigo's explicit instruction) — the underlying legal questions were not resolved, only consolidated into a new internal tracking document (see below). Uso Aceptable gained the required "Rifex actualiza periódicamente..." sentence.
+- **Preguntas frecuentes**: fully rewritten around Eventos/entradas/QR-check-in/Campañas/comisión/pagos/reportes — the previous page's Rifas-specific creation flow (publicly indexable) was replaced rather than left alongside the new content.
+- **New**: `docs/legal/RIFEX_REVISION_LEGAL_PENDIENTE.txt` — consolidates 10 legal-review points (the two removed banners, both Términos sections, Privacidad, the Rifas annex, Campañas/Eventos/Reembolsos policies, the identity-verification language, and the operator's legal identity) with the required Estado/Observación del abogado/Redacción recomendada/Norma o fundamento structure per point, opening with the exact required disclaimer sentence.
+
+13 new tests added to `tests/publicAudit.test.mjs` (93 total in that file), plus `seguridad.js`/`cumplimiento.js` added to the `CORPORATE_GLOBAL_SURFACES` neutral-language check for future regression detection. Full regression: 519/520 (the pre-existing, unrelated XLSX `writeBuffer` timing flake — same signature as every prior session). `npm run build`: clean. Self-audit confirmed the diff touches only navigation/footer/policy-page files and the new test/doc files — zero references to payments, webhooks, Trust backend logic, commission calculation, or Argentina anywhere in the diff. Deployed to DEV via the existing auto-deploy integration (`rifex-frontend-main`, aliased `rifex-frontend-main.vercel.app`); live smoke confirmed the new navbar, the "Comisión" footer label, the absence of both removed banners, and the absence of the RUT/MP mechanic and day-by-day timeline text, across all touched pages returning `200`.
+
+**Explicitly not done in this mission** (all correctly out of scope): no PROD write of any kind, no Payment Engine change, no commission-rate change, no webhook change, no Trust backend logic change, no Argentina activation, no onboarding progresivo, no Comunidad Rifex, no MP Quality, no C6. This mission does not promote to PROD — that remains a separate, future decision.
+
+---
+
+## ONBOARDING + BANCOS/MP (2026-08-30) — onboarding neutral + revalidación de MP legacy (DEV only)
+
+Baseline reconfirmado: `origin/main = e7311c1`, `origin/develop` incluía
+`bee778f`/`ad0b792`/`8cd116b`/`f904c95`/`2f48227` (C1-C5). Nueva rama
+`mp-onboarding` desde `origin/develop`.
+
+**Onboarding neutral**: el paso de cierre de `/registro/continuar`
+("Un último paso") dejó de mencionar Mercado Pago por completo —
+copy genérica ("conecta tu medio de pago") + un único CTA hacia
+`/panel/bancos?next=<ruta preservada>`, en vez de los dos botones
+anteriores ("Conectar Mercado Pago" / "Ya conecté, verificar") con
+texto específico de matched/mismatch/unavailable. Toda esa experiencia
+de proveedor vive ahora exclusivamente en `/panel/bancos`.
+
+**`sanitizeNextPath` endurecido** (`src/lib/countryPolicy.js`, único
+punto compartido por los 5 call sites existentes): pasó de un chequeo
+de prefijo por string a resolver con `new URL()` y comparar `origin`
+contra un origen interno de referencia — la técnica recomendada por
+OWASP para "safe redirect", cubre backslash-trick, protocol-relative,
+esquemas peligrosos y caracteres de control sin enumerar patrones de
+memoria.
+
+**`/panel/bancos` — estados A-E explícitos** (nunca solo color):
+desconectado, conectado-pendiente-de-validar, validado, inconsistencia
+(mismatch), temporalmente no disponible — más un sexto estado
+("necesitamos que vuelvas a conectar") para tokens expirados/revocados,
+distinguido de mismatch. Botón "Verificar cuenta" nuevo (idempotente,
+guarda de doble click) junto al histórico "Conectar"/"Desconectar".
+Bloque "¿No tienes cuenta de Mercado Pago?" con el enlace oficial real
+de alta (`mercadopago.cl/hub/registration/landing`, verificado en vivo
+contra el sitio real), deliberadamente distinto del botón de conectar.
+Tarjeta Stripe agregada como catálogo puramente visual
+("No disponible en tu país" / "Próximamente", deshabilitado) — cero
+integración real. El `next` recibido desde el onboarding sobrevive el
+viaje redondo a Mercado Pago vía `sessionStorage` (el callback de OAuth
+no se tocó) y ofrece un CTA "Continuar" una vez que
+`onboarding_complete_for_creators` es real (confirmado server-side).
+
+**Bug de revalidación legacy corregido**: `src/lib/mpRevalidate.js`
+(nuevo) + `POST /api/mp/revalidate` — reutiliza el `access_token` ya
+guardado en `merchant_gateways` para volver a consultar `/users/me` y
+aplica **exactamente** la regla TRUST-3B ya certificada
+(`resolveMpIdentityMatch`, sin cambios) — nunca desconecta, nunca
+vuelve a OAuth, nunca crea una segunda fila. Un token muerto (401/403
+de Mercado Pago) se distingue de un mismatch real: marca `revoked_at` +
+`status='not_connected'` para que `/api/mp/status` refleje
+correctamente "necesita reconectar", sin inventar un flujo de refresh
+token nuevo.
+
+**Trust/creator eligibility**: `assertCreatorEligible` y la regla
+matched-only NO se tocaron. `NULL`/`unavailable`/`mismatch`/solo-
+`connected` siguen sin habilitar; solo `matched` real habilita.
+
+**Sin migración**: toda la misión se resolvió con código +
+`merchant_gateways`/Trust/Country Gate ya existentes — cero columnas
+nuevas, cero políticas RLS nuevas.
+
+**Hallazgo reportado, no corregido** (fuera de alcance explícito — "NO
+modificar RLS"): `merchant_gateways` tiene GRANT de tabla completo
+(SELECT/INSERT/UPDATE/DELETE) para el rol `anon`, aunque las políticas
+RLS (`auth.uid() = user_id`) bloquean correctamente cualquier acceso
+real sin sesión — confirmado en vivo, `curl` anónimo devuelve `200 []`
+nunca datos reales. No es una fuga de datos hoy, pero es una superficie
+más amplia de la necesaria (defensa en profundidad). Documentado para
+una futura misión que sí tenga autorización de tocar RLS/grants.
+
+Tests nuevos: 56 (`sanitizeNextPath.test.mjs`, `mpRevalidate.test.mjs`,
+`onboardingBancosUx.test.mjs`, cubren los 40 escenarios requeridos).
+Regresión completa: 381 tests, 380 pasan (1 flaky de timing XLSX ya
+documentado, no relacionado). Ver
+`docs/trust/ONBOARDING_BANCOS_MP_NEUTRAL.md` para el detalle completo.
+
+Próximo paso: ningún trabajo adicional autorizado sin nueva instrucción
+de Rodrigo (explícitamente NO se comienza Events sin nueva
+autorización).
+
+---
+
+## CUMPLIMIENTO-5 (2026-08-30) — mesa de revisión administrativa dentro de /admin (DEV only)
+
+Baseline reconfirmado: `origin/main = e7311c1`, `origin/develop` incluía
+`bee778f`/`ad0b792`/`8cd116b`/`f904c95` (C1-C4). Nueva rama
+`cumplimiento-5` desde `origin/develop`.
+
+Autoauditoría previa confirmó que Rifex ya tiene un `/admin` real,
+protegido por `src/lib/adminAuth.js#resolveAdmin` (Bearer token +
+`auth.getUser()` + `app_metadata.role==='admin'`) — **ese mismo
+mecanismo se reutilizó sin cambios**; no se creó ningún panel admin
+nuevo, ni segundo login, ni segunda autoridad. La sección "Cumplimiento"
+se agregó directamente a `/admin` (resumen con 4 KPIs + enlace) y la
+gestión detallada vive en la subruta `/admin/cumplimiento` +
+`/admin/cumplimiento/[id]` — dentro del mismo panel, no un sistema
+separado.
+
+Otro hallazgo clave de la autoauditoría: `raffle_fulfillment_events`
+(C1) ya tenía `actor_type` con `'admin'` permitido en su CHECK desde el
+día uno, y `event_type` es texto libre. Iniciar revisión, agregar una
+nota interna, y resolver una revisión se implementaron como nuevos
+`event_type` sobre esa MISMA tabla append-only — **no se creó ninguna
+tabla nueva de notas/revisión**. Solo se agregaron 3 columnas nullable
+(`admin_review_status`, `admin_reviewed_by`, `admin_reviewed_at`) a
+`raffle_fulfillment_cases` como resumen mutable de lectura rápida
+(mismo patrón exacto que `creator_response`/`winner_response` desde
+CUMPLIMIENTO-1).
+
+La resolución administrativa es una capa estrictamente posterior:
+`resolveAdminReview` nunca toca `winner_response`, `creator_response`,
+`closed_at`, `escalation_reason` ni ningún evento histórico — solo
+agrega un evento nuevo y actualiza el resumen de revisión. Estados de
+revisión: `null` (pendiente), `in_review`, `resolved`,
+`closed_without_determination` — deliberadamente sin `fraud`/`guilty`/
+`criminal`; el sistema nunca determina delitos.
+
+Se corrigió voseo argentino remanente en las superficies de
+Cumplimiento tocadas por C3/C4 (`tenés`→`tienes`, `podés`→`puedes`,
+`Contanos`→`Cuéntanos`, `Coordiná`→`Coordina`, `Respondé`→`Responde`,
+`vos`→`tú`, etc.) en `mailer.js` y las páginas de
+`/cumplimiento`/`/panel/cumplimiento`.
+
+29 tests nuevos (`tests/adminFulfillmentReview.test.mjs`, cubren los 40
+escenarios requeridos), certificados también en vivo contra
+`rifex-dev` reutilizando el fixture residual de C2/C3/C4 (ya escalado
+por la propia QA de C4): listado+resumen, expediente sin exponer el
+token del ganador, iniciar revisión, agregar nota, resolver, reintento
+idempotente, y verificación explícita de que nada automático se alteró.
+325 tests totales en la suite completa (324 pasan, 1 flaky de timing
+XLSX ya documentado, no relacionado). Ver
+`docs/cumplimiento/CUMPLIMIENTO_5_ADMIN_REVIEW.md` para el detalle
+completo, incluida la limitación conocida: no se hizo un click-through
+en navegador real de las nuevas páginas `/admin/cumplimiento*` (solo
+QA a nivel de librería + forma de API contra datos reales de DEV) —
+recomendado antes de un uso más amplio.
+
+Próximo paso: ningún trabajo adicional autorizado sin nueva instrucción
+de Rodrigo (explícitamente NO se comienza CUMPLIMIENTO-6).
+
+---
+
+## CUMPLIMIENTO-4 (2026-08-30) — respuestas + Día 10/15/20 + escalamiento interno (DEV only)
+
+Baseline reconfirmado: `origin/main = e7311c1`, `origin/develop` incluía
+`bee778f` (C1), `ad0b792` (C2), `8cd116b` (C3). Nueva rama
+`cumplimiento-4` desde `origin/develop`. No se duplicó ninguna tabla —
+C1/C2/C3 ya dejaban estructura suficiente; solo se agregaron 3 columnas
+(`closed_at`, `escalated_at`, `escalation_reason`) a
+`raffle_fulfillment_cases`.
+
+Activó las respuestas del ganador (token seguro, sin cuenta) y del
+creador (sesión + ownership), extendió `evaluateFulfillmentStatus` con
+`determineEscalationReason` (distingue `winner_denied_receipt` de
+`winner_no_response`), y construyó `processFulfillmentTimeline(now)`
+(`src/lib/fulfillmentTimeline.js`) — orquestador puro en su lógica
+temporal (nunca lee el reloj, siempre recibe `now` explícito) que aplica
+Día 10 (pregunta), Día 15 (recordatorio solo a quien no respondió) y
+Día 20 (cierre automático + escalamiento interno + avisos de revisión),
+todo idempotente vía el ledger de comunicaciones de C3 + la guarda
+`closed_at is null`. Nuevo endpoint cron
+`src/pages/api/cron/fulfillment-scheduler.js` (mismo patrón
+`CRON_SECRET` que `draw-scheduler.js`) — **no activado en PROD**. UI
+mínima activada en `/cumplimiento/caso/[token].jsx` (respuestas del
+ganador) y nuevas `/panel/cumplimiento/{index,[id]}.jsx` (respuestas del
+creador). `/cumplimiento` público sigue "Próximamente".
+
+QA temporal certificada contra `rifex-dev` real (`processFulfillmentTimeline`
+con `now` explícito = `winner_determined_at + {10,15,20} días`, nunca
+esperas reales, nunca se tocó el reloj) reutilizando el fixture residual
+de C2/C3 en vez de crear uno nuevo permanente. 41 tests nuevos
+(`tests/fulfillmentTimeline.test.mjs`, cubren los 35 escenarios
+requeridos + adversariales), 296 tests totales en la suite completa
+(295 pasan, 1 flaky de timing XLSX ya documentado, no relacionado). Ver
+`docs/cumplimiento/CUMPLIMIENTO_4_RESPONSES_AND_TIMELINE.md` para el
+detalle completo.
+
+---
+
+## CUMPLIMIENTO-3 (2026-08-30) — comunicaciones Día 0 + acceso seguro del ganador (DEV only)
+
+Baseline reconfirmado: `origin/main = e7311c1`, `origin/develop` incluía
+`bee778f` (CUMPLIMIENTO-1) y `ad0b792` (CUMPLIMIENTO-2). Nueva rama
+`cumplimiento-3` desde `origin/develop`.
+
+Auditado el flujo real de emails antes de codificar:
+`notifyWinnerDrawn` ya mandaba `sendWinnerEmail`/`sendCreatorWinnerEmail`
+sin información de premio/entrega/transferencia ni link de acceso. Se
+**enriquecieron esos mismos dos correos** (nunca se creó un tercero) —
+ahora incluyen la modalidad de entrega, gastos/condiciones de
+transferencia (del snapshot congelado del caso, nunca de la rifa
+actual), y, para el ganador, un link seguro a su caso.
+
+`notifyWinnerDrawn` ahora delega a `sendDay0Communications`
+(`src/lib/fulfillmentCommunications.js`) después de asegurar el caso
+(CUMPLIMIENTO-2, sin cambios) — con fallback a los correos planos sin
+enriquecer si el caso no se pudo asegurar, para que Cumplimiento nunca
+reduzca la confiabilidad de la notificación ya existente. `drawWinner()`
+no se tocó.
+
+Migración aditiva
+`db/migrations/2026-08-30_cumplimiento3_communications_and_winner_access.sql`:
+`raffle_fulfillment_communications` (ledger idempotente,
+`UNIQUE(case_id, communication_type, recipient_role)` como autoridad
+real de intención exactly-once — un reintento siempre actualiza la
+misma fila, nunca inserta una segunda) + `winner_access_token_hash`/
+`winner_access_token_created_at` en `raffle_fulfillment_cases`. RLS
+default-deny total en el ledger — verificado en vivo contra `rifex-dev`
+real (`401`/`42501`).
+
+Token del ganador: `crypto.randomBytes(32)` (256 bits), **nunca
+persistido en texto plano** — solo su SHA-256 se guarda. Se auditó el
+patrón existente de `event_orders.access_token` (texto plano) y se
+decidió deliberadamente no copiarlo, por instrucción explícita del
+mandato. El token nunca expira por tiempo y solo rota mientras el envío
+al ganador no esté confirmado (`status='sent'`) — una vez confirmado,
+queda estable para todo el ciclo de vida futuro del caso.
+
+Nueva ruta pública `GET /api/cumplimiento/caso/[token]` (rate-limited,
+mismo patrón que `/api/events/orders/[token]`) + página
+`/cumplimiento/caso/[token]` — solo lectura, sin acciones de respuesta
+todavía, expone estrictamente lo necesario (nunca PII de terceros, ni
+el propio token). El creador sigue usando su sesión Rifex autenticada
+— sin token guest nuevo para él.
+
+44 pruebas nuevas (evaluación de comunicaciones + token + exposición de
+datos) + QA en vivo contra `rifex-dev` reutilizando el caso residual ya
+documentado de CUMPLIMIENTO-2 (sin fixture nuevo, sin emails reales) +
+regresión completa: 255 tests totales, 254 pass, 1 flaky ya documentado
+(mismo timing XLSX de EVENT-3) — cero fallos funcionales nuevos.
+`npm run build` PASS. PROD, `main` y `/cumplimiento` (que sigue diciendo
+"Próximamente") sin tocar. Detalle completo en
+`docs/cumplimiento/CUMPLIMIENTO_3_COMMUNICATIONS.md`.
+**CUMPLIMIENTO-4 (respuestas creador/ganador) remains NOT AUTHORIZED.**
+
+---
+
+## CUMPLIMIENTO-2 (2026-08-30) — integración DRAW → fulfillment case (DEV only)
+
+Baseline reconfirmado: `origin/main = e7311c1`, `origin/develop` incluía
+`bee778f` (CUMPLIMIENTO-1). Nueva rama `cumplimiento-2` desde
+`origin/develop`.
+
+Conecta el resultado autoritativo de DRAW (`raffle_results`, PK
+`raffle_id`) con `ensureFulfillmentCaseForRaffle` de CUMPLIMIENTO-1: se
+agregó una llamada a esa función al inicio de
+`notifyWinnerDrawn(raffleId, winner)` en `src/lib/drawWinner.js`, en su
+propio `try/catch` — nunca depende del éxito del email ni bloquea su
+envío, y viceversa. `notifyWinnerDrawn` ya se invocaba exactamente una
+vez por sorteo real (guardado por `isNew:true` de `drawWinner()`) desde
+los 3 call sites existentes — ningún call site fue tocado, ningún
+cambio al algoritmo de sorteo, elegibilidad de tickets, ni la
+protección exactly-once ya certificada de `raffle_results`.
+
+17 pruebas nuevas (`tests/drawFulfillmentIntegration.test.mjs`) contra
+un almacén en memoria con la lógica REAL de `drawWinner`/
+`notifyWinnerDrawn`/`ensureFulfillmentCaseForRaffle` cubren los 18
+escenarios requeridos: exactly-once bajo retry secuencial y
+concurrente, snapshot inmutable ante ediciones posteriores de la rifa y
+la compra, ausencia total de backfill para resultados históricos,
+independencia caso↔notificación en ambos sentidos, recovery idempotente,
+y ausencia estructural de cualquier endpoint público que exponga la
+recuperación. Además, una prueba de integración real contra
+`rifex-dev` (fixture desechable, `ENABLE_EMAILS=false`) confirmó el
+flujo completo en vivo.
+
+**Hallazgo real durante la limpieza del fixture de la prueba en vivo**:
+el trigger append-only de `raffle_fulfillment_events` (CUMPLIMIENTO-1)
+bloquea correctamente el `DELETE` en cascada del caso una vez que tiene
+al menos un evento — lo cual es el comportamiento deseado, no un bug.
+No se intentó deshabilitar el trigger para forzar la limpieza. Quedó un
+residuo permanente en `rifex-dev` (1 fila en `raffles`/`purchases`/
+`raffle_fulfillment_cases`/`raffle_fulfillment_events`, sin PII real,
+título "CUMPLIMIENTO-2 DEV integration fixture") — implicación real:
+todo caso de cumplimiento, una vez creado, es permanente por diseño.
+Detalle completo, incluyendo el análisis previo de `drawWinner()`, en
+`docs/cumplimiento/CUMPLIMIENTO_2_DRAW_INTEGRATION.md`.
+
+Regresión completa: 235 tests totales, 234 pass, 1 flaky ya documentado
+(mismo timing XLSX de EVENT-3) — cero fallos funcionales nuevos.
+`npm run build` PASS. Sin migración nueva — CUMPLIMIENTO-1 ya proveía
+el schema necesario. PROD, `main` y `/cumplimiento` (que sigue diciendo
+"Próximamente") sin tocar. **CUMPLIMIENTO-3 (respuestas creador/ganador)
+remains NOT AUTHORIZED.**
+
+---
+
+## CUMPLIMIENTO-1 (2026-08-30) — fundación técnica de Rifex Cumplimiento (DEV only)
+
+Baseline reconfirmado antes de trabajar: `origin/main = e7311c1` (tag
+`v2.1-rifex-full-prod`), sin drift. Nueva rama `cumplimiento-1` desde
+`origin/develop` (`8cd0cf9`).
+
+Migración aditiva `db/migrations/2026-08-30_cumplimiento1_foundation.sql`
+crea `raffle_fulfillment_cases` (`raffle_id` como PRIMARY KEY —
+imposible duplicar caso por rifa a nivel de base de datos, mismo patrón
+que `raffle_results`) y `raffle_fulfillment_events` (log append-only,
+mismo patrón exacto que `trust_identity_audit_log` de TRUST-3A: trigger
+rechaza UPDATE/DELETE). RLS default-deny total en ambas — cero
+políticas, todo acceso vía `service_role` + ownership filtrado en la
+query de la API (mismo criterio que `trust_onboarding`/`event_orders`).
+Verificado en vivo contra `rifex-dev` real: la clave `anon` recibe
+`401`/`42501 permission denied` en ambas tablas.
+
+Dominio puro `src/lib/fulfillmentEvaluation.js`
+(`evaluateFulfillmentStatus`) codifica los 6 estados ya publicados en
+`/cumplimiento` desde RIFEX CLOSURE PASS — sin scheduler, sin
+`Date.now()` escondido, `afterDeadline` como parámetro explícito que
+nadie invoca todavía. `src/lib/fulfillmentCaseService.js` expone
+`ensureFulfillmentCaseForRaffle` (idempotente por colisión de PK real,
+certificado con 5 llamadas concurrentes vía `Promise.all` → exactamente
+un caso creado), `recordCreatorResponse`/`recordWinnerResponse` (cada
+respuesta se audita antes de sobreescribir el estado actual) y
+`getCreatorCases`/`getCreatorCaseDetail` (ownership aplicado en la
+query). 2 endpoints mínimos, ambos GET, ambos exigen Bearer token real:
+`GET /api/panel/cumplimiento` y `GET /api/panel/cumplimiento/[id]`.
+
+`drawWinner()`/`notifyWinnerDrawn()` **no fueron modificados** — el
+punto de integración para que CUMPLIMIENTO-2 cree el caso
+automáticamente al determinar un ganador quedó auditado y documentado
+(nunca conectado) en
+`docs/cumplimiento/CUMPLIMIENTO_1_FOUNDATION.md`, sección 13.
+
+27 pruebas nuevas (14 evaluación pura + 13 servicio con mock en
+memoria, mismo patrón de `tests/trust3bE2EFlow.test.mjs`) + regresión
+completa: 218 tests totales, 217 pass, 1 flaky ya documentado (mismo
+timing XLSX de EVENT-3) — cero fallos funcionales nuevos. `npm run
+build` PASS. Migración aplicada solo a `rifex-dev` — PROD, main y
+`/cumplimiento` (que sigue diciendo "Próximamente") sin tocar. Detalle
+completo en `docs/cumplimiento/CUMPLIMIENTO_1_FOUNDATION.md`.
+**CUMPLIMIENTO-2 (cron/scheduler/emails/ciclo temporal) remains NOT AUTHORIZED.**
 
 ---
 

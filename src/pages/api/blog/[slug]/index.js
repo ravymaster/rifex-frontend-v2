@@ -14,15 +14,15 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
   res.setHeader('Cache-Control', 'no-store');
 
-  const slug = String(req.query.slug || '').trim();
-  if (!slug) return res.status(400).json({ ok: false, error: 'missing_slug' });
-
   const authz = req.headers.authorization || '';
   const token = authz.startsWith('Bearer ') ? authz.slice(7) : null;
   if (!token) return res.status(401).json({ ok: false, error: 'missing_auth' });
   const { data: ures, error: uerr } = await supabase.auth.getUser(token);
   if (uerr || !ures?.user) return res.status(401).json({ ok: false, error: 'invalid_auth' });
   const viewerId = ures.user.id;
+
+  const slug = String(req.query.slug || '').trim();
+  if (!slug) return res.status(400).json({ ok: false, error: 'missing_slug' });
 
   try {
     const { data: post, error } = await supabase

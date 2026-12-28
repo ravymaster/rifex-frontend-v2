@@ -6,6 +6,8 @@ import Layout from '@/components/Layout';
 import AuthShell from '@/components/auth/AuthShell';
 import styles from '@/styles/login.module.css';
 import { resolveCountryOnboardingRedirect } from '@/lib/countryOnboarding';
+import { verifyCaptchaOrDevBypass } from '@/lib/captchaGate';
+import { defaultAccountPath } from '@/lib/moduleVisibility';
 
 /* Botón Google */
 function GoogleButton({ label = 'Continuar con Google', className = '' }) {
@@ -15,7 +17,7 @@ function GoogleButton({ label = 'Continuar con Google', className = '' }) {
     // React ya haya hidratado — si no, el click puede pisar el valor con el
     // default antes de que el next real esté disponible.
     const raw = new URLSearchParams(window.location.search).get('next') || '';
-    const nextPath = raw.startsWith('/') ? raw : '/panel';
+    const nextPath = raw.startsWith('/') ? raw : defaultAccountPath();
     await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
@@ -47,7 +49,7 @@ export default function Login() {
   // next=/ruta (sanitizado: solo rutas absolutas internas)
   const nextPath = useMemo(() => {
     const q = (router.query?.next || '').toString();
-    return q.startsWith('/') ? q : '/panel';
+    return q.startsWith('/') ? q : defaultAccountPath();
   }, [router.query?.next]);
 
   const [email, setEmail] = useState('');
@@ -72,16 +74,9 @@ export default function Login() {
     setErr('');
     setLoading(true);
     try {
-      // hCaptcha
-      const token = window.hcaptcha?.getResponse();
-      if (!token) { setErr('Completa el captcha.'); return; }
-
-      const verify = await fetch('/api/verify-captcha', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      });
-      const j = await verify.json().catch(()=>({ok:false}));
-      if (!j.ok) { setErr('Captcha inválido.'); return; }
+      // hCaptcha (bypass solo si isDevStage() — ver captchaGate.js)
+      const captcha = await verifyCaptchaOrDevBypass();
+      if (!captcha.ok) { setErr(captcha.error); return; }
 
       const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
       if (error) {
@@ -109,9 +104,9 @@ export default function Login() {
   return (
     <>
       <Head><title>Ingresar — Rifex</title></Head>
-      <AuthShell brandText="Eventos, entradas digitales y campañas de recaudación desde una sola plataforma.">
+      <AuthShell brandText="Temas, plugins e inteligencia artificial para tu web. Rifex — De tu idea a la realidad.">
         <h1 className={styles.formTitle}>Ingresar</h1>
-        <p className={styles.formSub}>Accede a tus eventos, entradas y campañas.</p>
+        <p className={styles.formSub}>Accede a tus sitios, licencias, descargas y saldo de IA.</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <label className="label" htmlFor="email">Email</label>

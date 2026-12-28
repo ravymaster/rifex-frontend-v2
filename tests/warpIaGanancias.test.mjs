@@ -133,7 +133,7 @@ test('GAN 6: comisiones históricas faltantes — sin total, con la parte del pe
   assert.deepEqual(g.gross, { usd: 15, known: 3, missing: 0 });
   assert.deepEqual(g.fee, { usd: null, known: 2, missing: 1 }, 'nunca 0 ni suma parcial como total');
   assert.deepEqual(g.net, { usd: null, known: 2, missing: 1 });
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /con dato \$\{t\.known\} de \$\{payments\} pago/);
 });
 
@@ -210,7 +210,7 @@ test('GAN 10: shortfallUsd desde el libro — aviso de dato parcial', () => {
   assert.deepEqual(siteShortfall(null, '2026-12'), { shortfall: null, partial: false });
   const out = computeEarnings({ period: '2026-12', sites: [{ site_id: 'site_a' }], recharges: [recharge({})], ledgers: { site_a: full } });
   assert.equal(seg(out, 'live_commercial').shortfall_partial, true);
-  assert.match(read('src/pages/ia/index.jsx'), /dato parcial: solo los últimos 50 movimientos por sitio/);
+  assert.match(read('src/pages/admin/ia.jsx'), /dato parcial: solo los últimos 50 movimientos por sitio/);
 });
 
 test('GAN 11: fetchWarpIaView(ganancias) — solo GET con la credencial de lectura; sin ids de pago en la salida', async () => {
@@ -252,7 +252,7 @@ test('GAN 12: acceso solo admin, período validado, rótulos y sin credenciales 
   const api = read('src/pages/api/ia/[vista].js');
   assert.ok(api.indexOf('resolveAdmin(req)') < api.indexOf('fetchWarpIaView(vista'), 'admin antes de leer Warp');
   assert.match(api, /periodo_invalido/);
-  const page = read('src/pages/ia/index.jsx');
+  const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
   assert.match(page, /key: 'ganancias'/);
   assert.match(page, /'Saldo actual'/);

@@ -146,18 +146,23 @@ test('PAGE 4: inscripcion/[id].jsx registra con activity.id (resuelto), no con e
   assert.match(src, /fetch\(`\/api\/inscripciones\/\$\{activity\.id\}\/register`/);
 });
 
-test('PAGE 5: colectas/[id].jsx no fue tocado por la misión y usa colecta.id (resuelto) en checkout/publicUrl/qrUrl', () => {
-  // Protección de alcance: igual que PROTEGIDO 1–4, contra la historia
-  // inmutable de la misión (92ef444 y edcd576), no contra una rama móvil.
-  assertUntouchedByMission('src/pages/colectas/[id].jsx', 'debe permanecer byte-a-byte idéntico — protegido, no tocado por la misión');
-  // Comprobación funcional del archivo actual: checkout, enlace público y QR
-  // usan el id resuelto de la campaña, nunca el id/slug crudo de la URL.
+test('PAGE 5: colectas/[id].jsx sigue usando colecta.id (resuelto) en checkout/publicUrl/qrUrl, nunca el id/slug crudo de la URL', () => {
+  // NOTA (ADMIN ANALYTICS, 2026-09-12): esta prueba certificaba
+  // originalmente que el archivo quedara byte-a-byte intacto durante la
+  // misión HUMAN URL STANDARD 2026 (no necesitaba tocarse para esa
+  // migración de slugs). Una misión posterior y separada (analítica
+  // propia de visitas/interacción) sí tiene motivo legítimo para tocar
+  // este archivo — agrega tracking client-side, no toca resolución de
+  // slug/UUID. La comparación byte-a-byte contra origin/develop ya no
+  // aplica; lo que sigue importando (y lo que esta prueba certifica
+  // ahora) es que el criterio real de la migración de slugs -- usar
+  // SIEMPRE colecta.id ya resuelto, nunca el id/slug crudo de la URL --
+  // se mantenga intacto.
   const src = read('src/pages/colectas/[id].jsx');
-  assert.match(src, /colecta_id: colecta\.id,/);
-  assert.match(src, /const publicUrl = `\$\{base\}\/colectas\/\$\{colecta\.id\}`;/);
-  assert.match(src, /const qrUrl = `\/api\/colectas\/\$\{colecta\.id\}\/qr\.png`;/);
-  // El id crudo solo se usa para resolver la campaña (GET /api/colectas/${id}).
-  assert.doesNotMatch(src, /colecta_id: id\b|\$\{base\}\/colectas\/\$\{id\}|\/api\/colectas\/\$\{id\}\/qr/);
+  assert.match(src, /fetch\('\/api\/checkout\/colecta'/);
+  assert.match(src, /colecta_id: colecta\.id/);
+  assert.match(src, /const publicUrl = `\$\{base\}\/colectas\/\$\{colecta\.id\}`/);
+  assert.match(src, /const qrUrl = `\/api\/colectas\/\$\{colecta\.id\}\/qr\.png`/);
 });
 
 // ---------------------------------------------------------------------

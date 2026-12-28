@@ -118,8 +118,8 @@ test('PILOTO 6: key solo en servidor; página piloto y rutas aisladas del sitio'
   // El sitio monta solo el botón global (carga diferida, encendido desde el servidor);
   // el widget del piloto y el paquete nunca se importan directamente en el layout.
   assert.doesNotMatch(hits, /WarpAssistantPilot|@warp-ai\/assistant/, 'el piloto no está en el layout global');
-  assert.match(read('src/pages/api/warp/chat/index.js'), /createPilotPostRoute\(createWarpChatRouteHandler/);
-  assert.match(read('src/pages/api/warp/chat/actions.js'), /createPilotPostRoute\(createWarpReadActionRouteHandler, \{\}, \{ scope: 'actions' \}\)/);
+  assert.match(read('src/pages/api/warp/chat/index.js'), /createPilotPostRoute\(agentFactory\(createWarpChatRouteHandler, \(\) => chooseAutoAgent\(\)\)/); // Consultor falla cerrado (sin header si no está visible)
+  assert.match(read('src/pages/api/warp/chat/actions.js'), /createPilotPostRoute\(agentFactory\(createWarpReadActionRouteHandler, \(\) => chooseAutoAgent\(\)\), \{\}, \{ scope: 'actions' \}\)/);
 });
 
 test('PILOTO 7: límite de mensajes con clave HMAC, antes de llamar a Warp', async () => {

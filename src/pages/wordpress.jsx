@@ -13,6 +13,7 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import Layout from '@/components/Layout';
+import RifexRelated from '@/components/RifexRelated';
 import {
   ProductPage,
   ProductHero,
@@ -379,9 +380,7 @@ export default function WordpressLanding() {
           note="¿Prefieres hacerlo tú?"
           noteLink={{ label: 'Ver cómo se instala →', href: GUIDE_HREF }}
         />
-        <p className={styles.related}>
-          También en Rifex: <Link href="/warp-conversacional">Asistente de IA</Link> · <Link href="/eventos">Eventos</Link> · <Link href="/campanas">Campañas</Link> · <Link href="/inscripciones">Inscripciones</Link> · <Link href="/medidor-qr">Medidor QR</Link>
-        </p>
+        <RifexRelated className={styles.related} exclude={['/wordpress']} />
       </ProductPage>
     </Layout>
   );

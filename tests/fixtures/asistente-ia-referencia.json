@@ -1,0 +1,7 @@
+{
+  "src/lib/warp/rifexServices.js": "4524197acbf1f5388c836bd5dcb26a67636cc3f214f820a8a838e6c0faefe9b3",
+  "src/lib/warp/rifexHelp.js": "8916498e32028bc1a9dd54c7d457e07a27d789c9be3113751594064a1abb46eb",
+  "src/lib/warp/rifexConnector.js": "05e9eeee3f0622ba4a255342cc3181887e7580f993d63630817d7b7d7111b60f",
+  "src/lib/warp/assistantPrefill.js": "35b9b8992d487576081d9ae81cd78704c2837d2fb32e6541783b56e38969371d",
+  "src/lib/warp/site-map.json": "ad4e486c53ac9ef7cb9b5cbe063369d38930820e04386ccc948052a631f6fc6b"
+}

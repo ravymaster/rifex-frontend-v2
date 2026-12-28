@@ -1,7 +1,5 @@
 # DIFUSIÓN V1
 
-> **2026-09-04 — PROMOVIDO A PROD (V1.1 multiproducto).** Autorizado explícitamente por Rodrigo ("GO A PROD"). `origin/main` avanzó desde `7fcc1c5` promoviendo la versión multiproducto certificada (ver sección "V1.1 — Multiproducto" más abajo). Ver `docs/WOP.md`, "RIFEX PSCG + DIFUSIÓN V1.1 MULTIPRODUCTO — PROD PROMOTION (2026-09-04)" para el detalle completo de la promoción.
-
 **Ruta**: `/difusion` — **Clasificación PSCG**: `PRIVATE_AUTHENTICATED`, boundary `ssr_redirect`.
 
 > **Actualización V1.1 (2026-09-04) — MULTIPRODUCTO**: ver la sección [V1.1 — Multiproducto](#v11--multiproducto-2026-09-04) al final de este documento. El contenido original de esta página (todo lo que sigue hasta esa sección) describía V1 cuando la guía cubría exclusivamente Rifas — se mantiene como registro histórico de esa fase, no como el estado actual de la página. La clasificación PSCG (`PRIVATE_AUTHENTICATED`, boundary `ssr_redirect`), la ruta única `/difusion`, el auth boundary y la metadata **no cambiaron** en V1.1 — solo el contenido dentro de la página.
@@ -89,3 +87,9 @@ Confirmado que crear Difusión no introduce "rifa"/"rifas"/"sorteo"/"sorteos"/"p
 **Tests**: `tests/difusion.test.mjs` reescrito completo para V1.1 (22 tests) — certifica los 4 productos, Inscripciones marcada "Próximamente" sin CTA funcional, contenido distinto por producto, precauciones especiales de Rifas sin enseñar evasión, recomendaciones específicas de Campañas, guía de Eventos sin lenguaje de "aprobación garantizada", ejemplos distintos y correctamente vinculados al botón "Copiar", cero rutas/backend nuevos por producto, cero APIs sociales/generación automática, selector sin navegación ni pérdida de sesión, y que el boundary PSCG sigue intacto. `tests/pscg.test.mjs` no requirió ningún cambio — la entrada de `/difusion` en el registro sigue siendo válida sin modificación.
 
 **V2/V3 (documentado, no implementado)**: V2 seleccionaría una iniciativa real del usuario y rellenaría automáticamente nombre/fecha/enlace/organizador. V3 (con generación asistida por IA) agregaría adaptación por plataforma, revisión inteligente y recomendaciones dinámicas. Ambas quedan fuera del alcance de V1.1 — ninguna pieza de infraestructura para ellas fue introducida en este commit.
+
+---
+
+## Addendum (2026-09-04) — Inscripciones deja de ser "Próximamente"
+
+INSCRIPCIONES V1 FREE se implementó como producto real (ver `docs/inscripciones/INSCRIPCIONES_V1_PRODUCT.md`). Único cambio en este archivo/misión: `DIFFUSION_GUIDES.registration` pasa de `available:false`/`tagline:"Próximamente"` a `available:true`/`tagline:"Guía de difusión"`, con contenido real (nombre/fecha/hora/lugar/cupos/enlace, mención del QR de acceso) siguiendo exactamente el mismo formato que Campañas/Eventos. `difusion.jsx` ahora renderiza la guía de Inscripciones vía el mismo componente `CampaignOrEventGuide` que usan Campañas/Eventos (antes usaba `RegistrationGuide`, que queda en el código solo como fallback si algún futuro producto vuelve a marcarse `available:false`). Nada más de este documento cambió: clasificación PSCG, boundary, ruta única `/difusion`, metadata, ubicación en navegación y `robots.txt`/`sitemap.xml` siguen exactamente iguales a V1.1. `tests/difusion.test.mjs` se actualizó en las 2 aserciones que asumían el estado anterior (22/22 PASS).

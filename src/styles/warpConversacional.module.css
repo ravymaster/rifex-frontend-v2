@@ -99,6 +99,7 @@
 }
 .installGrid .planCard { max-width: none; margin: 0; width: 100%; box-sizing: border-box; }
 .installGrid .planCard > a { margin-top: auto; }
+.installGrid.installSingle { grid-template-columns: 1fr; max-width: 460px; }
 .installText { margin: 0; font-size: 15px; line-height: 1.5; color: var(--oscuro); }
 
 /* ---------- Formulario ---------- */

@@ -28,6 +28,29 @@ export const ASSISTANT_ENDPOINTS = Object.freeze({
 // /api/**, webhooks, cron y archivos estáticos no pasan por _app.
 export const EXCLUDED_PATHS = Object.freeze(['/auth/callback', '/piloto-warp']);
 
+// Abrir el asistente general desde un botón de la página (/ia: «Hablar con el
+// Asistente Rifex»), sin escribir ninguna pregunta. Misma conversación que el
+// botón flotante. Devuelve true si el asistente estaba montado y se abrió.
+export const ASSISTANT_OPEN_EVENT = 'rifex:warp-assistant-open';
+
+export function requestAssistantOpen(target = typeof window !== 'undefined' ? window : null) {
+  if (!target?.dispatchEvent) return false;
+  const detail = { handled: false };
+  target.dispatchEvent(new CustomEvent(ASSISTANT_OPEN_EVENT, { detail }));
+  return detail.handled === true;
+}
+
+export function listenForOpen(target, { widget, focus } = {}) {
+  if (!target?.addEventListener || !widget) return () => {};
+  const onOpen = (event) => {
+    widget.open();
+    if (event.detail) event.detail.handled = true;
+    if (typeof focus === 'function') focus();
+  };
+  target.addEventListener(ASSISTANT_OPEN_EVENT, onOpen);
+  return () => target.removeEventListener(ASSISTANT_OPEN_EVENT, onOpen);
+}
+
 export function shouldMountAssistant(pathname) {
   const p = String(pathname || '');
   if (!p.startsWith('/')) return false;
@@ -36,8 +59,10 @@ export function shouldMountAssistant(pathname) {
 
 // fetch del widget: solo las dos rutas del chat, sin cookies ni referer y
 // solo con la cabecera content-type.
-export function createAssistantFetch(baseFetch) {
-  const allowed = new Set([ASSISTANT_ENDPOINTS.chat, ASSISTANT_ENDPOINTS.actions]);
+// `endpoints` permite reutilizarlo para otro agente (Consultor en /ia) con
+// su propia lista cerrada de rutas.
+export function createAssistantFetch(baseFetch, endpoints = ASSISTANT_ENDPOINTS) {
+  const allowed = new Set([endpoints.chat, endpoints.actions]);
   return function assistantFetch(url, options = {}) {
     const target = String(url);
     if (!allowed.has(target)) return Promise.reject(new Error('assistant_endpoint_not_allowed'));
@@ -66,6 +91,11 @@ export async function readAssistantStatus(baseFetch) {
   }
 }
 
+// Política de enlaces del widget (copia nueva en cada llamada).
+export function assistantLinkPolicy() {
+  return { internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] };
+}
+
 export function buildAssistantConfig(fetchImpl, pageContext = null) {
   return {
     title: 'Asistente Rifex',
@@ -85,6 +115,8 @@ export function buildAssistantConfig(fetchImpl, pageContext = null) {
 // root; sobrevive a cada render y gana a los estilos del paquete):
 //   - z-index 30: por debajo de la cabecera (40), menús, modales (50+),
 //     overlays de pago y banners; nunca tapa un diálogo de Rifex.
+//   - el botón queda DEBAJO del panel abierto (column-reverse; el paquete lo
+//     dibuja encima); la caja del widget no recibe clics, solo botón y panel;
 //   - se eleva sobre las barras fijas inferiores marcadas con
 //     data-rifex-bottom-bar (--rifex-assistant-bottom);
 //   - el botón es un círculo compacto de 48 px (el texto queda en su
@@ -93,7 +125,8 @@ export function buildAssistantConfig(fetchImpl, pageContext = null) {
 // Los selectores dependen de la versión fijada del paquete; las pruebas los
 // verifican contra el paquete instalado.
 export const ASSISTANT_STYLE_OVERRIDES = `
-  .warp-widget { z-index: 30; bottom: calc(20px + var(--rifex-assistant-bottom, 0px)); }
+  .warp-widget { z-index: 30; bottom: calc(20px + var(--rifex-assistant-bottom, 0px)); display: flex; flex-direction: column-reverse; align-items: flex-end; pointer-events: none; }
+  .warp-widget > .launcher, .warp-widget > .panel { pointer-events: auto; }
   .bottom-right { right: 20px; }
   .panel { max-height: min(680px, calc(100vh - 120px - var(--rifex-assistant-bottom, 0px))); }
   .expanded .panel { max-height: min(860px, calc(100vh - 90px - var(--rifex-assistant-bottom, 0px))); }

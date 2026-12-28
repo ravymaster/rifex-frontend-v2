@@ -2,7 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /panel
 Disallow: /admin
-Disallow: /ia
 Disallow: /login
 Disallow: /register
 Disallow: /reset-password
@@ -13,6 +12,8 @@ Disallow: /crear-medidor-qr
 Disallow: /crear-colecta
 Disallow: /checkout
 Disallow: /mis-iniciativas
+Disallow: /mi-cuenta
+Disallow: /modulo-retirado
 Disallow: /blog
 Disallow: /onboarding
 Disallow: /auth

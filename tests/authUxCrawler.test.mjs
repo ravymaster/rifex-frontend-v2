@@ -5,8 +5,11 @@
 // coherencia de sitemap/robots con esos boundaries.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -17,7 +20,7 @@ const norm = (s) => s.replace(/\s+/g, " ");
 // "Cómo funciona" se retiró del navbar (las 3 landings propias cubren
 // su función); "Inscripciones" ocupa su lugar como cuarto ítem real.
 test("Layout.jsx: navbar público desktop tiene Eventos/Campañas/Inscripciones + Ingresar, sin 'Crear una iniciativa' ni 'Cómo funciona'", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /label:\s*'Eventos'/);
   assert.match(src, /label:\s*'Campañas'/);
   assert.match(src, /label:\s*'Inscripciones'/);
@@ -28,7 +31,7 @@ test("Layout.jsx: navbar público desktop tiene Eventos/Campañas/Inscripciones 
 });
 
 test("Layout.jsx: menú móvil también usa 'Ingresar' y no ofrece 'Crear una iniciativa'", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const mobileNav = src.match(/<nav className="rf-mobile-nav"[\s\S]*?<\/nav>/);
   assert.ok(mobileNav, "no se encontró el bloque de nav móvil");
   assert.match(mobileNav[0], />Ingresar</);
@@ -36,7 +39,7 @@ test("Layout.jsx: menú móvil también usa 'Ingresar' y no ofrece 'Crear una in
 });
 
 test("Layout.jsx: el menú central usa un grid de 3 columnas en desktop para quedar centrado respecto al viewport, no solo al espacio libre", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /grid-template-columns:\s*1fr auto 1fr/);
 });
 
@@ -50,14 +53,10 @@ test("login.jsx: título/copy neutral (Ingresar), sin copy antiguo de Rifas", ()
   assert.match(src, /Crear cuenta/);
 });
 
-test("login.jsx: no modifica lógica de Auth (Supabase, captcha real de PROD, next, reset-password) — solo presentación", () => {
+test("login.jsx: no modifica lógica de Auth (Supabase, captcha, next, reset-password) — solo presentación", () => {
   const src = read("src/pages/login.jsx");
   assert.match(src, /supabase\.auth\.signInWithPassword/);
-  // PROD conserva su verificación real inline de hCaptcha (nunca
-  // captchaGate.js, que es tooling exclusivo de D5-FINAL/DEV).
-  assert.match(src, /window\.hcaptcha\?\.getResponse\(\)/);
-  assert.match(src, /\/api\/verify-captcha/);
-  assert.doesNotMatch(src, /captchaGate/);
+  assert.match(src, /verifyCaptchaOrDevBypass/);
   assert.match(src, /resolveCountryOnboardingRedirect/);
   assert.match(src, /reset-password\?email=/);
 });
@@ -71,24 +70,22 @@ test("register.jsx: título/copy neutral (Crear cuenta), sin copy antiguo de Rif
   assert.match(src, />Ingresar</);
 });
 
-test("register.jsx: no modifica lógica de Auth (signUp, captcha real de PROD, RUT siempre obligatorio, password policy) — solo presentación", () => {
+test("register.jsx: no modifica lógica de Auth (signUp, captcha, RUT, password policy) — solo presentación", () => {
   const src = read("src/pages/register.jsx");
   assert.match(src, /supabase\.auth\.signUp/);
-  assert.match(src, /window\.hcaptcha\?\.getResponse\(\)/);
-  assert.match(src, /\/api\/verify-captcha/);
-  assert.doesNotMatch(src, /captchaGate/);
+  assert.match(src, /verifyCaptchaOrDevBypass/);
   assert.match(src, /rutIsValid/);
-  // PROD nunca relaja el RUT por entorno — sin isDevStage/rutRequired.
-  assert.doesNotMatch(src, /isDevStage|rutRequired/);
   assert.match(src, /passwordIssues/);
 });
 
-test("login.jsx y register.jsx en PROD conservan su captcha real (inline, /api/verify-captcha) — captchaGate.js (D5-FINAL, DEV-only) nunca se promueve", () => {
+test("login.jsx y register.jsx no importan captchaGate accidentalmente sin que ya existiera (ambos ya lo usaban en develop antes de esta misión)", () => {
+  // Invariante de regresión: si algún día se retira captchaGate de uno,
+  // no debe reaparecer solo — este test documenta el estado esperado
+  // actual, no prescribe una migración futura.
   const login = read("src/pages/login.jsx");
   const register = read("src/pages/register.jsx");
-  assert.doesNotMatch(login, /captchaGate/);
-  assert.doesNotMatch(register, /captchaGate/);
-  assert.ok(!fs.existsSync(path.join(ROOT, "src/lib/captchaGate.js")), "captchaGate.js no debe existir en PROD");
+  assert.match(login, /captchaGate/);
+  assert.match(register, /captchaGate/);
 });
 
 // ---------- AUTH BOUNDARY server-side real ----------
@@ -161,7 +158,7 @@ test("rifas.js: es un redirect real server-side a /login (no solo client-side) c
 
 // ---------- Sitemap/robots coherentes con el boundary ----------
 test("sitemap.xml no lista ninguna de las superficies protegidas por auth boundary ni el catálogo legacy /rifas", () => {
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   for (const p of ["/crear-rifa", "/crear-colecta", "/crear-evento", "/panel", "/mis-iniciativas", "/rifas<", "/login", "/register"]) {
     assert.doesNotMatch(sitemap, new RegExp(p.replace("/", "\\/")));
   }

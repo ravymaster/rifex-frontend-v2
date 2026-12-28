@@ -7,8 +7,11 @@
 // catálogo público.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -91,7 +94,7 @@ test("robots.txt no bloquea /rifas/[id] (individual debe seguir siendo rastreabl
 });
 
 test("sitemap.xml existe, es XML válido y no incluye rutas privadas ni /rifas", () => {
-  const src = read("public/sitemap.xml");
+  const src = sitemapXml("all");
   assert.match(src, /<\?xml/);
   assert.match(src, /<urlset/);
   assert.doesNotMatch(src, /<html/i, "sitemap.xml no debe ser HTML");
@@ -134,17 +137,17 @@ test("creación/administración autenticada de Rifas sigue intacta", () => {
 });
 
 test("navegación pública (Layout) no enlaza al catálogo /rifas", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.doesNotMatch(src, /href=["']\/rifas["']/, "el nav/footer no debe enlazar a /rifas");
 });
 
 test("footer no repite identidad global de rifas ('Pagos con Mercado Pago' como promesa única)", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.doesNotMatch(src, /Pagos con Mercado Pago/);
 });
 
 test("footer enlaza las políticas obligatorias", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   for (const href of ["/terminos", "/privacidad", "/cookies", "/uso-aceptable", "/seguridad", "/cumplimiento", "/reportar"]) {
     assert.match(src, new RegExp(`href=["']${href.replace("/", "\\/")}["']`), `footer no enlaza ${href}`);
   }
@@ -219,7 +222,7 @@ test("publicMetadata.js expone SITE_URL y canonicalUrl de forma pura", () => {
 // RIFEX BLOG PRIVATE PRE-PROD
 
 test("footer no enlaza /blog", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.doesNotMatch(src, /href=["']\/blog["']/);
 });
 
@@ -229,7 +232,7 @@ test("robots.txt excluye /blog", () => {
 });
 
 test("sitemap.xml no incluye /blog", () => {
-  const src = read("public/sitemap.xml");
+  const src = sitemapXml("all");
   assert.doesNotMatch(src, /\/blog</);
 });
 
@@ -279,7 +282,7 @@ test("funcionalidad Blog no fue eliminada — páginas y APIs siguen existiendo"
 // ya cumplen esa función. Se actualiza para reflejar el estado real e
 // intencional, agregando "Cómo funciona" a la lista de ausentes.
 test("navbar pública: exactamente Eventos / Campañas / Inscripciones (sin Blog/Rifas/Precios/Seguridad/Ayuda/Cómo funciona)", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const match = src.match(/const navItems = \[[\s\S]*?\];/);
   assert.ok(match, "no se encontró el bloque navItems");
   const block = match[0];
@@ -292,7 +295,7 @@ test("navbar pública: exactamente Eventos / Campañas / Inscripciones (sin Blog
 });
 
 test("footer: label 'Comisión' presente (reemplaza 'Precios')", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, />Comisión<\/Link>/);
   assert.doesNotMatch(src, />Precios<\/Link>/);
 });
@@ -315,8 +318,10 @@ test("cumplimiento.js: sin calendario/inventario operativo público (día 10/15/
 test("terminos.js (corporativo público): sección Eventos/Campañas/plataforma presente, sin secciones ni anexo de Rifas, sin banner legal", () => {
   const src = read("src/pages/terminos.js");
   assert.match(src, /id="plataforma"/);
-  assert.match(src, /Eventos, entradas digitales y Campañas de recaudación/);
-  assert.match(src, /Conoce las condiciones de uso de Rifex para organizadores y usuarios de eventos, entradas digitales y campañas de recaudación en línea\./);
+  assert.match(src, /Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación/);
+  // 2026-12-28 (cierre comercial): modelo vigente primero; condiciones históricas conservadas.
+  assert.match(src, /id="productos"/);
+  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias, saldo de IA y las condiciones que se mantienen para los módulos anteriores\./);
   assert.doesNotMatch(src, /id="comprador"/);
   assert.doesNotMatch(src, /id="creador"/);
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);
@@ -358,7 +363,7 @@ test("terminos-rifas.js: conserva verbatim las condiciones sustantivas históric
 test("reportar.js: placeholders neutralizados, metadata exacta", () => {
   const src = read("src/pages/reportar.js");
   assert.doesNotMatch(src, /\/rifas\//);
-  assert.match(src, /Reporta una iniciativa o comportamiento que pueda incumplir las condiciones de Rifex\. Los reportes son revisados utilizando la información disponible\./);
+  assert.match(src, /Reporta un problema o comportamiento que pueda incumplir las condiciones de Rifex\. Los reportes son revisados utilizando la información disponible\./);
 });
 
 test("uso-aceptable.js: sin banner jurídico visible, incluye la frase de actualización periódica", () => {
@@ -477,7 +482,7 @@ test("H. /planes: sin 'Rifas y campañas ilimitadas', conserva 7% / $0 por publi
 });
 
 test("I. footer público: invitación a conocer más productos vía comunidad, sin enumerar Rifas, sin Blog, usa Comisión", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /Conoce más productos de Rifex siendo parte de la comunidad/);
   assert.doesNotMatch(src, />Rifas<|>Sorteos<|>Premios</);
   assert.doesNotMatch(src, /href="\/blog"/);
@@ -485,12 +490,12 @@ test("I. footer público: invitación a conocer más productos vía comunidad, s
 });
 
 test("J. sitemap/robots no reintroducen catálogo público de Rifas", () => {
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   assert.doesNotMatch(sitemap, /\/rifas</);
 });
 
 test("menú de cuenta autenticado: 'Mis campañas' ya no es un ítem independiente; 'Mis iniciativas' sigue presente y /mis-iniciativas conserva Rifas/Campañas/Eventos", () => {
-  const layoutSrc = read("src/components/Layout.jsx");
+  const layoutSrc = layoutWithNav();
   const match = layoutSrc.match(/const accountItems = \[[\s\S]*?\];/);
   assert.ok(match, "no se encontró el bloque accountItems");
   const block = match[0];
@@ -580,7 +585,7 @@ test("planes.js y wizard.js migraron a las props de Layout (sin <Head> propio en
 test("reglas-iniciativas-premio.js: mismo tratamiento que terminos-rifas.js — noindex, fuera del sitemap, sin '(rifas)' en la meta description", () => {
   const src = read("src/pages/reglas-iniciativas-premio.js");
   assert.match(src, /noindex/);
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   assert.doesNotMatch(sitemap, /reglas-iniciativas-premio/);
   const descMatch = src.match(/description="([^"]*)"/);
   assert.ok(descMatch, "falta description en getLayout");
@@ -588,7 +593,7 @@ test("reglas-iniciativas-premio.js: mismo tratamiento que terminos-rifas.js — 
 });
 
 test("sitemap.xml: cada URL listada corresponde a una página indexable (sin noindex) — sin contradicción sitemap/robots", () => {
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   const urls = [...sitemap.matchAll(/<loc>https:\/\/rifex\.pro(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
   assert.ok(urls.length > 0, "el sitemap no debe estar vacío");
   assert.doesNotMatch(sitemap, /\/blog/);
@@ -600,14 +605,14 @@ test("Blog conserva noindex/nofollow/noarchive, fuera de sitemap, fuera de navba
   for (const p of ["src/pages/blog/index.js", "src/pages/blog/[slug].js", "src/pages/blog/compartir.js", "src/pages/blog/nueva.js"]) {
     assert.match(read(p), /noindex,\s*nofollow,\s*noarchive/);
   }
-  assert.doesNotMatch(read("public/sitemap.xml"), /\/blog/);
+  assert.doesNotMatch(sitemapXml("all"), /\/blog/);
   assert.match(read("public/robots.txt"), /Disallow:\s*\/blog/);
-  const layoutSrc = read("src/components/Layout.jsx");
+  const layoutSrc = layoutWithNav();
   assert.doesNotMatch(layoutSrc, /href="\/blog"/);
 });
 
 test("footer conserva 'Conoce más productos de Rifex'; dropdown sin 'Mis campañas' independiente (re-certificación)", () => {
-  const layoutSrc = read("src/components/Layout.jsx");
+  const layoutSrc = layoutWithNav();
   assert.match(layoutSrc, /Conoce más productos de Rifex siendo parte de la comunidad/);
   const match = layoutSrc.match(/const accountItems = \[[\s\S]*?\];/);
   assert.ok(match);
@@ -658,7 +663,7 @@ test("wizard.js: metadata pública coherente (canonical rifex.pro, sin rifa/sort
 });
 
 test("sitemap/robots reflejan el retiro de /wizard del navbar (PUBLIC_NOINDEX)", () => {
-  assert.doesNotMatch(read("public/sitemap.xml"), /https:\/\/rifex\.pro\/wizard/);
+  assert.doesNotMatch(sitemapXml("all"), /https:\/\/rifex\.pro\/wizard/);
   const robots = read("public/robots.txt");
   assert.match(robots, /Disallow:\s*\/wizard/);
 });

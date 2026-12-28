@@ -342,3 +342,55 @@
   .benefits { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .chatFigure { max-width: none; }
 }
+
+/* ---------- NUEVA ETAPA (2026-12-28): slogan, acciones del hero y catálogo ---------- */
+.signature {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--orange);
+}
+.heroActions { display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btnGhost:hover { background: rgba(255, 255, 255, 0.08); border-color: #fff; }
+.btnGhost:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.areaHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.areaHead .areaTitle { margin-bottom: 0; }
+.areaLead { margin: 12px 0 0; max-width: 62ch; font-size: 17px; line-height: 1.55; color: var(--ink2); }
+
+.tileList { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; color: var(--ink2); }
+.tileList li { display: flex; gap: 8px; align-items: flex-start; }
+.tileList svg { flex-shrink: 0; margin-top: 1px; color: var(--orange); }
+
+@media (max-width: 760px) {
+  .heroFoot { flex-direction: column; align-items: flex-start; }
+  .heroActions { width: 100%; }
+}
+
+/* Páginas de categoría */
+.heroCompact { padding: 64px 0 52px; }
+.heroEyebrow { margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
+.titleCompact { font-size: clamp(44px, 6vw, 80px); }
+.leadCompact { margin-top: 22px; max-width: 60ch; }
+.areaFirst { padding-top: 56px; border-top: none; }

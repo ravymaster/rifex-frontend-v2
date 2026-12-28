@@ -4,15 +4,18 @@
 // superficie pública (PSCG + sitemap). Sin red ni sesión.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import { readFileSync } from 'node:fs';
 import { WORDPRESS_PLUGIN_DOWNLOAD, resolvePluginDownload } from '../src/lib/wordpressPlugin.js';
 import { PSCG_REGISTRY, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassification.js';
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const home = read('src/pages/index.js');
-const layout = read('src/components/Layout.jsx');
+const layout = layoutWithNav();
 const page = read('src/pages/wordpress.jsx');
-const sitemap = read('public/sitemap.xml');
+const sitemap = sitemapXml("all");
 const robots = read('public/robots.txt');
 
 // HOME EDITORIAL (2026-12-09): el plugin abre el área «WordPress e
@@ -61,12 +64,15 @@ test('WP 5: sin precio, sin flujo de pago, sin API ni recarga automática', () =
   assert.match(page, /no es una venta confirmada/);
 });
 
-test('WP 6: descarga del ZIP oficial 1.10.8 desde el canal estable de Warp en rifex.pro', () => {
-  const url = 'https://rifex.pro/api/warp-plugin/package?v=1.10.8';
+test('WP 6: descarga del ZIP oficial 1.18.7 desde el canal del propio entorno (ruta relativa)', () => {
+  const url = '/api/warp-plugin/package?v=1.18.7';
   assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.url, url);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.10.8');
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, 'ae10ce4cd1281d112480ef044cd8181f3eb9e89bfba78f5414cde46d71681519');
-  assert.deepEqual(resolvePluginDownload(), { url, version: '1.10.8' });
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '15f35886ab2767b87541d387eec701124fbc4d434f65f4830feec59bf799e9bc');
+  assert.deepEqual(resolvePluginDownload(), { url, version: '1.18.7' });
+  assert.equal(resolvePluginDownload({ url: '/api/warp-plugin/package?v=1.18.7-TEST' }), null);
+  assert.equal(resolvePluginDownload({ url: '/otra/ruta?v=1.18.7' }), null);
+  assert.equal(resolvePluginDownload({ url: '//otro.cl/api/warp-plugin/package?v=1.18.7' }), null);
   assert.match(page, />Descargar ZIP gratis</);
   assert.match(page, /Ver cómo se instala/);
   assert.match(page, /'Descarga gratuita próximamente'/); // respaldo si se retira la URL

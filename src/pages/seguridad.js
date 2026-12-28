@@ -15,6 +15,11 @@ export default function Seguridad() {
           Estas son las medidas reales que usamos hoy para proteger a usuarios y organizadores. Las iremos
           actualizando a medida que sigamos mejorando la plataforma.
         </p>
+        <p style={{ color: "#6B7280" }}>
+          Rifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las medidas sobre iniciativas,
+          organizadores y cobros con Mercado Pago siguen aplicando a lo que se creó con esos módulos. Los temas y
+          plugins se instalan en el sitio de cada cliente y sus datos quedan ahí.
+        </p>
 
         <hr style={{ margin: "16px 0" }} />
 

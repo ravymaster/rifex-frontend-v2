@@ -2,7 +2,7 @@
 // Guía oficial «Warp Rent desde cero» (/documentacion/warp-rent). Solo texto, enlaces y capturas.
 // Fuente: carpeta de intercambio WARP_RENT/TUTORIAL_CLIENTE_NUEVO (NOTAS_PARA_EL_TUTORIAL.md y
 // DOC_CREAR_UN_VEHICULO_PASO_A_PASO.md), probada de punta a punta con un sitio nuevo de ejemplo
-// («AndesRent», marca ficticia). Versiones: tema 0.1.22, core 0.1.49.
+// («AndesRent», marca ficticia). Versiones: tema 0.2.17, core 0.2.19 (tema y core gratis desde el core 0.2.15).
 // Reglas: rutas del menú en **negrita**; cada advertencia con su porqué; nada de datos reales
 // (correos, teléfonos, direcciones) ni claves. Las capturas que faltan van como { pending }.
 // Import relativo y sin JSX: lo usan las páginas y las pruebas.
@@ -20,7 +20,7 @@
 // En los textos: **negrita**, `código`, «…» = etiqueta tal como aparece en pantalla.
 
 export const WARP_RENT_GUIDE_BASE = '/documentacion/warp-rent';
-export const WARP_RENT_GUIDE_VERSIONS = Object.freeze({ theme: '0.1.22', core: '0.1.49' });
+export const WARP_RENT_GUIDE_VERSIONS = Object.freeze({ theme: '0.2.17', core: '0.2.19' });
 
 const IMG = '/docs/warp-rent';
 
@@ -95,18 +95,19 @@ export const WARP_RENT_STEPS = Object.freeze([
     blocks: [
       {
         steps: [
-          '**Tema:** ve a **Apariencia → Temas → Añadir nuevo tema → Subir tema**, elige `warp-rent-theme-0.1.22.zip`, pulsa **Instalar ahora** y luego **Activar**.',
-          '**Core:** ve a **Plugins → Añadir nuevo plugin → Subir plugin**, elige `warp-rent-core-0.1.49.zip`, pulsa **Instalar ahora** y luego **Activar plugin**.',
+          '**Tema:** ve a **Apariencia → Temas → Añadir nuevo tema → Subir tema**, elige `warp-rent-theme-0.2.17.zip`, pulsa **Instalar ahora** y luego **Activar**.',
+          '**Core:** ve a **Plugins → Añadir nuevo plugin → Subir plugin**, elige `warp-rent-core-0.2.19.zip`, pulsa **Instalar ahora** y luego **Activar plugin**.',
           '**Contratos Universales** (opcional): igual que el core, con su ZIP.',
         ],
       },
       { p: 'Al activar el core verás varios avisos. Son normales y cada uno te lleva a un paso de esta guía:' },
-      { figure: { src: `${IMG}/avisos-tras-instalar.webp`, alt: 'Avisos en la pantalla de plugins tras activar Warp Rent y Contratos Universales', caption: 'Avisos tras instalar: licencia (paso 16), contenido de ejemplo, correo (paso 9) y módulo de Contratos (paso 16).', width: 963, height: 391 } },
+      { figure: { src: `${IMG}/avisos-tras-instalar.webp`, alt: 'Avisos en la pantalla de plugins tras activar Warp Rent y Contratos Universales', caption: 'Avisos tras instalar: contenido de ejemplo, correo (paso 9) y módulo de Contratos (paso 16). Captura de una versión anterior: el aviso de licencia ya no aparece, porque el tema y el core son gratis.', width: 963, height: 391 } },
       { note: 'Instala WooCommerce antes que el core. El core necesita WooCommerce para crear las páginas de reserva y el contenido de ejemplo.', tone: 'why', title: 'Por qué este orden' },
     ],
     tips: [
       'El core crea **contenido de ejemplo**: páginas (Inicio, Catálogo, Reservar, Nosotros, Contacto), menú, una oficina y vehículos marcados «(ejemplo)». Sirve de punto de partida; en los pasos siguientes lo cambias por lo tuyo.',
       'En el menú lateral aparece **Warp Rent** (ícono de auto) con la pantalla «primeros pasos»: es un resumen de esta guía dentro de tu panel.',
+      '¿Arriendas maquinaria? En **Warp Rent**, elige «Rubro de tu negocio: Maquinaria». Los textos del sitio pasan a hablar de equipos en vez de vehículos. Esta guía usa el rubro Vehículos.',
     ],
   },
   {
@@ -504,18 +505,10 @@ export const WARP_RENT_STEPS = Object.freeze([
     nav: 'Licencia y Contratos',
     title: 'Licencia y Contratos',
     minutes: 5,
-    lead: 'Las licencias se compran desde tu propio WordPress, con PayPal. Cada una cuesta US$12,90 al año por sitio, sin prueba gratis y con garantía de devolución de 14 días.',
+    lead: 'El tema Warp Rent y Warp Rent Core son gratis, para Vehículos y Maquinaria: no necesitan licencia. Lo único que se paga es Contratos Universales, si lo quieres: US$12,90 al año por sitio, desde tu propio WordPress.',
     blocks: [
-      { p: '**Licencia de Warp Rent** (tema + core):' },
-      {
-        steps: [
-          'Ve a **Ajustes → Licencias Warp**.',
-          'Tu sitio se registra solo. Pulsa el botón de compra y paga con PayPal.',
-          'La licencia queda atada a tu sitio por un año. No hay claves que copiar.',
-        ],
-      },
-      { note: 'Sin licencia, tu sitio sigue funcionando y recibiendo reservas. Lo que no recibe son las **actualizaciones** del tema y del core. Si la licencia vence, pasa lo mismo.', tone: 'why', title: 'Qué pasa sin licencia' },
-      { p: '**Contratos Universales** (opcional):' },
+      { note: 'Desde el core 0.2.15 no hay licencia de Warp Rent: el sitio recibe reservas y actualizaciones sin pagar. Si ves el aviso de licencia, actualiza el tema y el core a la versión de esta guía.', tone: 'info', title: 'Tema y core sin licencia' },
+      { p: '**Contratos Universales** (opcional, de pago):' },
       {
         steps: [
           'Ve a **Contratos Universales → Módulos** e instala **Arriendo de vehículos**.',
@@ -528,7 +521,8 @@ export const WARP_RENT_STEPS = Object.freeze([
     ],
     tips: [
       'Rifex no cobra en rifex.pro: todas las compras se hacen desde tu panel de WordPress.',
-      'Una licencia sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
+      'La licencia de Contratos sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
+      'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**. El de Maquinaria sigue en pruebas y todavía no se vende.',
     ],
   },
   {
@@ -570,7 +564,7 @@ export const WARP_RENT_STEPS = Object.freeze([
           ['Las páginas Requisitos y Términos dicen «Contenido de ejemplo».', 'Es un texto de partida. Reemplázalo por tus condiciones reales, revisadas por un profesional del derecho: son las reglas que aceptan tus clientes.'],
           ['Cambié el ícono y no se ve.', 'El navegador lo guarda. Recarga con Ctrl + F5 o ábrelo en una ventana de incógnito.'],
           ['WordPress escribe «4×4» en vez de «4x4».', 'WordPress cambia la «x» entre números por el signo «×» en algunos lugares. Es solo visual.'],
-          ['¿Rifex cobra una comisión por mis reservas?', 'No. Pagas solo la licencia anual. El dinero de tus arriendos va directo a ti por el método de pago que elijas.'],
+          ['¿Rifex cobra una comisión por mis reservas?', 'No. El tema y el core son gratis y, si usas Contratos, pagas solo su licencia anual. El dinero de tus arriendos va directo a ti por el método de pago que elijas.'],
         ],
       },
     ],

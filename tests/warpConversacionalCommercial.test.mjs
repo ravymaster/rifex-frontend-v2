@@ -5,10 +5,13 @@
 // ausencia de secretos. Sin red: Supabase, Resend y el limitador se inyectan.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = process.cwd();
 // Resuelve el alias @/ de Next (solo en esta prueba).
@@ -117,17 +120,20 @@ test('SEO 1: title, description, canonical, Open Graph vía Layout, JSON-LD Serv
   assert.match(page, /<Layout title=\{PAGE_TITLE\} description=\{PAGE_DESCRIPTION\} canonicalPath="\/warp-conversacional">/);
   assert.match(page, /buildServiceJsonLd\(\{ name: 'Asistente de IA para tu sitio web'/);
   assert.match(page, /buildFaqJsonLd\(FAQ\)/);
-  assert.match(read('src/components/Layout.jsx'), /og:title/);
-  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/warp-conversacional<\/loc>/);
+  assert.match(layoutWithNav(), /og:title/);
+  assert.match(sitemapXml("all"), /<loc>https:\/\/rifex\.pro\/warp-conversacional<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/warp-conversacional/);
-  for (const href of ['/eventos', '/campanas', '/inscripciones', '/medidor-qr', '/terminos']) assert.ok(page.includes(`href="${href}"`), href);
+  // 2026-12-27: «También en Rifex» sale de src/components/RifexRelated.jsx (módulos anteriores según el interruptor).
+  assert.match(page, /<RifexRelated className=\{styles\.related\} exclude=\{\['\/warp-conversacional'\]\} extra=\{\[\{ href: '\/terminos', label: 'Términos' \}\]\} \/>/);
+  const related = read('src/components/RifexRelated.jsx');
+  for (const href of ['/eventos', '/campanas', '/inscripciones', '/medidor-qr']) assert.ok(related.includes(`href: '${href}'`), href);
   assert.ok(page.includes("href: '/contacto'"), '/contacto');
 });
 
 // ---------------- Demostración ----------------
 
-test('DEMO 1: las preguntas sugeridas son exactamente las cinco pedidas', () => {
-  assert.deepEqual([...prefill.SUGGESTED_QUESTIONS], ['¿Qué es Rifex?', '¿Qué servicios ofrece Rifex?', '¿Cómo puedo crear un evento?', '¿Dónde están los términos?', '¿Cómo contrato el Asistente de IA para mi sitio?']);
+test('DEMO 1: las preguntas sugeridas son las tres vigentes (sin las de módulos anteriores)', () => {
+  assert.deepEqual([...prefill.SUGGESTED_QUESTIONS], ['¿Qué es Rifex?', '¿Dónde están los términos?', '¿Cómo contrato el Asistente de IA para mi sitio?']);
 });
 
 test('DEMO 2: pulsar abre el asistente y deja la pregunta escrita, SIN enviarla', () => {

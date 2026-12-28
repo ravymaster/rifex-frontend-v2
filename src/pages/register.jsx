@@ -4,6 +4,9 @@ import Layout from '@/components/Layout';
 import AuthShell from '@/components/auth/AuthShell';
 import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
+import { isDevStage } from '@/lib/environmentPolicy';
+import { verifyCaptchaOrDevBypass } from '@/lib/captchaGate';
+import { defaultAccountPath } from '@/lib/moduleVisibility';
 
 /* ========= RUT helpers (Chile) ========= */
 function cleanRut(rut){ return String(rut||'').replace(/[^0-9kK]/g,'').toUpperCase(); }
@@ -51,7 +54,7 @@ function GoogleButton({ label = "Continuar con Google", className = "" }) {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/panel")}`,
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(defaultAccountPath())}`,
         queryParams: { prompt: "select_account" }
       },
     });
@@ -75,6 +78,7 @@ export default function Register(){
   const [confirm,setConfirm]=useState('');
   const [rut,setRut]=useState('');
   const [pwIssues,setPwIssues]=useState([]);
+  const rutRequired = !isDevStage();
 
   const [loading,setLoading]=useState(false);
   const [err,setErr]=useState('');
@@ -99,19 +103,16 @@ export default function Register(){
     const issues = passwordIssues(pass, email, name);
     if (issues.length) { setErr("Contraseña insegura: " + issues[0]); return; }
     if (pass !== confirm) { setErr("Las contraseñas no coinciden"); return; }
-    if (!rutIsValid(rut)) { setErr("El RUT no es válido. Ej: 14.182.309-4"); return; }
+    // DEV: RUT no es obligatorio (facilita crear usuarios de prueba). PROD
+    // no cambia — sigue exigiendo un RUT válido, igual que siempre.
+    if (rutRequired && !rutIsValid(rut)) { setErr("El RUT no es válido. Ej: 14.182.309-4"); return; }
+    if (!rutRequired && rut && !rutIsValid(rut)) { setErr("El RUT no es válido. Ej: 14.182.309-4"); return; }
 
     setLoading(true);
     try {
-      // Captcha (👉 sin pasar el div; usa el único widget de la página)
-      const token = window.hcaptcha?.getResponse();
-      if (!token) { setErr("Completa el captcha."); return; }
-      const r = await fetch("/api/verify-captcha", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token })
-      });
-      const j = await r.json().catch(()=>({ok:false}));
-      if (!j.ok) { setErr("Captcha inválido."); return; }
+      // Captcha (bypass solo si isDevStage() — ver captchaGate.js)
+      const captcha = await verifyCaptchaOrDevBypass();
+      if (!captcha.ok) { setErr(captcha.error); return; }
 
       // Registro (solo metadata; NO upsert profile aquí)
       const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -119,8 +120,8 @@ export default function Register(){
         email,
         password: pass,
         options: {
-          data: { full_name: name, rut_beneficiario: cleanRut(rut) },
-          emailRedirectTo: `${origin}/panel`
+          data: { full_name: name, rut_beneficiario: rut ? cleanRut(rut) : null },
+          emailRedirectTo: `${origin}${defaultAccountPath()}`
         }
       });
 
@@ -139,9 +140,9 @@ export default function Register(){
   return (
     <>
       <Head><title>Crear cuenta — Rifex</title></Head>
-      <AuthShell brandText="Crea eventos y campañas desde una sola plataforma. Simple, rápido y seguro.">
+      <AuthShell brandText="Temas, plugins e inteligencia artificial para tu web. Rifex — De tu idea a la realidad.">
         <h1 className={styles.formTitle}>Crear cuenta</h1>
-        <p className={styles.formSub}>Regístrate para comenzar a gestionar tus iniciativas.</p>
+        <p className={styles.formSub}>Regístrate para gestionar tus sitios, licencias y descargas.</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <label className="label" htmlFor="name">Nombre</label>
@@ -150,9 +151,9 @@ export default function Register(){
           <label className="label" htmlFor="email" style={{ marginTop:10 }}>Email</label>
           <input id="email" className="input" type="email" placeholder="tucorreo@dominio.com" value={email} onChange={(e)=>setEmail(e.target.value)} required />
 
-          <label className="label" htmlFor="rut" style={{ marginTop:10 }}>RUT beneficiario</label>
-          <input id="rut" className="input" placeholder="14.182.309-4" value={formatRut(rut)} onChange={(e)=>setRut(e.target.value)} required />
-          <p className={styles.hint}>Validaremos tu cuenta con este RUT.</p>
+          <label className="label" htmlFor="rut" style={{ marginTop:10 }}>RUT beneficiario{!rutRequired && " (opcional en DEV)"}</label>
+          <input id="rut" className="input" placeholder="14.182.309-4" value={formatRut(rut)} onChange={(e)=>setRut(e.target.value)} required={rutRequired} />
+          <p className={styles.hint}>{rutRequired ? "Validaremos tu cuenta con este RUT." : "Entorno de desarrollo: puedes dejarlo en blanco."}</p>
 
           <label className="label" htmlFor="pass" style={{ marginTop:10 }}>Contraseña</label>
           <input

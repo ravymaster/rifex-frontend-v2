@@ -1,6 +1,6 @@
 # INSCRIPCIONES V1 FREE — Producto
 
-**Fecha**: 2026-09-04 · **Estado**: **PROD, en vivo en `rifex.pro`**. Certificado en DEV, promovido a PROD tras autorización explícita de Rodrigo ("GO A PROD"), aplicado y verificado en vivo (creación real sin Mercado Pago, inscripción, QR, scanner PASA/YA REGISTRADO, Excel — ver `INSCRIPCIONES_V1_ARCHITECTURE.md`, sección "PROD promotion").
+**Fecha**: 2026-09-04 · **Estado**: DEV, certificado, no promovido a PROD.
 
 ## Qué es
 
@@ -25,7 +25,7 @@ PLUS/GOLD no son comprables. No hay gateway de pago, ni checkout, ni precios inv
 
 ## Onboarding — regla crítica
 
-Inscripciones vive **fuera** del onboarding financiero progresivo. Nunca usa `assertCreatorEligible` (RUT/Mercado Pago) ni `resolveCreationGate`. El creador necesita únicamente: sesión válida + onboarding general de Rifex (`assertOnboardingComplete`, `src/lib/trustOnboardingGate.js`). Un usuario **sin Mercado Pago conectado** puede crear y operar una inscripción gratuita — demostrado con pruebas adversariales reales contra `rifex-dev`, y confirmado en vivo en PROD (creación real por Rodrigo sin conexión de Mercado Pago).
+Inscripciones vive **fuera** del onboarding financiero progresivo. Nunca usa `assertCreatorEligible` (RUT/Mercado Pago) ni `resolveCreationGate`. El creador necesita únicamente: sesión válida + onboarding general de Rifex (`assertOnboardingComplete`, `src/lib/trustOnboardingGate.js`). Un usuario **sin Mercado Pago conectado** puede crear y operar una inscripción gratuita — demostrado con pruebas adversariales reales contra `rifex-dev` (ver `INSCRIPCIONES_V1_ARCHITECTURE.md`, sección de pruebas).
 
 Flujo real: Registro/Login → onboarding general → Mis iniciativas → Inscripciones → Crear inscripción.
 
@@ -44,8 +44,6 @@ Flujo real: Registro/Login → onboarding general → Mis iniciativas → Inscri
 3. Recibe confirmación en pantalla + **un solo email** con el QR de acceso.
 4. Muestra el QR (`/i/[token]`) en el acceso — el organizador lo escanea con el scanner de `/panel/inscripciones/[id]/scanner`.
 
-**Nota real de PROD**: el correo de confirmación puede caer en spam en algunos proveedores (observado con Hotmail/Outlook durante la prueba funcional en PROD) — es un tema de reputación de envío del dominio, no un defecto del producto. El participante siempre puede ver su QR inmediatamente en pantalla tras inscribirse (botón "Ver mi código QR"), sin depender del correo.
-
 ## Capacidad — autoridad única
 
 `src/lib/registrationPlans.js` es la única fuente de los números: FREE=50, PLUS=200, GOLD=2000 (PLUS/GOLD modelados, no activables). El backend decide la capacidad real (la RPC `create_free_registration_activity` hardcodea `'free'`/`50`, sin aceptar esos valores como parámetro); el frontend solo la presenta.
@@ -57,10 +55,6 @@ El cupo mensual se registra en un ledger insert-only (`registration_free_usage`,
 ## Estados de actividad
 
 `draft` (sin inscripciones) → `active` (acepta mientras haya cupo) → `closed` (no acepta nuevas) → `archived` (histórico). Un cambio de estado nunca altera el consumo mensual FREE ya registrado.
-
-## Check-in — sin restricción de fecha
-
-El scanner/check-in valida QR/actividad/ownership/duplicado, pero **no valida la fecha de la actividad** — un participante puede ser marcado como asistente en cualquier momento después de inscribirse, independientemente de la fecha configurada para la actividad. Decisión de diseño V1: mantener el check-in simple, sin ventanas temporales de validez.
 
 ## Fuera de alcance de V1
 

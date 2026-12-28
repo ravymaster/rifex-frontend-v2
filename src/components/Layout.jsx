@@ -7,6 +7,11 @@ import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { DEFAULT_OG_IMAGE, canonicalUrl } from '@/lib/publicMetadata';
 import { SOCIAL_LINKS } from '@/lib/socialLinks';
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, WHATSAPP_URL_BASE } from '@/lib/contactoOficial';
+// MÓDULOS ANTERIORES (2026-12-27) — menús según el interruptor central
+// (src/lib/moduleVisibility.js); las listas viven en src/lib/siteNav.js.
+import { publicNavItems, accountMenuItems, homeAreaNavItems, footerSolutionLinks, defaultDescription } from '@/lib/siteNav';
+import { SLOGAN } from '@/lib/rifexCatalog';
+import { anyLegacyVisible } from '@/lib/moduleVisibility';
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE — iconos de redes sociales inline
 // (sin dependencia nueva para 4 iconos). Cada uno es un badge circular
@@ -60,7 +65,7 @@ function SocialIcon({ name }) {
 
 export default function Layout({
   title = 'Rifex',
-  description = 'Crea eventos, vende entradas digitales y administra campañas de recaudación desde una sola plataforma.',
+  description = defaultDescription(),
   // RIFEX V4 A1 — metadata pública opcional. canonicalPath acepta un path
   // ("/eventos") o una URL absoluta ya resuelta por la página (landings
   // individuales calculan su propio canonical con el id real). noindex
@@ -120,15 +125,8 @@ export default function Layout({
   // funciona" (/wizard) se retira del navbar: las 3 landings propias ya
   // cumplen esa función: la página sigue existiendo (PUBLIC_NOINDEX) por
   // si queda algún enlace externo, pero deja de promocionarse acá.
-  const navItems = [
-    { label: 'Eventos',        href: '/eventos' },
-    { label: 'Campañas',       href: '/campanas' },
-    { label: 'Inscripciones',  href: '/inscripciones' },
-    { label: 'Medidor QR',     href: '/medidor-qr' },
-    // WARP CONVERSACIONAL (Sprint 2): módulo público, mismo patrón que los
-    // demás (landing propia PUBLIC_INDEXABLE).
-    { label: 'Asistente de IA', href: '/warp-conversacional' },
-  ];
+  // 2026-12-27: lista en src/lib/siteNav.js (publicNavItems).
+  const navItems = publicNavItems();
 
   // EVENT-1 (Fase 12): "Panel" pasa a ser "Mis iniciativas" — el
   // distribuidor superior de Rifas/Campañas/Eventos. /panel (Rifas) sigue
@@ -147,22 +145,13 @@ export default function Layout({
   // pasa a vivir únicamente en el footer autenticado (ver más abajo),
   // no en la navegación superior. La landing sigue existiendo, sigue
   // PRIVATE_AUTHENTICATED/ssr_redirect, solo cambia dónde se enlaza.
-  const accountItems = [
-    { label: 'Mis iniciativas', href: '/mis-iniciativas' },
-    { label: 'Difusión',        href: '/difusion' },
-    { label: 'Bancos & Pagos',  href: '/panel/bancos' },
-    { label: 'Perfil',          href: '/perfil' },
-  ];
+  // 2026-12-27: «Mi cuenta» reemplaza a «Mis iniciativas» (src/lib/siteNav.js).
+  const accountItems = accountMenuItems();
 
   // HOME EDITORIAL — menú de la portada: las cuatro áreas como anclas
   // dentro de `/`. Rifas no aparece (misma regla que navItems).
   const editorial = headerVariant === 'editorial';
-  const homeAreaItems = [
-    { label: 'Recaudación y eventos',     href: '/#recaudacion' },
-    { label: 'Inteligencia comercial',    href: '/#inteligencia' },
-    { label: 'Asistente IA',              href: '/#asistente' },
-    { label: 'WordPress e integraciones', href: '/#integraciones' },
-  ];
+  const homeAreaItems = homeAreaNavItems();
   const shownNavItems = editorial ? homeAreaItems : navItems;
 
   const isActive = (href) => {
@@ -366,7 +355,9 @@ export default function Layout({
               <img src="/brand/rifex-icon-v2-light.png" alt="" width={24} height={24} />
               <span className="rf-wordmark">R<span className="rf-i">i</span>fex</span>
             </div>
-            <p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio.</p>
+            <p className="rf-foot__slogan">{SLOGAN.title}</p>
+            <p>{SLOGAN.lead}</p>
+            <p className="rf-foot__signature">{SLOGAN.signature}</p>
           </div>
           <div className="rf-foot__cols">
             <div className="rf-foot__col">
@@ -383,16 +374,12 @@ export default function Layout({
                   por su propio boundary SSR real (307 antes de
                   cualquier HTML privado), nunca depende de este link
                   para su seguridad. */}
-              <span className="rf-foot__colTitle">Soluciones</span>
-              <Link href="/eventos">Cómo funciona Eventos</Link>
-              <Link href="/campanas">Cómo funcionan las Campañas</Link>
-              <Link href="/inscripciones">Cómo funcionan las Inscripciones</Link>
-              <Link href="/medidor-qr">Cómo funciona Medidor QR</Link>
-              <Link href="/warp-conversacional">Cómo funciona el Asistente de IA</Link>
-              <Link href="/wordpress">Asistente IA para WordPress</Link>
-              {user && <Link href="/soluciones/rifas">Cómo funcionan las Rifas</Link>}
-              <Link href="/planes">Comisión</Link>
-              <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>
+              <span className="rf-foot__colTitle">{anyLegacyVisible() ? 'Soluciones' : 'Productos'}</span>
+              {/* 2026-12-27: lista en src/lib/siteNav.js (footerSolutionLinks). */}
+              {footerSolutionLinks({ user: !!user }).map((it) => (
+                <Link key={it.href} href={it.href}>{it.label}</Link>
+              ))}
+              {anyLegacyVisible() && <Link href="/register" className="rf-foot__community">Conoce más productos de Rifex siendo parte de la comunidad</Link>}
             </div>
             <div className="rf-foot__col">
               <span className="rf-foot__colTitle">Soporte</span>
@@ -484,7 +471,7 @@ export default function Layout({
           gap: 32px;
           flex-wrap: wrap;
         }
-        .rf-foot__brand { max-width: 280px; }
+        .rf-foot__brand { max-width: 340px; }
         .rf-foot__logo {
           display: flex;
           align-items: center;
@@ -495,7 +482,9 @@ export default function Layout({
           margin-bottom: 8px;
         }
         .rf-foot__logo img { display: block; }
-        .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0; }
+        .rf-foot__brand p { font-size: 13px; line-height: 1.6; margin: 0 0 8px; }
+        .rf-foot__brand .rf-foot__slogan { font-size: 16px; line-height: 1.35; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+        .rf-foot__brand .rf-foot__signature { color: #ff7a1a; font-weight: 700; margin: 4px 0 0; }
 
         .rf-foot__cols { display: flex; gap: 40px; flex-wrap: wrap; }
         .rf-foot__col { display: flex; flex-direction: column; gap: 10px; }

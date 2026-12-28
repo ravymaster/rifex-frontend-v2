@@ -18,6 +18,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import { useState } from 'react';
 import Layout from '@/components/Layout';
+import RifexRelated from '@/components/RifexRelated';
 import {
   ProductPage,
   ProductHero,
@@ -213,9 +214,7 @@ export default function WarpConversacionalLanding() {
           note="¿Tienes dudas?"
           noteLink={{ label: 'Escríbenos →', href: '/contacto' }}
         />
-        <p className={styles.related}>
-          También en Rifex: <Link href="/eventos">Eventos</Link> · <Link href="/campanas">Campañas</Link> · <Link href="/inscripciones">Inscripciones</Link> · <Link href="/medidor-qr">Medidor QR</Link> · <Link href="/terminos">Términos</Link>
-        </p>
+        <RifexRelated className={styles.related} exclude={['/warp-conversacional']} extra={[{ href: '/terminos', label: 'Términos' }]} />
       </ProductPage>
     </Layout>
   );

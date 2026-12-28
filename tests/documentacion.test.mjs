@@ -8,34 +8,39 @@ import { findPscgEntry, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassifica
 const read = (p) => fs.readFileSync(p, 'utf8');
 const all = JSON.stringify(DOCS_PAGES);
 
-test('DOC 1: tres páginas, cada una con su archivo y en la clasificación como pública sin indexar', () => {
+test('DOC 1: tres páginas, cada una con su archivo y en la clasificación como pública indexable (2026-12-28)', () => {
   assert.deepEqual(DOCS_PAGES.map((p) => docsPath(p.slug)), ['/documentacion', '/documentacion/asistente-ia', '/documentacion/contratos-universales']);
   for (const [path, file] of [['/documentacion', 'index'], ['/documentacion/asistente-ia', 'asistente-ia'], ['/documentacion/contratos-universales', 'contratos-universales']]) {
     assert.ok(fs.existsSync(`src/pages/documentacion/${file}.jsx`), file);
-    assert.equal(findPscgEntry(path).category, PSCG_CATEGORY.PUBLIC_NOINDEX, path);
+    assert.equal(findPscgEntry(path).category, PSCG_CATEGORY.PUBLIC_INDEXABLE, path);
   }
-  assert.match(read('src/components/docs/DocsPage.jsx'), /canonicalPath=\{docsPath\(page\.slug\)\} noindex>/);
+  assert.match(read('src/components/docs/DocsPage.jsx'), /canonicalPath=\{docsPath\(page\.slug\)\}>/);
 });
 
 test('DOC 2: «Documentación» en el pie de página', () => {
   assert.match(read('src/components/Layout.jsx'), /<Link href="\/documentacion">Documentación<\/Link>/);
 });
 
-test('DOC 3: Asistente — pasos del plugin con sus etiquetas reales y la pestaña Agentes de la 1.2.0', () => {
+test('DOC 3: Asistente — orden conectar, escanear, fuentes, agentes, saldo, vista previa y chat, con etiquetas reales de la 1.18.7', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'asistente-ia');
   const t = JSON.stringify(p);
   assert.equal(ASSISTANT_PLUGIN_VERSION, '1.18.7');
   assert.equal(AGENTS_TAB_VERSION, '1.2.0');
-  for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo']) assert.ok(t.includes(s), s);
+  for (const s of ['/wordpress#descarga', 'Plugins › Añadir nuevo › Subir plugin', '«Conectar con Warp»', '«2 · Qué puede consultar»', '«Guardar selección»', '«Abrir vista previa en mi sitio»', '«4 · Activar chat»', '«Recargar saldo»', '«Guardar agentes»', '«Activar Consultor en este sitio»', 'Viene apagado', 'no se concede ningún permiso nuevo', '«Escanear ahora»', 'no gasta saldo', 'Pendiente de autorización', 'Pantallas que Warp puede leer', 'Máximo 12 pantallas', '«Usar alternativa»', 'Si usas Warp Rent, esto ya viene listo']) assert.ok(t.includes(s), s);
   assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'escanear', 'que-puede-consultar', 'agentes', 'saldo', 'vista-previa']);
 });
 
-test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; en PROD sin módulos en prueba', () => {
+test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; módulos en prueba marcados', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'contratos-universales');
   const t = JSON.stringify(p);
-  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»']) assert.ok(t.includes(s), s);
-  assert.ok(!p.sections.some((s) => ['maquinaria', 'equipos-eventos'].includes(s.id)), 'sin módulos en prueba en PROD');
-  assert.doesNotMatch(t, /en prueba|Nuevo contrato de maquinaria|equipos para eventos»/);
+  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Registrar entrega»', '«Registrar devolución»']) assert.ok(t.includes(s), s);
+  assert.ok(!p.sections.some((s) => s.id === 'equipos-eventos'), 'Equipos para eventos se retiró (2026-12-28)');
+  assert.doesNotMatch(t, /Próximamente/);
+  for (const id of ['maquinaria']) {
+    const sec = p.sections.find((s) => s.id === id);
+    assert.match(sec.title, /\(en prueba\)/);
+    assert.equal(sec.blocks[0].tone, 'warning');
+  }
   assert.doesNotMatch(t, /US\$20|99\.000/, 'el precio lo muestra la tarjeta del módulo');
 });
 

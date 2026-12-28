@@ -9,6 +9,7 @@
 // contra un servidor real — este archivo certifica lo estático.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -17,11 +18,13 @@ import {
   findPscgEntry,
 } from "../src/lib/publicSurfaceClassification.js";
 import { SOCIAL_LINKS } from "../src/lib/socialLinks.js";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
-const sitemap = read("public/sitemap.xml");
+const sitemap = sitemapXml("all");
 const robots = read("public/robots.txt");
 
 // ---------- 1. /eventos es la landing canonical ----------
@@ -78,7 +81,7 @@ test("6. /inscripciones sigue PUBLIC_INDEXABLE, en sitemap, sin auth boundary, s
 
 // ---------- 7. Rifas fuera del menú de cuenta superior ----------
 test("7. accountItems (menú de cuenta superior) YA NO incluye 'Rifas'", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const match = src.match(/const accountItems = \[[\s\S]*?\];/);
   assert.ok(match);
   assert.doesNotMatch(match[0], /label:\s*'Rifas'/);
@@ -86,7 +89,7 @@ test("7. accountItems (menú de cuenta superior) YA NO incluye 'Rifas'", () => {
 
 // ---------- 8. Rifas presente solo en el footer autenticado ----------
 test("8. footer: 'Cómo funcionan las Rifas' solo se renderiza cuando hay sesión (user truthy), nunca en navItems", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const footerBlock = src.match(/<footer[\s\S]*?<\/footer>/)[0];
   assert.match(footerBlock, /\{user\s*&&\s*<Link href="\/soluciones\/rifas">Cómo funcionan las Rifas<\/Link>\}/);
   const navBlock = src.match(/const navItems = \[[\s\S]*?\];/)[0];
@@ -126,7 +129,7 @@ test("11. /reembolsos: ya no enlaza a /reglas-iniciativas-premio (ahora privada)
 
 // ---------- 12. "Cómo funciona" fuera del navbar ----------
 test("12. navItems: sin 'Cómo funciona' (retirado), exactamente Eventos/Campañas/Inscripciones", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const match = src.match(/const navItems = \[[\s\S]*?\];/);
   assert.ok(match);
   assert.doesNotMatch(match[0], /label:\s*'Cómo funciona'/);
@@ -185,7 +188,7 @@ test("16. Home: eyebrow del hero menciona Inscripciones y existe un card real co
 
 // ---------- 17-21. Redes sociales: preparadas, sin placeholders falsos ----------
 test("17. footer: sección 'Síguenos en redes sociales' preparada con SOCIAL_LINKS", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /Síguenos en redes sociales/);
   assert.match(src, /SOCIAL_LINKS/);
 });
@@ -193,7 +196,7 @@ test("17. footer: sección 'Síguenos en redes sociales' preparada con SOCIAL_LI
 test("18. SOCIAL_LINKS: youtube y x son null (preparados, sin URL real todavía) y el bloque de íconos sociales nunca renderiza href=\"#\"", () => {
   assert.equal(SOCIAL_LINKS.youtube, null);
   assert.equal(SOCIAL_LINKS.x, null);
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const socialBlock = src.match(/rf-foot__social[\s\S]*?<\/div>\s*\)\s*\}/);
   assert.ok(socialBlock, "no se encontró el bloque de redes sociales");
   // El comentario explicativo de este mismo bloque menciona href="#" en
@@ -210,14 +213,14 @@ test("18. SOCIAL_LINKS: youtube y x son null (preparados, sin URL real todavía)
 
 test("19. Facebook: URL real configurada y renderizada condicionalmente", () => {
   assert.equal(SOCIAL_LINKS.facebook, "https://www.facebook.com/rifexpro/");
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /SOCIAL_LINKS\.facebook\s*&&/);
   assert.match(src, /aria-label="Rifex en Facebook"/);
 });
 
 test("20. Instagram: URL real configurada y renderizada condicionalmente", () => {
   assert.equal(SOCIAL_LINKS.instagram, "https://www.instagram.com/rifexpro/");
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /SOCIAL_LINKS\.instagram\s*&&/);
   assert.match(src, /aria-label="Rifex en Instagram"/);
 });
@@ -225,7 +228,7 @@ test("20. Instagram: URL real configurada y renderizada condicionalmente", () =>
 test("21. TikTok: URL real configurada y renderizada condicionalmente; WhatsApp también presente con wa.me", () => {
   assert.equal(SOCIAL_LINKS.tiktok, "https://www.tiktok.com/@rifexpro");
   assert.equal(SOCIAL_LINKS.whatsapp, "https://wa.me/56961324873");
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, /SOCIAL_LINKS\.tiktok\s*&&/);
   assert.match(src, /SOCIAL_LINKS\.whatsapp\s*&&/);
   assert.match(src, /target="_blank"/);

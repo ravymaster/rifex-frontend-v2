@@ -107,7 +107,7 @@ export default function DocsPage({ slug }) {
   const page = findDocsPage(slug);
   const { prev, next } = docsNeighbors(slug);
   return (
-    <Layout title={page.slug ? `${page.title} — Documentación | Rifex` : 'Documentación | Rifex'} description={page.description} canonicalPath={docsPath(page.slug)} noindex>
+    <Layout title={page.slug ? `${page.title} — Documentación | Rifex` : 'Documentación | Rifex'} description={page.description} canonicalPath={docsPath(page.slug)}>
       <div className={styles.wrap}>
         <Sidebar current={page.slug} />
         <article className={styles.main}>

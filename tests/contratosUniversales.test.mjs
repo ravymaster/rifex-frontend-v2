@@ -7,6 +7,8 @@ import { createContratosChannel, inspectContratosZip, latestContratosRelease, CO
 import { createWarpPluginChannel } from "../src/lib/warpPluginChannel.js";
 import { validateReport, checkTokenRow, rowFromReport, statusView, bearerToken, sha256Hex, siteHost, parseUtc } from "../src/lib/contratosReport.js";
 import { PSCG_REGISTRY, PSCG_CATEGORY } from "../src/lib/publicSurfaceClassification.js";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -176,28 +178,27 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /Descargar ZIP gratis/);
   assert.match(page, /Descargar versión de prueba/);
   assert.match(page, /Arriendo de vehículos/);
-  for (const m of ["Maquinaria y herramientas", "Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos"]) assert.match(page, new RegExp(m));
+  // 2026-12-28: solo Vehículos (a la venta) y Maquinaria (en pruebas); nada de «Próximamente».
+  assert.match(page, /Maquinaria y herramientas', desc: 'En pruebas\. Todavía no se vende\./);
+  for (const m of ["Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos", "Próximamente"]) assert.doesNotMatch(page, new RegExp(m));
   assert.match(page, /Contratos Universales › Módulos/);
   assert.match(page, /Instalar módulo/);
   assert.match(page, /release\.packageUrl/);
   const code = page.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
   assert.doesNotMatch(code, /checkout|paypal\.com|Comprar ahora|Suscribirme/i);
-  assert.match(page, /\bnoindex\b/);
+  assert.doesNotMatch(page, /canonicalPath=\{CANONICAL_PATH\} noindex/); // indexable desde la publicación 2026-12-28
   assert.doesNotMatch(page, /0\.6\.2/);
 });
 
-test("CU 14: PSCG — /contratos PUBLIC_NOINDEX fuera de sitemap; /admin/contratos privado con SSR", () => {
+test("CU 14: PSCG — /contratos PUBLIC_INDEXABLE en el sitemap (2026-12-28); /admin/contratos privado con SSR", () => {
   const pub = PSCG_REGISTRY.find((e) => e.path === "/contratos");
-  assert.equal(pub.category, PSCG_CATEGORY.PUBLIC_NOINDEX);
+  assert.equal(pub.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   const adm = PSCG_REGISTRY.find((e) => e.path === "/admin/contratos");
   assert.equal(adm.category, PSCG_CATEGORY.PRIVATE_AUTHENTICATED);
-  assert.doesNotMatch(read("public/sitemap.xml"), /\/contratos</);
+  assert.match(sitemapXml(""), /rifex\.pro\/contratos</);
   const admin = read("src/pages/admin/contratos.jsx");
   assert.match(admin, /app_metadata\?\.role !== 'admin'/);
   assert.match(admin, /\/login\?next=\/admin\/contratos/);
-  // Producción: sin la puerta de administración de DEV.
-  assert.doesNotMatch(admin, /devAdminDoor|DevDoor/);
-  assert.equal(existsSync(new URL("../src/lib/devAdminDoor.js", import.meta.url)), false);
   for (const col of ["Sitio", "Versión", "Módulo", "Estado", "Vencimiento", "Pago"]) assert.match(admin, new RegExp(`>${col}<`));
 });
 

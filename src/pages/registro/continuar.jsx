@@ -34,6 +34,7 @@ import Layout from '@/components/Layout';
 import styles from '@/styles/onboarding.module.css';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { sanitizeNextPath } from '@/lib/countryPolicy';
+import { anyLegacyVisible, defaultAccountPath } from '@/lib/moduleVisibility';
 
 const FIELD_ERROR_MESSAGES = {
   invalid_person_name: 'Ingresa tu nombre.',
@@ -104,7 +105,7 @@ export default function RegistroContinuar() {
 
   const nextPath = sanitizeNextPath(
     router.isReady ? router.query?.next?.toString() : '',
-    '/panel'
+    defaultAccountPath()
   );
 
   const refreshStatus = useCallback(async (accessToken) => {
@@ -344,7 +345,7 @@ export default function RegistroContinuar() {
           <section className={styles.shell}>
             <div className={styles.inner}>
               <h1 className={styles.title}>🎉 ¡Bienvenido a Rifex!</h1>
-              <p className={styles.sub}>Tu cuenta está lista. Ya puedes crear tu primera iniciativa.</p>
+              <p className={styles.sub}>Tu cuenta está lista. Ya puedes registrar tu sitio y descargar tus productos.</p>
               <div className={styles.actions}>
                 <button className="btn btn-primary btnPrimary" onClick={() => router.replace(nextPath)}>
                   Continuar
@@ -363,7 +364,8 @@ export default function RegistroContinuar() {
   // mencionar Mercado Pago, ni expone connected/matched/mismatch/
   // unavailable -- toda esa experiencia específica de proveedor vive
   // exclusivamente en /panel/bancos, con un único CTA de salida acá.
-  if (localComplete && mpState?.required && !readyForWelcome) {
+  // Con los módulos anteriores ocultos no se pide Mercado Pago (cierre comercial 2026-12-28).
+  if (localComplete && mpState?.required && !readyForWelcome && anyLegacyVisible()) {
     return (
       <>
         <Head><title>Conecta tu medio de pago — Rifex</title></Head>
@@ -372,7 +374,7 @@ export default function RegistroContinuar() {
             <div className={styles.inner}>
               <h1 className={styles.title}>Un último paso</h1>
               <p className={styles.sub}>
-                Para crear iniciativas necesitas conectar tu medio de pago, donde recibirás tus pagos.
+                Para continuar necesitas conectar tu medio de pago, donde recibirás tus pagos.
               </p>
 
               <div className={styles.actions} style={{ justifyContent: 'flex-start' }}>
@@ -404,7 +406,7 @@ export default function RegistroContinuar() {
 
             <h1 className={styles.title}>Completa tu registro</h1>
             <p className={styles.sub}>
-              Necesitamos estos datos para que puedas crear rifas, colectas o eventos en Rifex. Esto no reemplaza
+              Necesitamos estos datos para identificar tu cuenta en Rifex (licencias, facturación y soporte). Esto no reemplaza
               una verificación de identidad — es el paso base para operar en la plataforma.
             </p>
 
@@ -496,8 +498,8 @@ export default function RegistroContinuar() {
                   <p className={styles.fieldError}>{FIELD_ERROR_MESSAGES.invalid_phone}</p>
                 ) : (
                   <p className={styles.fieldHelp}>
-                    Usaremos este número únicamente para contactarte por asuntos operativos, seguridad, entrega de
-                    premios o resolución de problemas relacionados con tus iniciativas. No lo mostramos públicamente.
+                    Usaremos este número únicamente para contactarte por asuntos operativos, seguridad, licencias
+                    o resolución de problemas relacionados con tu cuenta. No lo mostramos públicamente.
                   </p>
                 )}
               </div>
@@ -581,7 +583,7 @@ export default function RegistroContinuar() {
             </form>
 
             <p className={styles.notice}>
-              Completar este registro te permite crear iniciativas en Rifex. No implica todavía una verificación de tu
+              Completar este registro deja lista tu cuenta en Rifex. No implica todavía una verificación de tu
               identidad — eso podría pedirse más adelante para operaciones específicas.
             </p>
           </div>

@@ -6,8 +6,8 @@
 // de la página.
 import Head from 'next/head';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
 import Layout from '@/components/Layout';
 import styles from '@/styles/blog.module.css';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
