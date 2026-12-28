@@ -99,9 +99,9 @@ test('WP 8: superficie pública: PUBLIC_INDEXABLE, en sitemap de producción y s
 
 test('WP 9: no toca el Asistente de IA existente ni el mapa de Warp', () => {
   assert.match(home, /key: 'warp-conversacional',[\s\S]{0,500}href: '\/warp-conversacional'/);
-  // Rescan 2026-12-15 (aprobado por Rodrigo): /wordpress entra al mapa como entrada propia del pie.
+  // Rescan Rifex 2027 (2026-12-28): /wordpress es página comercial pública del menú Plugins.
   const wp = JSON.parse(read('src/lib/warp/site-map.json')).navigation.filter((e) => e.href === '/wordpress');
-  assert.deepEqual(wp.map((e) => [e.id, e.access, e.action]), [['footer-wordpress', 'public', 'browse']]);
+  assert.deepEqual(wp.map((e) => [e.id, e.access, e.action]), [['page-wordpress', 'public', 'browse']]);
 });
 
 test('WP 10: guía de instalación verificada con capturas reales y sin datos internos', async () => {

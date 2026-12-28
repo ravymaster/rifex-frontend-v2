@@ -31,12 +31,12 @@ const warp = () => listServices().items.find((i) => i.service === 'warp_conversa
 
 test('CONTRATO 1: Asistente de IA (alias Warp Conversacional) está una sola vez en el catálogo público de servicios', () => {
   const s = listServices();
-  assert.equal(SERVICES_VERSION, '2026-12-25');
+  assert.equal(SERVICES_VERSION, '2026-12-28');
   assert.ok(warp(), 'existe');
   assert.equal(warp().name, 'Asistente de IA');
   assert.deepEqual(warp().aliases, ['Warp Conversacional']);
-  assert.equal(s.items.filter((i) => i.service === 'warp_conversational' || /asistente de ia|warp/i.test(i.name)).length, 1, 'sin ficha duplicada');
-  assert.equal(s.items.length, 8); // + Contratos Universales (2026-12-09) + Desarrollo a medida (2026-12-10) + Asistente IA para WordPress (2026-12-15)
+  assert.equal(s.items.filter((i) => i.service === 'warp_conversational' || /^asistente de ia$|warp conversacional/i.test(i.name)).length, 1, 'sin ficha duplicada');
+  assert.equal(s.items.length, 7); // Rifex 2027 (2026-12-28): Warp Rent, Asistente (2), Contratos, A medida, Hosting e Integraciones
 });
 
 test('CONTRATO 1b: Asistente IA para WordPress con el mismo texto que /wordpress', async () => {
@@ -127,18 +127,18 @@ test('AYUDA 1: tema warp-requests orienta a Mis solicitudes del Asistente de IA 
   assert.ok(HELP_TOPICS.includes('warp-requests'));
   const h = withOrigin('https://rifex-frontend-main.vercel.app', () => readHelp({ topic: 'warp-requests' }));
   assert.equal(h.title, 'Mis solicitudes del Asistente de IA');
-  assert.ok(h.steps.includes('Toca «Mis solicitudes del Asistente de IA».'), 'mismo texto que el botón de Mis iniciativas');
+  assert.ok(h.steps.includes('En «Integraciones», toca «Mis solicitudes».'), 'mismo texto que el botón de Mi cuenta');
   assert.equal(h.url, 'https://rifex-frontend-main.vercel.app/panel/warp');
   assert.equal(h.requires_session, true);
   assert.match(h.safety_notice, /no puede ver tus solicitudes ni crearlas, cambiarlas o cancelarlas/);
   assert.doesNotMatch(JSON.stringify(h), /internal_notes|admin|52A2|renacar/i);
   const desc = createRifexConnector().getManifest().capabilities.find((c) => c.id === 'rifex.help.read').description;
-  assert.match(desc, /warp-requests \(Mis solicitudes del Asistente de IA/);
+  assert.match(desc, /warp-requests \(Mis solicitudes de instalación asistida\)/);
 });
 
-test('CAPACIDADES 1: siguen siendo exactamente 11, todas de lectura pública y sin efectos', () => {
+test('CAPACIDADES 1: exactamente 5 (Rifex 2027), todas de lectura pública y sin efectos', () => {
   const caps = createRifexConnector().getManifest().capabilities;
-  assert.equal(caps.length, 11);
+  assert.equal(caps.length, 5);
   for (const c of caps) {
     assert.deepEqual([c.operationType, c.sideEffects, c.confirmationRequired, c.authentication, c.invocation.method], ['read', false, false, 'public', 'GET'], c.id);
   }
@@ -149,9 +149,9 @@ test('MAPA 1: si incluye Warp, solo la landing pública y el enlace de cuenta, s
   const entries = [...siteMap.navigation, ...siteMap.content];
   const warpEntries = entries.filter((e) => /warp/.test(e.href || ''));
   for (const e of warpEntries) {
-    assert.ok(['/warp-conversacional', '/panel/warp'].includes(e.href), e.href);
+    assert.ok(['/warp-conversacional', '/panel/warp', '/warp-rent'].includes(e.href) || e.href.startsWith('/documentacion/warp-rent'), e.href);
     if (e.href === '/panel/warp') assert.equal(e.access, 'account');
-    if (e.href === '/warp-conversacional') assert.equal(e.access, 'public');
+    if (e.href !== '/panel/warp') assert.equal(e.access, 'public', e.href);
   }
   assert.ok(!entries.some((e) => /\/admin|\/api\/|piloto-warp/.test(e.href || '')), 'sin rutas admin, API ni piloto');
   assert.doesNotMatch(JSON.stringify(siteMap), /internal_notes|warp_pilot_requests|52A21745/);

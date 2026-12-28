@@ -89,6 +89,8 @@ test('SITEMAP 1: oculto sin landings ni políticas de módulos; "all" igual al a
   assert.match(read('src/pages/sitemap.xml.js'), /sitemapXml\(process\.env\.NEXT_PUBLIC_RIFEX_VISIBLE_MODULES\)/);
 });
 
+const matcherHas = (mw, p) => mw.slice(mw.indexOf('matcher')).includes(`'${p}'`);
+
 test('MIDDLEWARE 1: solo landings exactas; las páginas de cada ítem no se tocan', () => {
   assert.equal(landingModule('/eventos'), 'eventos');
   assert.equal(landingModule('/eventos/'), 'eventos');
@@ -100,8 +102,11 @@ test('MIDDLEWARE 1: solo landings exactas; las páginas de cada ítem no se toca
   }
   const mw = read('src/middleware.js');
   assert.match(mw, /url\.pathname = '\/mi-cuenta';\n\s*return NextResponse\.redirect\(url, 307\);/);
-  assert.match(mw, /url\.pathname = '\/modulo-retirado';/);
-  assert.match(mw, /NextResponse\.rewrite\(url\)/);
+  // Rifex 2027 (2026-12-28): las landings ocultas y sus páginas asociadas redirigen a la portada.
+  assert.match(mw, /url\.pathname = '\/';\n\s*url\.search = '';\n\s*return NextResponse\.redirect\(url, 307\);/);
+  for (const p of ['/politica-eventos', '/politica-campanas', '/terminos-rifas', '/reglas-iniciativas-premio', '/cumplimiento', '/difusion', '/modulo-retirado']) {
+    assert.ok(matcherHas(mw, p), p);
+  }
   const matcher = mw.slice(mw.indexOf('matcher'));
   assert.doesNotMatch(matcher, /:path|\(\.\*\)|\/api/);
 });

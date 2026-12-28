@@ -13,6 +13,7 @@ import Layout from '@/components/Layout';
 import styles from '@/styles/cuenta.module.css';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 import { PANEL_SECTIONS, legacyTools, readLegacyCounts } from '@/lib/clientPanel';
+import { anyLegacyVisible } from '@/lib/moduleVisibility';
 import { CONTACT_EMAIL } from '@/lib/contactoOficial';
 import { WHATSAPP_URL } from '@/lib/contactoAMedida';
 
@@ -36,8 +37,10 @@ export async function getServerSideProps(ctx) {
     return { redirect: { destination: '/login?next=/mi-cuenta', permanent: false } };
   }
 
+  // Rifex 2027 (2026-12-28): los módulos anteriores fueron solo pruebas; con el interruptor
+  // en «oculto» no se leen ni se muestran («Tus herramientas anteriores» desaparece).
   const [counts, warpRequests] = await Promise.all([
-    readLegacyCounts(adminDb(), user),
+    anyLegacyVisible() ? readLegacyCounts(adminDb(), user) : {},
     s.from('warp_pilot_requests').select('id', { count: 'exact', head: true })
       .then(({ count, error }) => (error ? null : count || 0), () => null),
   ]);

@@ -8,6 +8,10 @@
 // - /panel/bancos (Mercado Pago de los módulos anteriores) lleva a /mi-cuenta, 307 (2026-12-28). El código,
 //   las APIs y los datos de Mercado Pago se conservan para los futuros módulos embebidos.
 // - /perfil (ficha de creador de los módulos anteriores) lleva a /mi-cuenta, 307 (2026-12-28). Código conservado.
+// - Rifex 2027 (2026-12-28, Rodrigo: «nunca vendimos nada… saca todo eso de la web»): las landings ocultas
+//   ya no muestran el aviso: redirigen a la portada (307). Lo mismo para las páginas que solo existían para
+//   esos módulos (políticas de Eventos y Campañas, términos de Rifas, reglas con premio, Rifex Cumplimiento
+//   y Difusión). Con NEXT_PUBLIC_RIFEX_VISIBLE_MODULES=all todo vuelve como antes.
 // Solo coincidencias exactas (ver `matcher`): las páginas de cada rifa, evento,
 // colecta, inscripción o medidor, los paneles y las APIs no pasan por aquí.
 import { NextResponse } from 'next/server';
@@ -31,14 +35,24 @@ export function middleware(req) {
     return NextResponse.redirect(url, 307);
   }
 
+  if (LEGACY_ONLY_PAGES.includes(pathname)) {
+    if (anyLegacyVisible()) return NextResponse.next();
+    return toHome(req);
+  }
+
   const key = landingModule(pathname);
   if (!key || isModuleVisible(key)) return NextResponse.next();
+  return toHome(req);
+}
+
+// Páginas públicas que solo existían para los módulos anteriores.
+const LEGACY_ONLY_PAGES = ['/politica-eventos', '/politica-campanas', '/terminos-rifas', '/reglas-iniciativas-premio', '/cumplimiento', '/difusion', '/modulo-retirado'];
+
+function toHome(req) {
   const url = req.nextUrl.clone();
-  url.pathname = '/modulo-retirado';
-  url.search = `?modulo=${encodeURIComponent(key)}`;
-  const res = NextResponse.rewrite(url);
-  res.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  return res;
+  url.pathname = '/';
+  url.search = '';
+  return NextResponse.redirect(url, 307);
 }
 
 export const config = {
@@ -53,5 +67,12 @@ export const config = {
     '/soluciones/eventos',
     '/inscripciones',
     '/medidor-qr',
+    '/politica-eventos',
+    '/politica-campanas',
+    '/terminos-rifas',
+    '/reglas-iniciativas-premio',
+    '/cumplimiento',
+    '/difusion',
+    '/modulo-retirado',
   ],
 };

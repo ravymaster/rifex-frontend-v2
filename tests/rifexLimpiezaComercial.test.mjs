@@ -49,21 +49,26 @@ test('LIMPIEZA 3: /planes y panel ya no cobran Warp Rent; la licencia solo aplic
   assert.match(LICENCIA.alVencer, /para emitir contratos nuevos hay que renovarla/);
 });
 
-test('LIMPIEZA 4: textos legales actualizados conservando las condiciones de los módulos anteriores', () => {
+test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anteriores (Rifex 2027)', () => {
   const t = read('src/pages/terminos.js');
   assert.match(t, /Última actualización: 28\/12\/2026/);
-  for (const id of ['productos', 'ia', 'datos', 'plataforma', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
+  for (const id of ['productos', 'ia', 'datos', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(t, /id="plataforma"|commission|Eventos|Campañas|Rifas|organizador|Mercado Pago/);
   assert.match(t, /Un módulo en pruebas, como Maquinaria, no se vende ni se cobra\./);
-  assert.match(t, /\{commission\.termsClause\}/, 'la comisión histórica sigue publicada');
+  const OLD_PUBLIC = /Rifas|Campañas|Eventos|Inscripciones|Medidor QR|Mercado Pago|iniciativa|organizador|comisión de lanzamiento|\/cumplimiento/;
+  for (const f of ['terminos', 'privacidad', 'reembolsos', 'seguridad', 'uso-aceptable', 'confianza', 'preguntas-frecuentes']) {
+    const body = read(`src/pages/${f}.js`).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    assert.doesNotMatch(body, OLD_PUBLIC, f);
+  }
   const p = read('src/pages/privacidad.js');
   assert.match(p, /Versión 1\.1 · Actualizada 28\/12\/2026/);
   assert.match(p, /Datos que quedan en tu sitio/);
   const r = read('src/pages/reembolsos.js');
   assert.match(r, /Licencias de software/);
-  assert.match(r, /Módulos anteriores/);
+  assert.doesNotMatch(r, /Módulos anteriores/);
   const faq = read('src/pages/preguntas-frecuentes.js');
   assert.match(faq, /¿Qué es gratis y qué se paga\?/);
-  assert.match(faq, /Tus herramientas anteriores/);
+  assert.doesNotMatch(faq, /Tus herramientas anteriores/);
   assert.doesNotMatch(faq, /href="\/crear-(evento|colecta)"/);
 });
 
@@ -103,7 +108,10 @@ test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-ren
 test('LIMPIEZA 8: chat de Rifex sin sugerencias de módulos anteriores; motor y mapa intactos', async () => {
   const { SUGGESTED_QUESTIONS } = await import('../src/lib/warp/assistantPrefill.js');
   for (const q of SUGGESTED_QUESTIONS) assert.doesNotMatch(q, OLD, q);
-  assert.ok(!SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
+  // Rifex 2027 (2026-12-28): el catálogo ya es el vigente, así que vuelve la pregunta de servicios.
+  assert.ok(SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
+  const { listServices } = await import('../src/lib/warp/rifexServices.js');
+  assert.doesNotMatch(JSON.stringify(listServices().items), OLD);
 });
 
 test('LIMPIEZA 9: Bancos & Pagos y Perfil fuera de la interfaz del cliente; código y APIs conservados', async () => {

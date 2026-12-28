@@ -1,78 +1,49 @@
 // src/lib/warp/rifexServices.js
 // Fuente curada y versionada de `rifex.services.list` (Connector de Warp).
-// Contenido estático alineado con las páginas públicas de cada módulo
-// (/eventos, /campanas, /inscripciones, /medidor-qr, /warp-conversacional, /contratos) y
-// con /planes, más la página donde la persona lo crea o lo solicita por su
-// cuenta (requiere iniciar sesión). No
-// consulta la base. Al cambiar una regla comercial en esas páginas, se
-// actualiza aquí y se sube SERVICES_VERSION.
+// RIFEX 2027 (2026-12-28): catálogo comercial vigente, alineado con las páginas
+// públicas /warp-rent, /contratos, /wordpress, /warp-conversacional, /integraciones,
+// /hosting y la portada (#a-medida). Contenido entregado por Notebook
+// (RIFEX_2027_CONOCIMIENTO_2026-12-28/servicios.rifex2027.json) y verificado
+// contra esas páginas. No consulta la base. Al cambiar una regla comercial en
+// esas páginas, se actualiza aquí y se sube SERVICES_VERSION.
 //
-// Rifas no se ofrece mediante el asistente y no forma parte de esta lista.
+// Retirados (no se ofrecen ni se crean): Rifas, Eventos, Colectas/Campañas,
+// Inscripciones, Medidor QR, Perfil y Bancos & Pagos. Sus páginas y datos
+// siguen existiendo, pero el asistente no los ofrece.
 import { publicOrigin } from './publicOrigin.js';
-import { publicCommission } from '../commissionPolicy.js';
 import { WHATSAPP_URL } from '../contactoAMedida.js';
 
-export const SERVICES_VERSION = '2026-12-25';
+export const SERVICES_VERSION = '2026-12-28';
+
+// Ningún producto vigente cobra comisión por venta (campo obligatorio del contrato).
+export const COMMISSION_NOTE =
+  'Rifex no cobra comisión por venta en sus productos actuales: Warp Rent es gratis, Contratos Universales es una licencia anual ' +
+  'y la IA del asistente se paga con saldo prepago. Eventos, Campañas, Inscripciones, Medidor QR y Bancos & Pagos ya no se ofrecen.';
+
+const NO_MP = 'No necesitas Mercado Pago.';
 
 const SERVICES = Object.freeze([
+  // WARP RENT (2026-12-28): mismo texto que /warp-rent. Tema + core gratis, Vehículos y Maquinaria.
   {
-    service: 'events',
-    name: 'Eventos',
+    service: 'warp_rent',
+    name: 'Warp Rent (tema + core)',
+    aliases: ['Warp Rent', 'Warp Rent Core', 'tema de arriendo', 'tema para rent a car', 'motor de reservas para WooCommerce'],
     summary:
-      'Crea un evento, vende entradas con distintos precios y cupos, entrega un código QR por entrada y controla el ingreso escaneando con el celular.',
-    when_to_use: 'Cualquier actividad que necesite vender entradas y controlar quién ingresa.',
-    pricing: '{{EVENTS_PRICING}}',
-    requires_mercado_pago: true,
-    // Nota de creación (2026-12-16): Warp la agrega textual cuando cita create_url
-    // (linkNoteFields). /crear-evento pide sesión, registro y Mercado Pago (creationGate).
-    mercado_pago_note: 'Para crear el evento, Rifex puede pedirte iniciar sesión y conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.',
-    uses_qr: true,
+      'Tema y motor de reservas gratis para WordPress y WooCommerce, para negocios de arriendo: catálogo, buscador por fechas, ' +
+      'disponibilidad por unidad (patente, chasis o número de serie), extras, reservas pagadas con WooCommerce y «Mis reservas» para el cliente. ' +
+      'Rubros disponibles: Vehículos y Maquinaria; más rubros sobre el mismo motor están en desarrollo. Incluye la guía del asistente, que no gasta saldo.',
+    when_to_use:
+      'Negocios de arriendo de vehículos o maquinaria que quieren su propio sitio de reservas en WordPress. Requisitos: WordPress 6.0 o superior, ' +
+      'PHP 7.4 o superior (recomendado 8.2), WooCommerce activo y HTTPS.',
+    pricing: 'Gratis, sin licencia. El tema y el core no tienen funciones bloqueadas. Contratos Universales y la IA del asistente son opcionales y se pagan aparte.',
+    requires_mercado_pago: false,
+    mercado_pago_note: `${NO_MP} Las reservas se pagan con la pasarela que elijas en WooCommerce.`,
+    uses_qr: false,
     organizer_receives:
-      'El dinero de cada venta en tu propia cuenta de Mercado Pago, entradas con QR para tus compradores, scanner de acceso, personal de acceso y reportes en Excel.',
-    url_path: '/eventos',
-    create_path: '/crear-evento',
-  },
-  {
-    service: 'campaigns',
-    name: 'Campañas',
-    summary:
-      'Crea una campaña de recaudación, cuenta tu causa con fotos, compártela con un link o QR y recibe aportes libres o sugeridos.',
-    when_to_use: 'Cualquier causa que necesite reunir aportes de forma simple y transparente.',
-    pricing: '{{CAMPAIGNS_PRICING}}',
-    requires_mercado_pago: true,
-    mercado_pago_note: 'Necesitas conectar tu cuenta de Mercado Pago: los aportes se acreditan directamente en ella. Quien aporta no necesita cuenta en Rifex.',
-    uses_qr: true,
-    organizer_receives: 'Los aportes en tu propia cuenta de Mercado Pago, un link público y un código QR descargable para difundir tu campaña.',
-    url_path: '/campanas',
-    create_path: '/crear-colecta',
-  },
-  {
-    service: 'registrations',
-    name: 'Inscripciones',
-    summary:
-      'Crea una actividad gratuita, recibe inscripciones con QR individual, controla el acceso con scanner y descarga tu lista en Excel.',
-    when_to_use: 'Talleres, cursos y actividades gratuitas que necesiten inscripción previa y control de acceso.',
-    pricing: 'Gratis: 1 actividad por mes calendario por cuenta, con hasta 50 inscritos. Sin comisión.',
-    requires_mercado_pago: false,
-    mercado_pago_note: 'No necesitas Mercado Pago: Inscripciones nunca cobra a quien se inscribe.',
-    uses_qr: true,
-    organizer_receives: 'Un QR de confirmación para cada inscrito, scanner de acceso y la lista de asistentes en Excel.',
-    url_path: '/inscripciones',
-    create_path: '/crear-inscripcion',
-  },
-  {
-    service: 'qr_meter',
-    name: 'Medidor QR',
-    summary:
-      'Crea una pregunta con 2 a 4 respuestas, genera tu código QR y úsalo en flyers, carteles, locales o eventos para medir la respuesta de tu público.',
-    when_to_use: 'Medir rápidamente el interés u opinión de tu público de forma anónima.',
-    pricing: 'Gratis: hasta 10 Medidores QR nuevos por mes calendario por cuenta. Sin comisión.',
-    requires_mercado_pago: false,
-    mercado_pago_note: 'No necesitas Mercado Pago.',
-    uses_qr: true,
-    organizer_receives: 'Un código QR listo para imprimir y métricas de escaneos y respuestas. Quien responde lo hace de forma anónima.',
-    url_path: '/medidor-qr',
-    create_path: '/crear-medidor-qr',
+      'Los ZIP del tema Warp Rent y de Warp Rent Core (descarga gratuita en la página, sección de descarga) y la guía de instalación paso a paso ' +
+      'en /documentacion/warp-rent: instalar WordPress y WooCommerce, después el tema y el core, y elegir el rubro en el menú Warp Rent.',
+    url_path: '/warp-rent',
+    create_path: '/warp-rent#descarga',
   },
   // WARP CONVERSACIONAL: mismo texto que /warp-conversacional (oferta 2026-12-16:
   // WordPress = plugin gratis; sin WordPress = instalación asistida $29.990 CLP pago
@@ -107,7 +78,7 @@ const SERVICES = Object.freeze([
     when_to_use:
       'Negocios con sitio WordPress o tienda WooCommerce que quieren atender consultas y derivar a WhatsApp con un asistente que instalan ellos mismos. Si prefieren que Rifex lo instale, existe la instalación asistida.',
     pricing:
-      'La descarga del plugin es gratuita. El consumo de inteligencia artificial se paga con saldo prepago, que se recarga con tarjeta en dólares (USD) desde la pestaña «Saldo» del plugin. La vista previa privada no consume saldo.',
+      'La descarga del plugin es gratuita. El consumo de inteligencia artificial se paga con saldo prepago, que se recarga con tarjeta en dólares (USD) desde la pestaña «Saldo» del plugin. La vista previa privada y la guía con botones no consumen saldo; la conversación libre con IA sí.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y el saldo de IA se recarga con tarjeta desde el plugin.',
     uses_qr: false,
@@ -116,8 +87,7 @@ const SERVICES = Object.freeze([
     url_path: '/wordpress',
     create_path: '/wordpress#descarga',
   },
-  // CONTRATOS UNIVERSALES (2026-12-09): mismo texto que /contratos. La compra de licencias está
-  // cerrada (estado real del servicio de licencias PROD): hoy se descarga el plugin y se usa la
+  // CONTRATOS UNIVERSALES: mismo texto que /contratos (2026-12-28: Vehículos a la venta, Maquinaria en pruebas).
   // Precio 2026-12-25: US$12,90/año por sitio, sin prueba, compra en Ajustes › Licencias Warp (motor Warp).
   {
     service: 'contracts',
@@ -126,9 +96,10 @@ const SERVICES = Object.freeze([
     summary:
       'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. Módulo disponible: Arriendo de vehículos, con flota y Finanzas. Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
     when_to_use:
-      'Negocios que arriendan vehículos y usan WordPress, y quieren emitir y firmar sus contratos en su propio sitio. Otros módulos (maquinaria, bodegas, locales y equipos para eventos) están anunciados como próximamente.',
+      'Negocios de arriendo que usan WordPress (con Warp Rent o con su propio WooCommerce) y quieren emitir y firmar sus contratos en su propio sitio. ' +
+      'Módulo a la venta: Arriendo de vehículos. Maquinaria y herramientas está en pruebas y todavía no se vende.',
     pricing:
-      'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando sin actualizaciones.',
+      'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
     uses_qr: false,
@@ -157,20 +128,48 @@ const SERVICES = Object.freeze([
     url_path: '/#a-medida',
     create_path: WHATSAPP_URL,
   },
+  // HOSTING (2026-12-28): mismo texto que /hosting. Informativo: Rifex no vende hosting.
+  {
+    service: 'hosting',
+    name: 'Hosting',
+    aliases: ['dónde alojar mi sitio', 'requisitos de hosting'],
+    summary:
+      'Rifex no vende hosting. Los temas y plugins funcionan en cualquier hosting con WordPress y WooCommerce. Proveedores recomendados: próximamente (en pruebas).',
+    when_to_use: 'Para saber qué hosting necesitas antes de instalar Warp Rent, Contratos Universales o el Asistente de IA.',
+    pricing: 'No vendemos hosting. Requisitos: WordPress 6.0 o superior, PHP 7.4 o superior (recomendado 8.2), WooCommerce activo y HTTPS.',
+    requires_mercado_pago: false,
+    mercado_pago_note: NO_MP,
+    uses_qr: false,
+    organizer_receives: 'La lista de requisitos técnicos en la página de Hosting.',
+    url_path: '/hosting',
+    create_path: '/hosting',
+  },
+  // INTEGRACIONES (2026-12-28): mismo texto que /integraciones.
+  {
+    service: 'integrations',
+    name: 'Integraciones',
+    aliases: ['integración con WooCommerce', 'asistente en Next.js', 'instalación asistida'],
+    summary:
+      'Integrado hoy: WooCommerce (Warp Rent y Contratos Universales leen productos, pedidos y reservas sin ingresarlos dos veces) e instalación asistida ' +
+      'del Asistente de IA en sitios Next.js, PHP y otras plataformas. Módulos embebidos con cobro a tu propia pasarela: próximamente.',
+    when_to_use: 'Para conectar los productos de Rifex con tu tienda o instalar el asistente en un sitio que no es WordPress.',
+    pricing: 'La integración con WooCommerce viene incluida. La instalación asistida del asistente cuesta $29.990 CLP en un pago único; la IA se paga con saldo prepago.',
+    requires_mercado_pago: false,
+    mercado_pago_note: NO_MP,
+    uses_qr: false,
+    organizer_receives: 'La página de Integraciones, con lo integrado hoy y el botón para pedir la instalación asistida.',
+    url_path: '/integraciones',
+    create_path: '/integraciones',
+  },
 ]);
 
 export function listServices() {
   const base = publicOrigin();
-  // Comisión desde la fuente central (src/lib/commissionPolicy.js), según el
-  // ambiente del servidor.
-  const c = publicCommission();
-  const pricing = { '{{EVENTS_PRICING}}': c.eventsPricing, '{{CAMPAIGNS_PRICING}}': c.campaignsPricing };
   return {
     version: SERVICES_VERSION,
-    commission_note: c.assistantNote,
+    commission_note: COMMISSION_NOTE,
     items: SERVICES.map(({ url_path, create_path, ...s }) => ({
       ...s,
-      pricing: pricing[s.pricing] || s.pricing,
       url: `${base}${url_path}`,
       create_url: /^https:\/\/wa\.me\//.test(create_path) ? create_path : `${base}${create_path}`,
     })),

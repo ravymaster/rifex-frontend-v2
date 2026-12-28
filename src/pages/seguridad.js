@@ -1,9 +1,9 @@
 // src/pages/seguridad.js
-// Corrección canónica (2026-08-27) — página pública que explica de
-// forma veraz las medidas de seguridad y confianza de Rifex. Nunca usa
-// "Anti-Trust", "biometría verificada", "100% seguro", "sin fraude" ni
-// afirmaciones legales absolutas, y nunca detalla nada que facilite
-// evadir los controles descritos.
+// Página pública que explica de forma veraz las medidas de seguridad de Rifex.
+// Rifex 2027 (2026-12-28): solo el modelo vigente (cuenta, temas, plugins,
+// licencias y saldo de IA). Nunca usa "100% seguro", "sin fraude" ni
+// afirmaciones legales absolutas, y nunca detalla nada que facilite evadir
+// los controles descritos.
 import Layout from "@/components/Layout";
 
 export default function Seguridad() {
@@ -12,13 +12,8 @@ export default function Seguridad() {
       <main style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px" }}>
         <h1 style={{ marginBottom: 8 }}>Seguridad y confianza en Rifex</h1>
         <p style={{ color: "#6B7280" }}>
-          Estas son las medidas reales que usamos hoy para proteger a usuarios y organizadores. Las iremos
-          actualizando a medida que sigamos mejorando la plataforma.
-        </p>
-        <p style={{ color: "#6B7280" }}>
-          Rifex ya no ofrece Rifas, Campañas, Eventos, Inscripciones ni Medidor QR. Las medidas sobre iniciativas,
-          organizadores y cobros con Mercado Pago siguen aplicando a lo que se creó con esos módulos. Los temas y
-          plugins se instalan en el sitio de cada cliente y sus datos quedan ahí.
+          Estas son las medidas reales que usamos hoy para proteger tu cuenta, tus licencias y tu sitio. Las
+          iremos actualizando a medida que sigamos mejorando.
         </p>
 
         <hr style={{ margin: "16px 0" }} />
@@ -32,62 +27,54 @@ export default function Seguridad() {
         </section>
 
         <section>
-          <h2>Registro obligatorio antes de crear iniciativas</h2>
+          <h2>Registro de la cuenta</h2>
           <p>
-            Antes de poder crear un evento, una campaña u otra iniciativa, todo creador debe completar un registro:
-            nombre (de persona natural o de una empresa/organización), RUT válido, teléfono de contacto, declaración
-            de ser mayor de 18 años, y la aceptación de nuestros Términos y Política de Privacidad.
-          </p>
-        </section>
-
-        <section>
-          <h2>Validación formal del RUT</h2>
-          <p>
-            El RUT que declara cada creador se valida server-side contra su dígito verificador real — nunca se
-            acepta un RUT con formato incorrecto.
+            Para usar la cuenta de Rifex se completa un registro: nombre (de persona natural o de una
+            empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la
+            aceptación de nuestros Términos y Política de Privacidad. El RUT se valida en el servidor contra su
+            dígito verificador.
           </p>
         </section>
 
         <section>
           <h2>Declaración de mayoría de edad</h2>
           <p>
-            Todo creador debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex.
+            Todo titular de una cuenta debe declarar expresamente que es mayor de 18 años antes de poder operar en Rifex.
           </p>
         </section>
 
         <section>
-          <h2>Verificación del organizador y la cuenta receptora</h2>
+          <h2>Verificación de la cuenta</h2>
           <p>
             Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar
-            determinadas operaciones. Algunas operaciones pueden requerir comprobaciones adicionales antes de
-            quedar habilitadas.
+            determinadas operaciones. Los resultados de estas verificaciones son privados y no se muestran a otros
+            usuarios.
           </p>
+        </section>
+
+        <section>
+          <h2>Tu sitio y tus datos</h2>
           <p>
-            Los resultados de estas verificaciones son privados y no se muestran a otros usuarios.
+            Los temas y plugins se instalan en el sitio de cada cliente. Las reservas, contratos, firmas,
+            documentos y finanzas quedan en tu WordPress, no en Rifex. Las descargas se entregan desde Rifex con
+            su huella verificada y las actualizaciones llegan firmadas desde el canal oficial.
           </p>
         </section>
 
         <section>
           <h2>Pagos</h2>
           <p>
-            Los pagos se procesan mediante el proveedor de pagos conectado y se acreditan en la cuenta del
-            organizador. Rifex aplica su comisión de servicio mediante la integración con el proveedor.
+            Las licencias se pagan desde el panel de WordPress con el medio de pago que allí se indica, y el saldo
+            de IA se paga por adelantado. Rifex nunca te pedirá contraseñas, códigos de verificación ni datos de
+            tarjeta por chat, correo o formulario.
           </p>
         </section>
 
         <section>
           <h2>Denuncias</h2>
           <p>
-            Cualquier persona puede reportar a Rifex una iniciativa o un creador que incumple lo anunciado. Cada
-            denuncia se revisa contra la evidencia disponible antes de tomar una decisión.
-          </p>
-        </section>
-
-        <section>
-          <h2>Evidencia posterior a la transacción</h2>
-          <p>
-            Rifex mantiene determinados registros o evidencias asociados a operaciones cuando son necesarios para
-            soporte, reportes o revisiones.
+            Cualquier persona puede reportar a Rifex un uso indebido de sus productos o una cuenta que incumple
+            los Términos. Cada denuncia se revisa contra la evidencia disponible antes de tomar una decisión.
           </p>
         </section>
 
@@ -104,14 +91,14 @@ export default function Seguridad() {
         <section>
           <h2>Medidas ante incumplimientos</h2>
           <p>
-            Un incumplimiento verificado puede derivar en suspensión de una cuenta y bloqueo para crear nuevas
-            iniciativas. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde
-            exclusivamente a la autoridad competente, con la que Rifex coopera ante una solicitud válida.
+            Un incumplimiento verificado puede derivar en la suspensión de una cuenta y de sus licencias. Rifex no
+            determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la
+            autoridad competente, con la que Rifex coopera ante una solicitud válida.
           </p>
         </section>
 
         <p style={{ color: "#6B7280", marginTop: 24, fontSize: 13 }}>
-          Última actualización: 27/08/2026. Consulta también nuestros <a href="/terminos">Términos y Condiciones</a>.
+          Última actualización: 28/12/2026. Consulta también nuestros <a href="/terminos">Términos y Condiciones</a>.
         </p>
       </main>
     </>
@@ -120,8 +107,8 @@ export default function Seguridad() {
 
 Seguridad.getLayout = (page) => (
   <Layout
-    title="Seguridad y verificación de organizadores — Rifex"
-    description="Rifex aplica controles de registro, validación de identidad y titularidad de cuentas antes de habilitar determinadas operaciones."
+    title="Seguridad y confianza — Rifex"
+    description="Cómo protege Rifex tu cuenta, tus licencias y tu sitio: autenticación, registro, descargas verificadas y protección de datos."
     canonicalPath="/seguridad"
   >
     {page}

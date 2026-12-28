@@ -148,7 +148,8 @@ test("footer no repite identidad global de rifas ('Pagos con Mercado Pago' como 
 
 test("footer enlaza las políticas obligatorias", () => {
   const src = layoutWithNav();
-  for (const href of ["/terminos", "/privacidad", "/cookies", "/uso-aceptable", "/seguridad", "/cumplimiento", "/reportar"]) {
+  // Rifex 2027 (2026-12-28): Rifex Cumplimiento (solo para los módulos de prueba anteriores) sale del pie.
+  for (const href of ["/terminos", "/privacidad", "/cookies", "/uso-aceptable", "/seguridad", "/reportar"]) {
     assert.match(src, new RegExp(`href=["']${href.replace("/", "\\/")}["']`), `footer no enlaza ${href}`);
   }
 });
@@ -315,13 +316,12 @@ test("cumplimiento.js: sin calendario/inventario operativo público (día 10/15/
   assert.match(src, /Rifex Cumplimiento incorpora controles de seguimiento, confirmación y revisión posterior/);
 });
 
-test("terminos.js (corporativo público): sección Eventos/Campañas/plataforma presente, sin secciones ni anexo de Rifas, sin banner legal", () => {
+test("terminos.js (corporativo público): solo el modelo vigente, sin Eventos/Campañas ni anexo de Rifas, sin banner legal", () => {
   const src = read("src/pages/terminos.js");
-  assert.match(src, /id="plataforma"/);
-  assert.match(src, /Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación/);
-  // 2026-12-28 (cierre comercial): modelo vigente primero; condiciones históricas conservadas.
+  // Rifex 2027 (2026-12-28): sin la sección de módulos anteriores.
+  assert.doesNotMatch(src, /id="plataforma"/);
   assert.match(src, /id="productos"/);
-  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias, saldo de IA y las condiciones que se mantienen para los módulos anteriores\./);
+  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias y saldo de IA\./);
   assert.doesNotMatch(src, /id="comprador"/);
   assert.doesNotMatch(src, /id="creador"/);
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);
@@ -387,11 +387,9 @@ test("privacidad.js: sección 'Verificación y seguridad de la cuenta' con texto
   assert.doesNotMatch(norm, /contraste con la titularidad informada por el proveedor de pagos/);
 });
 
-test("preguntas-frecuentes.js: reescrita para Eventos/Campañas, sin contenido de creación de rifas indexable", () => {
+test("preguntas-frecuentes.js: catálogo vigente, sin Eventos/Campañas ni creación de rifas", () => {
   const src = read("src/pages/preguntas-frecuentes.js");
-  assert.match(src, /Eventos/);
-  assert.match(src, /Campañas/);
-  assert.match(src, /QR/);
+  assert.doesNotMatch(src.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n"), /Eventos|Campañas|Rifas/);
   assert.match(src, /\/reportar/);
   assert.doesNotMatch(src, /href="\/crear-rifa"/);
 });
@@ -445,7 +443,7 @@ test("C. /cookies: copy correcto (preferencia de medición y publicidad), compor
 test("D. /uso-aceptable: no usa la formulación pública 'Premios o compensaciones inexistentes'", () => {
   const src = read("src/pages/uso-aceptable.js");
   assert.doesNotMatch(src, /Premios o compensaciones inexistentes/);
-  assert.match(src, /Iniciativas, bienes, servicios o contenidos falsos, engañosos o no autorizados/);
+  assert.match(src, /Sitios, bienes, servicios o contenidos falsos, engañosos o no autorizados/);
 });
 
 test("E. /seguridad: no expone receta Trust, ni carnet/biometría/procedimiento excepcional, sin lenguaje contradictorio de pagos", () => {
@@ -541,13 +539,13 @@ test("preguntas-frecuentes.js ya no afirma que 'Rifex nunca los intermedia' — 
   const src = read("src/pages/preguntas-frecuentes.js");
   const norm = src.replace(/\s+/g, " ");
   assert.doesNotMatch(norm, /nunca los intermedia/);
-  assert.match(norm, /Rifex aplica su comisión de servicio mediante la integración con el proveedor/);
+  assert.match(norm, /Rifex no cobra comisión por las ventas o reservas de tu sitio/);
 });
 
-test("seguridad.js usa terminología transversal ('usuarios y organizadores', no 'compradores y creadores')", () => {
+test("seguridad.js usa terminología del modelo vigente (cuenta, licencias y sitio; no 'compradores y creadores')", () => {
   const src = read("src/pages/seguridad.js");
-  assert.doesNotMatch(src, /compradores y creadores/);
-  assert.match(src, /usuarios y organizadores/);
+  assert.doesNotMatch(src, /compradores y creadores|organizadores/);
+  assert.match(src, /tu cuenta, tus licencias y tu sitio/);
 });
 
 test("metadata pública: canonical siempre resuelve a rifex.pro (nunca al dominio Vercel), title/description sin Rifas/sorteo/premio", () => {
