@@ -99,5 +99,5 @@ test('AUTO 6: ficha de Eventos — destino /crear-evento y nota de creación con
   const ev = listServices().items.find((i) => i.service === 'events');
   assert.match(ev.create_url, /\/crear-evento$/);
   assert.equal(ev.requires_mercado_pago, true);
-  assert.equal(ev.mercado_pago_note, 'Para crear el evento, Rifex puede pedirte iniciar sesión y conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.');
+  assert.equal(ev.mercado_pago_note, 'Necesitas conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.' /* catálogo PROD (main), sin cambios hasta que Notebook actualice */);
 });

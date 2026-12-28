@@ -3,14 +3,13 @@
 // cada sitio y módulo (sitio, versión, módulo, prueba o licencia, vencimiento). Rifex no guarda
 // contratos, firmas, PDF ni Finanzas, no crea pagos y no cobra: el pago viene SOLO del aviso firmado
 // license.confirmed del servicio de licencias (contracts_license_payments); si no, «Sin informar».
-// Boundary SSR idéntico a /admin/warp (app_metadata.role = 'admin', más la puerta temporal DEV, que es
-// código muerto en PROD). La autoridad real vive en /api/admin/contratos/sitios vía resolveAdmin.
+// Boundary SSR idéntico a /admin/warp de PROD (app_metadata.role = 'admin'; sin la puerta DEV, que no
+// existe en producción). La autoridad real vive en /api/admin/contratos/sitios vía resolveAdmin.
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
 export async function getServerSideProps(ctx) {
   const s = getSupabaseServer(ctx.req, ctx.res);
@@ -21,13 +20,7 @@ export async function getServerSideProps(ctx) {
   } catch (_) {
     user = null;
   }
-  if (!user) {
-    if (isDevDoorEligible()) {
-      const sessionId = ctx.req.cookies?.[devDoorCookieName()];
-      if (sessionId && (await validateDevDoorSession(sessionId))) return { props: {} };
-    }
-    return { redirect: { destination: '/login?next=/admin/contratos', permanent: false } };
-  }
+  if (!user) return { redirect: { destination: '/login?next=/admin/contratos', permanent: false } };
   if (user.app_metadata?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
   return { props: {} };
 }

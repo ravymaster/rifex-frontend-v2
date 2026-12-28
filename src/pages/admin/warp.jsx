@@ -3,8 +3,8 @@
 // únicamente: listado, búsqueda, filtro, detalle, cambio de estado, notas
 // internas e historial. No es el Control Plane: no crea clientes ni claves en
 // Warp, no cobra y no activa nada.
-// Boundary SSR idéntico a /admin (app_metadata.role = 'admin', más la puerta
-// temporal DEV, que es código muerto en PROD). La autoridad real vive en
+// Boundary SSR idéntico a /admin de PROD (app_metadata.role = 'admin'; sin
+// puerta temporal DEV). La autoridad real vive en
 // /api/admin/warp-conversacional/* vía resolveAdmin.
 import Head from 'next/head';
 import Link from 'next/link';
@@ -12,7 +12,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 import { WARP_PILOT_STATUSES, WARP_PILOT_STATUS_LABEL, siteTypeLabel, WARP_TRAFFIC_OPTIONS } from '@/lib/warpPilotRequest';
 
 export async function getServerSideProps(ctx) {
@@ -25,10 +24,6 @@ export async function getServerSideProps(ctx) {
     user = null;
   }
   if (!user) {
-    if (isDevDoorEligible()) {
-      const sessionId = ctx.req.cookies?.[devDoorCookieName()];
-      if (sessionId && (await validateDevDoorSession(sessionId))) return { props: {} };
-    }
     return { redirect: { destination: '/login?next=/admin/warp', permanent: false } };
   }
   if (user.app_metadata?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };

@@ -14,7 +14,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const { WARP_IA_VIEWS, fetchWarpIaView, warpIaConfigured } = await import('../src/lib/warpIaPanel.js');
 const { formatCell, NO_DISPONIBLE, SIN_TOPE } = await import('../src/lib/warpIaFormat.js');
 
-const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid/', WARP_BILLING_READ_TOKEN: 'lectura' };
+const ENV = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://warp.invalid/', WARP_BILLING_READ_TOKEN: 'lectura' };
 const SITE = {
   siteId: 'site_donapaz_dev', name: 'Huevos Doña Paz DEV', billingEnabled: false, currency: 'CLP', balanceClp: 0, reservedClp: 0,
   dayConsumptionClp: 55, monthConsumptionClp: 55, dailyCapClp: 238, monthlyCapClp: 1900, minBalanceClp: 100, providers: [],
@@ -46,9 +46,11 @@ test('IA 1: vistas exactas', () => {
 
 test('IA 2: sin variables → no disponible y sin llamadas a la red', async () => {
   const w = fakeWarp({});
-  const r = await fetchWarpIaView('consumo', { env: {}, fetchImpl: w.impl });
+  const r = await fetchWarpIaView('consumo', { env: { WARP_IA_SOURCE_MODE: 'selector' }, fetchImpl: w.impl });
   assert.equal(r.available, false);
   assert.equal(r.reason, 'api_no_configurada');
+  const p = await fetchWarpIaView('consumo', { env: {}, fetchImpl: w.impl });
+  assert.deepEqual([p.available, p.reason, p.source], [false, 'prod_no_configurado', 'prod'], 'sin modo → solo PROD, falla cerrado');
   assert.equal(w.calls.length, 0);
   assert.equal(warpIaConfigured({ WARP_BILLING_API_URL: 'https://x' }), false);
 });
@@ -141,9 +143,9 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
   assert.match(api, /req\.method !== 'GET'/);
   const admin = read('src/pages/admin/index.jsx');
-  assert.equal((admin.match(/href="\/admin\/ia"/g) || []).length, 1, 'un solo enlace en /admin');
+  assert.equal((admin.match(/href="\/admin\/ia"/g) || []).length, 1, 'un solo enlace en /admin (el panel vive en /admin/ia)');
   assert.doesNotMatch(admin, /api\/ia|warpIaPanel/);
-  assert.match(read('public/robots.txt'), /Disallow: \/admin\n/); // /admin/ia queda cubierto por /admin
+  assert.match(read('public/robots.txt'), /Disallow: \/admin\n/); // el panel vive en /admin/ia; /ia es la entrada pública
 });
 
 // ── Billeteras USD (contrato del 28-11): montos con moneda, sin convertir ──

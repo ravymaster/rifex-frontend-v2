@@ -58,7 +58,8 @@ test('CONTEXTO 1: cada contexto cumple el esquema cerrado del paquete y la tabla
 test('CONTEXTO 2: pagos, scanner, administración, Rifas y datos privados quedan sin contexto', () => {
   const routes = pageRoutes();
   for (const [route, reason] of Object.entries(EXCLUDED_PAGE_CONTEXT_ROUTES)) {
-    assert.ok(routes.has(route), `existe la página excluida ${route}`);
+    // PROD no incluye la página piloto de DEV.
+    if (route !== '/piloto-warp') assert.ok(routes.has(route), `existe la página excluida ${route}`);
     assert.equal(pageContextFor(route), null, route);
     assert.ok(['payments', 'operations', 'administration', 'raffles', 'bank-data', 'private-data', 'third-party-respondent', 'account-recovery', 'technical'].includes(reason), route);
   }

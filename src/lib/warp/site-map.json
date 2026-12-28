@@ -1,7 +1,7 @@
 {
   "contract": "warp.site_map.v1",
-  "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-12-16T00:47:49.826Z",
+  "origin": "https://rifex.pro",
+  "generatedAt": "2026-12-16T00:48:06.099Z",
   "navigation": [
     {
       "kind": "navigation",
@@ -18,25 +18,6 @@
       ],
       "contentId": null,
       "contentHash": "7c33eeb4533676815aa91b3df0fc9366caecf0ea7e8b7b50feecfaaef501cf65",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "account-panel-warp",
-      "label": "Mis solicitudes del Asistente de IA",
-      "href": "/panel/warp",
-      "area": "account_navigation",
-      "access": "account",
-      "action": "browse",
-      "intents": [
-        "mis solicitudes del asistente de ia",
-        "estado de mi solicitud del asistente de ia",
-        "mis solicitudes de warp",
-        "estado de mi solicitud de warp",
-        "seguimiento del piloto de warp"
-      ],
-      "contentId": null,
-      "contentHash": "66eee0b97c7edc605be4221e9593401a030af2dc7e622f589cb86422f636ee61",
       "status": "published"
     },
     {
@@ -316,6 +297,26 @@
     },
     {
       "kind": "navigation",
+      "id": "nav-warp-conversacional",
+      "label": "Asistente de IA",
+      "href": "/warp-conversacional",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "asistente de ia",
+        "chatbot para mi sitio",
+        "warp conversacional",
+        "asistente para mi web",
+        "precio del asistente",
+        "solicitar el asistente"
+      ],
+      "contentId": null,
+      "contentHash": "6e406c302b438adf5c8b0018fa5a842a6700bd93a8797ea7bebce10a1895358a",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
       "id": "page-contratos",
       "label": "Contratos Universales",
       "href": "/contratos",
@@ -331,7 +332,7 @@
         "contrato de arriendo con firma y pdf"
       ],
       "contentId": null,
-      "contentHash": "8237872f60ed8d91654405a6de47eca59c4aec630efa4e78ca4b6b3912388c10",
+      "contentHash": "a571a39792a7d0c596baaaff4f0df42b8ca0be3d854852bcb8d57981305233ef",
       "status": "published"
     },
     {
@@ -350,29 +351,6 @@
       ],
       "contentId": null,
       "contentHash": "ad9333f026def0cc9cdaa614d31c697e2486ee36d9d41636f5b209b048f4d976",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "page-warp-conversacional",
-      "label": "Asistente de IA",
-      "href": "/warp-conversacional",
-      "area": "commercial",
-      "access": "public",
-      "action": "browse",
-      "intents": [
-        "asistente de ia",
-        "asistente de ia para mi sitio web",
-        "contratar el asistente de ia",
-        "asistente de inteligencia artificial para mi sitio",
-        "asistente ia para sitio web",
-        "chatbot para mi web",
-        "warp conversacional",
-        "solicitar piloto de warp",
-        "precio de warp"
-      ],
-      "contentId": null,
-      "contentHash": "6e406c302b438adf5c8b0018fa5a842a6700bd93a8797ea7bebce10a1895358a",
       "status": "published"
     },
     {
@@ -1078,5 +1056,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "1cbf59b58aab4886bc48f893f2944ec450927777f0f48bc8d92c43204b1e57e5"
+  "mapHash": "39b130b32415e016543fad3a33cbaf24d13900badb6c97a6bb8b8ef0dfc2e3c0"
 }

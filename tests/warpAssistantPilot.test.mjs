@@ -107,9 +107,9 @@ test('PILOTO 5: con Warp apagado responde un error controlado, con cuerpo y sin 
 test('PILOTO 6: key solo en servidor; página piloto y rutas aisladas del sitio', () => {
   const lib = read('src/lib/warp/assistantPilot.js');
   assert.doesNotMatch(lib, /console\./, 'sin logs');
+  // PROD: la página piloto de comparación (solo DEV) no se incluye.
   for (const p of ['src/components/warp/WarpAssistantPilot.jsx', 'src/pages/piloto-warp.js']) {
-    const src = read(p);
-    assert.doesNotMatch(src, /WARP_AI_API_KEY|site-key|apiKey/, p);
+    assert.equal(fs.existsSync(path.join(ROOT, p)), false, `${p} no existe en PROD`);
   }
   let hits = '';
   try {
@@ -118,9 +118,7 @@ test('PILOTO 6: key solo en servidor; página piloto y rutas aisladas del sitio'
   // El sitio monta solo el botón global (carga diferida, encendido desde el servidor);
   // el widget del piloto y el paquete nunca se importan directamente en el layout.
   assert.doesNotMatch(hits, /WarpAssistantPilot|@warp-ai\/assistant/, 'el piloto no está en el layout global');
-  assert.match(read('src/pages/piloto-warp.js'), /if \(!isWarpPilotEnabled\(\)\) return \{ notFound: true \};/);
-  // 2026-12-16: el agente lo elige el servidor (agentFactory + chooseAutoAgent).
-  assert.match(read('src/pages/api/warp/chat/index.js'), /createPilotPostRoute\(agentFactory\(createWarpChatRouteHandler, \(\) => chooseAutoAgent\(\)\)/);
+  assert.match(read('src/pages/api/warp/chat/index.js'), /createPilotPostRoute\(agentFactory\(createWarpChatRouteHandler, \(\) => chooseAutoAgent\(\)\)/); // Consultor falla cerrado (sin header si no está visible)
   assert.match(read('src/pages/api/warp/chat/actions.js'), /createPilotPostRoute\(agentFactory\(createWarpReadActionRouteHandler, \(\) => chooseAutoAgent\(\)\), \{\}, \{ scope: 'actions' \}\)/);
 });
 
@@ -144,52 +142,52 @@ test('PILOTO 7: límite de mensajes con clave HMAC, antes de llamar a Warp', asy
   assert.doesNotMatch(read('src/lib/warp/assistantPilot.js'), /NEXT_PUBLIC_[A-Z_]*WARP|NEXT_PUBLIC_[A-Z_]*RATE_LIMIT/);
 });
 
-test('PILOTO 8: enlaces del asistente — solo el dominio exacto de Rifex DEV es clicable', async () => {
+test('PILOTO 8: enlaces del asistente — solo el dominio exacto de Rifex PROD es clicable (DEV queda como texto)', async () => {
   const { normalizeLinkPolicy, splitTextWithLinks } = await import('@warp-ai/assistant');
   const { PILOT_LINK_HOSTS, PILOT_LINK_POLICY } = await import('../src/lib/warp/pilotLinks.js');
-  assert.deepEqual([...PILOT_LINK_HOSTS], ['rifex-frontend-main.vercel.app']);
-  assert.deepEqual(PILOT_LINK_POLICY.internalHosts, ['rifex-frontend-main.vercel.app']);
-  assert.deepEqual(PILOT_LINK_POLICY.allowedHosts, ['rifex-frontend-main.vercel.app']);
+  assert.deepEqual([...PILOT_LINK_HOSTS], ['rifex.pro']);
+  assert.deepEqual(PILOT_LINK_POLICY.internalHosts, ['rifex.pro']);
+  assert.deepEqual(PILOT_LINK_POLICY.allowedHosts, ['rifex.pro']);
   assert.doesNotMatch(JSON.stringify(PILOT_LINK_POLICY), /\*/, 'sin comodines');
-  const policy = normalizeLinkPolicy({ internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] }, 'rifex-frontend-main.vercel.app');
+  const policy = normalizeLinkPolicy({ internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] }, 'rifex.pro');
   const links = (text) => splitTextWithLinks(text, policy).filter((s) => s.type === 'link');
 
-  const ok = links('Mira https://rifex-frontend-main.vercel.app/eventos.');
+  const ok = links('Mira https://rifex.pro/eventos.');
   assert.equal(ok.length, 1);
-  assert.equal(ok[0].href, 'https://rifex-frontend-main.vercel.app/eventos');
+  assert.equal(ok[0].href, 'https://rifex.pro/eventos');
   assert.equal(ok[0].internal, true);
   assert.equal(ok[0].path, '/eventos');
 
   for (const text of [
     'https://example.com/eventos',
-    'https://rifex.pro/eventos',
+    'https://rifex-frontend-main.vercel.app/eventos',
     'javascript:alert(1)',
     'data:text/html,<b>x</b>',
     'file:///etc/passwd',
-    'http://rifex-frontend-main.vercel.app/eventos',
-    'https://rifex-frontend-main.vercel.app.evil.com/eventos',
+    'http://rifex.pro/eventos',
+    'https://rifex.pro.evil.com/eventos',
     'https://rifex-frontend-maim.vercel.app/eventos',
     'https://rifex-frontend-main-vercel.app/eventos',
-    'https://evil-rifex-frontend-main.vercel.app/eventos',
-    'https://rifex-frontend-main.vercel.app@evil.com/eventos',
-    'https://usuario:clave@rifex-frontend-main.vercel.app/eventos',
+    'https://evil-rifex.pro/eventos',
+    'https://rifex.pro@evil.com/eventos',
+    'https://usuario:clave@rifex.pro/eventos',
     'https://rіfex-frontend-main.vercel.app/eventos',
-    'https://rifex-frontend-main.vercel.app:8443/eventos',
+    'https://rifex.pro:8443/eventos',
   ]) {
     assert.equal(links(text).length, 0, text);
     assert.equal(splitTextWithLinks(text, policy).map((s) => s.value).join(''), text, `${text} queda como texto`);
   }
 });
 
-test('PILOTO 9: Contacto de DEV es enlace; el correo y otros dominios quedan como texto', async () => {
+test('PILOTO 9: Contacto de PROD es enlace; el correo y otros dominios quedan como texto', async () => {
   const { normalizeLinkPolicy, splitTextWithLinks } = await import('@warp-ai/assistant');
   const { PILOT_LINK_POLICY } = await import('../src/lib/warp/pilotLinks.js');
-  const policy = normalizeLinkPolicy({ internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] }, 'rifex-frontend-main.vercel.app');
-  const text = 'Escríbenos en https://rifex-frontend-main.vercel.app/contacto o a contacto@rifex.pro. En PROD: https://rifex.pro/contacto. mailto:contacto@rifex.pro';
+  const policy = normalizeLinkPolicy({ internalHosts: [...PILOT_LINK_POLICY.internalHosts], allowedHosts: [...PILOT_LINK_POLICY.allowedHosts] }, 'rifex.pro');
+  const text = 'Escríbenos en https://rifex.pro/contacto o a contacto@rifex.pro. En DEV: https://rifex-frontend-main.vercel.app/contacto. mailto:contacto@rifex.pro';
   const parts = splitTextWithLinks(text, policy);
   const links = parts.filter((s) => s.type === 'link');
   assert.equal(links.length, 1);
-  assert.equal(links[0].href, 'https://rifex-frontend-main.vercel.app/contacto');
+  assert.equal(links[0].href, 'https://rifex.pro/contacto');
   assert.equal(links[0].internal, true);
   assert.equal(parts.map((s) => s.value).join(''), text);
 });

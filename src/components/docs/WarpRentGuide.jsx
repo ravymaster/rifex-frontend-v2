@@ -127,7 +127,6 @@ export default function WarpRentGuide({ slug }) {
       title={`${number}. ${step.title} — Guía Warp Rent | Rifex`}
       description={step.lead}
       canonicalPath={warpRentStepPath(step.slug)}
-      noindex
     >
       <div className={styles.wrap}>
         <Wizard current={found} />

@@ -1,14 +1,13 @@
 // src/pages/admin/temas.jsx
 // TEMAS (2026-12-25) — instalaciones de Warp Rent y licencias Warp leídas del motor (solo lectura):
 // sitio, módulo, estado de la licencia y vencimiento. Rifex no cobra. Boundary SSR idéntico a
-// /admin/contratos; la autoridad real vive en /api/admin/temas/licencias vía resolveAdmin, y el token
+// /admin/contratos de PROD (sin la puerta DEV); la autoridad real vive en /api/admin/temas/licencias vía resolveAdmin, y el token
 // de lectura del motor nunca llega al navegador.
 import Head from 'next/head';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
-import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
 export async function getServerSideProps(ctx) {
   const s = getSupabaseServer(ctx.req, ctx.res);
@@ -19,13 +18,7 @@ export async function getServerSideProps(ctx) {
   } catch (_) {
     user = null;
   }
-  if (!user) {
-    if (isDevDoorEligible()) {
-      const sessionId = ctx.req.cookies?.[devDoorCookieName()];
-      if (sessionId && (await validateDevDoorSession(sessionId))) return { props: {} };
-    }
-    return { redirect: { destination: '/login?next=/admin/temas', permanent: false } };
-  }
+  if (!user) return { redirect: { destination: '/login?next=/admin/temas', permanent: false } };
   if (user.app_metadata?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
   return { props: {} };
 }

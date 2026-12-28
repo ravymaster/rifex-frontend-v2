@@ -6,8 +6,8 @@
 // de operación de Warp a través del servidor de Rifex (/api/ia/[vista]); Rifex
 // no guarda ni duplica saldos y no procesa cobros. Un dato que Warp no
 // entrega se muestra como «No disponible», nunca como cero.
-// Boundary SSR igual a /admin/warp (app_metadata.role = 'admin', más la puerta
-// temporal DEV, código muerto en PROD). La autoridad real vive en
+// Boundary SSR igual a /admin/warp de PROD (app_metadata.role = 'admin'; sin la
+// puerta temporal DEV). La autoridad real vive en
 // /api/ia/[vista] vía resolveAdmin.
 import Head from 'next/head';
 import Link from 'next/link';
@@ -20,8 +20,8 @@ import {
   CONNECTION_GROUPS, DEMO_INSTALLATIONS_SITES, groupInstallations, installationCounters, normalizeInstallation,
 } from '@/lib/warpIaInstallations';
 import { PERIOD_ALL } from '@/lib/warpIaEarnings';
-import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 import IaAgentsControl from '@/components/ia/IaAgentsControl';
+import { sourceModeOf } from '@/lib/warpIaSourceMode';
 
 export async function getServerSideProps(ctx) {
   const s = getSupabaseServer(ctx.req, ctx.res);
@@ -32,15 +32,10 @@ export async function getServerSideProps(ctx) {
   } catch (_) {
     user = null;
   }
-  if (!user) {
-    if (isDevDoorEligible()) {
-      const sessionId = ctx.req.cookies?.[devDoorCookieName()];
-      if (sessionId && (await validateDevDoorSession(sessionId))) return { props: {} };
-    }
-    return { redirect: { destination: '/login?next=/admin/ia', permanent: false } };
-  }
+  if (!user) return { redirect: { destination: '/login?next=/admin/ia', permanent: false } };
   if (user.app_metadata?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
-  return { props: {} };
+  // Solo el modo (no secreto): 'selector' en Rifex DEV, 'prod' en rifex.pro (src/lib/warpIaSourceMode.js).
+  return { props: { sourceMode: sourceModeOf() } };
 }
 
 const VIEWS = [
@@ -122,14 +117,17 @@ async function authHeaders() {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-export default function WarpIaPanel() {
+export default function WarpIaPanel({ sourceMode = 'prod' }) {
+  const selector = sourceMode === 'selector';
   const router = useRouter();
   const current = VIEWS.find((v) => v.key === router.query.vista) || VIEWS[0];
   const demo = current.key === 'instalaciones' && router.query.demo === '1';
   const sitio = (current.key === 'recargas' || current.key === 'finanzas') && typeof router.query.sitio === 'string' ? router.query.sitio : null;
   const periodo = current.key === 'ganancias' && typeof router.query.periodo === 'string' ? router.query.periodo : null;
   // Fuente de Ganancias: solo las claves de EARNINGS_SOURCES; cualquier otro valor vuelve a Warp DEV.
-  const fuente = current.key === 'ganancias' && EARNINGS_SOURCES.some((x) => x.key === router.query.fuente) ? router.query.fuente : 'dev';
+  // rifex.pro: Warp PROD en todas las pestañas. Rifex DEV: Ganancias elige entre
+  // las claves de EARNINGS_SOURCES; cualquier otro valor vuelve a Warp DEV.
+  const fuente = !selector ? 'prod' : current.key === 'ganancias' && EARNINGS_SOURCES.some((x) => x.key === router.query.fuente) ? router.query.fuente : 'dev';
   const [state, setState] = useState({ status: 'loading', items: [], available: false });
 
   useEffect(() => {
@@ -145,7 +143,7 @@ export default function WarpIaPanel() {
         const params = new URLSearchParams();
         if (sitio) params.set('sitio', sitio);
         if (periodo) params.set('periodo', periodo);
-        if (fuente !== 'dev') params.set('fuente', fuente);
+        if (selector && fuente !== 'dev') params.set('fuente', fuente);
         const qs = params.toString() ? `?${params}` : '';
         const res = await fetch(`/api/ia/${current.key}${qs}`, { headers: await authHeaders() });
         const json = await res.json().catch(() => ({}));
@@ -160,9 +158,9 @@ export default function WarpIaPanel() {
       }
     })();
     return () => { cancelled = true; };
-  }, [router.isReady, current.key, demo, sitio, periodo, fuente]);
+  }, [router.isReady, current.key, demo, sitio, periodo, fuente, selector]);
   const sourceLabel = (EARNINGS_SOURCES.find((x) => x.key === fuente) || EARNINGS_SOURCES[0]).label;
-  const prodDown = current.key === 'ganancias' && fuente === 'prod' && (state.status === 'error' || (state.status === 'ok' && !state.available));
+  const prodDown = fuente === 'prod' && !demo && (state.status === 'error' || (state.status === 'ok' && !state.available));
 
   return (
     <>
@@ -193,7 +191,7 @@ export default function WarpIaPanel() {
           </nav>
           <section style={card} aria-live="polite">
             <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>{current.label}</h2>
-            {current.key === 'ganancias' && state.status !== 'denied' && <SourceSelector fuente={fuente} periodo={periodo} />}
+            {selector && current.key === 'ganancias' && state.status !== 'denied' && <SourceSelector fuente={fuente} periodo={periodo} />}
             {state.status === 'loading' && <p style={muted}>Cargando…</p>}
             {state.status === 'denied' && <p>No tienes acceso a este panel.</p>}
             {prodDown && (
@@ -374,7 +372,7 @@ export const EARNINGS_SOURCES = [
   { key: 'prod', label: 'Warp PROD · solo lectura' },
 ];
 const PROD_REASON = {
-  prod_no_configurado: 'Falta configurar su lectura en el servidor de Rifex DEV.',
+  prod_no_configurado: 'Falta configurar su lectura en el servidor de Rifex.',
   prod_igual_a_dev: 'Su configuración coincide con la de Warp DEV y se bloqueó para no mezclar motores.',
   warp_rechaza_credencial: 'Warp PROD rechazó la credencial de lectura.',
   warp_no_responde: 'Warp PROD no respondió.',

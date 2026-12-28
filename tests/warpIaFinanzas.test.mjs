@@ -12,7 +12,7 @@ const read = (p) => fs.readFileSync(p, 'utf8');
 const { fetchWarpIaView, normalizeFinance, SITE_ID_RE } = await import('../src/lib/warpIaPanel.js');
 const { formatCell, NO_DISPONIBLE } = await import('../src/lib/warpIaFormat.js');
 
-const ENV = { WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
+const ENV = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://warp.invalid', WARP_BILLING_READ_TOKEN: 'lectura' };
 const cell = (row, field, kind, pending) => formatCell(row, [field, '', kind, pending]);
 
 function fakeWarp(routes) {
@@ -250,11 +250,10 @@ test('FIN 9: sin accesos alternativos — /ia y su API no tienen atajos por vari
   for (const src of [page, api]) {
     assert.doesNotMatch(src, /RIFEX_IA_LOCAL_PREVIEW|NODE_ENV|process\.env\.[A-Z_]*(PREVIEW|BYPASS|SKIP)/);
   }
-  // La única rama sin Bearer es la puerta DEV, que exige su variable, el proyecto Vercel DEV y la etapa DEV.
-  const door = read('src/lib/devAdminDoor.js');
-  assert.match(door, /RIFEX_DEV_ADMIN_DOOR !== "on"\) return false/);
-  assert.match(door, /if \(!projectIdentityCheck\(\)\) return false/);
-  assert.match(door, /if \(!isDevStage\(\)\) return false/);
+  // Producción: sin puerta DEV. /ia solo acepta la sesión con rol admin.
+  assert.equal(fs.existsSync('src/lib/devAdminDoor.js'), false, 'la puerta DEV no existe en producción');
+  for (const src of [page, api, read('src/lib/adminAuth.js')]) assert.doesNotMatch(src, /devAdminDoor|DevDoor/);
+  assert.match(page, /if \(!user\) return \{ redirect: \{ destination: '\/login\?next=\/admin\/ia'/);
   assert.match(page, /no es saldo bancario/);
   assert.match(page, /ni ganancia/);
   assert.doesNotMatch(page, /<button|<form|method: 'POST'|retirar|transferir/i);

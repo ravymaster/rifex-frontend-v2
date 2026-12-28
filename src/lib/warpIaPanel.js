@@ -18,7 +18,9 @@
 //   WARP_PROD_BILLING_API_URL     — base de Warp PROD (solo Ganancias, https)
 //   WARP_PROD_BILLING_READ_TOKEN  — credencial de solo lectura de Warp PROD
 //
-// Fuentes (solo Ganancias): 'dev' (predeterminada) y 'prod'. Cada fuente usa
+// Fuentes: 'dev' y 'prod'. Con WARP_IA_SOURCE_MODE=selector (Rifex DEV) solo
+// Ganancias elige fuente y la predeterminada es 'dev'; sin esa variable
+// (rifex.pro) todas las pestañas leen únicamente 'prod' (src/lib/warpIaSourceMode.js). Cada fuente usa
 // únicamente sus propias variables; nunca hay respaldo de una a otra. Si PROD
 // no está configurado, apunta a la misma base o usa la misma credencial que
 // DEV, se responde «no disponible» en vez de mostrar datos de DEV como PROD.
@@ -26,6 +28,7 @@
 import { normalizeInstallation, installationCounters } from './warpIaInstallations.js';
 import { SIN_TOPE } from './warpIaFormat.js';
 import { computeEarnings, isValidPeriod, monthOf } from './warpIaEarnings.js';
+import { sourceModeOf, defaultSourceFor, SOURCE_MODE_SELECTOR } from './warpIaSourceMode.js';
 
 const ROUTES = Object.freeze({
   sites: '/api/v1/admin/billing/sites',
@@ -459,20 +462,28 @@ async function readView(view, env, fetchImpl, siteId, period) {
 
 // `siteId` (opcional) filtra Recargas y Finanzas por sitio; se ignora en las
 // demás vistas y solo se acepta si cumple SITE_ID_RE.
-// `source` solo aplica a Ganancias ('dev' | 'prod'); las demás vistas leen
-// siempre Warp DEV. La respuesta lleva `source` para que la UI rotule el motor.
-export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null, period = null, source = DEFAULT_SOURCE } = {}) {
-  const src = view === 'ganancias' && isValidSource(source) ? source : DEFAULT_SOURCE;
-  const base = { source: src, source_label: WARP_IA_SOURCES[src].label };
+// Fuente que corresponde a una vista según el modo. Devuelve null si la
+// fuente pedida no está permitida (nunca se cae a otra fuente).
+export function sourceForView(view, requested, mode) {
+  const def = defaultSourceFor(mode);
+  if (requested === null || requested === undefined) return def;
+  if (!isValidSource(requested)) return null;
+  if (mode !== SOURCE_MODE_SELECTOR) return requested === 'prod' ? 'prod' : null;
+  if (view !== 'ganancias') return requested === def ? def : null;
+  return requested;
+}
+
+// Modo selector (Rifex DEV): `source` solo aplica a Ganancias y las demás
+// vistas leen Warp DEV. Modo PROD (rifex.pro): todo lee Warp PROD. La
+// respuesta lleva `source` y `source_mode` para que la UI rotule el motor.
+export async function fetchWarpIaView(view, { env = process.env, fetchImpl = globalThis.fetch, siteId = null, period = null, source = null, mode = sourceModeOf(env) } = {}) {
+  const wanted = sourceForView(view, source, mode);
+  const src = wanted || defaultSourceFor(mode);
+  const base = { source: src, source_label: WARP_IA_SOURCES[src].label, source_mode: mode };
   if (!Object.prototype.hasOwnProperty.call(WARP_IA_VIEWS, view)) {
     return { ...base, available: false, reason: 'vista_desconocida', items: [], meta: {} };
   }
-  if (view !== 'ganancias' && source !== DEFAULT_SOURCE && source !== null && source !== undefined) {
-    return { ...base, available: false, reason: 'fuente_desconocida', items: [], meta: {} };
-  }
-  if (view === 'ganancias' && source !== null && source !== undefined && !isValidSource(source)) {
-    return { ...base, available: false, reason: 'fuente_desconocida', items: [], meta: {} };
-  }
+  if (!wanted) return { ...base, available: false, reason: 'fuente_desconocida', items: [], meta: {} };
   const site = (view === 'recargas' || view === 'finanzas') && typeof siteId === 'string' && SITE_ID_RE.test(siteId) ? siteId : null;
   const resolved = resolveSourceEnv(src, env);
   if (!resolved.env) return { ...base, available: false, reason: resolved.reason, items: [], meta: {} };

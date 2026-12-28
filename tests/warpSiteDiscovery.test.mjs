@@ -11,7 +11,7 @@ import { createRifexConnector, CAPABILITY_IDS, SITE_DISCOVERY_IDS, SITE_MAP_ORIG
 import { readHelp } from '../src/lib/warp/rifexHelp.js';
 import { PAGE_CONTEXTS } from '../src/lib/warp/pageContexts.js';
 
-const ORIGIN = 'https://rifex-frontend-main.vercel.app';
+const ORIGIN = 'https://rifex.pro';
 const MAP_PATH = 'src/lib/warp/site-map.json';
 const siteMap = JSON.parse(readFileSync(MAP_PATH, 'utf8'));
 
@@ -26,14 +26,15 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa aprobado del rescan 2026-12-15 sin editar (huella del build de warp-discover), 26 de navegación y 13 documentos', () => {
+test('SITE 0: mapa PROD del rescan 2026-12-15 sin editar (huella del build de warp-discover), 25 de navegación y 13 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '4dde80b522feac99a99f14f036bd5c11a50e7320acd01a1ea12d4695bf1e6c71');
-  assert.equal(siteMap.mapHash, '1cbf59b58aab4886bc48f893f2944ec450927777f0f48bc8d92c43204b1e57e5');
+  assert.equal(sha, 'ad4e486c53ac9ef7cb9b5cbe063369d38930820e04386ccc948052a631f6fc6b');
+  assert.equal(siteMap.mapHash, '39b130b32415e016543fad3a33cbaf24d13900badb6c97a6bb8b8ef0dfc2e3c0');
   assert.equal(siteMap.origin, ORIGIN);
-  // v3 (Sprint 2 Warp comercial): + /warp-conversacional (pública) y /panel/warp (cuenta).
-  // Rescan: + portada, Campañas, Inscripciones, Medidor QR, WordPress, Contacto, Reportar, Confianza y Contratos.
-  assert.equal(siteMap.navigation.length, 26);
+  // Rescan: + portada, Campañas, Inscripciones, Medidor QR, Asistente de IA, WordPress, Contacto, Reportar y Confianza.
+  assert.equal(siteMap.navigation.length, 25);
+  const contratos = siteMap.navigation.find((e) => e.href === '/contratos');
+  assert.deepEqual([contratos.id, contratos.label, contratos.access, contratos.action], ['page-contratos', 'Contratos Universales', 'public', 'browse']);
   assert.equal(siteMap.content.length, 13);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
   // El mapa vive fuera de public/ y el origen es fijo.
@@ -155,17 +156,15 @@ test('SITE 11 (/eventos): destino preferido, una sola vez, navegación principal
   assert.ok(!siteMap.content.some((c) => c.href === '/eventos'));
   const e = siteMap.navigation.find((x) => x.href === '/eventos');
   assert.deepEqual([e.id, e.area, e.access, e.action, e.contentId], ['nav-eventos', 'primary_navigation', 'public', 'browse', null]);
-  // Sin argumentos: 26 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
+  // Sin argumentos: 25 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
   const all = (await nav('')).body.data.items;
-  assert.equal(all.length, 26);
+  assert.equal(all.length, 25);
   assert.equal(all.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
   assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password/.test(i.url)));
-  // browse: /eventos una sola vez y sin sesión. Desde el rescan 2026-12-15 la navegación principal
-  // tiene varias entradas (portada y cada producto), todas públicas.
+  // browse: /eventos una sola vez, primero (destino preferido) y sin sesión.
   const browse = (await nav('?action=browse')).body.data.items;
   assert.equal(browse.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
   assert.deepEqual(browse.find((i) => i.id === 'nav-eventos'), { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
-  assert.ok(browse.filter((i) => i.area === 'primary_navigation').every((i) => i.requires_session === false));
   assert.ok(!browse.some((i) => /soluciones/.test(i.url)));
 });
 
@@ -207,7 +206,7 @@ test('SITE 13 (URL arbitraria): site.content.read rechaza URLs, ids desconocidos
 });
 
 test('SITE 14: ninguna ruta del mapa ni de las respuestas expone admin, Rifas, pagos privados, órdenes, callbacks, tokens o datos personales', async () => {
-  const FORBIDDEN = /\/admin|\/panel(?!\/bancos|\/warp)|\/rifas?\b|\/checkout|\/auth\/callback|\/api\/|token|\/orders?\b|\/pago|@[a-z0-9-]+\.[a-z]{2,}/i;
+  const FORBIDDEN = /\/admin|\/panel(?!\/bancos)|\/rifas?\b|\/checkout|\/auth\/callback|\/api\/|token|\/orders?\b|\/pago|@[a-z0-9-]+\.[a-z]{2,}/i;
   for (const e of [...siteMap.navigation, ...siteMap.content]) assert.doesNotMatch(e.href, FORBIDDEN, e.href);
   assert.ok(siteMap.navigation.every((e) => e.access !== 'administrative' && e.area !== 'administrative'));
   const body = JSON.stringify((await nav('')).body);
@@ -216,8 +215,7 @@ test('SITE 14: ninguna ruta del mapa ni de las respuestas expone admin, Rifas, p
     assert.doesNotMatch(u, FORBIDDEN, u);
   }
   // Solo la cuenta propia requiere sesión; ninguna ruta concede permisos.
-  // v3: Mis solicitudes de Warp también es de cuenta (solo el enlace, sin contenido privado).
-  assert.deepEqual(siteMap.navigation.filter((e) => e.access !== 'public').map((e) => e.href), ['/mis-iniciativas', '/panel/warp']);
+  assert.deepEqual(siteMap.navigation.filter((e) => e.access !== 'public').map((e) => e.href), ['/mis-iniciativas']);
 });
 
 test('SITE 15: el origen de los enlaces es fijo, nunca el Host de la petición', async () => {

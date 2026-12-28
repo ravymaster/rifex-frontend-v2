@@ -73,7 +73,9 @@ test('GLOBAL 2: aparece en todas las páginas visuales salvo el callback técnic
   const routes = pageRoutes();
   assert.ok(routes.length > 60, `rutas: ${routes.length}`);
   const excluded = routes.filter((r) => !shouldMountAssistant(r));
-  assert.deepEqual(excluded, ['/auth/callback', '/piloto-warp']);
+  // PROD no incluye la página piloto (solo DEV); la exclusión del código queda igual.
+  assert.deepEqual(excluded, ['/auth/callback']);
+  assert.ok(!routes.includes('/piloto-warp'));
   for (const r of ['/', '/eventos/[id]', '/colectas/[id]', '/inscripcion/[id]', '/m/[slug]', '/contacto', '/login', '/register',
     '/onboarding/pais', '/panel', '/crear-evento', '/checkout', '/rifas/[id]/checkout', '/eventos/pago/exito', '/eventos/orden/[token]',
     '/panel/eventos/[id]/scanner', '/panel/inscripciones/[id]/scanner', '/admin', '/admin/cumplimiento', '/404']) {
@@ -137,7 +139,7 @@ test('GLOBAL 6: sin contexto de página: no lee DOM, formularios, cookies, sesi�
   const cfg = buildAssistantConfig(() => {});
   assert.deepEqual(Object.keys(cfg).sort(), ['actionsEndpoint', 'endpoint', 'fetchImpl', 'launcherLabel', 'links', 'pageContext', 'subtitle', 'title']);
   assert.equal(cfg.pageContext, null, 'sin contexto si no se entrega uno de la tabla');
-  assert.deepEqual(cfg.links, { internalHosts: ['rifex-frontend-main.vercel.app'], allowedHosts: ['rifex-frontend-main.vercel.app'] });
+  assert.deepEqual(cfg.links, { internalHosts: ['rifex.pro'], allowedHosts: ['rifex.pro'] });
   for (const p of ['src/components/warp/WarpAssistantGlobal.jsx', 'src/lib/warp/assistantGlobal.js']) {
     // Única excepción: el campo de mensaje del propio widget (su shadow root), nunca de la página.
     const src = code(p).replace("root.querySelector('form.compose textarea')", '');
@@ -214,7 +216,8 @@ test('GLOBAL 9: se eleva sobre barras fijas inferiores visibles, con tope', () =
   assert.equal(computeBottomOffset([{ top: 900, bottom: 950, height: 50 }], vh), 0, 'fuera de pantalla');
   assert.equal(computeBottomOffset([{ top: 0, bottom: 800, height: 0 }], vh), 0, 'oculta');
   assert.equal(computeBottomOffset([{ top: 100, bottom: 800, height: 700 }], vh), MAX_BOTTOM_OFFSET);
-  for (const p of ['src/components/DevBanner.jsx', 'src/components/ConsentBanner.jsx', 'src/components/TrustPopup.jsx']) {
+  // PROD no tiene el banner de DEV.
+  for (const p of ['src/components/ConsentBanner.jsx', 'src/components/TrustPopup.jsx']) {
     assert.match(read(p), /data-rifex-bottom-bar/, p);
   }
   const css = read('src/styles/globals.css');

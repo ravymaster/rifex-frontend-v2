@@ -26,7 +26,7 @@ import { listServices } from './rifexServices.js';
 import { readSupport } from './rifexSupport.js';
 import { readHelp, HELP_TOPICS } from './rifexHelp.js';
 // Warp Discovery (solo `serve`: sin crawler ni red). El mapa aprobado vive
-// fuera de public/ y se copia tal cual desde la entrega del Notebook (no se
+// fuera de public/ y se genera con warp-discover y la aprobación humana (no se
 // edita a mano: la validación al arrancar rechaza cualquier entrada no
 // publicada, administrativa o con citas alteradas).
 import { registerSiteDiscoveryCapabilities, SITE_CAPABILITY_IDS } from '@warp-ai/discovery/serve';
@@ -49,10 +49,10 @@ export const CAPABILITY_IDS = Object.freeze([
 // Quita claves nulas o indefinidas de los objetos (recursivo); los arreglos
 // conservan sus elementos.
 // Capacidades genéricas de Warp Discovery, registradas después de las 9 de
-// Rifex sin modificarlas. Origen fijo del mapa (DEV), nunca el Host de la
+// Rifex sin modificarlas. Origen fijo del mapa (PROD), nunca el Host de la
 // petición.
 export const SITE_DISCOVERY_IDS = Object.freeze([SITE_CAPABILITY_IDS.NAVIGATION, SITE_CAPABILITY_IDS.CONTENT]);
-export const SITE_MAP_ORIGIN = 'https://rifex-frontend-main.vercel.app';
+export const SITE_MAP_ORIGIN = 'https://rifex.pro';
 
 export function compact(value) {
   if (Array.isArray(value)) return value.map(compact);
