@@ -13,7 +13,7 @@ const pageOf = (href) => {
 };
 
 test('NUEVA 1: slogan textual de Rodrigo', () => {
-  assert.equal(SLOGAN.title, 'Si lo puedes imaginar, te lo podemos programar.');
+  assert.equal(SLOGAN.title, 'Si lo puedes imaginar, lo podemos programar.');
   assert.equal(SLOGAN.lead, 'Temas, plugins, inteligencia artificial, automatización y módulos que puedes integrar directamente en tu propia web. Creamos soluciones digitales para transformar tus ideas en realidad.');
   assert.equal(SLOGAN.signature, 'Rifex — De tu idea a la realidad.');
 });

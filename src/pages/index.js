@@ -405,7 +405,7 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Si lo puedes imaginar, te lo podemos programar."
+      title="Rifex — Si lo puedes imaginar, lo podemos programar."
       description="Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web. Rifex — De tu idea a la realidad."
       canonicalPath="/"
       headerVariant="editorial"

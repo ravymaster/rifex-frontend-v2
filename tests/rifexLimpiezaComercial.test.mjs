@@ -87,8 +87,8 @@ test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.7 desde el c
 });
 
 test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-rent en sitemap, /wizard retirado', async () => {
-  assert.match(DEFAULT_OG_IMAGE, /\/images\/og\/rifex-og-2026-12-28\.png$/);
-  assert.ok(existsSync('public/images/og/rifex-og-2026-12-28.png'));
+  assert.match(DEFAULT_OG_IMAGE, /\/images\/og\/rifex-og-2026-12-28b\.png$/);
+  assert.ok(existsSync('public/images/og/rifex-og-2026-12-28b.png'));
   const { sitemapPaths } = await import('../src/lib/sitemapRoutes.js');
   assert.ok(sitemapPaths('').includes('/warp-rent'));
   assert.ok(!sitemapPaths('').includes('/contratos'), '/contratos sigue noindex');

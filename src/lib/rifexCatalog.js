@@ -9,8 +9,8 @@
 import { LICENCIA } from './licenciaWarp.js';
 
 export const SLOGAN = Object.freeze({
-  title: 'Si lo puedes imaginar, te lo podemos programar.',
-  titleLines: ['Si lo puedes imaginar,', 'te lo podemos programar'],
+  title: 'Si lo puedes imaginar, lo podemos programar.',
+  titleLines: ['Si lo puedes imaginar,', 'lo podemos programar'],
   lead: 'Temas, plugins, inteligencia artificial, automatización y módulos que puedes integrar directamente en tu propia web. Creamos soluciones digitales para transformar tus ideas en realidad.',
   signature: 'Rifex — De tu idea a la realidad.',
 });
