@@ -8,13 +8,13 @@ import { findPscgEntry, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassifica
 const read = (p) => fs.readFileSync(p, 'utf8');
 const all = JSON.stringify(DOCS_PAGES);
 
-test('DOC 1: tres páginas, cada una con su archivo y en la clasificación como pública sin indexar', () => {
+test('DOC 1: tres páginas, cada una con su archivo y en la clasificación como pública indexable (2026-12-28)', () => {
   assert.deepEqual(DOCS_PAGES.map((p) => docsPath(p.slug)), ['/documentacion', '/documentacion/asistente-ia', '/documentacion/contratos-universales']);
   for (const [path, file] of [['/documentacion', 'index'], ['/documentacion/asistente-ia', 'asistente-ia'], ['/documentacion/contratos-universales', 'contratos-universales']]) {
     assert.ok(fs.existsSync(`src/pages/documentacion/${file}.jsx`), file);
-    assert.equal(findPscgEntry(path).category, PSCG_CATEGORY.PUBLIC_NOINDEX, path);
+    assert.equal(findPscgEntry(path).category, PSCG_CATEGORY.PUBLIC_INDEXABLE, path);
   }
-  assert.match(read('src/components/docs/DocsPage.jsx'), /canonicalPath=\{docsPath\(page\.slug\)\} noindex>/);
+  assert.match(read('src/components/docs/DocsPage.jsx'), /canonicalPath=\{docsPath\(page\.slug\)\}>/);
 });
 
 test('DOC 2: «Documentación» en el pie de página', () => {

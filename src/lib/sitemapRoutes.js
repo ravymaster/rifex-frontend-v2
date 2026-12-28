@@ -4,11 +4,12 @@
 // anteriores entran solo si el interruptor central las deja visibles
 // (src/lib/moduleVisibility.js). Pura y sin JSX: la usan node:test.
 import { isModuleVisible } from './moduleVisibility.js';
+import { WARP_RENT_STEPS, warpRentStepPath } from './docs/warpRentGuide.js';
 
 const ORIGIN = 'https://rifex.pro';
 
-// [ruta, módulo anterior o null]. /contratos y /documentacion siguen PUBLIC_NOINDEX
-// (PSCG) y por eso no entran. /warp-rent es indexable desde 2026-12-28.
+// [ruta, módulo anterior o null]. /warp-rent, /contratos y la documentación pública son
+// indexables desde 2026-12-28 (publicación del rediseño comercial).
 const ROUTES = [
   ['/', null],
   ['/temas', null],
@@ -16,6 +17,11 @@ const ROUTES = [
   ['/integraciones', null],
   ['/hosting', null],
   ['/warp-rent', null],
+  ['/contratos', null],
+  ['/documentacion', null],
+  ['/documentacion/asistente-ia', null],
+  ['/documentacion/contratos-universales', null],
+  ...WARP_RENT_STEPS.map((s) => [warpRentStepPath(s.slug), null]),
   ['/eventos', 'eventos'],
   ['/campanas', 'campanas'],
   ['/inscripciones', 'inscripciones'],

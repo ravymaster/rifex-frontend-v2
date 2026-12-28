@@ -186,16 +186,16 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /release\.packageUrl/);
   const code = page.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
   assert.doesNotMatch(code, /checkout|paypal\.com|Comprar ahora|Suscribirme/i);
-  assert.match(page, /\bnoindex\b/);
+  assert.doesNotMatch(page, /canonicalPath=\{CANONICAL_PATH\} noindex/); // indexable desde la publicación 2026-12-28
   assert.doesNotMatch(page, /0\.6\.2/);
 });
 
-test("CU 14: PSCG — /contratos PUBLIC_NOINDEX fuera de sitemap; /admin/contratos privado con SSR", () => {
+test("CU 14: PSCG — /contratos PUBLIC_INDEXABLE en el sitemap (2026-12-28); /admin/contratos privado con SSR", () => {
   const pub = PSCG_REGISTRY.find((e) => e.path === "/contratos");
-  assert.equal(pub.category, PSCG_CATEGORY.PUBLIC_NOINDEX);
+  assert.equal(pub.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   const adm = PSCG_REGISTRY.find((e) => e.path === "/admin/contratos");
   assert.equal(adm.category, PSCG_CATEGORY.PRIVATE_AUTHENTICATED);
-  assert.doesNotMatch(sitemapXml("all"), /\/contratos</);
+  assert.match(sitemapXml(""), /rifex\.pro\/contratos</);
   const admin = read("src/pages/admin/contratos.jsx");
   assert.match(admin, /app_metadata\?\.role !== 'admin'/);
   assert.match(admin, /\/login\?next=\/admin\/contratos/);
