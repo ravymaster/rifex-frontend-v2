@@ -5,6 +5,7 @@
 // nunca acciones, nunca administración ni Rifas.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -37,7 +38,7 @@ const call = async (qs) => {
 };
 
 test('AYUDA 1: el inventario coincide con el menú real de la cuenta, el móvil y Mis iniciativas', () => {
-  const layout = read('src/components/Layout.jsx');
+  const layout = layoutWithNav();
   const items = [...layout.slice(layout.indexOf('const accountItems = ['), layout.indexOf('];', layout.indexOf('const accountItems = ['))).matchAll(/label: '([^']+)',\s*href: '([^']+)'/g)].map((m) => [m[1].trim(), m[2]]);
   assert.deepEqual(items, [['Mis iniciativas', '/mis-iniciativas'], ['Difusión', '/difusion'], ['Bancos & Pagos', '/panel/bancos'], ['Perfil', '/perfil']]);
   // Cada opción del menú de cuenta tiene su tema, con la misma ruta.

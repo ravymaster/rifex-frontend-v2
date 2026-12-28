@@ -60,6 +60,10 @@ export const PSCG_BOUNDARY = Object.freeze({
 export const PSCG_REGISTRY = [
   // ---------- PUBLIC_INDEXABLE (idéntico a sitemap.xml) ----------
   { path: "/", file: "src/pages/index.js", category: PSCG_CATEGORY.PUBLIC_INDEXABLE },
+  { path: "/temas", file: "src/pages/temas.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/plugins", file: "src/pages/plugins.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/integraciones", file: "src/pages/integraciones.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
+  { path: "/hosting", file: "src/pages/hosting.jsx", category: PSCG_CATEGORY.PUBLIC_INDEXABLE, notes: "NUEVA ETAPA (2026-12-28) — página de categoría del catálogo (src/lib/rifexCatalog.js). Estática, sin datos de usuarios." },
   {
     path: "/eventos",
     file: "src/pages/eventos/index.jsx",
@@ -389,6 +393,22 @@ export const PSCG_REGISTRY = [
     category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
     boundary: PSCG_BOUNDARY.SSR_REDIRECT,
     robotsDisallow: true,
+    notes: "MÓDULOS ANTERIORES (2026-12-27): con todos los módulos anteriores ocultos (src/lib/moduleVisibility.js), src/middleware.js redirige (307) a /mi-cuenta.",
+  },
+  {
+    path: "/mi-cuenta",
+    file: "src/pages/mi-cuenta.jsx",
+    category: PSCG_CATEGORY.PRIVATE_AUTHENTICATED,
+    boundary: PSCG_BOUNDARY.SSR_REDIRECT,
+    robotsDisallow: true,
+    notes: "Panel de cliente (2026-12-27) que reemplaza a Mis iniciativas: productos, descargas, licencias, soporte y, solo para quien tiene datos, herramientas anteriores (conteos por id del usuario en el servidor, nunca datos de otros).",
+  },
+  {
+    path: "/modulo-retirado",
+    file: "src/pages/modulo-retirado.jsx",
+    category: PSCG_CATEGORY.PUBLIC_NOINDEX,
+    robotsDisallow: true,
+    notes: "Aviso (2026-12-27) que el middleware muestra en lugar de las landings de módulos anteriores ocultos. Sin datos de usuarios.",
   },
   {
     path: "/panel/bancos",

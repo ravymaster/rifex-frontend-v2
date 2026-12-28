@@ -12,6 +12,8 @@ Disallow: /crear-medidor-qr
 Disallow: /crear-colecta
 Disallow: /checkout
 Disallow: /mis-iniciativas
+Disallow: /mi-cuenta
+Disallow: /modulo-retirado
 Disallow: /blog
 Disallow: /onboarding
 Disallow: /auth

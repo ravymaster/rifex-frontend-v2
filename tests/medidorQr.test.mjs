@@ -21,6 +21,8 @@ import { MEDIDOR_QR_TEMPLATES, findMedidorQrTemplate } from '../src/lib/medidorQ
 import { parseSafeExternalUrl } from '../src/lib/safeExternalUrl.js';
 import { buildMedidorQrWorkbook } from '../src/lib/medidorQrWorkbook.js';
 import { PSCG_CATEGORY, findPscgEntry } from '../src/lib/publicSurfaceClassification.js';
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -133,14 +135,14 @@ test('10. el workbook usa el nombre real del Medidor (nunca el placeholder "Medi
 test('11. /medidor-qr es PUBLIC_INDEXABLE y está en el sitemap', () => {
   const entry = findPscgEntry('/medidor-qr');
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
-  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/medidor-qr<\/loc>/);
+  assert.match(sitemapXml("all"), /<loc>https:\/\/rifex\.pro\/medidor-qr<\/loc>/);
 });
 
 test('12. /m/[slug] es PUBLIC_NOINDEX, NO está en el sitemap y NO está en el Disallow (mismo criterio que /inscripcion/[id])', () => {
   const entry = findPscgEntry('/m/[slug]');
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_NOINDEX);
   assert.equal(entry.robotsDisallow, false);
-  assert.doesNotMatch(read('public/sitemap.xml'), /\/m\//);
+  assert.doesNotMatch(sitemapXml("all"), /\/m\//);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/m\b/);
 });
 

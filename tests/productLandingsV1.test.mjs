@@ -9,6 +9,7 @@
 // certifica lo que es verificable de forma estática y determinista.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -17,11 +18,13 @@ import {
   findPscgEntry,
 } from "../src/lib/publicSurfaceClassification.js";
 import { buildServiceJsonLd, buildFaqJsonLd } from "../src/lib/productJsonLd.js";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
-const sitemap = read("public/sitemap.xml");
+const sitemap = sitemapXml("all");
 const robots = read("public/robots.txt");
 
 // RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) superó /soluciones/eventos
@@ -177,7 +180,7 @@ test("/soluciones/rifas: sin JSON-LD comercial público (PRIVATE_AUTHENTICATED n
 // superior al footer autenticado. Se actualizan para reflejar el estado
 // real e intencional, no el histórico.
 test("footer público: enlaza las landings públicas bajo 'Soluciones' (Eventos -> /eventos, consolidado)", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   assert.match(src, />Soluciones</);
   assert.match(src, /href="\/eventos"/);
   assert.match(src, /href="\/campanas"/);
@@ -185,7 +188,7 @@ test("footer público: enlaza las landings públicas bajo 'Soluciones' (Eventos 
 });
 
 test("footer público: 'Cómo funcionan las Rifas' solo se renderiza cuando hay sesión (user truthy)", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const footerBlock = src.match(/<footer[\s\S]*?<\/footer>/);
   assert.ok(footerBlock, "no se encontró el bloque <footer>");
   assert.match(footerBlock[0], /\{user\s*&&\s*<Link href="\/soluciones\/rifas">/);
@@ -193,7 +196,7 @@ test("footer público: 'Cómo funcionan las Rifas' solo se renderiza cuando hay 
 
 // ---------- 16. Rifas se retiró del menú de cuenta superior ----------
 test("accountItems (menú de cuenta autenticado): YA NO incluye 'Rifas' (movida al footer autenticado)", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const match = src.match(/const accountItems = \[[\s\S]*?\];/);
   assert.ok(match, "no se encontró el bloque accountItems");
   assert.doesNotMatch(match[0], /label:\s*'Rifas'/);

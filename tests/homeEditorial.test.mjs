@@ -6,9 +6,12 @@
 // ruta existente, que Rifas siga fuera y que SEO/PSCG no cambien.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PSCG_CATEGORY, findPscgEntry } from '../src/lib/publicSurfaceClassification.js';
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = process.cwd();
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -16,8 +19,9 @@ const exists = (p) => fs.existsSync(path.join(ROOT, p));
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 
 const HOME_SRC = read('src/pages/index.js');
+const CATALOG_SRC = read('src/lib/rifexCatalog.js');
 const HOME_CSS = read('src/styles/index.module.css');
-const LAYOUT = read('src/components/Layout.jsx');
+const LAYOUT = layoutWithNav();
 
 // Resuelve una ruta interna a su archivo en src/pages (sin ancla ni query).
 function pageExists(href) {
@@ -32,9 +36,13 @@ test('EDITORIAL 1: la foto grande del Hero ya no está en la portada', () => {
 });
 
 test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explorar productos» al directorio, sin ticket ni columna derecha', () => {
-  assert.match(HOME_SRC, /export const HERO_TITLE = 'Tecnología que trabaja para tu negocio\.';/);
-  assert.match(HOME_SRC, /export const HERO_LEAD = 'Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\.';/);
-  assert.match(HOME_SRC, /<span className=\{styles\.titleLine\}>Tecnología que trabaja<\/span>/);
+  // NUEVA ETAPA (2026-12-28): slogan de Rodrigo desde src/lib/rifexCatalog.js; el antiguo ya no aparece.
+  assert.match(HOME_SRC, /export const HERO_TITLE = SLOGAN\.title;/);
+  assert.match(HOME_SRC, /export const HERO_LEAD = SLOGAN\.lead;/);
+  assert.match(CATALOG_SRC, /title: 'Si lo puedes imaginar, te lo podemos programar\.'/);
+  assert.match(CATALOG_SRC, /signature: 'Rifex — De tu idea a la realidad\.'/);
+  assert.match(HOME_SRC, /\{SLOGAN\.titleLines\[0\]\}/);
+  assert.doesNotMatch(HOME_SRC + LAYOUT, /Tecnología que trabaja/);
   assert.match(HOME_SRC, /<a href="#directorio" className=\{styles\.btnPrimary\}>\s*Explorar productos/);
   assert.doesNotMatch(HOME_SRC, /TicketSample|entrada-ejemplo-qr|heroVisual|heroGrid/);
   assert.equal(exists('public/images/home/entrada-ejemplo-qr.svg'), false);
@@ -112,7 +120,7 @@ test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producc
   assert.match(contacto, /Hola, vi en Rifex que desarrollan software a medida\. Quiero conversar sobre un proyecto\./);
   assert.match(HOME_SRC, />Cuéntanos tu proyecto por WhatsApp</);
   assert.match(area, /todavía no están disponibles/);
-  assert.match(HOME_SRC, /items: a\.items\.filter\(\(it\) => dev \|\| !it\.devOnly\)/);
+  assert.match(HOME_SRC, /\.filter\(\(it\) => \(dev \|\| !it\.devOnly\) && \(!it\.module \|\| visible\(it\.module\)\)\)/);
   assert.match(HOME_SRC, /return \{ props: \{ dev: isDevStage\(\) \} \};/);
 });
 
@@ -141,7 +149,7 @@ test('HEADER 1: Layout aplica el encabezado editorial solo con headerVariant="ed
   assert.match(HOME_SRC, /headerVariant="editorial"/);
   const pages = fs.readdirSync(path.join(ROOT, 'src/pages'), { recursive: true }).filter((f) => /\.jsx?$/.test(f) && f !== 'index.js');
   for (const f of pages) assert.doesNotMatch(read(`src/pages/${f}`), /headerVariant/, f);
-  for (const item of ["{ label: 'Eventos',        href: '/eventos' }", "{ label: 'Asistente de IA', href: '/warp-conversacional' }"]) {
+  for (const item of ["{ label: 'Eventos', href: '/eventos' }", "{ label: 'Asistente de IA', href: '/warp-conversacional' }"]) {
     assert.ok(LAYOUT.includes(item), item);
   }
 });
@@ -165,11 +173,12 @@ test('HEADER 3: acceso a la cuenta, menú móvil y preferencias de cookies sigue
 test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin cambios; title, description y pie con el mensaje aprobado', () => {
   const entry = findPscgEntry('/');
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
-  assert.match(read('public/sitemap.xml'), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
+  assert.match(sitemapXml("all"), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
-  assert.match(HOME_SRC, /title="Rifex — Tecnología que trabaja para tu negocio\."/);
-  assert.match(HOME_SRC, /description="Inteligencia artificial, automatización y herramientas digitales para hacer crecer tu empresa\."/);
-  assert.match(LAYOUT, /<p>Software para tu negocio: aplicaciones web, plugins para WordPress e integraciones para tu propio sitio\.<\/p>/);
+  assert.match(HOME_SRC, /title="Rifex — Si lo puedes imaginar, te lo podemos programar\."/);
+  assert.match(HOME_SRC, /description="Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web\. Rifex — De tu idea a la realidad\."/);
+  assert.match(CATALOG_SRC, /META_DESCRIPTION = 'Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web\. Rifex — De tu idea a la realidad\.'/);
+  assert.match(LAYOUT, /<p className="rf-foot__slogan">\{SLOGAN\.title\}<\/p>/);
   assert.match(HOME_SRC, /canonicalPath="\/"/);
   assert.match(HOME_SRC, /ld-organization/);
   assert.match(HOME_SRC, /ld-website/);

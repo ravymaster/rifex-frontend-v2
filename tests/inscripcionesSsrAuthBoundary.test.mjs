@@ -12,6 +12,8 @@
 // fuera del alcance de esta misión (sección 11 del mandato).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -145,7 +147,7 @@ test("robots.txt sigue cubriendo /panel/inscripciones/* vía el prefijo Disallow
 });
 
 test("sitemap.xml no lista ninguna superficie PRIVATE_AUTHENTICATED de Inscripciones", () => {
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   for (const p of ["/crear-inscripcion", "/panel/inscripciones"]) {
     assert.doesNotMatch(sitemap, new RegExp(`<loc>https://rifex\\.pro${p.replace(/\//g, "\\/")}`));
   }

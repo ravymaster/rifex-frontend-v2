@@ -7,8 +7,11 @@
 // seguridad de bajo riesgo, y ausencia de cloaking por User-Agent.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { layoutWithNav } from './helpers/layoutNav.mjs';
 import fs from "node:fs";
 import path from "node:path";
+// 2026-12-27: el sitemap ya no es estático; "all" = configuración de reversa (igual al archivo anterior).
+import { sitemapXml } from '../src/lib/sitemapRoutes.js';
 
 const ROOT = path.join(process.cwd());
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -78,7 +81,7 @@ test("contacto.js: sin placeholder de identidad legal pendiente de confirmación
 
 // ---------- 5-7. Clasificación de rutas: robots/noindex/sitemap coherentes ----------
 test("sitemap.xml: solo lista superficies PUBLIC_INDEXABLE reales, ninguna protegida/legacy/anexo", () => {
-  const sitemap = read("public/sitemap.xml");
+  const sitemap = sitemapXml("all");
   for (const p of ["/crear-rifa", "/crear-colecta", "/crear-evento", "/panel", "/mis-iniciativas", "/rifas<", "/login", "/register", "/blog", "reglas-iniciativas-premio", "terminos-rifas"]) {
     assert.doesNotMatch(sitemap, new RegExp(p.replace(/\//g, "\\/")));
   }
@@ -246,7 +249,7 @@ test("Permissions-Policy permite explícitamente camera y clipboard-write (usado
 // actualiza la aserción para reflejar el estado real e intencional del
 // producto, no el histórico.
 test("Layout.jsx: navItem 'Campañas' apunta a /campanas (landing propia, RIFEX PRODUCT LANDINGS V1), no a /wizard ni a /crear-colecta", () => {
-  const src = read("src/components/Layout.jsx");
+  const src = layoutWithNav();
   const campaniasItem = src.match(/\{\s*label:\s*'Campañas',\s*href:\s*'([^']*)'/);
   assert.ok(campaniasItem, "no se encontró el navItem 'Campañas'");
   assert.equal(campaniasItem[1], "/campanas");
