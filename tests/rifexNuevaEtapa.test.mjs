@@ -34,8 +34,9 @@ test('NUEVA 3: hosting sin convenios ni enlaces comerciales externos', () => {
   assert.match(JSON.stringify(h), /Próximamente/);
 });
 
-test('NUEVA 4: panel del cliente con las 7 secciones, en orden y con enlaces existentes', () => {
-  assert.deepEqual(PANEL_SECTIONS.map((s) => s.title), ['Mis sitios', 'Mis licencias', 'Descargas', 'Saldo y recargas de IA', 'Integraciones', 'Conexiones de pago', 'Soporte']);
+test('NUEVA 4: panel del cliente con 6 secciones (sin «Conexiones de pago», 2026-12-28), en orden y con enlaces existentes', () => {
+  assert.deepEqual(PANEL_SECTIONS.map((s) => s.title), ['Mis sitios', 'Mis licencias', 'Descargas', 'Saldo y recargas de IA', 'Integraciones', 'Soporte']);
+  assert.ok(!JSON.stringify(PANEL_SECTIONS).includes('/panel/bancos'));
   for (const s of PANEL_SECTIONS) for (const l of s.links) assert.ok(pageOf(l.href), `${s.id}: ${l.href}`);
 });
 

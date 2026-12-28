@@ -48,14 +48,15 @@ export function publicNavItems(raw) {
 // Menú de cuenta. «Mi cuenta» (/mi-cuenta) reemplaza a «Mis iniciativas»;
 // esta y «Difusión» (guías para difundir los módulos anteriores) vuelven
 // solo si algún módulo anterior está visible. «Mi cuenta» se omite con todo
-// visible (= menú de antes). Bancos & Pagos queda siempre (Mercado Pago).
+// visible (= menú de antes). Bancos & Pagos (/panel/bancos, Mercado Pago) solo con algún módulo
+// anterior visible (cierre comercial 2026-12-28); lo mismo para «Perfil» (/perfil, ficha de creador).
+// El código, las APIs y los datos se conservan.
 export function accountMenuItems(raw) {
   const v = visibility(raw);
   return [
     ...(v.all ? [] : [{ label: 'Mi cuenta', href: '/mi-cuenta' }]),
     ...(v.any ? [{ label: 'Mis iniciativas', href: '/mis-iniciativas' }, { label: 'Difusión', href: '/difusion' }] : []),
-    { label: v.any ? 'Bancos & Pagos' : 'Conexiones de pago', href: '/panel/bancos' },
-    { label: 'Perfil', href: '/perfil' },
+    ...(v.any ? [{ label: 'Bancos & Pagos', href: '/panel/bancos' }, { label: 'Perfil', href: '/perfil' }] : []),
   ];
 }
 

@@ -93,7 +93,9 @@ test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-ren
   assert.ok(sitemapPaths('').includes('/warp-rent'));
   assert.ok(!sitemapPaths('').includes('/contratos'), '/contratos sigue noindex');
   const mw = read('src/middleware.js');
-  assert.match(mw, /if \(pathname === '\/wizard'\) \{\n\s*if \(anyLegacyVisible\(\)\) return NextResponse\.next\(\);/);
+  assert.match(mw, /if \(pathname === '\/wizard' \|\| pathname === '\/panel\/bancos' \|\| pathname === '\/perfil'\) \{\n\s*if \(anyLegacyVisible\(\)\) return NextResponse\.next\(\);/);
+  assert.match(mw, /url\.pathname = pathname === '\/wizard' \? '\/' : '\/mi-cuenta';/);
+  assert.match(mw, /'\/panel\/bancos',/);
   assert.match(mw, /'\/wizard',/);
 });
 
@@ -101,4 +103,15 @@ test('LIMPIEZA 8: chat de Rifex sin sugerencias de módulos anteriores; motor y 
   const { SUGGESTED_QUESTIONS } = await import('../src/lib/warp/assistantPrefill.js');
   for (const q of SUGGESTED_QUESTIONS) assert.doesNotMatch(q, OLD, q);
   assert.ok(!SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
+});
+
+test('LIMPIEZA 9: Bancos & Pagos y Perfil fuera de la interfaz del cliente; código y APIs conservados', async () => {
+  const { accountMenuItems } = await import('../src/lib/siteNav.js');
+  assert.deepEqual(accountMenuItems('').map((i) => i.href), ['/mi-cuenta']);
+  assert.ok(accountMenuItems('all').some((i) => i.href === '/panel/bancos'), 'vuelven con los módulos anteriores visibles');
+  const mw = read('src/middleware.js');
+  assert.match(mw, /pathname === '\/wizard' \|\| pathname === '\/panel\/bancos' \|\| pathname === '\/perfil'/);
+  assert.match(mw, /'\/perfil',\n/);
+  for (const f of ['src/pages/panel/bancos.js', 'src/pages/perfil.js', 'src/components/rifex/ProfileView.jsx', 'src/pages/api/onboarding/trust/status.js', 'src/pages/api/profile/update.js']) assert.ok(existsSync(f), f);
+  assert.match(read('src/pages/registro/continuar.jsx'), /mpState\?\.required && !readyForWelcome && anyLegacyVisible\(\)/);
 });

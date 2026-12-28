@@ -40,8 +40,8 @@ test('MENÚ 1: oculto — sin módulos anteriores; con productos actuales', () =
   assert.deepEqual(publicNavItems('').map((i) => i.label), ['Inicio', 'Temas', 'Plugins', 'Hosting', 'Integraciones', 'Documentación', 'Mi cuenta']);
   assert.deepEqual(hrefs(publicNavItems('')), MAIN);
   assert.deepEqual(hrefs(homeAreaNavItems('')), MAIN);
-  assert.deepEqual(hrefs(accountMenuItems('')), ['/mi-cuenta', '/panel/bancos', '/perfil']);
-  assert.equal(accountMenuItems('')[1].label, 'Conexiones de pago');
+  // 2026-12-28: sin /panel/bancos ni /perfil en el menú con los módulos anteriores ocultos.
+  assert.deepEqual(hrefs(accountMenuItems('')), ['/mi-cuenta']);
   const foot = footerSolutionLinks({ user: true, raw: '' });
   assert.deepEqual(hrefs(foot), ['/temas', '/plugins', '/integraciones', '/hosting', '/warp-conversacional', '/planes']);
   assert.equal(foot.at(-1).label, 'Precios');
