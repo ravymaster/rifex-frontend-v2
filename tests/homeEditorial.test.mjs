@@ -39,7 +39,7 @@ test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explor
   // NUEVA ETAPA (2026-12-28): slogan de Rodrigo desde src/lib/rifexCatalog.js; el antiguo ya no aparece.
   assert.match(HOME_SRC, /export const HERO_TITLE = SLOGAN\.title;/);
   assert.match(HOME_SRC, /export const HERO_LEAD = SLOGAN\.lead;/);
-  assert.match(CATALOG_SRC, /title: 'Si lo puedes imaginar, te lo podemos programar\.'/);
+  assert.match(CATALOG_SRC, /title: 'Si lo puedes imaginar, lo podemos programar\.'/);
   assert.match(CATALOG_SRC, /signature: 'Rifex — De tu idea a la realidad\.'/);
   assert.match(HOME_SRC, /\{SLOGAN\.titleLines\[0\]\}/);
   assert.doesNotMatch(HOME_SRC + LAYOUT, /Tecnología que trabaja/);
@@ -175,7 +175,7 @@ test('SEO 1: Home PUBLIC_INDEXABLE con sitemap, robots, canonical y JSON-LD sin 
   assert.equal(entry.category, PSCG_CATEGORY.PUBLIC_INDEXABLE);
   assert.match(sitemapXml("all"), /<loc>https:\/\/rifex\.pro\/<\/loc>/);
   assert.doesNotMatch(read('public/robots.txt'), /Disallow: \/$/m);
-  assert.match(HOME_SRC, /title="Rifex — Si lo puedes imaginar, te lo podemos programar\."/);
+  assert.match(HOME_SRC, /title="Rifex — Si lo puedes imaginar, lo podemos programar\."/);
   assert.match(HOME_SRC, /description="Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web\. Rifex — De tu idea a la realidad\."/);
   assert.match(CATALOG_SRC, /META_DESCRIPTION = 'Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web\. Rifex — De tu idea a la realidad\.'/);
   assert.match(LAYOUT, /<p className="rf-foot__slogan">\{SLOGAN\.title\}<\/p>/);

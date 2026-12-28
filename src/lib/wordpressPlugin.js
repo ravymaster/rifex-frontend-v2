@@ -14,9 +14,10 @@
 //   entregarlo.
 // - Nunca un ZIP de trabajo ni un enlace ficticio.
 //
-// ZIP oficial actual: warp-assistant 1.0.33, publicado en el canal estable de
-// Rifex PROD el 2026-12-09 (bucket privado warp-plugin). La descarga inicial
-// apunta al mismo paquete que anuncia https://rifex.pro/api/warp-plugin/manifest.
+// ZIP oficial actual (2026-12-28): warp-assistant 1.18.7 (huella 15f35886ab27,
+// entrega de Notebook). La URL es RELATIVA: cada entorno sirve su propio canal
+// (/api/warp-plugin/package), así DEV y PROD entregan exactamente lo que anuncia
+// su manifiesto. Antes de publicar en PROD, la 1.18.7 debe estar en el canal PROD.
 // Para cambiarla: publicar la versión nueva en el canal y cambiar url, version
 // y sha256 aquí.
 // ─────────────────────────────────────────────────────────────────────────
@@ -24,9 +25,9 @@
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: 'https://rifex.pro/api/warp-plugin/package?v=1.0.33',
-  version: '1.0.33',
-  sha256: 'ba6d14223a457e86c736a19bbb8c0662eecc49f8ec34198d8c23d99e823f1497',
+  url: '/api/warp-plugin/package?v=1.18.7',
+  version: '1.18.7',
+  sha256: '15f35886ab2767b87541d387eec701124fbc4d434f65f4830feec59bf799e9bc',
 });
 
 const CHANNEL_ORIGIN = 'https://rifex.pro';
@@ -38,13 +39,19 @@ const CHANNEL_PACKAGE_PATH = '/api/warp-plugin/package';
 export function resolvePluginDownload(config = WORDPRESS_PLUGIN_DOWNLOAD) {
   const raw = typeof config?.url === 'string' ? config.url.trim() : '';
   if (!raw) return null;
+  const relative = raw.startsWith('/') && !raw.startsWith('//');
   let parsed;
   try {
-    parsed = new URL(raw);
+    parsed = new URL(raw, CHANNEL_ORIGIN);
   } catch {
     return null;
   }
   if (parsed.protocol !== 'https:') return null;
+  if (relative) {
+    const ok = parsed.pathname === CHANNEL_PACKAGE_PATH && /^\d+\.\d+\.\d+$/.test(parsed.searchParams.get('v') || '');
+    const version = typeof config?.version === 'string' && config.version.trim() ? config.version.trim() : null;
+    return ok ? { url: parsed.pathname + parsed.search, version } : null;
+  }
   const isZip = /\.zip$/i.test(parsed.pathname);
   const isChannelPackage = parsed.origin === CHANNEL_ORIGIN
     && parsed.pathname === CHANNEL_PACKAGE_PATH

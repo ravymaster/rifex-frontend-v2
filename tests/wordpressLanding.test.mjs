@@ -64,12 +64,15 @@ test('WP 5: sin precio, sin flujo de pago, sin API ni recarga automática', () =
   assert.match(page, /no es una venta confirmada/);
 });
 
-test('WP 6: descarga del ZIP oficial 1.0.33 desde el canal estable de Warp en rifex.pro', () => {
-  const url = 'https://rifex.pro/api/warp-plugin/package?v=1.0.33';
+test('WP 6: descarga del ZIP oficial 1.18.7 desde el canal del propio entorno (ruta relativa)', () => {
+  const url = '/api/warp-plugin/package?v=1.18.7';
   assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.url, url);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.0.33');
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, 'ba6d14223a457e86c736a19bbb8c0662eecc49f8ec34198d8c23d99e823f1497');
-  assert.deepEqual(resolvePluginDownload(), { url, version: '1.0.33' });
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '15f35886ab2767b87541d387eec701124fbc4d434f65f4830feec59bf799e9bc');
+  assert.deepEqual(resolvePluginDownload(), { url, version: '1.18.7' });
+  assert.equal(resolvePluginDownload({ url: '/api/warp-plugin/package?v=1.18.7-TEST' }), null);
+  assert.equal(resolvePluginDownload({ url: '/otra/ruta?v=1.18.7' }), null);
+  assert.equal(resolvePluginDownload({ url: '//otro.cl/api/warp-plugin/package?v=1.18.7' }), null);
   assert.match(page, />Descargar ZIP gratis</);
   assert.match(page, /Ver cómo se instala/);
   assert.match(page, /'Descarga gratuita próximamente'/); // respaldo si se retira la URL

@@ -33,8 +33,10 @@ test('DOC 3: Asistente — orden conectar, escanear, fuentes, agentes, saldo, vi
 test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; módulos en prueba marcados', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'contratos-universales');
   const t = JSON.stringify(p);
-  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Nuevo contrato de equipos para eventos»', '«Registrar entrega»', '«Registrar devolución»']) assert.ok(t.includes(s), s);
-  for (const id of ['maquinaria', 'equipos-eventos']) {
+  for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Registrar entrega»', '«Registrar devolución»']) assert.ok(t.includes(s), s);
+  assert.ok(!p.sections.some((s) => s.id === 'equipos-eventos'), 'Equipos para eventos se retiró (2026-12-28)');
+  assert.doesNotMatch(t, /Próximamente/);
+  for (const id of ['maquinaria']) {
     const sec = p.sections.find((s) => s.id === id);
     assert.match(sec.title, /\(en prueba\)/);
     assert.equal(sec.blocks[0].tone, 'warning');

@@ -37,6 +37,9 @@ export default function Cumplimiento() {
           Rifex Cumplimiento incorpora controles de seguimiento, confirmación y revisión posterior para
           determinadas iniciativas realizadas en la plataforma.
         </p>
+        <p style={{ color: "#6B7280" }}>
+          Aplica a las iniciativas creadas con los módulos anteriores de Rifex, que ya no se ofrecen.
+        </p>
 
         <hr style={{ margin: "20px 0" }} />
 

@@ -1,0 +1,104 @@
+// tests/rifexLimpiezaComercial.test.mjs
+// LIMPIEZA INTEGRAL Y CIERRE COMERCIAL (2026-12-28): el discurso público ya no ofrece Rifas, Campañas,
+// Eventos, Inscripciones, Medidor QR ni «Mis iniciativas»; Warp Rent es gratis y multisector;
+// Contratos Universales es el complemento de pago (Vehículos a la venta, Maquinaria en pruebas).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { defaultAccountPath } from '../src/lib/moduleVisibility.js';
+import { CATEGORIES } from '../src/lib/rifexCatalog.js';
+import { DEFAULT_OG_IMAGE } from '../src/lib/publicMetadata.js';
+import { WORDPRESS_PLUGIN_DOWNLOAD } from '../src/lib/wordpressPlugin.js';
+import { LICENCIA } from '../src/lib/licenciaWarp.js';
+
+const read = (p) => readFileSync(p, 'utf8');
+const OLD = /\b(rifas?|campañas?|colectas?|eventos?|inscripci(o|ó)n(es)?|medidor qr|iniciativas?)\b/i;
+
+test('LIMPIEZA 1: login y registro hablan del catálogo vigente y llevan a /mi-cuenta', () => {
+  for (const f of ['src/pages/login.jsx', 'src/pages/register.jsx']) {
+    const src = read(f);
+    const brand = src.match(/brandText="([^"]+)"/)[1];
+    const sub = src.match(/formSub}>([^<]+)</)[1];
+    assert.doesNotMatch(brand + sub, OLD, f);
+    assert.match(src, /defaultAccountPath\(\)/, f);
+  }
+  assert.equal(defaultAccountPath(''), '/mi-cuenta');
+  assert.equal(defaultAccountPath('all'), '/panel');
+  for (const f of ['src/pages/auth/callback.js', 'src/lib/trustOnboardingClient.js', 'src/pages/registro/continuar.jsx']) {
+    assert.match(read(f), /defaultAccountPath\(\)/, f);
+  }
+  assert.doesNotMatch(read('src/pages/registro/continuar.jsx'), /crear rifas, colectas o eventos|crear tu primera iniciativa|crear iniciativas/);
+});
+
+test('LIMPIEZA 2: catálogo — Warp Rent gratis y multisector; Contratos complemento de pago con Maquinaria en pruebas', () => {
+  const items = CATEGORIES.flatMap((c) => c.items);
+  const wr = items.find((i) => i.key === 'warp-rent');
+  assert.match(wr.status, /^Gratis/);
+  assert.equal(wr.available, 'Vehículos · Maquinaria');
+  const cu = items.find((i) => i.key === 'contratos');
+  assert.match(cu.status, /^Complemento de pago · US\$12,90/);
+  assert.equal(cu.available, 'Arriendo de vehículos');
+  assert.match(cu.text, /Maquinaria sigue en pruebas/);
+  for (const i of items) assert.doesNotMatch(`${i.title} ${i.text}`, OLD, i.key);
+});
+
+test('LIMPIEZA 3: /planes y panel ya no cobran Warp Rent; la licencia solo aplica a Contratos', () => {
+  const planes = read('src/pages/planes.js');
+  assert.match(planes, /name: 'Warp Rent',\n\s*price: 'Gratis',/);
+  assert.match(read('src/lib/clientPanel.js'), /Warp Rent \(tema y core\): gratis, sin licencia\./);
+  assert.match(LICENCIA.alVencer, /para emitir contratos nuevos hay que renovarla/);
+});
+
+test('LIMPIEZA 4: textos legales actualizados conservando las condiciones de los módulos anteriores', () => {
+  const t = read('src/pages/terminos.js');
+  assert.match(t, /Última actualización: 28\/12\/2026/);
+  for (const id of ['productos', 'ia', 'datos', 'plataforma', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
+  assert.match(t, /Un módulo en pruebas, como Maquinaria, no se vende ni se cobra\./);
+  assert.match(t, /\{commission\.termsClause\}/, 'la comisión histórica sigue publicada');
+  const p = read('src/pages/privacidad.js');
+  assert.match(p, /Versión 1\.1 · Actualizada 28\/12\/2026/);
+  assert.match(p, /Datos que quedan en tu sitio/);
+  const r = read('src/pages/reembolsos.js');
+  assert.match(r, /Licencias de software/);
+  assert.match(r, /Módulos anteriores/);
+  const faq = read('src/pages/preguntas-frecuentes.js');
+  assert.match(faq, /¿Qué es gratis y qué se paga\?/);
+  assert.match(faq, /Tus herramientas anteriores/);
+  assert.doesNotMatch(faq, /href="\/crear-(evento|colecta)"/);
+});
+
+test('LIMPIEZA 5: Contratos y su guía solo anuncian Vehículos (a la venta) y Maquinaria (en pruebas)', () => {
+  const page = read('src/pages/contratos.jsx');
+  assert.doesNotMatch(page, /Próximamente|Equipos para eventos|Bodegas|Locales y oficinas/);
+  const docs = read('src/lib/docs/docsContent.js');
+  assert.doesNotMatch(docs, /id: 'equipos-eventos'|«Próximamente»/);
+});
+
+test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.7 desde el canal del propio entorno', () => {
+  const wr = read('src/pages/warp-rent.jsx');
+  assert.match(wr, /planar-antiquewhite-cassowary-94\.hostingersite\.com/);
+  const guide = read('src/lib/docs/warpRentGuide.js');
+  assert.match(guide, /warp-rent-theme-0\.2\.17\.zip/);
+  assert.match(guide, /warp-rent-core-0\.2\.19\.zip/);
+  assert.doesNotMatch(guide, /Licencia de Warp Rent\*\* \(tema \+ core\)/);
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
+  assert.ok(WORDPRESS_PLUGIN_DOWNLOAD.url.startsWith('/api/warp-plugin/package?v='));
+  assert.doesNotMatch(read('src/pages/warp-rent.jsx') + guide, /cute-dodgerblue-trout-77|0\.1\.22|0\.1\.49/);
+});
+
+test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-rent en sitemap, /wizard retirado', async () => {
+  assert.match(DEFAULT_OG_IMAGE, /\/images\/og\/rifex-og-2026-12-28b\.png$/);
+  assert.ok(existsSync('public/images/og/rifex-og-2026-12-28b.png'));
+  const { sitemapPaths } = await import('../src/lib/sitemapRoutes.js');
+  assert.ok(sitemapPaths('').includes('/warp-rent'));
+  assert.ok(!sitemapPaths('').includes('/contratos'), '/contratos sigue noindex');
+  const mw = read('src/middleware.js');
+  assert.match(mw, /if \(pathname === '\/wizard'\) \{\n\s*if \(anyLegacyVisible\(\)\) return NextResponse\.next\(\);/);
+  assert.match(mw, /'\/wizard',/);
+});
+
+test('LIMPIEZA 8: chat de Rifex sin sugerencias de módulos anteriores; motor y mapa intactos', async () => {
+  const { SUGGESTED_QUESTIONS } = await import('../src/lib/warp/assistantPrefill.js');
+  for (const q of SUGGESTED_QUESTIONS) assert.doesNotMatch(q, OLD, q);
+  assert.ok(!SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
+});

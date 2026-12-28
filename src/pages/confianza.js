@@ -16,7 +16,7 @@ const links = [
   { href: "/seguridad", title: "Seguridad", text: "Los controles de registro, identidad y titularidad que aplicamos antes de habilitar determinadas operaciones." },
   { href: "/privacidad", title: "Privacidad", text: "Qué datos usamos, para qué y cómo ejercer tus derechos." },
   { href: "/uso-aceptable", title: "Uso aceptable", text: "Qué está prohibido en Rifex y qué medidas pueden aplicarse." },
-  { href: "/reportar", title: "Reportar", text: "Reporta una iniciativa o un creador sin necesidad de iniciar sesión." },
+  { href: "/reportar", title: "Reportar", text: "Reporta un problema o un comportamiento sin necesidad de iniciar sesión." },
   { href: "/cumplimiento", title: "Cumplimiento", text: "Seguimiento y escalación posteriores al cierre de una iniciativa." },
   { href: "/preguntas-frecuentes", title: "Preguntas frecuentes", text: "Respuestas a las dudas más comunes sobre Rifex." },
 ];

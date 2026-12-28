@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { isDevStage } from '@/lib/environmentPolicy';
 import { verifyCaptchaOrDevBypass } from '@/lib/captchaGate';
+import { defaultAccountPath } from '@/lib/moduleVisibility';
 
 /* ========= RUT helpers (Chile) ========= */
 function cleanRut(rut){ return String(rut||'').replace(/[^0-9kK]/g,'').toUpperCase(); }
@@ -53,7 +54,7 @@ function GoogleButton({ label = "Continuar con Google", className = "" }) {
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/panel")}`,
+        redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(defaultAccountPath())}`,
         queryParams: { prompt: "select_account" }
       },
     });
@@ -120,7 +121,7 @@ export default function Register(){
         password: pass,
         options: {
           data: { full_name: name, rut_beneficiario: rut ? cleanRut(rut) : null },
-          emailRedirectTo: `${origin}/panel`
+          emailRedirectTo: `${origin}${defaultAccountPath()}`
         }
       });
 
@@ -139,9 +140,9 @@ export default function Register(){
   return (
     <>
       <Head><title>Crear cuenta — Rifex</title></Head>
-      <AuthShell brandText="Crea eventos y campañas desde una sola plataforma. Simple, rápido y seguro.">
+      <AuthShell brandText="Temas, plugins e inteligencia artificial para tu web. Rifex — De tu idea a la realidad.">
         <h1 className={styles.formTitle}>Crear cuenta</h1>
-        <p className={styles.formSub}>Regístrate para comenzar a gestionar tus iniciativas.</p>
+        <p className={styles.formSub}>Regístrate para gestionar tus sitios, licencias y descargas.</p>
 
         <form className={styles.form} onSubmit={onSubmit}>
           <label className="label" htmlFor="name">Nombre</label>

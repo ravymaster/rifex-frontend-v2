@@ -7,8 +7,9 @@ export const WARP_RENT_BUCKET = "contratos-plugin";
 export const WARP_RENT_PREFIX = "warp-rent/";
 
 export const DOWNLOADS = Object.freeze([
-  { title: "Tema Warp Rent", file: "warp-rent-theme-0.1.22.zip", version: "0.1.22", size: 10539, sha256: "9f674c188b12f65955b9eecb6c985207dc76f90930d19962fba432691fd98d90", where: "Apariencia › Temas › Añadir nuevo › Subir tema" },
-  { title: "Warp Rent Core", file: "warp-rent-core-0.1.49.zip", version: "0.1.49", size: 72150, sha256: "5db4cb9096431f56bd5caff2fe787a683a350d87c05adff10678a02d8fecea0d", where: "Plugins › Añadir nuevo › Subir plugin (activa WooCommerce antes)" },
+  // 2026-12-28: entrega de Notebook (ACTUALIZACIONES_PARA_PAGINA_2026-12-28), huellas verificadas.
+  { title: "Tema Warp Rent", file: "warp-rent-theme-0.2.17.zip", version: "0.2.17", size: 346905, sha256: "7fad190e7f30186478f8c240f6a54f3e9d7391d1ed0927ab548ecf8f6cd3ddee", where: "Apariencia › Temas › Añadir nuevo › Subir tema" },
+  { title: "Warp Rent Core", file: "warp-rent-core-0.2.19.zip", version: "0.2.19", size: 73013, sha256: "c4550cc172adfd93edcef03e87e01ca8368eee1faf6b692760b6e650807732e3", where: "Plugins › Añadir nuevo › Subir plugin (activa WooCommerce antes)" },
 ]);
 
 export const downloadUrl = (file) => `/api/warp-rent/descarga?f=${encodeURIComponent(file)}`;

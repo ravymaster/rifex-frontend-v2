@@ -95,7 +95,7 @@ export default function Contacto() {
 Contacto.getLayout = (page) => (
   <Layout
     title="Contacto y soporte oficial — Rifex"
-    description="Contacta al equipo de Rifex para soporte, privacidad, seguridad o reportes relacionados con una iniciativa."
+    description="Contacta al equipo de Rifex para soporte de temas, plugins, licencias e IA, privacidad, seguridad o reportes."
     canonicalPath="/contacto"
   >
     {page}

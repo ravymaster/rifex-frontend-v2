@@ -178,7 +178,9 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /Descargar ZIP gratis/);
   assert.match(page, /Descargar versión de prueba/);
   assert.match(page, /Arriendo de vehículos/);
-  for (const m of ["Maquinaria y herramientas", "Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos"]) assert.match(page, new RegExp(m));
+  // 2026-12-28: solo Vehículos (a la venta) y Maquinaria (en pruebas); nada de «Próximamente».
+  assert.match(page, /Maquinaria y herramientas', desc: 'En pruebas\. Todavía no se vende\./);
+  for (const m of ["Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos", "Próximamente"]) assert.doesNotMatch(page, new RegExp(m));
   assert.match(page, /Contratos Universales › Módulos/);
   assert.match(page, /Instalar módulo/);
   assert.match(page, /release\.packageUrl/);

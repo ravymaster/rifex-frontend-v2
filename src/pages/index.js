@@ -155,7 +155,7 @@ export const AREAS = [
         bullets: [
           'Responde solo con la información que tu negocio autoriza.',
           'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
-          'Lleva a tus formularios de contacto, cotización o inscripción.',
+          'Lleva a tus formularios de contacto, cotización o reserva.',
           'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.',
         ],
         actions: [
@@ -405,7 +405,7 @@ export async function getStaticProps() {
 Home.getLayout = function getLayout(page) {
   return (
     <Layout
-      title="Rifex — Si lo puedes imaginar, te lo podemos programar."
+      title="Rifex — Si lo puedes imaginar, lo podemos programar."
       description="Temas, plugins, inteligencia artificial, automatización y módulos para integrar en tu propia web. Rifex — De tu idea a la realidad."
       canonicalPath="/"
       headerVariant="editorial"
