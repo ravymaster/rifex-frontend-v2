@@ -11,6 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRifexConnector, CAPABILITY_IDS, compact } from '../src/lib/warp/rifexConnector.js';
 import { listServices } from '../src/lib/warp/rifexServices.js';
+import { CONTRATOS_MODULOS } from '../src/lib/contratosModulos.js';
 import { readSupport, SUPPORT_FIELDS } from '../src/lib/warp/rifexSupport.js';
 import { readHelp } from '../src/lib/warp/rifexHelp.js';
 import { publicOrigin, CANONICAL_ORIGIN } from '../src/lib/warp/publicOrigin.js';
@@ -344,7 +345,7 @@ test('DATOS 5: servicios curados Rifex 2027, sin módulos retirados, con reglas 
   assert.match(byId.warp_rent.pricing, /^Gratis/);
   assert.match(byId.contracts.pricing, /US\$12,90 al año/);
   assert.match(byId.contracts.pricing, /14 días/);
-  assert.match(byId.contracts.when_to_use, /Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia/);
+  assert.ok(byId.contracts.when_to_use.endsWith(CONTRATOS_MODULOS.ventaFrase), 'Maquinaria según el interruptor central');
   assert.match(byId.warp_conversational.pricing, /\$29\.990 CLP/);
   assert.match(byId.hosting.pricing, /^No vendemos hosting/);
 });
