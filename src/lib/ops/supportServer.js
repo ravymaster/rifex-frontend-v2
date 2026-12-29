@@ -2,7 +2,7 @@
 // Bandeja de soporte — operaciones de servidor (service role). Las usan /api/soporte (público, sin
 // cuenta), /api/contacto (el formulario de contacto también queda en la bandeja) y
 // /api/admin/ops/soporte/* (solo admins). El historial solo se agrega, nunca se edita.
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash, createHmac } from 'node:crypto';
 import { newTicketCode, canTransition, replyEmail, receiptEmail, teamEmail } from './support.js';
 
 const TICKET_FIELDS = 'id, code, source, category, name, email, subject, message, site_url, status, assigned_to, assigned_at, resolved_at, created_at, updated_at';
@@ -107,4 +107,12 @@ export async function replyTicket(supabase, sendEmail, ticket, body, author, rep
     await supabase.from('support_tickets').update({ updated_at: new Date().toISOString() }).eq('id', ticket.id);
   }
   return { ok: true, ticket: current, email_status: status };
+}
+
+// Huella de la IP para el limitador de Soporte y Contacto: la IP nunca se guarda tal cual. Con
+// RIFEX_RATE_LIMIT_KEY_SECRET es un HMAC (no reversible sin la clave); si faltara, SHA-256.
+export function ipFingerprint(scope, ip, env = process.env) {
+  const secret = env.RIFEX_RATE_LIMIT_KEY_SECRET || '';
+  const h = secret ? createHmac('sha256', secret) : createHash('sha256');
+  return h.update(`${scope}:${ip}`).digest('hex').slice(0, 32);
 }

@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import AdminShell from '@/components/admin/AdminShell';
 import { useAdminApi, Card, Kpi, Loading, RefreshButton, Badge, NA, fmtDate, fmtNum, errorText, adminStyles as s } from '@/components/admin/ui';
 import TemasTable from '@/components/admin/TemasTable';
+import { MODULE_LABELS } from '@/lib/warpLicensingPanel';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
 
@@ -84,7 +85,7 @@ export default function AdminLicencias() {
                       {pays.map((p) => (
                         <tr key={p.payment_ref}>
                           <td className={s.mono}>{p.payment_ref}</td>
-                          <td>{p.module || '—'}</td>
+                          <td title={p.module || undefined}>{p.module ? MODULE_LABELS[p.module] || p.module : '—'}</td>
                           <td>{p.origin || '—'}</td>
                           <td>{typeof p.amount_usd === 'number' ? `USD ${p.amount_usd.toFixed(2)}` : <NA />}{p.discrepancia && <> <Badge tone="bad">difiere</Badge></>}</td>
                           <td>{fmtDate(p.confirmed_at)}</td>

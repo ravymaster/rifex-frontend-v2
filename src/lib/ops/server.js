@@ -1,7 +1,7 @@
 // src/lib/ops/server.js
 // CENTRO DE OPERACIONES — lectura de datos para /admin (2026-12-29). SOLO SERVIDOR: lo importan
 // las rutas /api/admin/ops/* (todas con resolveAdmin). La URL y el token de solo lectura del motor
-// (WARP_BILLING_API_URL + WARP_BILLING_READ_TOKEN) nunca salen de aquí ni llegan al navegador.
+// (WARP_BILLING_* en DEV, WARP_PROD_BILLING_* en rifex.pro; ver opsWarpEnv) nunca salen de aquí ni llegan al navegador.
 //
 // Reglas (misión «Centro de operaciones Rifex 2027», RESPUESTAS_NOTEBOOK.md del 28-12):
 //   - Solo GET a rutas admin de lectura del motor: licensing, enrollment/sites, billing/sites,
@@ -9,7 +9,7 @@
 //   - Caché en memoria de 5 minutos por ruta (cada instancia del servidor). «Actualizar» la salta.
 //   - Un dato que no responde queda «No disponible» con su motivo; nunca se reemplaza por cero.
 //   - Sin escrituras en el motor y sin telemetría nueva.
-import { normalizeSite, normalizeConsumption, normalizeRecharge, fetchWarpIaView, SITE_ID_RE } from '../warpIaPanel.js';
+import { normalizeSite, normalizeConsumption, normalizeRecharge, fetchWarpIaView, resolveSourceEnv, DEFAULT_SOURCE, WARP_IA_SOURCES, SITE_ID_RE } from '../warpIaPanel.js';
 import { normalizeLicensingInstallations, normalizeEnrollmentSites, crossInstallations, installationCountersOps, licenseCounters } from './installations.js';
 import { mergeLicensePayments, summarizeLicenses, summarizeIa, consolidate } from './finance.js';
 import { aggregateDownloads, PRODUCTS } from './downloads.js';
@@ -39,23 +39,31 @@ async function cached(key, fresh, loader) {
   return { ...value, cached: false };
 }
 
+// Fuente del motor: la MISMA regla que /admin/ia. En develop (Rifex DEV) la fuente es siempre Warp DEV
+// (DEFAULT_SOURCE); en main (rifex.pro) la regla de warpIaSourceMode lee solo Warp PROD.
+export function opsWarpEnv(env = process.env) {
+  const r = resolveSourceEnv(DEFAULT_SOURCE, env);
+  return r.env || null;
+}
+
 export function warpConfigured(env = process.env) {
-  return Boolean(env.WARP_BILLING_API_URL && env.WARP_BILLING_READ_TOKEN);
+  return Boolean(opsWarpEnv(env));
 }
 
 // GET de solo lectura al motor. Devuelve { ok, json, fetched_at } o { ok:false, error }.
 export async function readWarp(route, query = {}, { env = process.env, fetchImpl = globalThis.fetch, fresh = false } = {}) {
-  if (!warpConfigured(env)) return { ok: false, error: 'motor_no_configurado' };
+  const src = opsWarpEnv(env);
+  if (!src) return { ok: false, error: 'motor_no_configurado' };
   const qs = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => [k, String(v)])).toString();
   const key = `${route}?${qs}`;
   return cached(key, fresh, async () => {
-    const base = String(env.WARP_BILLING_API_URL).replace(/\/+$/, '');
+    const base = String(src.WARP_BILLING_API_URL).replace(/\/+$/, '');
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
     try {
       const res = await fetchImpl(`${base}${route}${qs ? `?${qs}` : ''}`, {
         method: 'GET',
-        headers: { Authorization: `Bearer ${env.WARP_BILLING_READ_TOKEN}`, Accept: 'application/json' },
+        headers: { Authorization: `Bearer ${src.WARP_BILLING_READ_TOKEN}`, Accept: 'application/json' },
         cache: 'no-store',
         signal: ctrl.signal,
       });
@@ -226,12 +234,16 @@ export async function loadServiceStatus(supabase, opts = {}) {
   for (const [key, label, route] of [['motor_licencias', 'Motor Warp · licencias', ROUTES.licensing], ['motor_enrolamiento', 'Motor Warp · sitios del asistente', ROUTES.enrollment], ['motor_billing', 'Motor Warp · saldo y cobros de IA', ROUTES.billingSites]]) {
     if (!warpConfigured(env)) { out.push({ key, label, status: 'sin_configurar', detail: 'Falta la lectura del motor en este entorno', latency_ms: null }); continue; }
     const r = await timed(() => readWarp(route, {}, opts));
-    out.push({ key, label, status: r.ok ? 'ok' : 'error', detail: r.ok ? (r.cached ? 'Responde (dato en caché)' : 'Responde') : r.error, latency_ms: r.cached ? null : r.latency_ms });
+    // La fuente queda a la vista para supervisar que rifex.pro lea solo Warp PROD.
+    const srcLabel = WARP_IA_SOURCES[DEFAULT_SOURCE].label;
+    out.push({ key, label, status: r.ok ? 'ok' : 'error', detail: `${srcLabel} · ${r.ok ? (r.cached ? 'Responde (dato en caché)' : 'Responde') : r.error}`, latency_ms: r.cached ? null : r.latency_ms });
   }
   const channel = async (table) => {
-    const { data, error } = await supabase.from(table).select('version').eq('published', true).order('created_at', { ascending: false }).limit(1);
+    // Misma regla que «Productos y versiones» y que el manifest: la versión publicada más alta.
+    const { data, error } = await supabase.from(table).select('version').eq('published', true).limit(500);
     if (error) return { status: 'error', detail: 'No responde' };
-    return data && data.length ? { status: 'ok', detail: `Versión publicada ${data[0].version}` } : { status: 'error', detail: 'Sin versión publicada' };
+    const top = (data || []).map((r) => r.version).sort((a, b) => compareVersions(b, a))[0];
+    return top ? { status: 'ok', detail: `Versión publicada ${top}` } : { status: 'error', detail: 'Sin versión publicada' };
   };
   out.push({ key: 'canal_asistente', label: 'Canal de actualizaciones · Warp Assistant', ...(await timed(() => channel('warp_plugin_releases'))) });
   out.push({ key: 'canal_contratos', label: 'Canal de actualizaciones · Contratos Universales', ...(await timed(() => channel('contratos_plugin_releases'))) });

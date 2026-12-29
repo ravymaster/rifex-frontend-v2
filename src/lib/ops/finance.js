@@ -108,5 +108,16 @@ export function consolidate({ licenses = null, ia = null, assistedRequests = nul
     const c = costos.filter((x) => x.en_neto && x.currency === b.currency).reduce((s, x) => s + x.amount, 0);
     return { currency: b.currency, amount: round2(b.amount - c) };
   });
-  return { bruto, costos, neto, neto_parcial: no_disponible.some((x) => /comision/.test(x.key)), no_disponible };
+  // fuentes: qué parte del bruto tiene respaldo; la interfaz lo dice en vez de suponer que están todas.
+  return { bruto, costos, neto, neto_parcial: no_disponible.some((x) => /comision/.test(x.key)), no_disponible, fuentes: { licencias: Boolean(licenses), ia: Boolean(ia) } };
+}
+
+// Texto de respaldo del bruto según las fuentes que respondieron (nunca «licencias + IA» si falta una).
+export function brutoHint(fuentes, testEnv = false) {
+  if (testEnv) return 'Entorno DEV: son pagos de prueba (sandbox), no ingresos reales';
+  const f = fuentes || {};
+  if (f.licencias && f.ia) return 'Licencias + recargas de IA reales, sin doble conteo';
+  if (f.licencias) return 'Solo licencias: las recargas de IA no están disponibles';
+  if (f.ia) return 'Solo recargas de IA: las licencias no están disponibles';
+  return 'Sin fuentes disponibles';
 }

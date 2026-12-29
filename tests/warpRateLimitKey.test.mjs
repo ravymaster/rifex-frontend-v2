@@ -254,7 +254,8 @@ test('LIMITADOR 10: el secreto se lee solo en el servidor y solo en assistantPil
   const users = walk(path.join(ROOT, 'src'))
     .filter((f) => /\.(m?js|jsx|ts|tsx)$/.test(f) && fs.readFileSync(f, 'utf8').includes('RIFEX_RATE_LIMIT_KEY_SECRET'))
     .map((f) => path.relative(ROOT, f));
-  assert.deepEqual(users, ['src/lib/warp/assistantPilot.js']);
+  // Centro de operaciones: Soporte y Contacto usan la misma clave para guardar solo una huella de la IP.
+  assert.deepEqual(users, ['src/lib/ops/supportServer.js', 'src/lib/warp/assistantPilot.js']);
   assert.doesNotMatch(lib, /NEXT_PUBLIC_RIFEX_RATE_LIMIT/);
   // El limitador compartido y las demás rutas no cambian de forma de clave.
   assert.match(read('src/lib/rateLimit.js'), /rate_limit_hit/);
