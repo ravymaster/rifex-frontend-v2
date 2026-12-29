@@ -6,7 +6,7 @@
 // Import relativo y sin JSX: lo usa node:test.
 
 export const LICENSING_PATH = '/api/v1/admin/licensing';
-export const MODULE_LABELS = Object.freeze({ 'warp-rent': 'Warp Rent (tema)', 'arriendo-vehiculos': 'Contratos · Arriendo de vehículos' });
+export const MODULE_LABELS = Object.freeze({ 'warp-rent': 'Warp Rent (tema)', 'arriendo-vehiculos': 'Contratos · Arriendo de vehículos', 'arriendo-maquinaria': 'Contratos · Arriendo de maquinaria' });
 
 const pick = (o, keys) => { for (const k of keys) if (o && o[k] !== undefined && o[k] !== null && o[k] !== '') return o[k]; return null; };
 const iso = (v) => { if (!v) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d.toISOString(); };

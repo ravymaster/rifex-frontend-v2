@@ -16,7 +16,11 @@ export const MIN_SECRET_LENGTH = 32;
 
 // Código del módulo en el servicio → código en el plugin y en el panel de Rifex.
 // 2026-12-29 (Contratos 0.9.1): Arriendo de maquinaria se vende; antes su aviso se rechazaba con 400 module_desconocido.
-export const SERVICE_MODULES = Object.freeze({ "arriendo-vehiculos": "vehiculos", "arriendo-maquinaria": "maquinaria" });
+// 2026-12-29: "warp-rent" se acepta SOLO como registro histórico (pagos del tema antes de que Warp Rent pasara a ser
+// gratis el 2026-12-28, p. ej. el aviso pendiente del 25-12-2026). No reactiva la venta ni el licenciamiento de
+// Warp Rent: el pago solo queda para Finanzas/Licencias del Centro de Operaciones y el panel de Contratos lo ignora.
+export const SERVICE_MODULES = Object.freeze({ "arriendo-vehiculos": "vehiculos", "arriendo-maquinaria": "maquinaria", "warp-rent": "warprent" });
+export const HISTORICAL_MODULES = Object.freeze(["warprent"]);
 
 const PAYMENT_REF_RE = /^paypal:[A-Za-z0-9-]{4,64}$/;
 const CHECKOUT_RE = /^co_[A-Za-z0-9]{4,64}$/;

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   signatureFor, verifySignature, checkTimestamp, validateNotice, duplicateUpdate,
-  licensePaymentView, licenseEnds, httpsOrigin, SERVICE_MODULES, MAX_SKEW_SECONDS, MIN_SECRET_LENGTH, DUPLICATE_UPDATABLE,
+  licensePaymentView, licenseEnds, httpsOrigin, SERVICE_MODULES, HISTORICAL_MODULES, MAX_SKEW_SECONDS, MIN_SECRET_LENGTH, DUPLICATE_UPDATABLE,
 } from "../src/lib/contratosLicenseNotice.js";
 import { mergeSites } from "../src/lib/contratosPanel.js";
 
@@ -57,6 +57,11 @@ test("AVISO 3: validación del cuerpo y del idempotency-key", () => {
   assert.equal(maq.ok, true);
   assert.equal(maq.notice.module, "maquinaria");
   assert.equal(maq.notice.service_module, "arriendo-maquinaria");
+  // warp-rent: solo registro histórico (aviso pendiente del 25-12-2026), sin reactivar su venta.
+  const wr = validateNotice({ ...JSON.parse(BODY), module: "warp-rent", amountUsd: "12.90" }, KEY);
+  assert.equal(wr.ok, true);
+  assert.equal(wr.notice.module, "warprent");
+  assert.ok(HISTORICAL_MODULES.includes("warprent"));
   const b = JSON.parse(BODY);
   const cases = {
     event_invalido: { event: "license.updated" },
@@ -144,6 +149,8 @@ test("PANEL 1: el pago confirmado se une al sitio y módulo correctos y se muest
   assert.equal(only[0].plugin_version, null);
   assert.equal(only[0].installation_id, "inst_4c9d2e");
   assert.equal(only[0].payment.label, "Confirmado");
+  // Pago histórico de Warp Rent (warprent): no aparece como sitio de Contratos.
+  assert.equal(mergeSites([], [{ ...pay, module: "warprent", payment_ref: "paypal:HIST1234" }], now).length, 0);
   // Otro módulo del mismo host no recibe el pago.
   assert.equal(mergeSites([{ ...report, module: "bodegas" }], [pay], now).find((x) => x.module === "bodegas").payment.informed, false);
   assert.equal(licenseEnds([pay, { ...pay, expires_at: "2028-12-09T00:00:00.000Z" }]), "2028-12-09T00:00:00.000Z");
