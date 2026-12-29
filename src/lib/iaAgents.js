@@ -45,14 +45,8 @@ export const PUBLIC_CHAT_CAPABILITIES = Object.freeze([
   // Ayuda
   'rifex.help.read',
   'rifex.support.read',
-  // Catálogo público (servicios e iniciativas publicadas)
+  // Catálogo público de servicios (Rifex 2027: sin Eventos, Campañas ni Inscripciones)
   'rifex.services.list',
-  'rifex.events.list',
-  'rifex.event.read',
-  'rifex.campaigns.list',
-  'rifex.campaign.read',
-  'rifex.registrations.list',
-  'rifex.registration.read',
 ]);
 
 export function isIaAgentKey(key) {

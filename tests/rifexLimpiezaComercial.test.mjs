@@ -106,7 +106,8 @@ test('LIMPIEZA 7: SEO — imagen para compartir con el slogan vigente, /warp-ren
 test('LIMPIEZA 8: chat de Rifex sin sugerencias de módulos anteriores; motor y mapa intactos', async () => {
   const { SUGGESTED_QUESTIONS } = await import('../src/lib/warp/assistantPrefill.js');
   for (const q of SUGGESTED_QUESTIONS) assert.doesNotMatch(q, OLD, q);
-  assert.ok(!SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
+  // Rifex 2027: el catálogo ya es el vigente, así que vuelve la pregunta de servicios.
+  assert.ok(SUGGESTED_QUESTIONS.includes('¿Qué servicios ofrece Rifex?'));
 });
 
 test('LIMPIEZA 9: Bancos & Pagos y Perfil fuera de la interfaz del cliente; código y APIs conservados', async () => {

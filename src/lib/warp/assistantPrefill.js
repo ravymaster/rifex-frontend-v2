@@ -8,11 +8,11 @@
 
 export const ASSISTANT_PREFILL_EVENT = 'rifex:warp-assistant-prefill';
 
-// 2026-12-28 (cierre comercial): se retiraron «¿Cómo puedo crear un evento?» y «¿Qué servicios ofrece
-// Rifex?» (la respuesta del mapa actual aún lista los módulos anteriores). El conocimiento del asistente
-// (catálogo, ayuda y mapa del sitio) está fijado por huella con Notebook y no se toca aquí.
+// 2026-12-28 (cierre comercial): se retiró «¿Cómo puedo crear un evento?». «¿Qué servicios ofrece Rifex?»
+// vuelve con el catálogo Rifex 2027 (fijado por huella con Notebook en tests/fixtures).
 export const SUGGESTED_QUESTIONS = Object.freeze([
   '¿Qué es Rifex?',
+  '¿Qué servicios ofrece Rifex?',
   '¿Dónde están los términos?',
   '¿Cómo contrato el Asistente de IA para mi sitio?',
 ]);

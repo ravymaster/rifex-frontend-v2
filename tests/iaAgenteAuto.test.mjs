@@ -94,10 +94,11 @@ test('AUTO 5: panel «Agentes habilitados» con Habilitar / Deshabilitar y el te
   assert.match(api, /const auth = await resolveAdmin\(req\);\n\s*if \(!auth\.ok\) return res\.status\(auth\.status\)/);
 });
 
-test('AUTO 6: ficha de Eventos — destino /crear-evento y nota de creación con iniciar sesión y Mercado Pago', async () => {
+test('AUTO 6: Rifex 2027 — sin ficha de Eventos; Warp Rent lleva a su descarga sin Mercado Pago', async () => {
   const { listServices } = await import('../src/lib/warp/rifexServices.js');
-  const ev = listServices().items.find((i) => i.service === 'events');
-  assert.match(ev.create_url, /\/crear-evento$/);
-  assert.equal(ev.requires_mercado_pago, true);
-  assert.equal(ev.mercado_pago_note, 'Necesitas conectar tu cuenta de Mercado Pago: los pagos de tus compradores se acreditan directamente en ella.' /* catálogo PROD (main), sin cambios hasta que Notebook actualice */);
+  const items = listServices().items;
+  assert.equal(items.find((i) => i.service === 'events'), undefined);
+  const wr = items.find((i) => i.service === 'warp_rent');
+  assert.match(wr.create_url, /\/warp-rent#descarga$/);
+  assert.equal(wr.requires_mercado_pago, false);
 });
