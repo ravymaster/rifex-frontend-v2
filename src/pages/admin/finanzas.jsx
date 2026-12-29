@@ -4,6 +4,7 @@
 // Datos de /api/admin/ops/finanzas (resolveAdmin). El detalle de IA sigue en /admin/ia.
 import Link from 'next/link';
 import AdminShell from '@/components/admin/AdminShell';
+import { brutoHint } from '@/lib/ops/finance';
 import { useAdminApi, Card, Kpi, Loading, RefreshButton, Badge, NA, Money, fmtMoney, fmtDate, errorText, adminStyles as s } from '@/components/admin/ui';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 
@@ -52,9 +53,9 @@ export default function AdminFinanzas() {
           <>
             {isDev && <div className={s.notice}>Entorno de pruebas: el motor de este entorno procesa pagos de prueba (PayPal sandbox). Las cifras no son ingresos reales de Rifex.</div>}
             <div className={s.grid}>
-              <Kpi label="Ingresos brutos" value={listText(c.bruto)} tone="orange" hint="Licencias + recargas de IA reales" testId="fin-bruto" />
-              <Kpi label="Comisiones conocidas" value={listText(c.costos.filter((x) => x.en_neto))} hint="PayPal en recargas de IA reales" />
-              <Kpi label="Neto conocido" value={listText(c.neto)} hint={c.neto_parcial ? 'Parcial: falta la comisión de licencias' : 'Bruto − comisiones'} tone="ok" />
+              <Kpi label="Ingresos brutos" value={c.fuentes?.licencias || c.fuentes?.ia ? listText(c.bruto) : null} tone="orange" hint={brutoHint(c.fuentes, d.test_env)} testId="fin-bruto" />
+              <Kpi label="Comisiones conocidas" value={c.fuentes?.ia ? listText(c.costos.filter((x) => x.en_neto)) : null} hint={c.fuentes?.ia ? 'PayPal en recargas de IA reales' : 'Las recargas de IA no están disponibles'} />
+              <Kpi label="Neto conocido" value={c.fuentes?.licencias || c.fuentes?.ia ? listText(c.neto) : null} hint={c.neto_parcial ? 'Parcial: falta la comisión de licencias' : 'Bruto − comisiones'} tone="ok" />
               <Kpi label="Saldo de IA sin consumir" value={d.ia?.saldo_sin_consumir ? fmtMoney(d.ia.saldo_sin_consumir) : null} hint="Pasivo con los clientes: no es ganancia" tone="warn" />
             </div>
             <div className={s.grid2}>

@@ -4,11 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { normalizeOrigin, normalizeLicensingInstallations, normalizeEnrollmentSites, crossInstallations, installationCountersOps, licenseCounters, toIso } from '../src/lib/ops/installations.js';
-import { mergeLicensePayments, summarizeLicenses, summarizeIa, consolidate } from '../src/lib/ops/finance.js';
+import { mergeLicensePayments, summarizeLicenses, summarizeIa, consolidate, brutoHint } from '../src/lib/ops/finance.js';
 import { channelOf, warpRentProductOf, isValidCount, aggregateDownloads, PRODUCT_KEYS, dayRange } from '../src/lib/ops/downloads.js';
 import { validateTicketInput, canTransition, nextStatuses, newTicketCode, countByStatus, replyEmail, validateReply, STATUS_KEYS } from '../src/lib/ops/support.js';
 import { ADMIN_SECTIONS, ADMIN_ARCHIVE, isSectionActive } from '../src/lib/ops/adminNav.js';
-import { readWarp, clearOpsCache, loadInstallations, loadSiteDetail, ROUTES } from '../src/lib/ops/server.js';
+import { readWarp, clearOpsCache, loadInstallations, loadSiteDetail, ROUTES, opsWarpEnv } from '../src/lib/ops/server.js';
+import { isAdminPath } from '../src/lib/adminPath.js';
+import { shouldMountAssistant } from '../src/lib/warp/assistantGlobal.js';
+import { ipFingerprint } from '../src/lib/ops/supportServer.js';
 import { normalizeLicenses } from '../src/lib/warpLicensingPanel.js';
 import { publicNavItems, accountMenuItems } from '../src/lib/siteNav.js';
 import { sitemapPaths } from '../src/lib/sitemapRoutes.js';
@@ -180,7 +183,7 @@ test('OPS 7: bandeja de soporte — validación sin cuenta, estados y transicion
 
 test('OPS 8: API pública de soporte sin cuenta y con límite; el contacto también entra a la bandeja', () => {
   const api = read('src/pages/api/soporte.js');
-  assert.match(api, /enforceRateLimit\(req, res, \{ key: `soporte:\$\{ip\}`, maxHits: 5, windowSeconds: 3600 \}\)/);
+  assert.match(api, /enforceRateLimit\(req, res, \{ key: `soporte:\$\{ipFingerprint\('soporte', ip\)\}`, maxHits: 5, windowSeconds: 3600 \}\)/);
   assert.doesNotMatch(api, /getUser|resolveAdmin|auth\.uid|Authorization/);
   assert.match(api, /createTicket\(supabaseAdmin, v\.value, 'soporte'\)/);
   assert.match(read('src/pages/api/contacto.js'), /createTicket\(supabaseAdmin, v\.value, 'contacto'\)/);
@@ -242,7 +245,7 @@ test('OPS 11: APIs del centro de operaciones exigen admin; el token del motor qu
 
 test('OPS 12: lectura del motor con caché de 5 minutos, «Actualizar» la salta y el consumo se pide por sitio', async () => {
   clearOpsCache();
-  const env = { WARP_BILLING_API_URL: 'https://motor.test/', WARP_BILLING_READ_TOKEN: 'tok' };
+  const env = { WARP_IA_SOURCE_MODE: 'selector', WARP_BILLING_API_URL: 'https://motor.test/', WARP_BILLING_READ_TOKEN: 'tok' };
   const calls = [];
   const fetchImpl = async (url, opts) => {
     calls.push(url);
@@ -274,4 +277,53 @@ test('OPS 12: lectura del motor con caché de 5 minutos, «Actualizar» la salta
   const bad = await readWarp(ROUTES.licensing, {}, { env, fetchImpl: async () => ({ ok: false, status: 401, json: async () => ({}) }) });
   assert.equal(bad.error, 'motor_rechaza_token');
   assert.doesNotMatch(JSON.stringify(a), /tok/);
+});
+
+test('OPS 13: fuente del motor igual que /admin/ia — rifex.pro lee solo Warp PROD y nunca Warp DEV', () => {
+  const dev = { WARP_BILLING_API_URL: 'https://dev.motor', WARP_BILLING_READ_TOKEN: 'tdev' };
+  const prod = { WARP_PROD_BILLING_API_URL: 'https://prod.motor', WARP_PROD_BILLING_READ_TOKEN: 'tprod' };
+  assert.deepEqual(opsWarpEnv({ ...dev, ...prod }), { WARP_BILLING_API_URL: 'https://prod.motor', WARP_BILLING_READ_TOKEN: 'tprod' });
+  assert.equal(opsWarpEnv(dev), null, 'sin WARP_IA_SOURCE_MODE (PROD) no se cae a Warp DEV');
+  assert.equal(opsWarpEnv({ ...dev, WARP_PROD_BILLING_API_URL: 'https://dev.motor/', WARP_PROD_BILLING_READ_TOKEN: 'x' }), null, 'PROD igual a DEV se rechaza');
+  assert.deepEqual(opsWarpEnv({ ...dev, ...prod, WARP_IA_SOURCE_MODE: 'selector' }), { WARP_BILLING_API_URL: 'https://dev.motor', WARP_BILLING_READ_TOKEN: 'tdev' });
+  assert.match(read('src/pages/api/admin/temas/licencias.js'), /const env = opsWarpEnv\(\);[\s\S]*fetchLicensing\(\{ env, now \}\)/);
+});
+
+test('OPS 14: /admin sin asistente flotante, sin Meta Pixel y sin aviso de cookies', () => {
+  for (const p of ['/admin', '/admin/soporte', '/admin/ia']) {
+    assert.ok(isAdminPath(p), p);
+    assert.equal(shouldMountAssistant(p), false, p);
+  }
+  assert.ok(!isAdminPath('/administracion') && !isAdminPath('/soporte'));
+  assert.equal(shouldMountAssistant('/soporte'), true);
+  const app = read('src/pages/_app.js');
+  assert.match(app, /if \(isAdminPath\(router\.pathname\)\) return;\n\s*initMetaPixel\(\);/);
+  assert.match(app, /if \(!isAdminPath\(String\(url \|\| ''\)\.split\('\?'\)\[0\]\)\) trackPageView\(\);/);
+  assert.match(app, /consent === null && !isAdminPath\(router\.pathname\) && <ConsentBanner/);
+});
+
+test('OPS 15: totales — sin fuente no hay cifra; el rótulo dice qué fuentes respaldan el bruto', () => {
+  const lic = summarizeLicenses(mergeLicensePayments([], [{ payment_ref: 'paypal:AAA111', amount_usd: 12.9 }]));
+  const c = consolidate({ licenses: lic, ia: null });
+  assert.deepEqual(c.fuentes, { licencias: true, ia: false });
+  assert.equal(brutoHint(c.fuentes), 'Solo licencias: las recargas de IA no están disponibles');
+  assert.equal(brutoHint({ licencias: true, ia: true }), 'Licencias + recargas de IA reales, sin doble conteo');
+  assert.match(brutoHint({ licencias: true, ia: true }, true), /pagos de prueba/);
+  const fin = read('src/pages/admin/finanzas.jsx');
+  assert.match(fin, /label="Comisiones conocidas" value=\{c\.fuentes\?\.ia \?/);
+  assert.match(read('src/lib/ops/server.js'), /sort\(\(a, b\) => compareVersions\(b, a\)\)\[0\]/, 'Estado usa la versión publicada más alta');
+  assert.match(read('src/pages/admin/licencias.jsx'), /MODULE_LABELS\[p\.module\]/);
+});
+
+test('OPS 16: privacidad cubre Soporte; la IP del limitador se guarda solo como huella', () => {
+  const pr = read('src/pages/privacidad.js');
+  assert.match(pr, /<h2>Soporte y contacto<\/h2>/);
+  assert.match(pr, /Versión 1\.2/);
+  assert.match(pr, /Resend/);
+  const a = ipFingerprint('soporte', '1.2.3.4', { RIFEX_RATE_LIMIT_KEY_SECRET: 'k' });
+  assert.match(a, /^[0-9a-f]{32}$/);
+  assert.notEqual(a, ipFingerprint('soporte', '1.2.3.4', { RIFEX_RATE_LIMIT_KEY_SECRET: 'otra' }));
+  for (const f of ['src/pages/api/soporte.js', 'src/pages/api/contacto.js']) {
+    assert.match(read(f), /key: `(soporte|contacto):\$\{ipFingerprint\('(soporte|contacto)', ip\)\}`/, f);
+  }
 });

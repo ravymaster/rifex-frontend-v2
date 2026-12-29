@@ -6,6 +6,7 @@
 // El panel anterior (módulos de prueba) se conserva en /admin/historico.
 import Link from 'next/link';
 import AdminShell from '@/components/admin/AdminShell';
+import { brutoHint } from '@/lib/ops/finance';
 import { useAdminApi, Kpi, Card, Loading, RefreshButton, BarChart, HBars, Money, Badge, StatusDot, NA, fmtDate, fmtNum, adminStyles as s, SERVICE_TONES, SERVICE_LABELS } from '@/components/admin/ui';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 
@@ -51,7 +52,7 @@ export default function AdminResumen() {
               <Kpi label="Instalaciones registradas" value={instOk ? fmtNum(c.total) : null} hint={instOk ? `${c.licencias_registradas} con licencias · ${c.asistente_enlazados} con el asistente · ${c.ambos} en ambos` : 'El motor Warp no respondió'} href="/admin/instalaciones" testId="kpi-instalaciones" />
               <Kpi label="Licencias activas" value={lic ? fmtNum(lic.active) : null} hint={lic ? `${lic.trial} en prueba · ${lic.expired} vencidas · ${lic.none + lic.sin_estado} sin licencia` : null} tone="ok" href="/admin/licencias" testId="kpi-licencias" />
               <Kpi label="Sitios con Warp IA" value={d.ia ? fmtNum(d.ia.sitios) : null} hint={d.ia ? `${d.ia.con_alerta} sin saldo, en tope o suspendidos` : null} tone={d.ia?.con_alerta ? 'warn' : undefined} href="/admin/ia" testId="kpi-ia" />
-              <Kpi label="Ingresos brutos confirmados" value={fin && fin.bruto.length ? fin.bruto.map((m) => `${m.currency} ${m.amount.toLocaleString('es-CL', { minimumFractionDigits: 2 })}`).join(' · ') : (fin && (d.finance.licenses || d.finance.ia_real) ? '0' : null)} hint={d.test_env ? 'Entorno DEV: son pagos de prueba (sandbox), no ingresos reales' : 'Licencias + recargas de IA reales, sin doble conteo'} tone="orange" href="/admin/finanzas" testId="kpi-ingresos" />
+              <Kpi label="Ingresos brutos confirmados" value={fin && fin.bruto.length ? fin.bruto.map((m) => `${m.currency} ${m.amount.toLocaleString('es-CL', { minimumFractionDigits: 2 })}`).join(' · ') : (fin && (d.finance.licenses || d.finance.ia_real) ? '0' : null)} hint={brutoHint(fin?.fuentes, d.test_env)} tone="orange" href="/admin/finanzas" testId="kpi-ingresos" />
               <Kpi label="Solicitudes abiertas" value={sup?.tickets ? fmtNum(sup.tickets.abiertos) : null} hint={sup?.tickets ? `${sup.tickets.nuevo} nuevas · ${sup.tickets.en_atencion} en atención` : 'Falta la bandeja en la base de este entorno'} tone={sup?.tickets?.nuevo ? 'warn' : undefined} href="/admin/soporte" testId="kpi-soporte" />
               <Kpi label="Servicios" value={`${d.services.length - servicesBad.length}/${d.services.length}`} hint={servicesBad.length ? `${servicesBad.length} con problemas o sin configurar` : 'Todos operativos'} tone={servicesBad.some((x) => x.status === 'error') ? 'bad' : 'ok'} href="/admin/estado" testId="kpi-servicios" />
             </div>

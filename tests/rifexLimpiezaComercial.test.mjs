@@ -56,7 +56,7 @@ test('LIMPIEZA 4: textos legales actualizados conservando las condiciones de los
   assert.match(t, /Un módulo en pruebas, como Maquinaria, no se vende ni se cobra\./);
   assert.match(t, /\{commission\.termsClause\}/, 'la comisión histórica sigue publicada');
   const p = read('src/pages/privacidad.js');
-  assert.match(p, /Versión 1\.1 · Actualizada 28\/12\/2026/);
+  assert.match(p, /Versión 1\.2 · Actualizada 28\/12\/2026/);
   assert.match(p, /Datos que quedan en tu sitio/);
   const r = read('src/pages/reembolsos.js');
   assert.match(r, /Licencias de software/);

@@ -10,7 +10,7 @@ export default function Privacidad() {
   return (
     <main style={{ maxWidth: 900, margin: "0 auto", padding: "24px 16px" }}>
       <h1 style={{ marginBottom: 4 }}>Política de Privacidad</h1>
-      <p style={{ color: "#6B7280", marginBottom: 16 }}>Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)</p>
+      <p style={{ color: "#6B7280", marginBottom: 16 }}>Versión 1.2 · Actualizada 28/12/2026: se agrega Soporte (versión 1.0 publicada el 01/09/2026)</p>
 
       <section>
         <h2>Responsable del tratamiento</h2>
@@ -27,6 +27,23 @@ export default function Privacidad() {
           <li>Datos de módulos anteriores: eventos y campañas creadas, entradas emitidas, aportes, compras y otras operaciones que se hicieron con Rifas, Campañas, Eventos, Inscripciones o Medidor QR. Se conservan para quienes los usaron.</li>
           <li>Datos de verificación: información de identidad proporcionada por el usuario y resultados derivados de controles de identidad y titularidad (nunca el detalle bancario del proveedor de pagos).</li>
         </ul>
+      </section>
+
+      <section>
+        <h2>Soporte y contacto</h2>
+        <p>
+          Para escribirnos desde <a href="/soporte">Soporte</a> o <a href="/contacto">Contacto</a> no necesitas una cuenta. Con cada solicitud guardamos:
+        </p>
+        <ul>
+          <li>Tu nombre, tu correo, la categoría, el asunto, el mensaje y, si lo indicas, la dirección de tu sitio.</li>
+          <li>Un código de caso, la fecha, el estado de la solicitud y el historial de atención (quién del equipo la tomó, notas internas y las respuestas que te enviamos).</li>
+        </ul>
+        <p>
+          Usamos estos datos solo para atender tu solicitud y responderte por correo. Enviamos un acuse de recibo y las respuestas a través de nuestro proveedor de correo (Resend). Para limitar envíos abusivos usamos tu dirección IP de forma temporal: solo guardamos una huella codificada de ella en un registro técnico de control de envíos, nunca en la solicitud. No pidas ni envíes contraseñas, claves de licencia ni datos de pago por este medio.
+        </p>
+        <p>
+          Las descargas de temas y plugins se cuentan de forma anónima (producto, versión y día): no guardamos quién descarga.
+        </p>
       </section>
 
       <section>
@@ -51,7 +68,7 @@ export default function Privacidad() {
       <section>
         <h2>Proveedores técnicos y de pagos</h2>
         <p>
-          Supabase (base de datos y autenticación), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de
+          Supabase (base de datos y autenticación), Resend (envío de correos, incluidas las respuestas de soporte), Mercado Pago (procesamiento de pagos en Chile), PayPal (pago de
           licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver <a href="/cookies">Cookies</a>.
         </p>
       </section>
@@ -67,7 +84,7 @@ export default function Privacidad() {
       <section>
         <h2>Conservación</h2>
         <p>
-          Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada, y por los plazos adicionales que
+          Los datos se conservan mientras exista la cuenta, la licencia o la iniciativa asociada; las solicitudes de soporte, mientras sean útiles para atenderte y dar seguimiento. En ambos casos, además, por los plazos adicionales que
           exijan obligaciones legales, de auditoría o de resolución de disputas.
         </p>
       </section>
