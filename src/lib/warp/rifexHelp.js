@@ -1,26 +1,25 @@
 // src/lib/warp/rifexHelp.js
 // Fuente curada de `rifex.help.read` (Connector de Warp, Nivel 1): guía de Rifex
 // por tema cerrado. RIFEX 2027 (2026-12-28): temas de los productos vigentes
-// (Warp Rent, Contratos Universales, Asistente de IA, hosting, integraciones),
-// de Mi cuenta (/mi-cuenta, src/lib/clientPanel.js) y del menú de la cuenta
-// (src/lib/siteNav.js: «Mi cuenta» y «Cerrar sesión»). Contenido entregado por
+// (Warp Rent, Contratos Universales, Asistente de IA, hosting, integraciones).
+// CIERRE 2026-12-29: la web pública ya no tiene «Ingresar» ni cuentas de cliente (Centro de
+// operaciones): se retiraron los temas mi-cuenta, warp-requests y logout y toda mención a
+// Mi cuenta; se agregaron documentacion, descargas y maquinaria. Soporte sin cuenta en /soporte. Contenido entregado por
 // Notebook (RIFEX_2027_CONOCIMIENTO_2026-12-28/ayuda.rifex2027.json) y verificado
 // contra las páginas y la documentación publicadas. No consulta la base ni la
 // sesión: el asistente explica dónde está cada cosa y entrega el enlace, pero
 // nunca ve qué tiene la persona (licencias, saldo, solicitudes) ni actúa por ella.
 //
 // Retirados (2026-12-28): Mis iniciativas, Perfil, Bancos & Pagos, Mercado Pago,
+// (2026-12-29) Mi cuenta, Mis solicitudes, Cerrar sesión e Ingresar,
 // Eventos, Campañas, Inscripciones, Medidor QR y Difusión. Fuera a propósito:
 // administración, herramientas internas y rutas con identificadores privados.
 import { publicOrigin } from './publicOrigin.js';
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
-export const HELP_VERSION = '2026-12-28';
+export const HELP_VERSION = '2026-12-29';
 export const HELP_FIELDS = Object.freeze(['title', 'summary', 'steps', 'url', 'requires_session', 'safety_notice']);
 
-const OPEN_ACCOUNT_MENU =
-  'Inicia sesión y abre el menú de tu cuenta: en computador, el botón con tu inicial arriba a la derecha; en el celular, el ícono de menú (☰) y luego la sección de tu cuenta.';
-const PRIVATE_DATA_NOTE =
-  'El asistente no puede ver tus datos ni el estado de tu cuenta: revísalos tú mismo en esa página.';
 const NO_SECRETS =
   'Nunca envíes contraseñas, códigos de verificación, claves de licencia ni datos de pago por chat, formulario ni correo.';
 
@@ -56,11 +55,12 @@ const TOPICS = Object.freeze({
     session: false,
     title: 'Licencias y pagos',
     summary:
-      'Warp Rent es gratis. Contratos Universales cuesta US$12,90 al año por sitio, sin prueba gratis y con garantía de devolución de 14 días: ' +
-      'se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; rifex.pro no cobra. Si la licencia vence, el sitio sigue funcionando ' +
+      'Warp Rent es gratis. Contratos Universales cuesta US$12,90 al año por módulo y por sitio, sin prueba gratis y con garantía de devolución de 14 días. ' +
+      CONTRATOS_MODULOS.ventaFrase + ' Se compra ' +
+      'con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; rifex.pro no cobra. Si la licencia vence, el sitio sigue funcionando ' +
       'y los contratos existentes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
-    steps: ['Instala Contratos Universales en tu WordPress.', 'Abre Ajustes › Licencias Warp y compra la licencia con PayPal.', 'Revisa Precios para el detalle.'],
-    path: '/planes',
+    steps: ['Instala Contratos Universales en tu WordPress.', 'Abre Ajustes › Licencias Warp y compra la licencia con PayPal.', 'Revisa la guía de licencias para el detalle.'],
+    path: '/documentacion/licencias',
     safety_notice: NO_SECRETS,
   },
   'saldo-ia': {
@@ -68,8 +68,8 @@ const TOPICS = Object.freeze({
     title: 'Saldo de IA',
     summary:
       'La conversación libre con IA del asistente se paga con saldo prepago en dólares (USD), sin mensualidad. La guía con botones y la vista previa privada ' +
-      'no gastan saldo. El saldo se recarga desde la pestaña «Saldo» del plugin; en Mi cuenta › Saldo y recargas de IA está el acceso.',
-    steps: ['En tu WordPress, abre el menú del asistente y la pestaña «Saldo».', 'Elige el monto y paga.', 'También puedes entrar desde Mi cuenta › Saldo y recargas de IA.'],
+      'no gastan saldo. El saldo se recarga desde la pestaña «Saldo» del plugin en tu WordPress.',
+    steps: ['En tu WordPress, abre el menú del asistente y la pestaña «Saldo».', 'Elige el monto y paga.'],
     path: '/wordpress',
     safety_notice: NO_SECRETS,
   },
@@ -92,37 +92,43 @@ const TOPICS = Object.freeze({
     path: '/integraciones',
     safety_notice: null,
   },
-  'mi-cuenta': {
-    title: 'Mi cuenta',
+  documentacion: {
+    session: false,
+    title: 'Documentación',
     summary:
-      'Es el panel de tu cuenta, con las secciones Mis sitios, Mis licencias, Descargas, Saldo y recargas de IA, Integraciones y Soporte.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mi cuenta».', 'Usa el menú de secciones para ir a la que necesitas.'],
-    path: '/mi-cuenta',
-    safety_notice: PRIVATE_DATA_NOTE,
+      'Guías públicas, sin cuenta: Warp Rent desde cero (18 pasos), Warp Rent para Maquinaria, identidad visual e imágenes, importar productos con CSV, ' +
+      'Contratos Universales, licencias, el Asistente de IA, solución de problemas y «Hazlo con tu IA», con prompts descargables.',
+    steps: ['Abre Documentación en el menú o en el pie de cualquier página.', 'Elige la guía de tu tema.'],
+    path: '/documentacion',
+    safety_notice: null,
   },
-  'warp-requests': {
-    title: 'Mis solicitudes del Asistente de IA',
+  descargas: {
+    session: false,
+    title: 'Descargas',
     summary:
-      'Muestra el estado de tus solicitudes de instalación asistida del Asistente de IA, con su identificador y el siguiente paso.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mi cuenta».', 'En «Integraciones», toca «Mis solicitudes».'],
-    path: '/panel/warp',
-    safety_notice:
-      'El asistente no puede ver tus solicitudes ni crearlas, cambiarlas o cancelarlas: revísalas tú mismo en esa página. Nunca envíes contraseñas ni claves de tu sitio por el formulario ni por chat.',
+      'Todo se descarga gratis y sin cuenta: el tema Warp Rent y Warp Rent Core en la página de Warp Rent; Contratos Universales en su página ' +
+      '(con la versión vigente y su SHA-256); el plugin del Asistente de IA en la página de WordPress. Las actualizaciones llegan a tu WordPress.',
+    steps: ['Abre la página del producto.', 'Baja a la sección de descarga y descarga el ZIP.', 'Súbelo en Plugins › Añadir nuevo › Subir plugin (o Apariencia › Temas › Añadir nuevo para el tema).'],
+    path: '/plugins',
+    safety_notice: 'Descarga los ZIP solo desde rifex.pro.',
+  },
+  maquinaria: {
+    session: false,
+    title: 'Arriendo de maquinaria',
+    summary:
+      'Warp Rent trae el rubro Maquinaria gratis: cobro por hora, día, jornada o monto fijo, un código por equipo (por ejemplo EXC-001) y disponibilidad por unidad. ' +
+      `Contratos para maquinaria (inventario, horómetro, entrega y devolución): ${CONTRATOS_MODULOS.maquinariaEstado}`,
+    steps: ['En el menú Warp Rent de tu WordPress, elige el rubro Maquinaria.', 'Carga tus equipos (puedes usar el importador CSV).', 'Sigue la guía Warp Rent para Maquinaria.'],
+    path: '/documentacion/maquinaria',
+    safety_notice: null,
   },
   support: {
     session: false,
     title: 'Contacto y soporte',
-    summary: 'Formulario y correo del equipo de Rifex, y el WhatsApp oficial. Están en la página de Contacto, en el pie de todas las páginas, y no requieren sesión.',
-    steps: ['Baja hasta el pie de cualquier página.', 'Elige «Contacto».', 'Escribe tu consulta en el formulario, al correo publicado o por WhatsApp.'],
-    path: '/contacto',
+    summary: 'Soporte sin cuenta: en la página Soporte dejas tu nombre, correo, producto y consulta, y recibes por correo un número de caso. También están el correo y el WhatsApp oficiales en Contacto.',
+    steps: ['Abre Soporte en el menú principal.', 'Completa el formulario con tu consulta.', 'Guarda el número de caso que llega a tu correo.'],
+    path: '/soporte',
     safety_notice: NO_SECRETS,
-  },
-  logout: {
-    title: 'Cerrar sesión',
-    summary: 'La opción «Cerrar sesión» está en el menú de tu cuenta, debajo de «Mi cuenta». El asistente no puede cerrar tu sesión por ti.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Cerrar sesión».'],
-    path: null,
-    safety_notice: 'Si usas un equipo compartido, cierra la sesión al terminar.',
   },
 });
 

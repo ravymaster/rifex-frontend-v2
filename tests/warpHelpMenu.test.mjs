@@ -1,6 +1,6 @@
 // tests/warpHelpMenu.test.mjs
-// `rifex.help.read` (Nivel 1) — RIFEX 2027 (2026-12-28): guía de los productos
-// vigentes, Mi cuenta y el menú de la cuenta, por tema cerrado. Inventario atado
+// `rifex.help.read` (Nivel 1) — RIFEX 2027 (2026-12-28; cierre 2026-12-29: sin cuenta pública,
+// sin Mi cuenta, Mis solicitudes ni Cerrar sesión; con documentación, descargas y maquinaria). Inventario atado
 // al código real (siteNav.js, clientPanel.js y las páginas públicas), contrato
 // cerrado, enlaces por ambiente y límites: nunca datos de la persona, nunca
 // acciones, nunca administración ni módulos retirados.
@@ -11,8 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRifexConnector } from '../src/lib/warp/rifexConnector.js';
 import { readHelp, HELP_TOPICS, HELP_TOPIC_PATHS, HELP_FIELDS } from '../src/lib/warp/rifexHelp.js';
-import { accountMenuItems } from '../src/lib/siteNav.js';
-import { PANEL_SECTIONS } from '../src/lib/clientPanel.js';
+import { MAIN_NAV } from '../src/lib/rifexCatalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -40,30 +39,24 @@ const call = async (qs) => {
 };
 const DEV = 'https://rifex-frontend-main.vercel.app';
 const getTopic = (topic) => withBaseUrl(DEV, () => readHelp({ topic }));
-const RETIRED_TOPICS = ['account-panel', 'profile', 'profile-edit', 'profile-fields', 'banks-payments', 'mp-connect', 'collect-vs-pay', 'payment-methods', 'payment-security', 'mp-required', 'mp-not-required', 'events', 'campaigns', 'registrations', 'qr-meter', 'promotion'];
+const RETIRED_TOPICS = ['mi-cuenta', 'warp-requests', 'logout', 'account-panel', 'profile', 'profile-edit', 'profile-fields', 'banks-payments', 'mp-connect', 'collect-vs-pay', 'payment-methods', 'payment-security', 'mp-required', 'mp-not-required', 'events', 'campaigns', 'registrations', 'qr-meter', 'promotion'];
 
-test('AYUDA 1: el inventario coincide con el menú de la cuenta y las secciones reales de Mi cuenta', () => {
-  // Menú de cuenta vigente (interruptor por defecto): «Mi cuenta» + «Cerrar sesión» (Layout.jsx).
-  assert.deepEqual(accountMenuItems(), [{ label: 'Mi cuenta', href: '/mi-cuenta' }]);
-  assert.equal(HELP_TOPIC_PATHS['mi-cuenta'], '/mi-cuenta');
-  assert.ok((read('src/components/Layout.jsx').match(/Cerrar sesión/g) || []).length >= 2);
-  assert.ok(HELP_TOPICS.includes('logout'));
-  // Las secciones que nombra el tema «mi-cuenta» son las de clientPanel.js.
-  const summary = readHelp({ topic: 'mi-cuenta' }).summary;
-  for (const s of PANEL_SECTIONS) assert.ok(summary.includes(s.title), `Mi cuenta nombra «${s.title}»`);
-  // «Mis solicitudes» vive en la sección Integraciones de Mi cuenta.
-  const integ = PANEL_SECTIONS.find((s) => s.id === 'integraciones');
-  assert.ok(integ.links.some((l) => l.label === 'Mis solicitudes' && l.href === HELP_TOPIC_PATHS['warp-requests']));
+test('AYUDA 1: la web pública no ofrece cuenta; cada tema enlaza a una página pública que existe', () => {
+  // CENTRO DE OPERACIONES (2026-12-29): el menú principal no tiene Mi cuenta ni Ingresar; sí Documentación y Soporte.
+  const hrefs = MAIN_NAV.map((i) => i.href);
+  assert.ok(!hrefs.includes('/mi-cuenta') && !hrefs.includes('/login'));
+  assert.ok(hrefs.includes('/documentacion') && hrefs.includes('/soporte'));
   for (const p of Object.values(HELP_TOPIC_PATHS).filter(Boolean)) assert.ok(pageExists(p), `existe ${p}`);
+  for (const t of HELP_TOPICS) assert.equal(readHelp({ topic: t }).requires_session, false, t);
 });
 
 test('AYUDA 2: temas cerrados Rifex 2027; sin administración, módulos retirados, tokens ni rutas privadas', () => {
-  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'mi-cuenta', 'warp-requests', 'support', 'logout']);
+  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'documentacion', 'descargas', 'maquinaria', 'support']);
   for (const t of RETIRED_TOPICS) assert.equal(readHelp({ topic: t }), null, `tema retirado ${t}`);
   assert.deepEqual(cap.inputSchema, { type: 'object', properties: { topic: { type: 'string', enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' } }, required: ['topic'], additionalProperties: false });
   const all = JSON.stringify(HELP_TOPIC_PATHS) + JSON.stringify(HELP_TOPICS.map((t) => readHelp({ topic: t })));
   assert.doesNotMatch(all, /\badmin\b|\/admin|\/panel"|rifa|raffle|token|webhook|\[id\]|\/api\//i);
-  assert.doesNotMatch(all, /Mercado Pago|Bancos & Pagos|Mis iniciativas|Perfil|Eventos|Campañas|Inscripciones|Medidor QR|Difusión|comisión de lanzamiento/);
+  assert.doesNotMatch(all, /Mercado Pago|Bancos & Pagos|Bancos y Pagos|Mis iniciativas|Perfil|Eventos|Campañas|Inscripciones|Medidor QR|Difusión|comisión de lanzamiento|Mi cuenta|Ingresar|Inicia sesión|Cerrar sesión/);
   assert.equal(readHelp({ topic: '/panel/bancos' }), null);
   assert.equal(readHelp({ topic: '__proto__' }), null);
   assert.equal(readHelp({}), null);
@@ -86,8 +79,8 @@ test('AYUDA 3: contrato de lectura pública con salida cerrada a los campos auto
   }
   assert.equal((await call('?topic=support')).body.data.requires_session, false);
   assert.equal((await call('?topic=elegir-producto')).body.data.requires_session, false);
-  assert.equal((await call('?topic=mi-cuenta')).body.data.requires_session, true);
-  assert.equal((await call('?topic=logout')).body.data.url, undefined, 'cerrar sesión no tiene enlace');
+  assert.equal((await call('?topic=documentacion')).body.data.requires_session, false);
+  for (const t of ['mi-cuenta', 'logout', 'warp-requests']) assert.equal((await call(`?topic=${t}`)).status, 400, `${t} retirado`);
 });
 
 test('AYUDA 4: argumentos fuera de la lista, rutas libres o extra → 400', async () => {
@@ -100,22 +93,21 @@ test('AYUDA 4: argumentos fuera de la lista, rutas libres o extra → 400', asyn
 
 test('AYUDA 5: enlaces según el ambiente configurado (DEV y simulación PROD)', () => {
   withBaseUrl(DEV, () => {
-    assert.equal(readHelp({ topic: 'mi-cuenta' }).url, `${DEV}/mi-cuenta`);
+    assert.equal(readHelp({ topic: 'maquinaria' }).url, `${DEV}/documentacion/maquinaria`);
     assert.equal(readHelp({ topic: 'instalar-warp-rent' }).url, `${DEV}/documentacion/warp-rent`);
     assert.equal(readHelp({ topic: 'elegir-producto' }).url, `${DEV}/plugins`);
   });
   withBaseUrl('https://rifex.pro', () => {
     assert.equal(readHelp({ topic: 'hosting-requisitos' }).url, 'https://rifex.pro/hosting');
-    assert.equal(readHelp({ topic: 'support' }).url, 'https://rifex.pro/contacto');
+    assert.equal(readHelp({ topic: 'support' }).url, 'https://rifex.pro/soporte');
   });
 });
 
 test('AYUDA 6: límites de Nivel 1: no ve datos, no actúa, protege credenciales', () => {
   assert.match(cap.description, /no ve ni puede afirmar/);
-  assert.match(cap.description, /no actúa por ella, no cierra sesión\s+y no muestra datos de otras cuentas/);
+  assert.match(cap.description, /no actúa por ella y no muestra datos de otras cuentas/);
   assert.match(cap.description, /dónde revisarlo la propia persona/);
-  assert.match(readHelp({ topic: 'logout' }).summary, /no puede cerrar tu sesión/);
-  assert.match(readHelp({ topic: 'mi-cuenta' }).safety_notice, /no puede ver tus datos/);
+  assert.match(cap.description, /no mandes a nadie a Mi cuenta ni a iniciar sesión/);
   for (const t of ['licencias-y-pagos', 'saldo-ia', 'support']) assert.match(readHelp({ topic: t }).safety_notice, /Nunca envíes contraseñas/, t);
   const src = code('src/lib/warp/rifexHelp.js');
   assert.doesNotMatch(src, /supabase|getSession|getUser|fetch\(|from\(|\.rpc\(|insert|update\(|delete|cookie|localStorage|process\.env/i);
@@ -130,14 +122,13 @@ test('AYUDA 7: cada afirmación comercial está respaldada por las páginas púb
   assert.match(getTopic('instalar-warp-rent').summary, /WordPress y WooCommerce/);
   const guide = read('src/lib/docs/warpRentGuide.js');
   for (const slug of ['instalar-wordpress-y-woocommerce', 'instalar-tema-y-core']) assert.ok(guide.includes(`'${slug}'`), slug);
-  assert.match(getTopic('licencias-y-pagos').summary, /US\$12,90 al año por sitio/);
+  assert.match(getTopic('licencias-y-pagos').summary, /US\$12,90 al año por módulo y por sitio/);
+  assert.match(getTopic('maquinaria').summary, /hora, día, jornada o monto fijo/);
+  for (const slug of ['maquinaria', 'licencias']) assert.ok(pageExists(`/documentacion/${slug}`), slug);
   assert.match(read('src/pages/contratos.jsx') + read('src/lib/licenciaWarp.js'), /12,90/);
   assert.match(getTopic('integraciones').summary, /\$29\.990 CLP/);
   assert.match(read('src/lib/rifexCatalog.js'), /\$29\.990 CLP/);
   assert.match(getTopic('hosting-requisitos').summary, /Rifex no vende hosting/);
   assert.match(getTopic('saldo-ia').summary, /no gastan saldo/);
-  const out = getTopic('logout');
-  assert.equal(out.url, null);
-  assert.doesNotMatch(JSON.stringify(out), /\/logout|\/signout|signOut|\/api\//i);
   for (const t of HELP_TOPICS) assert.doesNotMatch(String(getTopic(t).url || ''), /logout|signout|\/api\/|callback|oauth|\?/i, t);
 });

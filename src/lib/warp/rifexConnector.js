@@ -139,13 +139,13 @@ export function createRifexConnector(source = { listServices, readSupport, readH
     ...common,
     id: 'rifex.help.read',
     description:
-      'Guía de Rifex para orientar sobre los productos vigentes, la cuenta y las licencias: dónde está cada cosa, cómo llegar y el enlace. ' +
+      'Guía de Rifex para orientar sobre los productos vigentes, las descargas, la documentación y las licencias: dónde está cada cosa, cómo llegar y el enlace. ' +
       'Un tema por consulta, de una lista cerrada: elegir-producto (qué producto necesito), instalar-warp-rent (pasos y guía), licencias-y-pagos ' +
-      '(Warp Rent gratis; licencia de Contratos Universales), saldo-ia (saldo prepago de la IA; la guía con botones no gasta saldo), hosting-requisitos, ' +
-      'integraciones, mi-cuenta (secciones de Mi cuenta), warp-requests (Mis solicitudes de instalación asistida), support (Contacto) y logout ' +
-      '(dónde está Cerrar sesión). Fuera de estos temas no hay otras secciones para el cliente: no inventes menús ni pasos. ' +
-      'Solo orienta: no ve ni puede afirmar el estado de la cuenta de la persona, no actúa por ella, no cierra sesión ' +
-      'y no muestra datos de otras cuentas. Ante una pregunta por un dato privado, indica dónde revisarlo la propia persona y repite safety_notice cuando venga.',
+      '(Warp Rent gratis; licencia de Contratos Universales por módulo y sitio), saldo-ia (saldo prepago de la IA; la guía con botones no gasta saldo), hosting-requisitos, ' +
+      'integraciones, documentacion (guías públicas), descargas (dónde bajar cada producto), maquinaria (rubro Maquinaria de Warp Rent y su módulo de Contratos) ' +
+      'y support (Soporte sin cuenta, con número de caso). La web pública no ofrece cuenta ni «Ingresar»: no mandes a nadie a Mi cuenta ni a iniciar sesión. ' +
+      'Fuera de estos temas no hay otras secciones para el cliente: no inventes menús ni pasos. ' +
+      'Solo orienta: no ve ni puede afirmar el estado de la licencia, el saldo ni los datos de la persona, no actúa por ella y no muestra datos de otras cuentas. Ante una pregunta por un dato privado, indica dónde revisarlo la propia persona y repite safety_notice cuando venga.',
     inputSchema: obj(
       { topic: str({ enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' }) },
       ['topic']
@@ -155,7 +155,7 @@ export function createRifexConnector(source = { listServices, readSupport, readH
         title: str({ 'x-presentation': 'title' }),
         summary: str({ 'x-presentation': 'detail' }),
         steps: arr(str(), { title: 'Cómo llegar' }),
-        url: str({ title: 'Enlace', description: 'Página de Rifex (requiere sesión salvo Contacto). Ausente si el tema no tiene página propia.', 'x-presentation': 'detail' }),
+        url: str({ title: 'Enlace', description: 'Página pública de Rifex. Ausente si el tema no tiene página propia.', 'x-presentation': 'detail' }),
         requires_session: bool({ title: 'Requiere iniciar sesión' }),
         safety_notice: str({ title: 'Importante' }),
       },
