@@ -15,7 +15,8 @@ export const MAX_SKEW_SECONDS = 300;
 export const MIN_SECRET_LENGTH = 32;
 
 // Código del módulo en el servicio → código en el plugin y en el panel de Rifex.
-export const SERVICE_MODULES = Object.freeze({ "arriendo-vehiculos": "vehiculos" });
+// 2026-12-29 (Contratos 0.9.1): Arriendo de maquinaria se vende; antes su aviso se rechazaba con 400 module_desconocido.
+export const SERVICE_MODULES = Object.freeze({ "arriendo-vehiculos": "vehiculos", "arriendo-maquinaria": "maquinaria" });
 
 const PAYMENT_REF_RE = /^paypal:[A-Za-z0-9-]{4,64}$/;
 const CHECKOUT_RE = /^co_[A-Za-z0-9]{4,64}$/;
