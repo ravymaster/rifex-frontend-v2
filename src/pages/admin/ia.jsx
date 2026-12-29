@@ -9,8 +9,8 @@
 // Boundary SSR igual a /admin/warp (app_metadata.role = 'admin', más la puerta
 // temporal DEV, código muerto en PROD). La autoridad real vive en
 // /api/ia/[vista] vía resolveAdmin.
-import Head from 'next/head';
 import Link from 'next/link';
+import AdminShell from '@/components/admin/AdminShell';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
@@ -165,11 +165,8 @@ export default function WarpIaPanel() {
   const prodDown = current.key === 'ganancias' && fuente === 'prod' && (state.status === 'error' || (state.status === 'ok' && !state.available));
 
   return (
-    <>
-      <Head><title>Warp IA — Rifex</title><meta name="robots" content="noindex, nofollow" /></Head>
-      <main style={{ padding: '32px 16px 80px', background: '#F9FAFB', minHeight: '100vh' }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-          <h1 style={{ margin: '0 0 4px', fontSize: 26 }}>Warp IA</h1>
+    <AdminShell title="Warp IA" subtitle="Clientes y sitios, recargas, consumo, finanzas, ganancias e instalaciones del asistente, leídos del motor Warp en modo solo lectura.">
+        <div>
           <p style={{ margin: '0 0 20px', color: '#6B7280', fontSize: 14 }}>
             <strong data-testid="ia-fuente-actual">Fuente: {sourceLabel}</strong>{fuente === 'dev' ? ' (solo lectura)' : ''}. Es el servidor del que Rifex lee los datos, no el entorno de los pagos: cada pago dice si es
             Sandbox, Live o «{SIN_IDENTIFICAR}». Rifex no guarda saldos, no procesa cobros y no mueve dinero desde este panel.
@@ -289,8 +286,7 @@ export default function WarpIaPanel() {
             )}
           </section>
         </div>
-      </main>
-    </>
+    </AdminShell>
   );
 }
 

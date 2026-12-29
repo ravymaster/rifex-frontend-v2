@@ -1,0 +1,104 @@
+// src/pages/admin/licencias.jsx
+// CENTRO DE OPERACIONES — Licencias de Warp Rent y Contratos (motor Warp, solo lectura) y pagos de
+// licencias unidos por paymentRef (motor + aviso firmado license.confirmed, sin doble conteo).
+// Reutiliza la tabla de /admin/temas; /admin/temas y /admin/contratos siguen disponibles.
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import AdminShell from '@/components/admin/AdminShell';
+import { useAdminApi, Card, Kpi, Loading, RefreshButton, Badge, NA, fmtDate, fmtNum, errorText, adminStyles as s } from '@/components/admin/ui';
+import TemasTable from '@/components/admin/TemasTable';
+import { getSupabaseServer } from '@/lib/supabaseServer';
+import { isDevDoorEligible, validateDevDoorSession, devDoorCookieName } from '@/lib/devAdminDoor';
+
+// Boundary SSR idéntico a /admin/ia, /admin/temas y /admin/contratos (app_metadata.role = 'admin', más
+// la puerta temporal DEV, código muerto en PROD). La autoridad real vive en cada API vía resolveAdmin.
+export async function getServerSideProps(ctx) {
+  const s = getSupabaseServer(ctx.req, ctx.res);
+  let user = null;
+  try {
+    const { data } = await s.auth.getUser();
+    user = data?.user || null;
+  } catch (_) {
+    user = null;
+  }
+  if (!user) {
+    if (isDevDoorEligible()) {
+      const sessionId = ctx.req.cookies?.[devDoorCookieName()];
+      if (sessionId && (await validateDevDoorSession(sessionId))) return { props: {} };
+    }
+    return { redirect: { destination: '/login?next=/admin/licencias', permanent: false } };
+  }
+  if (user.app_metadata?.role !== 'admin') return { redirect: { destination: '/', permanent: false } };
+  return { props: {} };
+}
+
+const FILTERS = [['todos', 'Todos'], ['warp-rent', 'Warp Rent'], ['arriendo-vehiculos', 'Contratos · Arriendo de vehículos']];
+
+export default function AdminLicencias() {
+  const lic = useAdminApi('/api/admin/temas/licencias');
+  const fin = useAdminApi('/api/admin/ops/finanzas');
+  const [filter, setFilter] = useState('todos');
+  const rows = useMemo(() => (lic.data ? lic.data.rows.filter((r) => filter === 'todos' || r.module === filter) : []), [lic.data, filter]);
+  const counts = rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
+  const pays = fin.data?.license_payments || [];
+  const sum = fin.data?.licenses;
+  return (
+    <AdminShell title="Licencias" subtitle="Licencias por sitio y módulo (US$12,90 al año por sitio), tal como las registra el motor Warp. La compra se hace en el WordPress del cliente; Rifex no cobra." actions={<><RefreshButton state={lic} /><Link href="/admin/contratos" className={`${s.btn} ${s.btnGhost}`}>Reporte de Contratos (histórico)</Link></>}>
+      <div className={s.tabs}>
+        {FILTERS.map(([k, l]) => <button key={k} type="button" className={s.tab} data-active={filter === k ? 'true' : 'false'} onClick={() => setFilter(k)}>{l}</button>)}
+      </div>
+      <Loading state={lic}>
+        {lic.data && (
+          <>
+            <div className={s.grid}>
+              <Kpi label="Activas" value={fmtNum(counts.active || 0)} tone="ok" />
+              <Kpi label="En prueba" value={fmtNum(counts.trial || 0)} />
+              <Kpi label="Vencidas" value={fmtNum(counts.expired || 0)} tone={counts.expired ? 'bad' : undefined} />
+              <Kpi label="Sin licencia" value={fmtNum((counts.none || 0) + (counts.sin_estado || 0))} hint="Registradas sin plan de pago" />
+            </div>
+            <Card title="Licencias por sitio y módulo" note="Fuente: motor Warp (GET /api/v1/admin/licensing), leído en el servidor con el token de solo lectura.">
+              <TemasTable rows={rows} />
+            </Card>
+          </>
+        )}
+      </Loading>
+      <Card title="Pagos de licencias" actions={<RefreshButton state={fin} />} note="Cada pago se cuenta una vez: se unen por su referencia el registro del motor y el aviso firmado que recibe Rifex. Montos brutos; el motor no informa comisión ni reembolsos de licencias.">
+        <Loading state={fin}>
+          {fin.data && (
+            <>
+              {fin.data.sources.licensing && <div className={s.notice}>Motor: {errorText(fin.data.sources.licensing)} Se muestran solo los avisos firmados.</div>}
+              {sum ? (
+                <div className={s.filters} style={{ marginBottom: 12 }}>
+                  <Badge tone="orange">{sum.pagos} pagos</Badge>
+                  <Badge tone="ok">En ambas fuentes: {sum.en_ambas_fuentes}</Badge>
+                  <Badge>Solo motor: {sum.solo_motor}</Badge>
+                  <Badge>Solo aviso: {sum.solo_aviso}</Badge>
+                  {sum.discrepancias > 0 && <Badge tone="bad">Montos distintos: {sum.discrepancias}</Badge>}
+                </div>
+              ) : <NA />}
+              {!pays.length ? <p className={s.empty}>Sin pagos de licencias registrados.</p> : (
+                <div className={s.tableWrap}>
+                  <table className={s.table}>
+                    <thead><tr><th>Referencia</th><th>Módulo</th><th>Sitio</th><th>Monto bruto</th><th>Confirmado</th><th>Fuentes</th></tr></thead>
+                    <tbody>
+                      {pays.map((p) => (
+                        <tr key={p.payment_ref}>
+                          <td className={s.mono}>{p.payment_ref}</td>
+                          <td>{p.module || '—'}</td>
+                          <td>{p.origin || '—'}</td>
+                          <td>{typeof p.amount_usd === 'number' ? `USD ${p.amount_usd.toFixed(2)}` : <NA />}{p.discrepancia && <> <Badge tone="bad">difiere</Badge></>}</td>
+                          <td>{fmtDate(p.confirmed_at)}</td>
+                          <td>{p.motor && <Badge tone="info">Motor</Badge>} {p.aviso && <Badge tone="ok">Aviso firmado</Badge>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          )}
+        </Loading>
+      </Card>
+    </AdminShell>
+  );
+}

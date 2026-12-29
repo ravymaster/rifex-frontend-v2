@@ -4,11 +4,10 @@
 // /api/admin/cumplimiento) -- esta página nunca decide autoridad por sí
 // sola, solo refleja lo que el endpoint responde. Subruta del panel
 // admin ya existente, no un sistema administrativo separado.
-import Head from "next/head";
 import Link from "next/link";
+import AdminShell from "@/components/admin/AdminShell";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import Layout from "@/components/Layout";
 import { supabaseBrowser as supabase } from "@/lib/supabaseClient";
 import { STATUS_LABEL, ADMIN_REVIEW_STATUS_LABEL, ESCALATION_REASON_LABEL, fmtDate, ageInDays } from "@/lib/adminFulfillmentLabels";
 
@@ -62,12 +61,9 @@ export default function AdminCumplimientoList() {
   }, []);
 
   return (
-    <>
-      <Head><title>Cumplimiento — Admin Rifex</title></Head>
-      <main style={{ padding: "40px 16px 80px" }}>
-        <div style={{ maxWidth: 1080, margin: "0 auto", padding: "0 16px" }}>
-          <Link href="/admin" style={{ fontSize: 13, color: "#6B7280" }}>← Volver al panel admin</Link>
-          <h1 style={{ fontSize: 22, fontWeight: 800, marginTop: 8 }}>Cumplimiento</h1>
+    <AdminShell title="Cumplimiento (histórico)" subtitle="Casos de cumplimiento de los módulos de prueba ya retirados. Se conservan como registro histórico.">
+      <div>
+        <div>
           <p style={{ color: "#6B7280", marginTop: 4 }}>
             Casos de cumplimiento de entrega detectados automáticamente por el sistema. Esta mesa sirve para observar
             y revisar antecedentes — no determina fraude ni culpabilidad.
@@ -140,9 +136,7 @@ export default function AdminCumplimientoList() {
             </section>
           </>
         )}
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }
-
-AdminCumplimientoList.getLayout = (page) => <Layout noindex>{page}</Layout>;

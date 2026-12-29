@@ -22,22 +22,33 @@ function listOf(json) {
 }
 
 // Una instalación puede traer varios módulos (licenses: [{ module, status, paidUntil }]).
+// El motor entrega `modules` como mapa { "<módulo>": { state, expiresAt, trial, paidUntil } } (formato
+// verificado por Notebook el 25-12); también se aceptan listas [{ module, … }].
 function expand(row) {
   const sub = pick(row, ['modules', 'licenses', 'licences']);
   if (Array.isArray(sub) && sub.length) return sub.map((m) => ({ ...row, ...m, __parent: row }));
+  if (sub && typeof sub === 'object' && !Array.isArray(sub) && Object.keys(sub).length) {
+    return Object.entries(sub).map(([module, m]) => ({ ...row, ...(m && typeof m === 'object' ? m : {}), module, __parent: row }));
+  }
   return [row];
 }
 
+// Estado explícito del motor (`state`: active | trial | expired | none) manda; si la fecha de término
+// ya pasó, una licencia o prueba se muestra vencida. Sin estado explícito se deduce de las fechas.
 export function statusOf(r, now = new Date()) {
   const raw = String(pick(r, ['status', 'state', 'licenseStatus']) || '').toLowerCase();
-  const paid = iso(pick(r, ['paidUntil', 'paid_until', 'expiresAt', 'expires_at', 'licenseEndsAt', 'license_ends_at', 'validUntil']));
-  const trial = iso(pick(r, ['trialEndsAt', 'trial_ends_at', 'trialUntil']));
-  const ends = paid || trial;
+  const paid = iso(pick(r, ['paidUntil', 'paid_until', 'licenseEndsAt', 'license_ends_at', 'validUntil']));
+  const trial = iso(pick(r, ['trialEndsAt', 'trial_ends_at', 'trialUntil']) || (r && typeof r.trial === 'object' && r.trial ? r.trial.endsAt : null));
+  const expires = iso(pick(r, ['expiresAt', 'expires_at']));
+  const explicit = /^(active|paid|activa)$/.test(raw) ? 'active' : /^(trial|prueba)$/.test(raw) ? 'trial' : /^(expired|vencida)$/.test(raw) ? 'expired' : /^(none|pending|unpaid|registered)$/.test(raw) ? 'none' : null;
+  const ends = explicit === 'trial' ? (trial || expires || paid) : (paid || expires || trial);
   const days = ends ? Math.ceil((new Date(ends) - now) / 86400000) : null;
   let status = 'sin_estado';
-  if (paid && days !== null) status = days >= 0 ? 'active' : 'expired';
+  if (explicit) status = (explicit === 'active' || explicit === 'trial') && days !== null && days < 0 ? 'expired' : explicit;
+  else if (paid && days !== null) status = days >= 0 ? 'active' : 'expired';
   else if (/active|paid|activa/.test(raw)) status = 'active';
   else if (/expired|vencid/.test(raw)) status = 'expired';
+  else if (expires && days !== null) status = days >= 0 ? 'active' : 'expired';
   else if (trial && days !== null) status = days >= 0 ? 'trial' : 'expired';
   else if (/trial|prueba/.test(raw)) status = 'trial';
   else if (/pending|unpaid|registered|none/.test(raw)) status = 'none';
