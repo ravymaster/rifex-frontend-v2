@@ -1,6 +1,7 @@
 // /documentacion (2026-12-16): guías públicas, solo texto y enlaces.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CONTRATOS_MODULOS } from '../src/lib/contratosModulos.js';
 import fs from 'node:fs';
 import { DOCS_PAGES, docsPath, docsNeighbors, docsNavGroups, ASSISTED_CHANNELS, ASSISTANT_PLUGIN_VERSION, AGENTS_TAB_VERSION } from '../src/lib/docs/docsContent.js';
 import { findPscgEntry, PSCG_CATEGORY } from '../src/lib/publicSurfaceClassification.js';
@@ -37,11 +38,14 @@ test('DOC 4: Contratos 0.9.2 — instalar, elegir módulo, crear, firmar y desca
   const t = JSON.stringify(p);
   for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Registrar entrega»', '«Registrar devolución»', '«Sincronizar equipos ahora»', 'Saldo por pagar (total − pagado − abono)']) assert.ok(t.includes(s), s);
   assert.ok(!p.sections.some((s) => s.id === 'equipos-eventos'), 'Equipos para eventos se retiró (2026-12-28)');
-  assert.doesNotMatch(t, /Próximamente/);
-  for (const id of ['maquinaria']) {
-    const sec = p.sections.find((s) => s.id === id);
-    assert.doesNotMatch(sec.title, /en prueba/);
+  // Maquinaria según el interruptor central (DEV a la venta; PROD «Próximamente» hasta que el motor PROD venda su licencia).
+  const sec = p.sections.find((s) => s.id === 'maquinaria');
+  assert.doesNotMatch(sec.title, /en prueba/);
+  if (CONTRATOS_MODULOS.alaVenta) {
+    assert.doesNotMatch(t, /Próximamente/);
     assert.match(sec.blocks[0].note, /independiente de la licencia de Vehículos/);
+  } else {
+    assert.match(sec.blocks[0].note, /^Próximamente: todavía no se puede comprar/);
   }
   assert.doesNotMatch(t, /US\$20|99\.000/, 'el precio lo muestra la tarjeta del módulo');
 });
