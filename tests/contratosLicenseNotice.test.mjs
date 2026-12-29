@@ -51,6 +51,12 @@ test("AVISO 3: validación del cuerpo y del idempotency-key", () => {
     expires_at: "2027-12-09T15:04:05.000Z", amount_usd: "49.00", currency: "USD", confirmed_at: "2026-12-09T15:04:05.000Z",
   });
   assert.equal(SERVICE_MODULES["arriendo-vehiculos"], "vehiculos");
+  // 0.9.1: el aviso de Maquinaria se acepta (antes 400 module_desconocido).
+  assert.equal(SERVICE_MODULES["arriendo-maquinaria"], "maquinaria");
+  const maq = validateNotice({ ...JSON.parse(BODY), module: "arriendo-maquinaria", amountUsd: "12.90" }, KEY);
+  assert.equal(maq.ok, true);
+  assert.equal(maq.notice.module, "maquinaria");
+  assert.equal(maq.notice.service_module, "arriendo-maquinaria");
   const b = JSON.parse(BODY);
   const cases = {
     event_invalido: { event: "license.updated" },
