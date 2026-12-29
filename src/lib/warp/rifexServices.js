@@ -100,7 +100,7 @@ const SERVICES = Object.freeze([
       'Negocios de arriendo que usan WordPress (con Warp Rent o con su propio WooCommerce) y quieren emitir y firmar sus contratos en su propio sitio. ' +
       CONTRATOS_MODULOS.ventaFrase,
     pricing:
-      'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
+      'US$12,90 al año por módulo y sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
     uses_qr: false,

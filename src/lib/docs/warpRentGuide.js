@@ -509,7 +509,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     nav: 'Licencia y Contratos',
     title: 'Licencia y Contratos',
     minutes: 5,
-    lead: 'El tema Warp Rent y Warp Rent Core son gratis, para Vehículos y Maquinaria: no necesitan licencia. Lo único que se paga es Contratos Universales, si lo quieres: US$12,90 al año por sitio, desde tu propio WordPress.',
+    lead: 'El tema Warp Rent y Warp Rent Core son gratis, para Vehículos y Maquinaria: no necesitan licencia. Lo único que se paga es Contratos Universales, si lo quieres: US$12,90 al año por módulo y sitio, desde tu propio WordPress.',
     blocks: [
       { note: 'Desde el core 0.2.15 no hay licencia de Warp Rent: el sitio recibe reservas y actualizaciones sin pagar. Si ves el aviso de licencia, actualiza el tema y el core a la versión de esta guía.', tone: 'info', title: 'Tema y core sin licencia' },
       { p: '**Contratos Universales** (opcional, de pago):' },
@@ -526,7 +526,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'Rifex no cobra en rifex.pro: todas las compras se hacen desde tu panel de WordPress.',
       'La licencia de Contratos sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
-      CONTRATOS_MODULOS.alaVenta ? 'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por sitio.' : 'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**, con licencia de US$12,90 al año por sitio. **Arriendo de maquinaria** llega pronto, con su propia licencia.',
+      CONTRATOS_MODULOS.alaVenta ? 'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por módulo y sitio.' : 'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**, con licencia de US$12,90 al año por módulo y sitio. **Arriendo de maquinaria** llega pronto, con su propia licencia.',
     ],
   },
   {

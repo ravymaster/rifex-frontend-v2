@@ -29,7 +29,7 @@ const TOPICS = Object.freeze({
     title: '¿Qué producto necesito?',
     summary:
       'Negocio de arriendo de vehículos o maquinaria: Warp Rent (tema y core gratis). Contratos de arriendo con firma y PDF: Contratos Universales ' +
-      '(US$12,90 al año por sitio). Un asistente en tu sitio web: el Asistente de IA (plugin gratis para WordPress; la IA se paga con saldo prepago). ' +
+      '(US$12,90 al año por módulo y sitio). Un asistente en tu sitio web: el Asistente de IA (plugin gratis para WordPress; la IA se paga con saldo prepago). ' +
       'Algo distinto: desarrollo a medida.',
     steps: ['Revisa Temas para Warp Rent.', 'Revisa Plugins para Contratos Universales y el Asistente de IA.', 'Para algo a medida, escríbenos por WhatsApp desde la portada.'],
     path: '/plugins',

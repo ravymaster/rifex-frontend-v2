@@ -47,7 +47,7 @@ export default function PreguntasFrecuentes() {
         <section>
           <h2>¿Qué módulos de Contratos Universales están a la venta?</h2>
           <p>
-            {CONTRATOS_MODULOS.ventaFrase} Cada licencia cuesta US$12,90 al año por sitio, sin prueba gratis y con garantía de devolución de 14 días.
+            {CONTRATOS_MODULOS.ventaFrase} Cada licencia cuesta US$12,90 al año por módulo y sitio, sin prueba gratis y con garantía de devolución de 14 días.
           </p>
         </section>
 

@@ -44,7 +44,7 @@ export default function AdminLicencias() {
   const pays = fin.data?.license_payments || [];
   const sum = fin.data?.licenses;
   return (
-    <AdminShell title="Licencias" subtitle="Licencias por sitio y módulo (US$12,90 al año por sitio), tal como las registra el motor Warp. La compra se hace en el WordPress del cliente; Rifex no cobra." actions={<><RefreshButton state={lic} /><Link href="/admin/contratos" className={`${s.btn} ${s.btnGhost}`}>Reporte de Contratos (histórico)</Link></>}>
+    <AdminShell title="Licencias" subtitle="Licencias por sitio y módulo (US$12,90 al año por módulo y sitio), tal como las registra el motor Warp. La compra se hace en el WordPress del cliente; Rifex no cobra." actions={<><RefreshButton state={lic} /><Link href="/admin/contratos" className={`${s.btn} ${s.btnGhost}`}>Reporte de Contratos (histórico)</Link></>}>
       <div className={s.tabs}>
         {FILTERS.map(([k, l]) => <button key={k} type="button" className={s.tab} data-active={filter === k ? 'true' : 'false'} onClick={() => setFilter(k)}>{l}</button>)}
       </div>

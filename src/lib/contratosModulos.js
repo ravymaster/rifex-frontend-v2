@@ -31,8 +31,8 @@ export function contratosModulosTexto(alaVenta = MAQUINARIA_A_LA_VENTA) {
       ? 'A la venta. Equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo (ver «Módulo Maquinaria»).'
       : 'Próximamente. Todavía no se puede comprar; la guía «Módulo Maquinaria» describe cómo funcionará.',
     porSeparado: alaVenta
-      ? 'Sí. Cada rubro tiene su propia licencia de US$12,90 al año por sitio, con su pago y su vencimiento. Un sitio trabaja con un rubro a la vez.'
-      : 'Sí. Cada rubro tendrá su propia licencia de US$12,90 al año por sitio, con su pago y su vencimiento. Hoy se vende Arriendo de vehículos; Arriendo de maquinaria llega pronto. Un sitio trabaja con un rubro a la vez.',
+      ? 'Sí. Cada rubro tiene su propia licencia de US$12,90 al año por módulo y sitio, con su pago y su vencimiento. Un sitio trabaja con un rubro a la vez.'
+      : 'Sí. Cada rubro tendrá su propia licencia de US$12,90 al año por módulo y sitio, con su pago y su vencimiento. Hoy se vende Arriendo de vehículos; Arriendo de maquinaria llega pronto. Un sitio trabaja con un rubro a la vez.',
     // Frase para catálogos: «A la venta: … cada uno con su licencia.»
     ventaFrase: alaVenta
       ? 'A la venta: Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia.'

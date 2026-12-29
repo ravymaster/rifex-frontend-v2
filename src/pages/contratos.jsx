@@ -21,7 +21,7 @@ import styles from '@/styles/wordpressPlugin.module.css';
 const ACCENT = '#0f766e';
 
 export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
-export const PAGE_DESCRIPTION = `Complemento de pago para WordPress: contratos de arriendo con PDF y firma. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}. US$12,90 al año por sitio y módulo.`;
+export const PAGE_DESCRIPTION = `Complemento de pago para WordPress: contratos de arriendo con PDF y firma. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}. US$12,90 al año por módulo y sitio.`;
 export const CANONICAL_PATH = '/contratos';
 export const PRICE_TEXT = PRECIO_LINEA;
 export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';

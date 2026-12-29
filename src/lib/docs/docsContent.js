@@ -15,8 +15,8 @@ export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.18.7';
 export const AGENTS_TAB_VERSION = '1.2.0';
 export const CONTRACTS_MACHINERY_NOTE = CONTRATOS_MODULOS.alaVenta
-  ? 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.'
-  : 'Próximamente: todavía no se puede comprar. Tendrá licencia propia de US$12,90 al año por sitio, sin prueba gratis, con garantía de devolución de 14 días, independiente de la licencia de Vehículos.';
+  ? 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por módulo y sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.'
+  : 'Próximamente: todavía no se puede comprar. Tendrá licencia propia de US$12,90 al año por módulo y sitio, sin prueba gratis, con garantía de devolución de 14 días, independiente de la licencia de Vehículos.';
 export const CONTRACTS_PLUGIN_VERSION = '0.9.2';
 
 export const ASSISTED_WHATSAPP_MESSAGE = 'Hola, quiero solicitar la instalación asistida de Rifex en mi sitio.';
@@ -345,7 +345,7 @@ export const DOCS_PAGES = Object.freeze([
             ['Arriendo de vehículos', 'A la venta. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
             ['Arriendo de maquinaria', CONTRATOS_MODULOS.maquinariaDocs],
           ] },
-          { note: 'Licencia: US$12,90 al año por sitio y por rubro (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
+          { note: 'Licencia: US$12,90 al año por módulo y sitio (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },
         ],
       },
