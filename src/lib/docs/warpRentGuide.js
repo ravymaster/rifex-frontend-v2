@@ -77,7 +77,7 @@ export const WARP_RENT_STEPS = Object.freeze([
           'Entra al panel de WordPress (`tusitio.com/wp-admin`).',
           'Ve a **Plugins → Añadir nuevo plugin**, busca **WooCommerce**, pulsa **Instalar ahora** y luego **Activar**.',
           'Ve a **WooCommerce → Ajustes → General** y revisa la **Dirección de la tienda**: ciudad y **País / Provincia** deben ser los tuyos. Pulsa **Guardar los cambios** al final de la página.',
-          'En la pestaña **Visibilidad del sitio** comprueba que la tienda esté **En vivo**. Warp Rent lo deja así al instalarse; si dice «Próximamente», cámbialo.',
+          'En la pestaña **Visibilidad del sitio** revisa el modo. Una tienda nueva puede quedar en **Próximamente**: así solo tú, con sesión de administrador, ves el catálogo. Puedes dejarla así mientras armas el sitio y ponerla **En vivo** antes de la prueba del paso 15.',
         ],
       },
       { figure: { src: `${IMG}/woocommerce-ajustes-general.webp`, alt: 'Pantalla WooCommerce, Ajustes, pestaña General, con la dirección de la tienda vacía y el país en Estados Unidos', caption: 'WooCommerce → Ajustes → General. En este sitio el país quedó en «Estados Unidos (EEUU) — California»: hay que cambiarlo.', width: 1347, height: 603 } },
@@ -137,6 +137,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'El ícono tarda en cambiar en la pestaña del navegador porque queda guardado. Recarga con **Ctrl + F5**.',
       'Un ícono de 32 px es muy chico: WordPress pide como mínimo 512 × 512.',
+      'Si WordPress te pide **Recortar la imagen**, estira el recuadro hasta cubrir todo el logo o pulsa **Omitir recorte**: lo que queda fuera del recuadro se corta. El tema muestra el logo con hasta 80 px de alto y ajusta el ancho.',
     ],
   },
   {
@@ -496,6 +497,7 @@ export const WARP_RENT_STEPS = Object.freeze([
       { pending: 'Capturas del catálogo, de /reservar/ y del correo de confirmación con datos ficticios.' },
     ],
     tips: [
+      'Si en la ventana de incógnito ves «Tenemos grandes proyectos por anunciar», la tienda sigue en **Próximamente**: cámbiala a **En vivo** en **WooCommerce → Ajustes → Visibilidad del sitio** (paso 2).',
       'Si al finalizar aparece «No hay métodos de pago disponibles», vuelve al paso 10.',
       'Si no llegan los correos, revisa la carpeta de correo no deseado y vuelve al paso 9.',
       'El contrato borrador queda «Sin folio (borrador)» hasta que lo emites. La patente queda vacía: la asignas tú al emitir.',
