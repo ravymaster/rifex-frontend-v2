@@ -13,6 +13,7 @@
 //   - Encendido/apagado: lo decide el servidor (RIFEX_WARP_PILOT, ver
 //     assistantPilot.js) mediante GET /api/warp/assistant. Si falla o está
 //     apagado, no se monta nada y la página sigue igual.
+import { isAdminPath } from '../adminPath.js';
 import { PILOT_LINK_POLICY } from './pilotLinks.js';
 
 export const ASSISTANT_ENDPOINTS = Object.freeze({
@@ -54,6 +55,8 @@ export function listenForOpen(target, { widget, focus } = {}) {
 export function shouldMountAssistant(pathname) {
   const p = String(pathname || '');
   if (!p.startsWith('/')) return false;
+  // Centro de operaciones: el administrador no lleva el asistente flotante.
+  if (isAdminPath(p)) return false;
   return !EXCLUDED_PATHS.includes(p);
 }
 

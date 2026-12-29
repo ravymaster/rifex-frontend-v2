@@ -6,7 +6,7 @@
 import { sendEmail, __mailer_utils } from '@/lib/mailer';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { validateTicketInput } from '@/lib/ops/support';
-import { createTicket } from '@/lib/ops/supportServer';
+import { createTicket, ipFingerprint } from '@/lib/ops/supportServer';
 import { enforceRateLimit, resolveClientIp } from '@/lib/rateLimit';
 import { CONTACT_EMAIL } from '@/lib/contactoOficial';
 
@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method_not_allowed' });
 
   const ip = resolveClientIp(req);
-  if (await enforceRateLimit(req, res, { key: `contacto:${ip}`, maxHits: 5, windowSeconds: 3600 })) return;
+  if (await enforceRateLimit(req, res, { key: `contacto:${ipFingerprint('contacto', ip)}`, maxHits: 5, windowSeconds: 3600 })) return;
 
   const body = req.body || {};
   const name = String(body.name || '').slice(0, 200).trim();

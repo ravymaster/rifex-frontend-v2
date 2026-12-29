@@ -8,6 +8,7 @@ import ConsentBanner from '@/components/ConsentBanner';
 import DevBanner from '@/components/DevBanner';
 import WarpAssistantGlobal from '@/components/warp/WarpAssistantGlobal';
 import { isDevStage } from '@/lib/environmentPolicy';
+import { isAdminPath } from '@/lib/adminPath';
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -25,12 +26,16 @@ export default function App({ Component, pageProps }) {
   // y exactamente uno más por cada navegación interna de Next.js —
   // routeChangeComplete no dispara en el mount inicial, así que nunca se
   // duplica con el PageView inicial de acá arriba.
+  // Centro de operaciones: en /admin no hay seguimiento publicitario (ni al entrar ni al navegar).
   useEffect(() => {
     if (consent !== 'granted') return;
+    if (isAdminPath(router.pathname)) return;
     initMetaPixel();
     trackPageView();
 
-    const onRouteChangeComplete = () => trackPageView();
+    const onRouteChangeComplete = (url) => {
+      if (!isAdminPath(String(url || '').split('?')[0])) trackPageView();
+    };
     router.events.on('routeChangeComplete', onRouteChangeComplete);
     return () => router.events.off('routeChangeComplete', onRouteChangeComplete);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,7 +55,7 @@ export default function App({ Component, pageProps }) {
   return (
     <>
       {getLayout(<Component {...pageProps} />)}
-      {consent === null && <ConsentBanner onAccept={handleAccept} onReject={handleReject} />}
+      {consent === null && !isAdminPath(router.pathname) && <ConsentBanner onAccept={handleAccept} onReject={handleReject} />}
       {isDevStage() && <DevBanner />}
       <WarpAssistantGlobal />
     </>
