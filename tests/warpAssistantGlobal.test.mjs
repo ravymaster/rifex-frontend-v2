@@ -74,11 +74,13 @@ test('GLOBAL 2: aparece en todas las páginas visuales salvo el callback técnic
   assert.ok(routes.length > 60, `rutas: ${routes.length}`);
   const excluded = routes.filter((r) => !shouldMountAssistant(r));
   // PROD no incluye la página piloto (solo DEV); la exclusión del código queda igual.
-  assert.deepEqual(excluded, ['/auth/callback']);
+  // Centro de operaciones (2026-12-28): el administrador tampoco lleva el asistente flotante.
+  assert.deepEqual(excluded.filter((r) => r !== '/admin' && !r.startsWith('/admin/')), ['/auth/callback']);
+  assert.ok(excluded.includes('/admin') && excluded.includes('/admin/soporte') && excluded.includes('/admin/cumplimiento'));
   assert.ok(!routes.includes('/piloto-warp'));
   for (const r of ['/', '/eventos/[id]', '/colectas/[id]', '/inscripcion/[id]', '/m/[slug]', '/contacto', '/login', '/register',
     '/onboarding/pais', '/panel', '/crear-evento', '/checkout', '/rifas/[id]/checkout', '/eventos/pago/exito', '/eventos/orden/[token]',
-    '/panel/eventos/[id]/scanner', '/panel/inscripciones/[id]/scanner', '/admin', '/admin/cumplimiento', '/404']) {
+    '/panel/eventos/[id]/scanner', '/panel/inscripciones/[id]/scanner', '/soporte', '/404']) {
     assert.ok(routes.includes(r), `existe ${r}`);
     assert.equal(shouldMountAssistant(r), true, r);
   }

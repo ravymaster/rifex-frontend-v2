@@ -41,6 +41,7 @@ const ROUTES = [
   ['/reembolsos', null],
   ['/cumplimiento', null],
   ['/contacto', null],
+  ['/soporte', null],
   ['/preguntas-frecuentes', null],
 ];
 

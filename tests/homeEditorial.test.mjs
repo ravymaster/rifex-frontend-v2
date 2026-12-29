@@ -161,8 +161,9 @@ test('HEADER 2: el menú de la portada son las cuatro áreas como anclas y sigue
   for (const id of ['recaudacion', 'inteligencia', 'asistente', 'integraciones']) assert.match(HOME_SRC, new RegExp(`id: '${id}'`));
 });
 
-test('HEADER 3: acceso a la cuenta, menú móvil y preferencias de cookies siguen en Layout; el widget global sigue en _app', () => {
-  assert.match(LAYOUT, /<Link href="\/login" className="rf-btn-primary">Ingresar<\/Link>/);
+test('HEADER 3: menú de cuenta (solo con sesión), menú móvil y preferencias de cookies siguen en Layout; el widget global sigue en _app', () => {
+  // Centro de operaciones (2026-12-29): la web pública ya no muestra «Ingresar».
+  assert.doesNotMatch(LAYOUT, />Ingresar</);
   assert.match(LAYOUT, /accountItems\.map/);
   assert.match(LAYOUT, /rifex:open-cookie-preferences/);
   const app = read('src/pages/_app.js');
