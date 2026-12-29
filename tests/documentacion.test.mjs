@@ -30,7 +30,7 @@ test('DOC 3: Asistente — orden conectar, escanear, fuentes, agentes, saldo, vi
   assert.deepEqual(p.sections.map((s) => s.id).slice(1, 8), ['descargar-e-instalar', 'conectar', 'escanear', 'que-puede-consultar', 'agentes', 'saldo', 'vista-previa']);
 });
 
-test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; módulos en prueba marcados', () => {
+test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar PDF; Maquinaria a la venta (0.9.1)', () => {
   const p = DOCS_PAGES.find((x) => x.slug === 'contratos-universales');
   const t = JSON.stringify(p);
   for (const s of ['/contratos#descarga', '«Instalar módulo»', '«Nuevo contrato»', '«Guardar borrador»', '«Firmar y emitir»', '«Descargar PDF»', '«Nuevo contrato de maquinaria»', '«Registrar entrega»', '«Registrar devolución»']) assert.ok(t.includes(s), s);
@@ -38,8 +38,8 @@ test('DOC 4: Contratos — instalar, elegir módulo, crear, firmar y descargar P
   assert.doesNotMatch(t, /Próximamente/);
   for (const id of ['maquinaria']) {
     const sec = p.sections.find((s) => s.id === id);
-    assert.match(sec.title, /\(en prueba\)/);
-    assert.equal(sec.blocks[0].tone, 'warning');
+    assert.doesNotMatch(sec.title, /en prueba/);
+    assert.match(sec.blocks[0].note, /independiente de la licencia de Vehículos/);
   }
   assert.doesNotMatch(t, /US\$20|99\.000/, 'el precio lo muestra la tarjeta del módulo');
 });

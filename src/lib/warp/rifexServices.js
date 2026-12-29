@@ -87,17 +87,17 @@ const SERVICES = Object.freeze([
     url_path: '/wordpress',
     create_path: '/wordpress#descarga',
   },
-  // CONTRATOS UNIVERSALES: mismo texto que /contratos (2026-12-28: Vehículos a la venta, Maquinaria en pruebas).
+  // CONTRATOS UNIVERSALES: mismo texto que /contratos (2026-12-29: Vehículos y Maquinaria a la venta, Contratos 0.9.1).
   // Precio 2026-12-25: US$12,90/año por sitio, sin prueba, compra en Ajustes › Licencias Warp (motor Warp).
   {
     service: 'contracts',
     name: 'Contratos Universales',
     aliases: ['plugin de contratos', 'contratos de arriendo'],
     summary:
-      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. Módulo disponible: Arriendo de vehículos, con flota y Finanzas. Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
+      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. Módulos disponibles: Arriendo de vehículos (flota) y Arriendo de maquinaria (equipos con horómetro), ambos con Finanzas. Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
     when_to_use:
       'Negocios de arriendo que usan WordPress (con Warp Rent o con su propio WooCommerce) y quieren emitir y firmar sus contratos en su propio sitio. ' +
-      'Módulo a la venta: Arriendo de vehículos. Maquinaria y herramientas está en pruebas y todavía no se vende.',
+      'Módulos a la venta: Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia.',
     pricing:
       'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
     requires_mercado_pago: false,

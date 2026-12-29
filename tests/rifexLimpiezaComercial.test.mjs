@@ -30,15 +30,16 @@ test('LIMPIEZA 1: login y registro hablan del catálogo vigente y llevan a /mi-c
   assert.doesNotMatch(read('src/pages/registro/continuar.jsx'), /crear rifas, colectas o eventos|crear tu primera iniciativa|crear iniciativas/);
 });
 
-test('LIMPIEZA 2: catálogo — Warp Rent gratis y multisector; Contratos complemento de pago con Maquinaria en pruebas', () => {
+test('LIMPIEZA 2: catálogo — Warp Rent gratis y multisector; Contratos complemento de pago con Vehículos y Maquinaria (0.9.1)', () => {
   const items = CATEGORIES.flatMap((c) => c.items);
   const wr = items.find((i) => i.key === 'warp-rent');
   assert.match(wr.status, /^Gratis/);
   assert.equal(wr.available, 'Vehículos · Maquinaria');
   const cu = items.find((i) => i.key === 'contratos');
   assert.match(cu.status, /^Complemento de pago · US\$12,90/);
-  assert.equal(cu.available, 'Arriendo de vehículos');
-  assert.match(cu.text, /Maquinaria sigue en pruebas/);
+  assert.equal(cu.available, 'Vehículos · Maquinaria');
+  assert.match(cu.text, /Arriendo de vehículos y Arriendo de maquinaria, cada uno con su licencia/);
+  assert.doesNotMatch(cu.text, /en pruebas/);
   for (const i of items) assert.doesNotMatch(`${i.title} ${i.text}`, OLD, i.key);
 });
 
@@ -51,10 +52,10 @@ test('LIMPIEZA 3: /planes y panel ya no cobran Warp Rent; la licencia solo aplic
 
 test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anteriores (Rifex 2027)', () => {
   const t = read('src/pages/terminos.js');
-  assert.match(t, /Última actualización: 28\/12\/2026/);
+  assert.match(t, /Última actualización: 29\/12\/2026/);
   for (const id of ['productos', 'ia', 'datos', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
   assert.doesNotMatch(t, /id="plataforma"|commission|Eventos|Campañas|Rifas|organizador|Mercado Pago/);
-  assert.match(t, /Un módulo en pruebas, como Maquinaria, no se vende ni se cobra\./);
+  assert.match(t, /son Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia\./);
   const OLD_PUBLIC = /Rifas|Campañas|Eventos|Inscripciones|Medidor QR|Mercado Pago|iniciativa|organizador|comisión de lanzamiento|\/cumplimiento/;
   for (const f of ['terminos', 'privacidad', 'reembolsos', 'seguridad', 'uso-aceptable', 'confianza', 'preguntas-frecuentes']) {
     const body = read(`src/pages/${f}.js`).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -72,7 +73,7 @@ test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anterio
   assert.doesNotMatch(faq, /href="\/crear-(evento|colecta)"/);
 });
 
-test('LIMPIEZA 5: Contratos y su guía solo anuncian Vehículos (a la venta) y Maquinaria (en pruebas)', () => {
+test('LIMPIEZA 5: Contratos y su guía solo anuncian Vehículos y Maquinaria (ambos a la venta)', () => {
   const page = read('src/pages/contratos.jsx');
   assert.doesNotMatch(page, /Próximamente|Equipos para eventos|Bodegas|Locales y oficinas/);
   const docs = read('src/lib/docs/docsContent.js');

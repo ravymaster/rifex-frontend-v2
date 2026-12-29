@@ -12,8 +12,8 @@ import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHAT
 export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.18.7';
 export const AGENTS_TAB_VERSION = '1.2.0';
-export const CONTRACTS_LAB_MODULES_NOTE = 'Módulo en prueba: viene en la versión de prueba de Contratos Universales y todavía no está publicado. Todavía no se vende.';
-export const CONTRACTS_PLUGIN_VERSION = '0.8.6';
+export const CONTRACTS_MACHINERY_NOTE = 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.';
+export const CONTRACTS_PLUGIN_VERSION = '0.9.1';
 
 export const ASSISTED_WHATSAPP_MESSAGE = 'Hola, quiero solicitar la instalación asistida de Rifex en mi sitio.';
 export const ASSISTED_WHATSAPP_URL = `${WHATSAPP_URL_BASE}?text=${encodeURIComponent(ASSISTED_WHATSAPP_MESSAGE)}`;
@@ -298,7 +298,7 @@ export const DOCS_PAGES = Object.freeze([
     group: 'Guías',
     navTitle: 'Contratos Universales',
     title: 'Contratos Universales',
-    description: 'Cómo instalar el plugin Contratos Universales, elegir un módulo (vehículos; maquinaria en pruebas) y crear, firmar y descargar un contrato en PDF.',
+    description: 'Cómo instalar el plugin Contratos Universales, elegir un módulo (vehículos o maquinaria) y crear, firmar y descargar un contrato en PDF.',
     lead: `Crea contratos de arriendo desde tu WordPress, fírmalos en pantalla y entrega el PDF. Esta guía corresponde a la versión ${CONTRACTS_PLUGIN_VERSION} del plugin.`,
     sections: [
       {
@@ -328,14 +328,14 @@ export const DOCS_PAGES = Object.freeze([
         blocks: [
           { steps: [
             'Ve a Contratos Universales › Módulos.',
-            'En «Módulo», elige «Arriendo de vehículos».',
+            'En «Módulo», elige «Arriendo de vehículos» o «Arriendo de maquinaria».',
             'Pulsa «Instalar módulo». El plugin crea sus páginas y permisos sin duplicar nada.',
           ] },
           { defs: [
             ['Arriendo de vehículos', 'A la venta. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
-            ['Arriendo de maquinaria y herramientas', 'En pruebas, todavía no se vende. Equipos y herramientas por día o por obra (ver «Módulo Maquinaria y herramientas»).'],
+            ['Arriendo de maquinaria', 'A la venta. Equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo (ver «Módulo Maquinaria»).'],
           ] },
-          { note: 'Licencia: US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago ≈US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
+          { note: 'Licencia: US$12,90 al año por sitio y por rubro (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },
         ],
       },
@@ -393,12 +393,12 @@ export const DOCS_PAGES = Object.freeze([
       },
       {
         id: 'maquinaria',
-        title: 'Módulo Maquinaria y herramientas (en prueba)',
+        title: 'Módulo Maquinaria',
         blocks: [
-          { note: CONTRACTS_LAB_MODULES_NOTE, tone: 'warning' },
+          { note: CONTRACTS_MACHINERY_NOTE, tone: 'info' },
           { steps: [
-            'En Contratos Universales › Módulos, elige «Arriendo de maquinaria y herramientas» y pulsa «Instalar módulo».',
-            'En la tarjeta del módulo, abre «Maquinaria y herramientas» (página /contratos/maquinaria de tu sitio).',
+            'En Contratos Universales › Módulos, elige «Arriendo de maquinaria» y pulsa «Instalar módulo». Luego pulsa «Activar suscripción» en la tarjeta del módulo para comprar su licencia.',
+            'Abre «Maquinaria» (página /contratos/maquinaria de tu sitio).',
             'Pulsa «Nuevo equipo» y completa «Nombre», «Código interno», «Serie (opcional)» y «Estado». Si la máquina lleva horas de uso, marca «Usa horómetro» e indica el horómetro en horas (por ejemplo, 1250,5). Pulsa «Guardar».',
             'Pulsa «Nuevo contrato de maquinaria». El contrato se completa, se firma con «Firmar y emitir» y se descarga en PDF igual que en los pasos 4, 5 y 6.',
             'Con el contrato emitido o firmado, en «Entrega y devolución de equipos» pulsa «Registrar entrega»: fecha y hora, horómetro de salida, accesorios entregados y condición al entregar.',

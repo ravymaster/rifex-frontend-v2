@@ -19,7 +19,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 export const MODULE_RE = /^[a-z]{3,24}$/;
 export const KNOWN_MODULES = Object.freeze({
   vehiculos: "Arriendo de vehículos",
-  maquinaria: "Maquinaria y herramientas",
+  maquinaria: "Arriendo de maquinaria",
   bodegas: "Bodegas y estacionamientos",
   locales: "Locales y oficinas",
   eventos: "Equipos para eventos",
