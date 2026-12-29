@@ -33,7 +33,7 @@ export async function getServerSideProps(ctx) {
   return { props: {} };
 }
 
-const FILTERS = [['todos', 'Todos'], ['warp-rent', 'Warp Rent'], ['arriendo-vehiculos', 'Contratos · Arriendo de vehículos']];
+const FILTERS = [['todos', 'Todos'], ['warp-rent', 'Warp Rent'], ['arriendo-vehiculos', 'Contratos · Arriendo de vehículos'], ['arriendo-maquinaria', 'Contratos · Arriendo de maquinaria']];
 
 export default function AdminLicencias() {
   const lic = useAdminApi('/api/admin/temas/licencias');
