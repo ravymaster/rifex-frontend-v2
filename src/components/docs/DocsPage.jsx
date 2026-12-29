@@ -8,7 +8,8 @@ import Layout from '@/components/Layout';
 import { docsNavGroups, docsNeighbors, docsPath, findDocsPage } from '@/lib/docs/docsContent';
 import styles from '@/styles/docs.module.css';
 
-function DocLink({ href, external, children, className }) {
+function DocLink({ href, external, download, children, className }) {
+  if (download) return <a href={href} className={className} download={download}>{children}</a>;
   if (external || /^(https?:|mailto:|tel:)/.test(href)) {
     const blank = /^https?:/.test(href);
     return <a href={href} className={className} {...(blank ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{children}</a>;
@@ -40,7 +41,7 @@ function Block({ block }) {
     return (
       <ul className={styles.linkList}>
         {block.links.map((l) => (
-          <li key={l.href}><DocLink href={l.href} external={l.external} className={styles.linkBtn}>{l.label} →</DocLink></li>
+          <li key={l.href}><DocLink href={l.href} external={l.external} download={l.download} className={styles.linkBtn}>{l.label} →</DocLink></li>
         ))}
       </ul>
     );

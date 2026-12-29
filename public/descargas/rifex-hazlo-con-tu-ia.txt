@@ -1,0 +1,100 @@
+RIFEX · HAZLO CON TU IA — Prompts para armar tu sitio Warp Rent
+Versión 2026-12-29 · Tema Warp Rent 0.2.17 · Warp Rent Core 0.2.19
+Guía completa: https://rifex.pro/documentacion/warp-rent
+
+CÓMO USAR ESTE ARCHIVO
+- Copia un prompt en tu IA (ChatGPT, Gemini, Claude u otra).
+- Reemplaza todo lo que está entre [CORCHETES] por tus datos. Si ves corchetes en tu sitio publicado, quedó algo sin completar.
+- Revisa el resultado antes de subirlo.
+- Si a la IA le falta un dato, debe preguntártelo: no dejar corchetes ni inventar teléfonos, direcciones, cifras, tarifas ni testimonios.
+
+LO QUE UNA IA NUNCA HACE SOLA
+- Escribir contraseñas ni claves (tampoco la clave SMTP).
+- Conectar PayPal u otros medios de pago.
+- Activar licencias de pago.
+- Conectar el Asistente de IA (gasta saldo).
+- Encender la tienda (WooCommerce > Ajustes > Visibilidad del sitio). Eso equivale a publicar: lo confirmas tú.
+
+------------------------------------------------------------
+1. LOGO (paso 4) · PNG transparente · recomendado 791 x 175 px
+------------------------------------------------------------
+Crea un logo horizontal para un negocio de arriendo llamado "[NOMBRE DEL NEGOCIO]" que arrienda [RUBRO: maquinaria / vehículos / equipos].
+Estilo: [moderno / robusto / minimalista]. Colores principales: [COLOR 1] y [COLOR 2].
+Requisitos: PNG con fondo transparente, proporción 791 x 175 px, símbolo a la izquierda y nombre a la derecha, letras blancas o muy claras porque se verá sobre un fondo oscuro. Sin sombras ni degradados complejos, sin texto adicional.
+
+Consejo: una IA de imágenes escribe mal las letras. Si el nombre sale raro, pide solo el símbolo y escribe el nombre con un editor.
+Al subirlo, si WordPress pide "Recortar la imagen", estira el recuadro hasta cubrir todo el logo o pulsa "Omitir recorte".
+
+------------------------------------------------------------
+2. ÍCONO DEL SITIO (paso 4) · 512 x 512 px
+------------------------------------------------------------
+Crea un ícono cuadrado de 512 x 512 px para "[NOMBRE DEL NEGOCIO]", un negocio de arriendo de [RUBRO].
+Usa solo el símbolo del logo (sin texto), centrado, con margen del 10 %, colores [COLOR 1] y [COLOR 2], fondo de color sólido. Debe verse claro incluso reducido a 32 px.
+
+------------------------------------------------------------
+3. DESCRIPCIÓN CORTA DEL SITIO (paso 4)
+------------------------------------------------------------
+Escribe 5 opciones de descripción corta (máx. 70 caracteres) para el sitio de "[NOMBRE DEL NEGOCIO]", un negocio que arrienda [RUBRO] en [CIUDAD O REGIÓN]. Debe hablar del beneficio para el cliente, en tono [cercano / profesional], sin exagerar ni prometer lo que no ofrezco.
+
+------------------------------------------------------------
+4. IMAGEN DE PORTADA (paso 6) · JPG · desde 1920 x 800 px · menos de 400 KB
+------------------------------------------------------------
+Genera la imagen de portada horizontal para el sitio de "[NOMBRE]" (arriendo de [RUBRO]). Escena: [DESCRIPCIÓN, por ejemplo: excavadora trabajando en una obra al atardecer]. Estilo fotográfico realista, luz natural, sin personas reconocibles, sin texto, sin marcas ni logos. Deja espacio libre en el centro para un título. Entrégala en JPG, 1920 x 800 px, calidad media, menos de 400 KB. Si no puedes controlar el peso, dime qué herramienta usar para comprimirla.
+
+Aviso: las imágenes de IA son ilustrativas. Si muestras equipos reales, usa fotos reales.
+
+------------------------------------------------------------
+5. TEXTOS DE LA PORTADA (paso 6)
+------------------------------------------------------------
+Para el sitio de "[NOMBRE]", un negocio que arrienda [RUBRO] en [ZONA], escribe: (1) un título grande de máximo 8 palabras, (2) una línea bajo el título, (3) un título para la sección de categorías y (4) los 3 pasos de "Cómo funciona" (título corto + una frase cada uno). Tono [TONO]. No inventes cifras, plazos ni promesas que no te di.
+
+Los testimonios que trae la portada son de ejemplo: bórralos o reemplázalos por reseñas reales.
+
+------------------------------------------------------------
+6. CAMPOS DE "PERSONALIZAR" (pasos 5 a 8)
+------------------------------------------------------------
+Te paso los campos de configuración de mi sitio. Los que están en gris son ejemplos del tema, no datos míos. Propón texto solo para los campos que describen mi negocio y deja el resto vacío. No inventes teléfonos, direcciones, horarios ni cifras.
+[PEGA LA LISTA DE CAMPOS]
+
+------------------------------------------------------------
+7. DATOS DEL NEGOCIO, CONTACTO Y PIE DE PÁGINA (pasos 5, 7 y 8)
+------------------------------------------------------------
+Para el pie de página del sitio de "[NOMBRE]" (arriendo de [RUBRO] en [ZONA]) escribe: una descripción breve de máximo 100 caracteres, el título de hasta 3 columnas de enlaces con sus enlaces en el formato "Texto | página" (una línea por enlace) y 2 líneas inferiores de derechos. Usa solo estos datos: correo [CORREO], dirección [DIRECCIÓN], horario [HORARIO], teléfono [TELÉFONO], WhatsApp [WHATSAPP]. No inventes datos de contacto, redes ni páginas que no existen.
+
+Recuerda: crea las páginas antes de enlazarlas (un enlace a una página que no existe da error 404). El mapa usa latitud y longitud, no la dirección.
+
+------------------------------------------------------------
+8. CATEGORÍAS Y PRODUCTOS EN CSV (pasos 12 y 13)
+------------------------------------------------------------
+Antes: descarga la plantilla en Warp Rent > Importar artículos (con tu rubro ya elegido) y copia su primera fila.
+
+Voy a cargar el catálogo de mi negocio de arriendo de [RUBRO] en Warp Rent. Te pego abajo los encabezados exactos de la plantilla CSV. Crea un CSV con [CANTIDAD] productos en [CANTIDAD DE CATEGORÍAS] categorías, usando EXACTAMENTE esos encabezados, separador punto y coma (;) y codificación UTF-8. Reglas: la columna "Categoría" agrupa los productos (las categorías se crean solas); "Modalidad de cobro" solo admite día, hora, jornada o fijo; "Unidades" es la cantidad de equipos iguales y debe coincidir con los números de serie separados por "|"; las tarifas son números sin símbolo de moneda. Si no sé una tarifa o un dato técnico, déjalo vacío; no inventes cifras. Entrégamelo como archivo descargable.
+[PEGA AQUÍ LOS ENCABEZADOS DE TU PLANTILLA]
+
+El importador no sube imágenes y la moneda se configura en WooCommerce > Ajustes > General.
+
+------------------------------------------------------------
+9. FOTOS CON NOMBRE FIJO
+------------------------------------------------------------
+Genera las imágenes de mi catálogo y nómbralas exactamente así: "cat-[categoría].jpg" para las categorías (1200 x 900 px) y "prod-[producto].jpg" para los productos (1600 x 1000 px). Todo en minúsculas, sin tildes ni espacios, solo guiones. Formato JPG, calidad media, menos de 150 KB las categorías y menos de 250 KB los productos. Sin texto, sin logos ni marcas visibles, sin personas reconocibles. Estilo fotográfico coherente entre todas. Deja aire arriba y abajo de cada máquina: las tarjetas del catálogo recortan la imagen.
+Lista: [PEGA TUS CATEGORÍAS Y PRODUCTOS]
+
+------------------------------------------------------------
+10. PÁGINA NOSOTROS (paso 14)
+------------------------------------------------------------
+Escribe la página "Nosotros" de "[NOMBRE]" en 120 a 180 palabras: quiénes somos, qué arrendamos, cómo trabajamos y cómo reservar. Datos reales que puedes usar: [AÑOS EN EL RUBRO / ZONA / EQUIPO]. No inventes datos que no te di.
+
+------------------------------------------------------------
+CONTROL FINAL ANTES DE PUBLICAR
+------------------------------------------------------------
+[ ] Sin corchetes ni textos de ejemplo visibles (busca "[", "]", "Lorem", "Hello world", "tu-cuenta").
+[ ] Tema Warp Rent activo y perfil del rubro aplicado.
+[ ] Logo completo, ícono, título del sitio y descripción.
+[ ] Portada con foto liviana (menos de 400 KB) y título propio.
+[ ] Pie con descripción, contacto y enlaces a páginas que existen.
+[ ] Mapa con coordenadas reales, o desactivado.
+[ ] Correo (SMTP) de prueba enviado y una reserva de prueba completa.
+[ ] Moneda, país y zona horaria correctos (WooCommerce y Ajustes > Generales).
+[ ] Recién entonces: encender la tienda y revisar en una ventana privada.
+
+Armar el sitio completo de forma automática desde un archivo no existe hoy: estos prompts te ayudan a preparar el contenido para cargarlo tú.

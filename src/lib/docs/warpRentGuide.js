@@ -19,6 +19,8 @@
 //   { links: [{ label, href, external? }] }
 // En los textos: **negrita**, `código`, «…» = etiqueta tal como aparece en pantalla.
 
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
+
 export const WARP_RENT_GUIDE_BASE = '/documentacion/warp-rent';
 export const WARP_RENT_GUIDE_VERSIONS = Object.freeze({ theme: '0.2.17', core: '0.2.19' });
 
@@ -75,7 +77,7 @@ export const WARP_RENT_STEPS = Object.freeze([
           'Entra al panel de WordPress (`tusitio.com/wp-admin`).',
           'Ve a **Plugins → Añadir nuevo plugin**, busca **WooCommerce**, pulsa **Instalar ahora** y luego **Activar**.',
           'Ve a **WooCommerce → Ajustes → General** y revisa la **Dirección de la tienda**: ciudad y **País / Provincia** deben ser los tuyos. Pulsa **Guardar los cambios** al final de la página.',
-          'En la pestaña **Visibilidad del sitio** comprueba que la tienda esté **En vivo**. Warp Rent lo deja así al instalarse; si dice «Próximamente», cámbialo.',
+          'En la pestaña **Visibilidad del sitio** revisa el modo. Una tienda nueva puede quedar en **Próximamente**: así solo tú, con sesión de administrador, ves el catálogo. Puedes dejarla así mientras armas el sitio y ponerla **En vivo** antes de la prueba del paso 15.',
         ],
       },
       { figure: { src: `${IMG}/woocommerce-ajustes-general.webp`, alt: 'Pantalla WooCommerce, Ajustes, pestaña General, con la dirección de la tienda vacía y el país en Estados Unidos', caption: 'WooCommerce → Ajustes → General. En este sitio el país quedó en «Estados Unidos (EEUU) — California»: hay que cambiarlo.', width: 1347, height: 603 } },
@@ -135,6 +137,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'El ícono tarda en cambiar en la pestaña del navegador porque queda guardado. Recarga con **Ctrl + F5**.',
       'Un ícono de 32 px es muy chico: WordPress pide como mínimo 512 × 512.',
+      'Si WordPress te pide **Recortar la imagen**, estira el recuadro hasta cubrir todo el logo o pulsa **Omitir recorte**: lo que queda fuera del recuadro se corta. El tema muestra el logo con hasta 80 px de alto y ajusta el ancho.',
     ],
   },
   {
@@ -494,6 +497,7 @@ export const WARP_RENT_STEPS = Object.freeze([
       { pending: 'Capturas del catálogo, de /reservar/ y del correo de confirmación con datos ficticios.' },
     ],
     tips: [
+      'Si en la ventana de incógnito ves «Tenemos grandes proyectos por anunciar», la tienda sigue en **Próximamente**: cámbiala a **En vivo** en **WooCommerce → Ajustes → Visibilidad del sitio** (paso 2).',
       'Si al finalizar aparece «No hay métodos de pago disponibles», vuelve al paso 10.',
       'Si no llegan los correos, revisa la carpeta de correo no deseado y vuelve al paso 9.',
       'El contrato borrador queda «Sin folio (borrador)» hasta que lo emites. La patente queda vacía: la asignas tú al emitir.',
@@ -505,7 +509,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     nav: 'Licencia y Contratos',
     title: 'Licencia y Contratos',
     minutes: 5,
-    lead: 'El tema Warp Rent y Warp Rent Core son gratis, para Vehículos y Maquinaria: no necesitan licencia. Lo único que se paga es Contratos Universales, si lo quieres: US$12,90 al año por sitio, desde tu propio WordPress.',
+    lead: 'El tema Warp Rent y Warp Rent Core son gratis, para Vehículos y Maquinaria: no necesitan licencia. Lo único que se paga es Contratos Universales, si lo quieres: US$12,90 al año por módulo y sitio, desde tu propio WordPress.',
     blocks: [
       { note: 'Desde el core 0.2.15 no hay licencia de Warp Rent: el sitio recibe reservas y actualizaciones sin pagar. Si ves el aviso de licencia, actualiza el tema y el core a la versión de esta guía.', tone: 'info', title: 'Tema y core sin licencia' },
       { p: '**Contratos Universales** (opcional, de pago):' },
@@ -522,7 +526,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'Rifex no cobra en rifex.pro: todas las compras se hacen desde tu panel de WordPress.',
       'La licencia de Contratos sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
-      'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**. El de Maquinaria sigue en pruebas y todavía no se vende.',
+      CONTRATOS_MODULOS.alaVenta ? 'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por módulo y sitio.' : 'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**, con licencia de US$12,90 al año por módulo y sitio. **Arriendo de maquinaria** llega pronto, con su propia licencia.',
     ],
   },
   {

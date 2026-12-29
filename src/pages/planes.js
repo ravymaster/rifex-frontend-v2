@@ -11,6 +11,7 @@ import styles from '@/styles/planes.module.css';
 import { commissionStaticProps } from '@/lib/commissionPolicy';
 import { isModuleVisible } from '@/lib/moduleVisibility';
 import { LICENCIA } from '@/lib/licenciaWarp';
+import { CONTRATOS_MODULOS } from '@/lib/contratosModulos';
 
 // MÓDULOS ANTERIORES (2026-12-27): con Eventos y Campañas ocultos (interruptor
 // central, src/lib/moduleVisibility.js) esta página deja de mostrar la
@@ -28,7 +29,7 @@ export const PRICES = [
   {
     name: 'Contratos Universales',
     price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
-    desc: 'Complemento de pago: contratos con firma y PDF. A la venta: Arriendo de vehículos (Maquinaria en pruebas).',
+    desc: `Complemento de pago: contratos con firma y PDF. ${CONTRATOS_MODULOS.ventaFrase}`,
     href: '/contratos',
   },
   {
