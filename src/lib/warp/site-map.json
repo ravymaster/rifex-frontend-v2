@@ -1,64 +1,8 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-12-28T23:33:55.082Z",
+  "generatedAt": "2026-12-29T12:42:27.263Z",
   "navigation": [
-    {
-      "kind": "navigation",
-      "id": "account-mi-cuenta",
-      "label": "Mi cuenta",
-      "href": "/mi-cuenta",
-      "area": "account_navigation",
-      "access": "account",
-      "action": "browse",
-      "intents": [
-        "mi cuenta",
-        "mis licencias",
-        "descargas",
-        "saldo"
-      ],
-      "contentId": null,
-      "contentHash": "7608c5d025032f859ac628b1a4a435891ed39a519928bbb0f4d35901191590c6",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "auth-login",
-      "label": "Ingresar",
-      "href": "/login",
-      "area": "authentication",
-      "access": "public",
-      "action": "sign_in",
-      "intents": [
-        "ingresar",
-        "iniciar sesión",
-        "entrar a mi cuenta",
-        "acceder",
-        "login"
-      ],
-      "contentId": null,
-      "contentHash": "9bd6786a4495d99bc02431e386fa2edd66f8580109e5f79203967501000cfa2d",
-      "status": "published"
-    },
-    {
-      "kind": "navigation",
-      "id": "auth-register",
-      "label": "Crear cuenta",
-      "href": "/register",
-      "area": "authentication",
-      "access": "public",
-      "action": "register",
-      "intents": [
-        "crear cuenta",
-        "registrarme",
-        "registro",
-        "unirme",
-        "sign up"
-      ],
-      "contentId": null,
-      "contentHash": "f436aba77e328557913fd6b55bf7f3a99e713f313bbb47d183d84c45d9779c10",
-      "status": "published"
-    },
     {
       "kind": "navigation",
       "id": "legal-cookies",
@@ -86,7 +30,7 @@
         "privacidad"
       ],
       "contentId": "content-privacidad",
-      "contentHash": "11e0934f683f1fb2e883e16da8339a54a4784464be35029915ac3a124fca2598",
+      "contentHash": "43c8922e73f1d2ec50bad60fafa1345b567b9bfb62477061d0cb849c9cf35b35",
       "status": "published"
     },
     {
@@ -118,7 +62,7 @@
         "términos"
       ],
       "contentId": "content-terminos",
-      "contentHash": "62327b17e6c5c72be2ebbb4f6cab22a1e80cfb48639d967db1d8596443d13578",
+      "contentHash": "38833068e38b366891007e2acc97a448ca8f23ac31d36246c5335cc40905c1a3",
       "status": "published"
     },
     {
@@ -150,7 +94,7 @@
         "cómo instalar el plugin de ia"
       ],
       "contentId": null,
-      "contentHash": "98d3d27d69823b12d92372104ca5343e936afc2ebbf8d71f8ab06aa2851f30a1",
+      "contentHash": "29a2933baf6e928111631451a1fb105a21e15cfcab75e3de324dc511e4f6940a",
       "status": "published"
     },
     {
@@ -167,7 +111,97 @@
         "comprar licencia de contratos"
       ],
       "contentId": null,
-      "contentHash": "60e0bd1f3d1ee887da0a072d40707ec02ecd862669181ca04ad351dca6e68341",
+      "contentHash": "d24975af8b610b379312eb1d2afadbdb52fbb9bf8ec93497bef0530e5ddf5ad3",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-hazlo-con-tu-ia",
+      "label": "Hazlo con tu IA",
+      "href": "/documentacion/hazlo-con-tu-ia",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "hazlo con tu ia"
+      ],
+      "contentId": null,
+      "contentHash": "e5c1e6bc4d0919f7f25fba12d9785b8b660a135923e755a9e3658e801052dff0",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-imagenes-y-fotos",
+      "label": "Identidad visual e imágenes",
+      "href": "/documentacion/imagenes-y-fotos",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "identidad visual e imágenes"
+      ],
+      "contentId": null,
+      "contentHash": "8f93817283fdde420aa151f238d71294ac765efae0d31512e7b82f59878e90e8",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-importar-csv",
+      "label": "Importar productos (CSV)",
+      "href": "/documentacion/importar-csv",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "importar productos (csv)"
+      ],
+      "contentId": null,
+      "contentHash": "0079dd4e9c1dfdda590f727e218b3c9e54aaf5a0ec41d726d1a2b24acfe594c1",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-licencias",
+      "label": "Licencias",
+      "href": "/documentacion/licencias",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "licencias"
+      ],
+      "contentId": null,
+      "contentHash": "665ca4c67e7dcfd6d81a370c6239cc150ae57c720ea85d7101ddc3336de16745",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-maquinaria",
+      "label": "Warp Rent para Maquinaria",
+      "href": "/documentacion/maquinaria",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "warp rent para maquinaria"
+      ],
+      "contentId": null,
+      "contentHash": "e8b2372a2f3877d2b4b13608eb66f70f4d6de3f6fa0195d240917017936d6423",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "nav-documentacion-solucion-de-problemas",
+      "label": "Solución de problemas",
+      "href": "/documentacion/solucion-de-problemas",
+      "area": "primary_navigation",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "solución de problemas"
+      ],
+      "contentId": null,
+      "contentHash": "349bdf2a6946929a2760dac91e926912b3834f16b9179db5070488d6ccf14eec",
       "status": "published"
     },
     {
@@ -329,7 +363,7 @@
         "instalar wordpress y woocommerce"
       ],
       "contentId": null,
-      "contentHash": "32fec212bf0b42d07050e0d6e901526216f5c4cced8bd67e8f54e57b626ad2ff",
+      "contentHash": "59c07dd7855051318d46c7b7cac5d89d3d6603cda88d3f92193673dd5f1d2585",
       "status": "published"
     },
     {
@@ -345,7 +379,7 @@
         "licencia y contratos"
       ],
       "contentId": null,
-      "contentHash": "5d78fe535c4accb47124f0c153d553ea8478ee517f28d400d86fdd374a2e94a7",
+      "contentHash": "12b8ead7256e996199f8303497654f762988232451f2411d335e2d87182ce7c6",
       "status": "published"
     },
     {
@@ -361,7 +395,7 @@
         "logo e ícono"
       ],
       "contentId": null,
-      "contentHash": "a8c1cb2d8b0ecf9694a2011bdfb0625ad5bdfdcf14fb9b36baa0ec53fb0cde9d",
+      "contentHash": "14e0515ef76c2e5f58e658f1b9418e306055df2ed187e88e5fee62193bf75e30",
       "status": "published"
     },
     {
@@ -409,7 +443,7 @@
         "probar una reserva"
       ],
       "contentId": null,
-      "contentHash": "11c9dfb06d7c6fdd34d94471b408bee8f6dc445e5c7fae32a80e93a6bbe8ff30",
+      "contentHash": "157c1d827bcf195c102ea442fbf2354b763b0d7de28eff57216b4261c7fd9819",
       "status": "published"
     },
     {
@@ -445,7 +479,7 @@
         "desarrollo a medida"
       ],
       "contentId": null,
-      "contentHash": "d82b3682006ad2ad36ba2384a11dc1f8f0f522c3b030ccc15c5c05c08c6bda3f",
+      "contentHash": "2d79c80de14120c0ac577467e3ae4b4bead94486e0dd00d71bcbe2dc1995eaaf",
       "status": "published"
     },
     {
@@ -462,7 +496,22 @@
         "licencia anual"
       ],
       "contentId": null,
-      "contentHash": "83eafd55bedb84aebe2c6faff9c95a7fae763fa8398636e4ec4bdec62378683c",
+      "contentHash": "66df049caf04864b9a51788535772a13c1807a4d5771f483329caf38343089d6",
+      "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "page-descargas-rifex-hazlo-con-tu-ia-txt",
+      "label": "Descargar prompts (TXT) →",
+      "href": "/descargas/rifex-hazlo-con-tu-ia.txt",
+      "area": "content",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "descargar prompts (txt) →"
+      ],
+      "contentId": null,
+      "contentHash": "e16b673a4e131f39356b5c056007db52ea8ef45a178bd92feec7623b549b7b0f",
       "status": "published"
     },
     {
@@ -514,7 +563,7 @@
         "licencias"
       ],
       "contentId": null,
-      "contentHash": "b124ac51b311fbdc9f2cbf8c7ef32d814587aae988363e732603d90796a05d9b",
+      "contentHash": "67b365fa82ad9545b493efa820c86c1df7c58532ca342e985484278adfff59ca",
       "status": "published"
     },
     {
@@ -531,7 +580,7 @@
         "complementos"
       ],
       "contentId": null,
-      "contentHash": "e79435a269c7892fd53b726aa13f02b4a369382d33514fe5970221f9da74e95e",
+      "contentHash": "2531876d3ac811ae1d9356d4d5e1ffca3164c8bb377abf5f8de99b3bf7f986df",
       "status": "published"
     },
     {
@@ -587,7 +636,7 @@
         "reservas woocommerce"
       ],
       "contentId": null,
-      "contentHash": "48c30eacbbeca2ca0808ced2b08423825a8b118c54ed56502570aa0a8aa6ab93",
+      "contentHash": "b77857ae9ab97c503d62a940805d0df3edd67e425037deca52b6e2a9edd93c13",
       "status": "published"
     },
     {
@@ -655,7 +704,7 @@
         "guía paso a paso"
       ],
       "contentId": "content-documentacion",
-      "contentHash": "c324d78d1449f593b711dfd019211fe04a83eaa107e12ffa2a254806466d0528",
+      "contentHash": "78fa380c086c55ff6001699120ea18381881119167602cf3b776392efb792fc8",
       "status": "published"
     },
     {
@@ -704,7 +753,7 @@
         "qué pasa con mis datos anteriores"
       ],
       "contentId": "content-preguntas-frecuentes",
-      "contentHash": "6d4c75daf750e4773b82607704dbd8b1307ceca5708e37c1cf5c45845ea35e5a",
+      "contentHash": "5b6c91fdd4addb67cf24dde7a85f5c8313b60b442867f2a7c717a770d66cc900",
       "status": "published"
     },
     {
@@ -736,6 +785,24 @@
       "contentId": "content-seguridad",
       "contentHash": "819091b25ec86953bd2293b40f11afa2100a63b45de19389be04a47f8bf3c8e9",
       "status": "published"
+    },
+    {
+      "kind": "navigation",
+      "id": "support-soporte",
+      "label": "Soporte",
+      "href": "/soporte",
+      "area": "support",
+      "access": "public",
+      "action": "browse",
+      "intents": [
+        "soporte",
+        "ayuda",
+        "problema",
+        "contactar soporte"
+      ],
+      "contentId": "content-soporte",
+      "contentHash": "cb98913b06c1c6a0489ab1a9ee7986f92fed946854b02cab41b28b09dfa67880",
+      "status": "published"
     }
   ],
   "content": [
@@ -749,7 +816,7 @@
       "contentHash": "e92478d45fca507bb482b2b9c51a90cd953d8636d677e4c7fd7dd8cbead1d976",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -769,7 +836,7 @@
       "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -794,7 +861,7 @@
       "contentHash": "48b3dbc0d5255c8b8780a318671df87ed59175c5871220b061d65a8217c06591",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -836,15 +903,15 @@
       "href": "/documentacion",
       "area": "support",
       "access": "public",
-      "contentHash": "c324d78d1449f593b711dfd019211fe04a83eaa107e12ffa2a254806466d0528",
+      "contentHash": "78fa380c086c55ff6001699120ea18381881119167602cf3b776392efb792fc8",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
           "heading": null,
-          "text": "Menú de la documentación\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nDocumentación"
+          "text": "Menú de la documentación\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nReferencia\nWarp Rent para Maquinaria\nIdentidad visual e imágenes\nImportar productos (CSV)\nLicencias\nSolución de problemas\nHazlo con tu IA\nPrimeros pasos\nIntroducción\nGuías\nAsistente de IA para WordPress\nContratos Universales\nReferencia\nWarp Rent para Maquinaria\nIdentidad visual e imágenes\nImportar productos (CSV)\nLicencias\nSolución de problemas\nHazlo con tu IA\nDocumentación"
         },
         {
           "id": "s2",
@@ -884,7 +951,7 @@
       "contentHash": "9cf1ffbd2dc610ede46d5c7ebbe17a29c4dc0901d29e67c20b35264175595a88",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -914,7 +981,7 @@
       "contentHash": "2a700bf904853305c6a725c9380faa69397b0eafe7c2518f61e932ef1b0df732",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -946,10 +1013,10 @@
       "href": "/preguntas-frecuentes",
       "area": "support",
       "access": "public",
-      "contentHash": "6d4c75daf750e4773b82607704dbd8b1307ceca5708e37c1cf5c45845ea35e5a",
+      "contentHash": "5b6c91fdd4addb67cf24dde7a85f5c8313b60b442867f2a7c717a770d66cc900",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -964,12 +1031,12 @@
         {
           "id": "s3",
           "heading": "¿Qué es gratis y qué se paga?",
-          "text": "El tema Warp Rent y Warp Rent Core son gratis, para arriendo de vehículos y de maquinaria. El plugin del Asistente de IA también es gratis; las respuestas del modelo se pagan con saldo prepago, sin mensualidad. Contratos Universales es un complemento de pago: US$12,90 al año por sitio ."
+          "text": "El tema Warp Rent y Warp Rent Core son gratis, para arriendo de vehículos y de maquinaria. El plugin del Asistente de IA también es gratis; las respuestas del modelo se pagan con saldo prepago, sin mensualidad. Contratos Universales es un complemento de pago: US$12,90 al año por módulo y sitio ."
         },
         {
           "id": "s4",
           "heading": "¿Qué módulos de Contratos Universales están a la venta?",
-          "text": "Hoy, Arriendo de vehículos. El módulo de Maquinaria sigue en pruebas y todavía no se vende."
+          "text": "A la venta: Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia. Cada licencia cuesta US$12,90 al año por módulo y sitio, sin prueba gratis y con garantía de devolución de 14 días."
         },
         {
           "id": "s5",
@@ -996,15 +1063,15 @@
       "href": "/privacidad",
       "area": "legal",
       "access": "public",
-      "contentHash": "11e0934f683f1fb2e883e16da8339a54a4784464be35029915ac3a124fca2598",
+      "contentHash": "43c8922e73f1d2ec50bad60fafa1345b567b9bfb62477061d0cb849c9cf35b35",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "keyFacts": [
         {
           "id": "edad-minima-titular",
           "label": "Menores de edad",
-          "sectionId": "s10",
+          "sectionId": "s11",
           "quote": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años"
         }
       ],
@@ -1012,7 +1079,7 @@
         {
           "id": "s1",
           "heading": "Política de Privacidad",
-          "text": "Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)"
+          "text": "Versión 1.2 · Actualizada 28/12/2026: se agrega Soporte (versión 1.0 publicada el 01/09/2026)"
         },
         {
           "id": "s2",
@@ -1026,51 +1093,56 @@
         },
         {
           "id": "s4",
+          "heading": "Soporte y contacto",
+          "text": "Para escribirnos desde Soporte o Contacto no necesitas una cuenta. Con cada solicitud guardamos:\nTu nombre, tu correo, la categoría, el asunto, el mensaje y, si lo indicas, la dirección de tu sitio.\nUn código de caso, la fecha, el estado de la solicitud y el historial de atención (quién del equipo la tomó, notas internas y las respuestas que te enviamos).\nUsamos estos datos solo para atender tu solicitud y responderte por correo. Enviamos un acuse de recibo y las respuestas a través de nuestro proveedor de correo (Resend). Para limitar envíos abusivos usamos tu dirección IP de forma temporal: solo guardamos una huella codificada de ella en un registro técnico de control de envíos, nunca en la solicitud. No pidas ni envíes contraseñas, claves de licencia ni datos de pago por este medio.\nLas descargas de temas y plugins se cuentan de forma anónima (producto, versión y día): no guardamos quién descarga."
+        },
+        {
+          "id": "s5",
           "heading": "Verificación y seguridad de la cuenta",
           "text": "Rifex puede aplicar controles de identidad y titularidad para proteger las cuentas, reducir usos indebidos y determinar la habilitación de determinadas operaciones. Los resultados de estas verificaciones se utilizan para fines operativos y de seguridad y no se muestran públicamente."
         },
         {
-          "id": "s5",
+          "id": "s6",
           "heading": "Finalidades",
           "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas y saldo de IA.\nProcesar pagos de licencias y saldo de IA a través de proveedores de pago.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
         },
         {
-          "id": "s6",
+          "id": "s7",
           "heading": "Proveedores técnicos y de pagos",
-          "text": "Supabase (base de datos y autenticación), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
+          "text": "Supabase (base de datos y autenticación), Resend (envío de correos, incluidas las respuestas de soporte), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
         },
         {
-          "id": "s7",
+          "id": "s8",
           "heading": "Datos que quedan en tu sitio",
           "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins se guardan en el WordPress de cada cliente, no en Rifex. Cada cliente es responsable de esos datos ante sus propios clientes."
         },
         {
-          "id": "s8",
+          "id": "s9",
           "heading": "Conservación",
-          "text": "Los datos se conservan mientras exista la cuenta o la licencia asociada, y por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
+          "text": "Los datos se conservan mientras exista la cuenta o la licencia asociada; las solicitudes de soporte, mientras sean útiles para atenderte y dar seguimiento. En ambos casos, además, por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
         },
         {
-          "id": "s9",
+          "id": "s10",
           "heading": "Tus derechos",
           "text": "Puedes solicitar acceso, corrección o eliminación de tus datos personales, sujeto a las obligaciones legales y de auditoría que Rifex deba conservar. Escribe a [dato omitido] ."
         },
         {
-          "id": "s10",
+          "id": "s11",
           "heading": "Menores de edad",
           "text": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años. No está dirigido a la creación de cuentas por menores de edad."
         },
         {
-          "id": "s11",
+          "id": "s12",
           "heading": "Cookies y analítica",
           "text": "Ver la Política de Cookies para el detalle de qué tecnologías usamos y cómo controlarlas."
         },
         {
-          "id": "s12",
+          "id": "s13",
           "heading": "Incidentes y contacto",
           "text": "Ante un incidente de seguridad o una consulta de privacidad, escribe a [dato omitido] ."
         },
         {
-          "id": "s13",
+          "id": "s14",
           "heading": "Actualizaciones de esta política",
           "text": "Rifex puede actualizar esta política para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página."
         }
@@ -1087,7 +1159,7 @@
       "contentHash": "0cd993a5cf3b09f350876b13cffbaa09b92ccc711c05cd6423694fd74bf931de",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -1122,7 +1194,7 @@
       "contentHash": "19cbb490a63ffcca4846e2093c2ee765e583236b1e64b0645aab3a6ec5ef62a9",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -1142,7 +1214,7 @@
       "contentHash": "819091b25ec86953bd2293b40f11afa2100a63b45de19389be04a47f8bf3c8e9",
       "effectiveDate": null,
       "updatedAt": "2026-12-28",
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "keyFacts": [
         {
           "id": "edad-minima-titular",
@@ -1207,15 +1279,45 @@
     },
     {
       "kind": "public_content",
+      "id": "content-soporte",
+      "title": "Soporte",
+      "href": "/soporte",
+      "area": "support",
+      "access": "public",
+      "contentHash": "cb98913b06c1c6a0489ab1a9ee7986f92fed946854b02cab41b28b09dfa67880",
+      "effectiveDate": null,
+      "updatedAt": null,
+      "scannedAt": "2026-12-29",
+      "sections": [
+        {
+          "id": "s1",
+          "heading": "Soporte",
+          "text": "Cuéntanos qué necesitas con Warp Rent, Contratos Universales, el Asistente de IA, licencias, hosting o integraciones. No necesitas crear una cuenta: te respondemos por correo."
+        },
+        {
+          "id": "s2",
+          "heading": "Abrir una solicitud",
+          "text": "Usamos tu nombre y correo solo para responder esta solicitud. Más información en Privacidad ."
+        },
+        {
+          "id": "s3",
+          "heading": "Antes de escribir",
+          "text": "📘 Documentación y guías de instalación\n❓ Preguntas frecuentes\n⬇️ Descargar Warp Rent (sin registro)\n🖥️ Requisitos de hosting\n💬 WhatsApp: [dato omitido]\n📧 [dato omitido]\n🚩 Reportar un problema de seguridad o contenido"
+        }
+      ],
+      "status": "published"
+    },
+    {
+      "kind": "public_content",
       "id": "content-terminos",
       "title": "Términos y Condiciones",
       "href": "/terminos",
       "area": "legal",
       "access": "public",
-      "contentHash": "62327b17e6c5c72be2ebbb4f6cab22a1e80cfb48639d967db1d8596443d13578",
+      "contentHash": "38833068e38b366891007e2acc97a448ca8f23ac31d36246c5335cc40905c1a3",
       "effectiveDate": null,
-      "updatedAt": "2026-12-28",
-      "scannedAt": "2026-12-28",
+      "updatedAt": "2026-12-29",
+      "scannedAt": "2026-12-29",
       "keyFacts": [
         {
           "id": "edad-minima-cuenta",
@@ -1234,7 +1336,7 @@
         {
           "id": "s1",
           "heading": "Términos y Condiciones",
-          "text": "Última actualización: 28/12/2026"
+          "text": "Última actualización: 29/12/2026"
         },
         {
           "id": "s2",
@@ -1244,7 +1346,7 @@
         {
           "id": "s3",
           "heading": "Productos, licencias y módulos",
-          "text": "Productos gratuitos. El tema Warp Rent, el plugin Warp Rent Core y el plugin del Asistente de IA se descargan y usan sin costo.\nContratos Universales. Es un complemento de pago: US$12,90 al año por sitio ( US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00) ). Una licencia sirve para un solo sitio y dura un año. Sin prueba gratis: se cobra al comprar. Garantía de devolución de 14 días.\nDónde se compra. La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.\nAl vencer. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.\nMódulos en pruebas. Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales, es Arriendo de vehículos. Un módulo en pruebas, como Maquinaria, no se vende ni se cobra.\nUso del software. El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse."
+          "text": "Productos gratuitos. El tema Warp Rent, el plugin Warp Rent Core y el plugin del Asistente de IA se descargan y usan sin costo.\nContratos Universales. Es un complemento de pago: US$12,90 al año por módulo y sitio ( US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00) ). Cada licencia sirve para un módulo en un solo sitio y dura un año. Sin prueba gratis: se cobra al comprar. Garantía de devolución de 14 días.\nDónde se compra. La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.\nAl vencer. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.\nMódulos en pruebas. Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales: Arriendo de vehículos y Arriendo de maquinaria , cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.\nUso del software. El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse."
         },
         {
           "id": "s4",
@@ -1304,7 +1406,7 @@
       "contentHash": "bdd4bc8119b4443c14e8f05c6902f1d3397e3ca7ebbee151fd06d32dab989a73",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-28",
+      "scannedAt": "2026-12-29",
       "sections": [
         {
           "id": "s1",
@@ -1325,5 +1427,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "ee613f6e0afa4cc550a3d04f4a7db5498880f67ff2c82b4c4be7a8f7202f0a33"
+  "mapHash": "6ff9ece2f4b4b4254b07a348ebb0224ff51d2ff49da23b83ee51baacb815f864"
 }
