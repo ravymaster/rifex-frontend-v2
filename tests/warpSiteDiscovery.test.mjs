@@ -130,15 +130,16 @@ test('SITE 8 (Mi cuenta): ruta correcta, requiere sesión y aviso; nunca respond
   assert.deepEqual((await nav('?id=account-mis-iniciativas')).status, 400, 'Mis iniciativas ya no está en el mapa');
 });
 
-test('SITE 9 (Mi cuenta): rifex.help.read sin regresión', async () => {
-  const r = await call('rifex.help.read', '?topic=mi-cuenta');
+test('SITE 9 (cierre 2026-12-29): rifex.help.read sin Mi cuenta; documentación pública sin sesión', async () => {
+  assert.equal((await call('rifex.help.read', '?topic=mi-cuenta')).status, 400);
+  const r = await call('rifex.help.read', '?topic=documentacion');
   assert.equal(r.status, 200);
-  const expected = JSON.parse(JSON.stringify(readHelp({ topic: 'mi-cuenta' })));
+  const expected = JSON.parse(JSON.stringify(readHelp({ topic: 'documentacion' })));
   assert.equal(r.body.data.title, expected.title);
   assert.equal(r.body.data.summary, expected.summary);
   assert.deepEqual(r.body.data.steps, expected.steps);
-  assert.match(r.body.data.url, /\/mi-cuenta$/);
-  assert.equal(r.body.data.requires_session, true);
+  assert.match(r.body.data.url, /\/documentacion$/);
+  assert.equal(r.body.data.requires_session, false);
 });
 
 test('SITE 10 (duplicado): /soluciones/eventos no aparece en el mapa ni en ninguna respuesta', async () => {

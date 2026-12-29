@@ -4,6 +4,7 @@
 import Head from "next/head";
 import Layout from "@/components/Layout";
 import { LICENCIA } from "@/lib/licenciaWarp";
+import { CONTRATOS_MODULOS } from "@/lib/contratosModulos";
 
 const HR = <hr style={{ margin: "24px 0" }} />;
 
@@ -46,7 +47,7 @@ export default function PreguntasFrecuentes() {
         <section>
           <h2>¿Qué módulos de Contratos Universales están a la venta?</h2>
           <p>
-            Arriendo de vehículos y Arriendo de maquinaria. Cada rubro tiene su propia licencia de US$12,90 al año por sitio.
+            {CONTRATOS_MODULOS.ventaFrase} Cada licencia cuesta US$12,90 al año por módulo y sitio, sin prueba gratis y con garantía de devolución de 14 días.
           </p>
         </section>
 

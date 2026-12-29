@@ -123,17 +123,14 @@ test('PRIVACIDAD 1: el catálogo no expone solicitudes, notas, correos, teléfon
   assert.doesNotMatch(all, /internal_notes|warp_pilot|@[a-z0-9-]+\.[a-z]{2,}|\+?56\s?9|[0-9a-f]{8}-[0-9a-f]{4}-|SUPABASE|_SECRET|WARP_AI|token guard|umbral/i);
 });
 
-test('AYUDA 1: tema warp-requests orienta a Mis solicitudes del Asistente de IA (con sesión) sin ver ni tocar solicitudes', () => {
-  assert.ok(HELP_TOPICS.includes('warp-requests'));
-  const h = withOrigin('https://rifex-frontend-main.vercel.app', () => readHelp({ topic: 'warp-requests' }));
-  assert.equal(h.title, 'Mis solicitudes del Asistente de IA');
-  assert.ok(h.steps.includes('En «Integraciones», toca «Mis solicitudes».'), 'mismo texto que el botón de Mi cuenta');
-  assert.equal(h.url, 'https://rifex-frontend-main.vercel.app/panel/warp');
-  assert.equal(h.requires_session, true);
-  assert.match(h.safety_notice, /no puede ver tus solicitudes ni crearlas, cambiarlas o cancelarlas/);
-  assert.doesNotMatch(JSON.stringify(h), /internal_notes|admin|52A2|renacar/i);
+test('AYUDA 1 (cierre 2026-12-29): sin tema warp-requests; la instalación asistida se pide en la página pública', () => {
+  assert.ok(!HELP_TOPICS.includes('warp-requests'));
+  assert.equal(readHelp({ topic: 'warp-requests' }), null);
+  const h = withOrigin('https://rifex-frontend-main.vercel.app', () => readHelp({ topic: 'integraciones' }));
+  assert.match(h.summary, /instalación asistida/);
+  assert.doesNotMatch(JSON.stringify(h), /internal_notes|admin|52A2|renacar|Mi cuenta/i);
   const desc = createRifexConnector().getManifest().capabilities.find((c) => c.id === 'rifex.help.read').description;
-  assert.match(desc, /warp-requests \(Mis solicitudes de instalación asistida\)/);
+  assert.doesNotMatch(desc, /warp-requests/);
 });
 
 test('CAPACIDADES 1: exactamente 5 (Rifex 2027), todas de lectura pública y sin efectos', () => {

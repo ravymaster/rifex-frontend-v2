@@ -23,7 +23,7 @@ test('ASISTENTE 1: ficha de Contratos Universales con para qué sirve y enlace a
 test('ASISTENTE 2: el precio dice la verdad sobre la compra (cerrada mientras el servicio no cobre)', () => {
   const c = listServices().items.find((i) => i.service === 'contracts');
   // Precio 2026-12-25 (licencias Warp): US$12,90/año, sin prueba gratis, compra en el panel de WordPress.
-  assert.match(c.pricing, /US\$12,90 al año por sitio/);
+  assert.match(c.pricing, /US\$12,90 al año por módulo y sitio/);
   assert.match(c.pricing, /Sin prueba gratis/);
   assert.match(c.pricing, /Ajustes › Licencias Warp; Rifex no cobra/);
   assert.doesNotMatch(c.pricing, /99\.000|30 días|US\$20/);

@@ -2,18 +2,22 @@
 // Documentación pública de Rifex (/documentacion). Solo texto y enlaces.
 // Fuente de verdad del contenido: los plugins publicados en el canal de Rifex
 // (Asistente de IA para WordPress 1.18.7, verificado en su código; Contratos
-// Universales 0.8.6, más el módulo de Maquinaria, en pruebas). 2026-12-28: se retiró de la
+// Universales 0.9.2: Vehículos y Maquinaria; la venta de Maquinaria sigue el interruptor de contratosModulos.js). 2026-12-28: se retiró de la
 // documentación pública el módulo Equipos para eventos (no está a la venta ni en el plan comercial). Las
 // etiquetas entre «» son las que muestra cada plugin. No inventar pantallas:
 // si una función llega en una versión futura, se dice así.
 // Import relativo y sin JSX: lo usan las páginas y las pruebas.
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '../contactoOficial.js';
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
+import { REFERENCE_PAGES } from './docsReferencia.js';
 
 export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.18.7';
 export const AGENTS_TAB_VERSION = '1.2.0';
-export const CONTRACTS_MACHINERY_NOTE = 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.';
-export const CONTRACTS_PLUGIN_VERSION = '0.9.1';
+export const CONTRACTS_MACHINERY_NOTE = CONTRATOS_MODULOS.alaVenta
+  ? 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por módulo y sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.'
+  : 'Próximamente: todavía no se puede comprar. Tendrá licencia propia de US$12,90 al año por módulo y sitio, sin prueba gratis, con garantía de devolución de 14 días, independiente de la licencia de Vehículos.';
+export const CONTRACTS_PLUGIN_VERSION = '0.9.2';
 
 export const ASSISTED_WHATSAPP_MESSAGE = 'Hola, quiero solicitar la instalación asistida de Rifex en mi sitio.';
 export const ASSISTED_WHATSAPP_URL = `${WHATSAPP_URL_BASE}?text=${encodeURIComponent(ASSISTED_WHATSAPP_MESSAGE)}`;
@@ -64,6 +68,12 @@ export const DOCS_PAGES = Object.freeze([
               { title: 'Asistente de IA para WordPress', text: 'Descarga, conexión, qué puede consultar, vista previa y activación del chat.', href: `${DOCS_BASE}/asistente-ia` },
               { title: 'Contratos Universales', text: 'Instalación, módulo de arriendo y contratos firmados en PDF.', href: `${DOCS_BASE}/contratos-universales` },
               { title: 'Warp Rent desde cero', text: 'Tu sitio de arriendo en 18 pasos: instalación, correo, cobros, categorías, vehículos y primera reserva.', href: `${DOCS_BASE}/warp-rent` },
+              { title: 'Warp Rent para Maquinaria', text: 'Rubro, cobro por hora, día o jornada, códigos de equipo, reservas, contratos, entrega y devolución.', href: `${DOCS_BASE}/maquinaria` },
+              { title: 'Identidad visual e imágenes', text: 'Medidas y pesos del logo, el ícono, la portada y las fotos.', href: `${DOCS_BASE}/imagenes-y-fotos` },
+              { title: 'Importar productos (CSV)', text: 'Categorías y productos en una sola carga.', href: `${DOCS_BASE}/importar-csv` },
+              { title: 'Licencias', text: 'Qué es gratis, qué se paga, renovación y garantía.', href: `${DOCS_BASE}/licencias` },
+              { title: 'Solución de problemas', text: 'Tienda oculta, textos de ejemplo, logo cortado, mapa, correos y contratos.', href: `${DOCS_BASE}/solucion-de-problemas` },
+              { title: 'Hazlo con tu IA', text: 'Prompts descargables para preparar textos, CSV e imágenes.', href: `${DOCS_BASE}/hazlo-con-tu-ia` },
             ],
           },
         ],
@@ -333,9 +343,9 @@ export const DOCS_PAGES = Object.freeze([
           ] },
           { defs: [
             ['Arriendo de vehículos', 'A la venta. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
-            ['Arriendo de maquinaria', 'A la venta. Equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo (ver «Módulo Maquinaria»).'],
+            ['Arriendo de maquinaria', CONTRATOS_MODULOS.maquinariaDocs],
           ] },
-          { note: 'Licencia: US$12,90 al año por sitio y por rubro (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
+          { note: 'Licencia: US$12,90 al año por módulo y sitio (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },
         ],
       },
@@ -346,7 +356,8 @@ export const DOCS_PAGES = Object.freeze([
           { p: 'Desde la tarjeta del módulo, pulsa «Configuración» (página /contratos/configuracion de tu sitio). Antes del primer contrato, completa:' },
           { defs: [
             ['Empresa', 'Los datos de tu rentadora que aparecen en el contrato.'],
-            ['Flota', 'Tus vehículos, a mano o por Excel/CSV: patente, marca, modelo, estado, tarifa diaria, kilometraje, revisión técnica, permiso de circulación y multas.'],
+            ['Flota (Vehículos)', 'Tus vehículos, a mano o por Excel/CSV: patente, marca, modelo, estado, tarifa diaria, kilometraje, revisión técnica, permiso de circulación y multas.'],
+            ['Equipos (Maquinaria)', 'En la página Maquinaria: código interno, estado, horómetro y mantención (ver «Módulo Maquinaria»).'],
             ['Condiciones', 'El texto legal del contrato, con versiones. Cada contrato usa la versión aprobada más reciente; solo un administrador puede aprobarla.'],
             ['Lugares y extras', 'Catálogos de lugares de entrega y devolución, y extras con su precio.'],
           ] },
@@ -399,11 +410,14 @@ export const DOCS_PAGES = Object.freeze([
           { steps: [
             'En Contratos Universales › Módulos, elige «Arriendo de maquinaria» y pulsa «Instalar módulo». Luego pulsa «Activar suscripción» en la tarjeta del módulo para comprar su licencia.',
             'Abre «Maquinaria» (página /contratos/maquinaria de tu sitio).',
-            'Pulsa «Nuevo equipo» y completa «Nombre», «Código interno», «Serie (opcional)» y «Estado». Si la máquina lleva horas de uso, marca «Usa horómetro» e indica el horómetro en horas (por ejemplo, 1250,5). Pulsa «Guardar».',
+            'Si vendes en WooCommerce con Warp Rent Core, pulsa «Sincronizar equipos ahora»: se crea un equipo por cada código de tus productos, con guiones incluidos (EXC-001). Se sincroniza solo al cambiar un producto y una vez al día, y nunca cambia estado, horómetro ni notas.',
+            'Para un equipo que no está en la tienda, pulsa «Nuevo equipo» y completa «Nombre», «Código interno», «Serie (opcional)» y «Estado». Si la máquina lleva horas de uso, marca «Usa horómetro» e indica el horómetro en horas (por ejemplo, 1250,5). Pulsa «Guardar».',
             'Pulsa «Nuevo contrato de maquinaria». El contrato se completa, se firma con «Firmar y emitir» y se descarga en PDF igual que en los pasos 4, 5 y 6.',
             'Con el contrato emitido o firmado, en «Entrega y devolución de equipos» pulsa «Registrar entrega»: fecha y hora, horómetro de salida, accesorios entregados y condición al entregar.',
             'Al volver el equipo, pulsa «Registrar devolución»: horómetro de llegada (no puede ser menor que el de salida), accesorios devueltos, condición y estado.',
           ] },
+          { p: 'Con un contrato creado desde una reserva, el contrato y el PDF muestran «Total de la reserva», «Pagado en la tienda» (o «Pendiente de pago») y «Saldo por pagar (total − pagado − abono)». La nota «Faltan N unidad(es) por asignar» se quita sola cuando los equipos cuadran con la reserva.' },
+          { links: [{ label: 'Guía completa: Warp Rent para Maquinaria', href: `${DOCS_BASE}/maquinaria` }] },
         ],
       },
       {
@@ -422,6 +436,7 @@ export const DOCS_PAGES = Object.freeze([
       ASSISTED_SECTION,
     ],
   },
+  ...REFERENCE_PAGES.map((p) => ({ ...p, sections: [...p.sections, ASSISTED_SECTION] })),
 ]);
 
 export function docsPath(slug) {

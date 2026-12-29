@@ -506,13 +506,13 @@ test('SOPORTE 2: responde solo los campos autorizados, con contenido público de
 
 test('SOPORTE 3: la URL usa el origen configurado de cada ambiente (DEV y simulación PROD)', async () => {
   await withBaseUrl('https://rifex-frontend-main.vercel.app', async () => {
-    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
   });
   await withBaseUrl('https://rifex.pro', async () => {
-    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex.pro/contacto');
+    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex.pro/soporte');
   });
   await withBaseUrl('https://rifex-frontend-main.vercel.app/', async () => {
-    assert.equal(readSupport().contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal(readSupport().contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
   });
 });
 
@@ -532,7 +532,7 @@ test('SOPORTE 4: el origen sale solo de la configuración, nunca de cabeceras; v
     const res = fakeRes();
     await route({ method: 'GET', url: '/api/warp/capabilities/rifex.support.read', query: { capabilityId: 'rifex.support.read' }, headers: { host: 'evil.com', 'x-forwarded-host': 'evil.com' }, socket: {} }, res);
     assert.equal(res.statusCode, 200);
-    assert.equal(JSON.parse(res.body).data.contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal(JSON.parse(res.body).data.contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
     assert.doesNotMatch(res.body, /evil/);
   });
 });
