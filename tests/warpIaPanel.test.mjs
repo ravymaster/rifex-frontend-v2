@@ -135,7 +135,8 @@ test('IA 8: frontera — solo GET de lectura, sin token admin ni ruta de resumen
   const page = read('src/pages/admin/ia.jsx');
   assert.match(page, /destination: '\/login\?next=\/admin\/ia'/);
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
-  assert.match(page, /noindex, nofollow/);
+  assert.match(page, /<AdminShell /);
+  assert.match(read('src/components/admin/AdminShell.jsx'), /noindex, nofollow/);
   assert.doesNotMatch(page, /WARP_BILLING|warpIaPanel/, 'la página no toca la API de Warp');
   assert.doesNotMatch(page, /<button|method: 'POST'/, 'sin controles para cambiar la facturación');
   for (const label of ['Pago confirmado', 'Saldo acreditado', 'Costo de IA (OpenAI)', 'Consumo cobrado al cliente']) assert.ok(page.includes(label), label);

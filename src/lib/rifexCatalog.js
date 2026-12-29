@@ -170,7 +170,9 @@ export const MAIN_NAV = Object.freeze([
   { label: 'Hosting', href: '/hosting' },
   { label: 'Integraciones', href: '/integraciones' },
   { label: 'Documentación', href: '/documentacion' },
-  { label: 'Mi cuenta', href: '/mi-cuenta' },
+  // CENTRO DE OPERACIONES (2026-12-29): la web pública ya no ofrece cuenta (Mi cuenta, Ingresar,
+  // Registrarse salen del menú; las páginas y las cuentas existentes se conservan). Entra Soporte.
+  { label: 'Soporte', href: '/soporte' },
 ]);
 
 // Columna «Productos» del pie.

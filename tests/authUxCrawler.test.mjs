@@ -19,22 +19,22 @@ const norm = (s) => s.replace(/\s+/g, " ");
 // RIFEX FINAL PUBLIC SURFACE CLOSURE (2026-09-05) superó esta aserción:
 // "Cómo funciona" se retiró del navbar (las 3 landings propias cubren
 // su función); "Inscripciones" ocupa su lugar como cuarto ítem real.
-test("Layout.jsx: navbar público desktop tiene Eventos/Campañas/Inscripciones + Ingresar, sin 'Crear una iniciativa' ni 'Cómo funciona'", () => {
+test("Layout.jsx: navbar público desktop tiene Eventos/Campañas/Inscripciones, sin Ingresar (centro de operaciones 2026-12-29), sin 'Crear una iniciativa' ni 'Cómo funciona'", () => {
   const src = layoutWithNav();
   assert.match(src, /label:\s*'Eventos'/);
   assert.match(src, /label:\s*'Campañas'/);
   assert.match(src, /label:\s*'Inscripciones'/);
-  assert.match(src, />Ingresar</);
+  assert.doesNotMatch(src, />Ingresar</);
   assert.doesNotMatch(src, /Crear una iniciativa/);
   assert.doesNotMatch(src, />Iniciar sesión</);
   assert.doesNotMatch(src, /label:\s*'Cómo funciona'/);
 });
 
-test("Layout.jsx: menú móvil también usa 'Ingresar' y no ofrece 'Crear una iniciativa'", () => {
+test("Layout.jsx: menú móvil tampoco ofrece 'Ingresar' ni 'Crear una iniciativa'", () => {
   const src = layoutWithNav();
   const mobileNav = src.match(/<nav className="rf-mobile-nav"[\s\S]*?<\/nav>/);
   assert.ok(mobileNav, "no se encontró el bloque de nav móvil");
-  assert.match(mobileNav[0], />Ingresar</);
+  assert.doesNotMatch(mobileNav[0], />Ingresar</);
   assert.doesNotMatch(mobileNav[0], /Crear una iniciativa/);
 });
 
