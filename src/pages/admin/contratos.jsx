@@ -5,8 +5,8 @@
 // license.confirmed del servicio de licencias (contracts_license_payments); si no, «Sin informar».
 // Boundary SSR idéntico a /admin/warp (app_metadata.role = 'admin', más la puerta temporal DEV, que es
 // código muerto en PROD). La autoridad real vive en /api/admin/contratos/sitios vía resolveAdmin.
-import Head from 'next/head';
 import Link from 'next/link';
+import AdminShell from '@/components/admin/AdminShell';
 import { useCallback, useEffect, useState } from 'react';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
 import { getSupabaseServer } from '@/lib/supabaseServer';
@@ -146,14 +146,9 @@ export default function AdminContratos() {
   const counts = state.sites.reduce((acc, s) => { acc[s.status] = (acc[s.status] || 0) + 1; return acc; }, {});
 
   return (
-    <>
-      <Head>
-        <title>Contratos Universales · Admin · Rifex</title>
-        <meta name="robots" content="noindex, nofollow, noarchive" />
-      </Head>
-      <main style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 16px', fontFamily: 'system-ui, sans-serif', background: '#F9FAFB', minHeight: '100vh' }}>
-        <p style={{ margin: 0 }}><Link href="/admin">← Admin</Link></p>
-        <h1 style={{ margin: '8px 0 4px', fontSize: 24 }}>Contratos Universales · Instalaciones</h1>
+    <AdminShell title="Contratos Universales · Reporte del plugin" subtitle="Histórico: Contratos Universales 0.9.0 ya no envía este reporte; los sitios actuales y sus licencias se ven en Licencias e Instalaciones. Los pagos confirmados por aviso firmado siguen siendo reales.">
+      <div>
+        <p style={{ margin: 0 }}><Link href="/admin/licencias">← Licencias</Link></p>
         <p style={{ margin: '0 0 16px', color: '#4B5563', fontSize: 14 }}>
           Instalaciones por sitio y módulo. El pago y el vencimiento de la licencia vienen del aviso firmado del servicio de licencias; la versión, del reporte del plugin. Los contratos, firmas, PDF y Finanzas quedan en el WordPress del cliente.
         </p>
@@ -171,7 +166,7 @@ export default function AdminContratos() {
           {state.status === 'ok' && <ContratosTable sites={state.sites} />}
         </section>
         {state.fetchedAt && <p style={{ fontSize: 12, color: '#9CA3AF' }}>Consultado: {fmtDate(state.fetchedAt)}</p>}
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }

@@ -6,8 +6,8 @@
 // Boundary SSR idéntico a /admin (app_metadata.role = 'admin', más la puerta
 // temporal DEV, que es código muerto en PROD). La autoridad real vive en
 // /api/admin/warp-conversacional/* vía resolveAdmin.
-import Head from 'next/head';
 import Link from 'next/link';
+import AdminShell from '@/components/admin/AdminShell';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { supabaseBrowser as supabase } from '@/lib/supabaseClient';
@@ -133,12 +133,9 @@ export default function AdminWarp() {
 
   const r = detail?.request;
   return (
-    <>
-      <Head><title>Solicitudes Warp — Admin Rifex</title><meta name="robots" content="noindex, nofollow" /></Head>
-      <main style={{ padding: '32px 16px 80px' }}>
-        <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-          <Link href="/admin" style={{ fontSize: 13, color: '#6B7280' }}>← Volver al panel admin</Link>
-          <h1 style={{ fontSize: 22, fontWeight: 800, marginTop: 8 }}>Solicitudes Warp</h1>
+    <AdminShell title="Instalación asistida · Solicitudes anteriores" subtitle="Solicitudes del piloto de Warp Conversacional hechas con cuenta. Las nuevas solicitudes llegan a la bandeja de soporte sin cuenta.">
+        <div>
+          <Link href="/admin/soporte" style={{ fontSize: 13, color: '#6B7280' }}>← Solicitudes y soporte</Link>
           <p style={{ color: '#6B7280', marginTop: 4 }}>
             Relación comercial del piloto de Warp Conversacional. Cambiar el estado no cobra, no crea claves y no activa nada en Warp.
           </p>
@@ -239,7 +236,6 @@ export default function AdminWarp() {
           </div>
           {!r && msg && <p role="status" style={{ fontSize: 13 }}>{msg}</p>}
         </div>
-      </main>
-    </>
+    </AdminShell>
   );
 }

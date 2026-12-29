@@ -197,10 +197,11 @@ export default function Layout({
   async function handleLogout() {
     try { await supabase.auth.signOut(); } catch {}
     setUserOpen(false);
-    router.push('/login');
+    router.push('/');
   }
 
   const initial = (user?.email || '?').trim().charAt(0).toUpperCase();
+  const isAdmin = user?.app_metadata?.role === 'admin';
 
   // canonicalPath gana siempre que se pase explícitamente. Si no, se usa
   // asPath (no pathname): pathname es el patrón de ruta literal de Next
@@ -278,6 +279,7 @@ export default function Layout({
 
                 {userOpen && (
                   <div className="rf-user__menu" role="menu">
+                    {isAdmin && <Link href="/admin" className="rf-user__item" role="menuitem">Centro de operaciones</Link>}
                     {accountItems.map((it) => (
                       <Link key={it.href} href={it.href} className="rf-user__item" role="menuitem">
                         {it.label}
@@ -289,11 +291,9 @@ export default function Layout({
                   </div>
                 )}
               </div>
-            ) : (
-              <div className="rf-auth-actions rf-nav-desktop-only">
-                <Link href="/login" className="rf-btn-primary">Ingresar</Link>
-              </div>
-            )}
+            ) : null}
+            {/* CENTRO DE OPERACIONES (2026-12-29): sin «Ingresar» en la web pública. /login sigue
+                existiendo para el acceso administrativo y las cuentas anteriores. */}
 
             <button
               className="rf-hamburger"
@@ -327,9 +327,10 @@ export default function Layout({
                 {it.label}
               </Link>
             ))}
-            <div className="rf-mobile-divider" />
+            {user && <div className="rf-mobile-divider" />}
             {user ? (
               <>
+                {isAdmin && <Link href="/admin" className="rf-mobile-link">Centro de operaciones</Link>}
                 {accountItems.map((it) => (
                   <Link key={it.href} href={it.href} className="rf-mobile-link" data-active={isActive(it.href)}>
                     {it.label}
@@ -339,9 +340,7 @@ export default function Layout({
                   Cerrar sesión
                 </button>
               </>
-            ) : (
-              <Link href="/login" className="rf-mobile-link">Ingresar</Link>
-            )}
+            ) : null}
           </nav>
         </div>
       </header>

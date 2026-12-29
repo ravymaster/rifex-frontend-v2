@@ -36,8 +36,8 @@ test('INTERRUPTOR 2: "all" y listas parciales; claves desconocidas se ignoran', 
 
 test('MENÚ 1: oculto — sin módulos anteriores; con productos actuales', () => {
   // NUEVA ETAPA (2026-12-28): menú de Doris en todas las páginas, también la portada.
-  const MAIN = ['/', '/temas', '/plugins', '/hosting', '/integraciones', '/documentacion', '/mi-cuenta'];
-  assert.deepEqual(publicNavItems('').map((i) => i.label), ['Inicio', 'Temas', 'Plugins', 'Hosting', 'Integraciones', 'Documentación', 'Mi cuenta']);
+  const MAIN = ['/', '/temas', '/plugins', '/hosting', '/integraciones', '/documentacion', '/soporte'];
+  assert.deepEqual(publicNavItems('').map((i) => i.label), ['Inicio', 'Temas', 'Plugins', 'Hosting', 'Integraciones', 'Documentación', 'Soporte']);
   assert.deepEqual(hrefs(publicNavItems('')), MAIN);
   assert.deepEqual(hrefs(homeAreaNavItems('')), MAIN);
   // 2026-12-28: sin /panel/bancos ni /perfil en el menú con los módulos anteriores ocultos.
@@ -82,7 +82,7 @@ test('SITEMAP 1: oculto sin landings ni políticas de módulos; "all" igual al a
   for (const p of ['/', '/warp-conversacional', '/wordpress', '/planes', '/contacto']) assert.ok(hidden.includes(p), p);
   // 21 rutas de antes + /temas, /plugins, /integraciones, /hosting y /warp-rent, más /contratos,
   // 3 páginas de documentación y los 18 pasos de la guía Warp Rent (2026-12-28).
-  assert.equal(sitemapPaths('all').length, 48);
+  assert.equal(sitemapPaths('all').length, 49);
   for (const p of ['/temas', '/plugins', '/integraciones', '/hosting']) assert.ok(hidden.includes(p), p);
   assert.match(sitemapXml(''), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset/);
   assert.ok(!fs.existsSync('public/sitemap.xml'), 'el archivo estático ganaría a la página');

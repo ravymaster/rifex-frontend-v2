@@ -69,7 +69,8 @@ test('IAP 6: /admin/ia conserva la frontera de administrador e incluye el contro
   assert.match(page, /user\.app_metadata\?\.role !== 'admin'/);
   assert.match(page, /<IaAgentsControl authHeaders=\{authHeaders\} \/>/);
   assert.doesNotMatch(page, /pathname: '\/ia'/, 'los enlaces internos apuntan a /admin/ia');
-  assert.match(read('src/pages/admin/index.jsx'), /<Link href="\/admin\/ia"/);
+  assert.match(read('src/pages/admin/index.jsx'), /href="\/admin\/ia"/);
+  assert.match(read('src/lib/ops/adminNav.js'), /href: '\/admin\/ia'/);
   const ctl = read('src/components/ia/IaAgentsControl.jsx');
   assert.match(ctl, /fetch\('\/api\/admin\/ia\/agentes'/);
   assert.doesNotMatch(ctl, /supabase|WARP_|process\.env/);
