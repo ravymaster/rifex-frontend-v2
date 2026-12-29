@@ -6,6 +6,7 @@
 // dependen de esos anchors. Las condiciones históricas de otros productos viven en sus propias páginas.
 import Layout from "@/components/Layout";
 import { LICENCIA } from "@/lib/licenciaWarp";
+import { CONTRATOS_MODULOS } from "@/lib/contratosModulos";
 
 export default function Terminos() {
   return (
@@ -53,7 +54,7 @@ export default function Terminos() {
             <li><strong>Contratos Universales.</strong> Es un complemento de pago: {LICENCIA.precio} {LICENCIA.periodo} ({LICENCIA.desglose}). {LICENCIA.unSitio} {LICENCIA.sinPrueba} {LICENCIA.devolucion}</li>
             <li><strong>Dónde se compra.</strong> {LICENCIA.dondeComprar}</li>
             <li><strong>Al vencer.</strong> {LICENCIA.alVencer}</li>
-            <li><strong>Módulos en pruebas.</strong> Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales, son Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.</li>
+            <li><strong>Módulos en pruebas.</strong> Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales: {CONTRATOS_MODULOS.nombres}, cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.</li>
             <li><strong>Uso del software.</strong> El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse.</li>
           </ol>
         </section>

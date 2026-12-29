@@ -12,6 +12,7 @@
 // siguen existiendo, pero el asistente no los ofrece.
 import { publicOrigin } from './publicOrigin.js';
 import { WHATSAPP_URL } from '../contactoAMedida.js';
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
 export const SERVICES_VERSION = '2026-12-28';
 
@@ -94,17 +95,17 @@ const SERVICES = Object.freeze([
     name: 'Contratos Universales',
     aliases: ['plugin de contratos', 'contratos de arriendo'],
     summary:
-      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. Módulos disponibles: Arriendo de vehículos (flota) y Arriendo de maquinaria (equipos con horómetro), ambos con Finanzas. Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
+      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. ' + (CONTRATOS_MODULOS.alaVenta ? 'Módulos disponibles: Arriendo de vehículos (flota) y Arriendo de maquinaria (equipos con horómetro), ambos con Finanzas.' : 'Módulo disponible: Arriendo de vehículos (flota), con Finanzas. Arriendo de maquinaria está en preparación y todavía no se vende.') + ' Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
     when_to_use:
       'Negocios de arriendo que usan WordPress (con Warp Rent o con su propio WooCommerce) y quieren emitir y firmar sus contratos en su propio sitio. ' +
-      'Módulos a la venta: Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia.',
+      CONTRATOS_MODULOS.ventaFrase,
     pricing:
       'US$12,90 al año por sitio (US$10 + IVA 19 % + comisión de pago de cerca de US$1). Sin prueba gratis, con garantía de devolución de 14 días. Se compra con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; Rifex no cobra. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago. La descarga es gratuita y Rifex no procesa pagos de Contratos Universales.',
     uses_qr: false,
     organizer_receives:
-      'El plugin para WordPress (descarga gratuita desde la página), el módulo Arriendo de vehículos y actualizaciones automáticas desde Rifex mientras la licencia esté vigente. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
+      'El plugin para WordPress (descarga gratuita desde la página), ' + (CONTRATOS_MODULOS.alaVenta ? 'el módulo que compres (Arriendo de vehículos o Arriendo de maquinaria)' : 'el módulo Arriendo de vehículos') + ' y actualizaciones automáticas desde Rifex mientras la licencia esté vigente. Se instala en Plugins › Añadir nuevo › Subir plugin y luego en Contratos Universales › Módulos › «Instalar módulo».',
     url_path: '/contratos',
     create_path: '/contratos#descarga',
   },

@@ -13,6 +13,7 @@ import Link from 'next/link';
 import Layout from '@/components/Layout';
 import { compraView, isOfficialVersion } from '@/lib/contratosCompra';
 import { LICENCIA, PRECIO_LINEA, PRECIO_PUNTOS } from '@/lib/licenciaWarp';
+import { CONTRATOS_MODULOS } from '@/lib/contratosModulos';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import landing from '@/styles/productLanding.module.css';
 import styles from '@/styles/wordpressPlugin.module.css';
@@ -20,7 +21,7 @@ import styles from '@/styles/wordpressPlugin.module.css';
 const ACCENT = '#0f766e';
 
 export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
-export const PAGE_DESCRIPTION = 'Complemento de pago para WordPress: contratos de arriendo con PDF y firma. Módulos a la venta: Arriendo de vehículos y Arriendo de maquinaria. US$12,90 al año por sitio.';
+export const PAGE_DESCRIPTION = `Complemento de pago para WordPress: contratos de arriendo con PDF y firma. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}. US$12,90 al año por sitio y módulo.`;
 export const CANONICAL_PATH = '/contratos';
 export const PRICE_TEXT = PRECIO_LINEA;
 export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';
@@ -28,7 +29,7 @@ const COMPRA = compraView();
 
 export const MODULES = [
   { icon: '🚗', title: 'Arriendo de vehículos', desc: 'Disponible. Contratos con folio, PDF, firma, flota y Finanzas.', available: true },
-  { icon: '🛠️', title: 'Arriendo de maquinaria', desc: 'Disponible. Inventario de equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo, PDF, firma y Finanzas.', available: true },
+  { icon: '🛠️', title: 'Arriendo de maquinaria', desc: `${CONTRATOS_MODULOS.maquinariaEstado} Inventario de equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo, PDF, firma y Finanzas.`, available: CONTRATOS_MODULOS.alaVenta },
 ];
 
 export const FEATURES = [
@@ -41,7 +42,7 @@ export const INSTALL_STEPS = [
   { title: 'Descarga el ZIP', desc: 'Descarga contratos-universales-<versión>.zip desde esta página.' },
   { title: 'Súbelo a WordPress', desc: 'Plugins › Añadir nuevo › Subir plugin, elige el ZIP y pulsa «Instalar ahora».' },
   { title: 'Actívalo', desc: 'Pulsa «Activar plugin».' },
-  { title: 'Elige el módulo', desc: 'Contratos Universales › Módulos › «Arriendo de vehículos» o «Arriendo de maquinaria».' },
+  { title: 'Elige el módulo', desc: CONTRATOS_MODULOS.alaVenta ? 'Contratos Universales › Módulos › «Arriendo de vehículos» o «Arriendo de maquinaria».' : 'Contratos Universales › Módulos › «Arriendo de vehículos».' },
   { title: 'Instala el módulo', desc: 'Pulsa «Instalar módulo».' },
   { title: 'Activa la licencia', desc: 'Ajustes › Licencias Warp: compra con PayPal y la licencia queda atada a tu sitio.' },
 ];
@@ -56,7 +57,7 @@ export const REQUIREMENTS = [
 export const FAQ = [
   { q: '¿Cuánto cuesta?', a: PRICE_TEXT + ' ' + LICENCIA.unSitio },
   { q: '¿Qué pasa si no renuevo?', a: LICENCIA.alVencer },
-  { q: '¿Vehículos y Maquinaria se pagan por separado?', a: 'Sí. Cada rubro tiene su propia licencia de US$12,90 al año por sitio, con su pago y su vencimiento. Un sitio trabaja con un rubro a la vez.' },
+  { q: '¿Vehículos y Maquinaria se pagan por separado?', a: CONTRATOS_MODULOS.porSeparado },
   { q: '¿Ya puedo comprar la licencia?', a: COMPRA.faq },
   { q: '¿Rifex guarda mis contratos?', a: 'No. Los contratos, documentos, firmas, la flota y los datos de Finanzas quedan en tu WordPress. Rifex solo distribuye el plugin y muestra el estado de la prueba o la licencia de cada instalación.' },
   { q: '¿Cómo se actualiza?', a: 'Cuando haya una versión nueva, WordPress mostrará el aviso en Plugins y podrás actualizar con un clic. Se conservan tus contratos y ajustes.' },
@@ -118,13 +119,13 @@ export default function ContratosLanding({ release }) {
         <ProductHero
           eyebrow="RIFEX · COMPLEMENTO DE PAGO PARA WORDPRESS"
           title="Contratos Universales"
-          subtitle="Emite contratos de arriendo desde tu WordPress, con folio, PDF y firma. Se suma a Warp Rent (gratis) o a tu WooCommerce; la licencia se paga por sitio. Módulos a la venta: Arriendo de vehículos y Arriendo de maquinaria."
+          subtitle={`Emite contratos de arriendo desde tu WordPress, con folio, PDF y firma. Se suma a Warp Rent (gratis) o a tu WooCommerce; la licencia se paga por sitio y por módulo. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}.`}
           primaryCta={{ label: 'Ir a la descarga', href: '#descarga' }}
           secondaryCta={{ label: 'Ver cómo se instala', href: '#instalacion' }}
           chips={[
             { value: LICENCIA.precio, label: LICENCIA.periodo },
             { value: '14 días', label: 'Garantía de devolución' },
-            { value: 'Vehículos · Maquinaria', label: 'Módulos a la venta' },
+            { value: CONTRATOS_MODULOS.chip, label: CONTRATOS_MODULOS.chipLabel },
           ]}
         />
 

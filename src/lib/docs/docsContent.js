@@ -8,6 +8,7 @@
 // si una función llega en una versión futura, se dice así.
 // Import relativo y sin JSX: lo usan las páginas y las pruebas.
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '../contactoOficial.js';
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
 export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.18.7';
@@ -333,7 +334,7 @@ export const DOCS_PAGES = Object.freeze([
           ] },
           { defs: [
             ['Arriendo de vehículos', 'A la venta. Autos, motos y camiones: flota, firma en pantalla, PDF, devoluciones, mantención, multas, disponibilidad y Finanzas.'],
-            ['Arriendo de maquinaria', 'A la venta. Equipos con código interno y horómetro, cobro por día, hora o jornada, entrega y devolución por equipo (ver «Módulo Maquinaria»).'],
+            ['Arriendo de maquinaria', CONTRATOS_MODULOS.maquinariaDocs],
           ] },
           { note: 'Licencia: US$12,90 al año por sitio y por rubro (US$10 + IVA 19 % + comisión de pago ≈US$1). Vehículos y Maquinaria tienen licencias independientes; un sitio trabaja con un rubro a la vez. Sin prueba gratis, con garantía de devolución de 14 días. Se compra en Ajustes › Licencias Warp, con PayPal. Si vence, los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.', tone: 'info' },
           { p: 'Si algo no aparece, pulsa «Revisar instalación (páginas y permisos)» en la tarjeta del módulo.' },

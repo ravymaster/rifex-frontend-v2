@@ -38,7 +38,7 @@ test('LIMPIEZA 2: catálogo — Warp Rent gratis y multisector; Contratos comple
   const cu = items.find((i) => i.key === 'contratos');
   assert.match(cu.status, /^Complemento de pago · US\$12,90/);
   assert.equal(cu.available, 'Vehículos · Maquinaria');
-  assert.match(cu.text, /Arriendo de vehículos y Arriendo de maquinaria, cada uno con su licencia/);
+  assert.match(cu.text, /Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia/);
   assert.doesNotMatch(cu.text, /en pruebas/);
   for (const i of items) assert.doesNotMatch(`${i.title} ${i.text}`, OLD, i.key);
 });
@@ -55,7 +55,7 @@ test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anterio
   assert.match(t, /Última actualización: 29\/12\/2026/);
   for (const id of ['productos', 'ia', 'datos', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
   assert.doesNotMatch(t, /id="plataforma"|commission|Eventos|Campañas|Rifas|organizador|Mercado Pago/);
-  assert.match(t, /son Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia\./);
+  assert.match(t, /Hoy, en Contratos Universales: \{CONTRATOS_MODULOS\.nombres\}, cada uno con su propia licencia\./);
   const OLD_PUBLIC = /Rifas|Campañas|Eventos|Inscripciones|Medidor QR|Mercado Pago|iniciativa|organizador|comisión de lanzamiento|\/cumplimiento/;
   for (const f of ['terminos', 'privacidad', 'reembolsos', 'seguridad', 'uso-aceptable', 'confianza', 'preguntas-frecuentes']) {
     const body = read(`src/pages/${f}.js`).split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');

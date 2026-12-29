@@ -19,6 +19,8 @@
 //   { links: [{ label, href, external? }] }
 // En los textos: **negrita**, `código`, «…» = etiqueta tal como aparece en pantalla.
 
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
+
 export const WARP_RENT_GUIDE_BASE = '/documentacion/warp-rent';
 export const WARP_RENT_GUIDE_VERSIONS = Object.freeze({ theme: '0.2.17', core: '0.2.19' });
 
@@ -522,7 +524,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'Rifex no cobra en rifex.pro: todas las compras se hacen desde tu panel de WordPress.',
       'La licencia de Contratos sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
-      'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por sitio.',
+      CONTRATOS_MODULOS.alaVenta ? 'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por sitio.' : 'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**, con licencia de US$12,90 al año por sitio. **Arriendo de maquinaria** llega pronto, con su propia licencia.',
     ],
   },
   {
