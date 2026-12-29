@@ -28,7 +28,7 @@ export const PRICES = [
   {
     name: 'Contratos Universales',
     price: `${LICENCIA.precio} ${LICENCIA.periodo}`,
-    desc: 'Complemento de pago: contratos con firma y PDF. A la venta: Arriendo de vehículos (Maquinaria en pruebas).',
+    desc: 'Complemento de pago: contratos con firma y PDF. A la venta: Arriendo de vehículos y Arriendo de maquinaria, cada rubro con su licencia.',
     href: '/contratos',
   },
   {

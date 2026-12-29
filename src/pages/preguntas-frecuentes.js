@@ -46,7 +46,7 @@ export default function PreguntasFrecuentes() {
         <section>
           <h2>¿Qué módulos de Contratos Universales están a la venta?</h2>
           <p>
-            Hoy, Arriendo de vehículos. El módulo de Maquinaria sigue en pruebas y todavía no se vende.
+            Arriendo de vehículos y Arriendo de maquinaria. Cada rubro tiene su propia licencia de US$12,90 al año por sitio.
           </p>
         </section>
 

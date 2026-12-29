@@ -60,8 +60,8 @@ export const CATEGORIES = [
         title: 'Contratos Universales',
         status: `Complemento de pago · ${LIC}`,
         statusTone: 'accent',
-        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados. A la venta: Arriendo de vehículos. Maquinaria sigue en pruebas.',
-        available: 'Arriendo de vehículos',
+        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados. A la venta: Arriendo de vehículos y Arriendo de maquinaria, cada uno con su licencia.',
+        available: 'Vehículos · Maquinaria',
         actions: [
           { label: 'Ver Contratos', href: '/contratos', primary: true },
           { label: 'Descargar plugin', href: '/contratos#descarga' },

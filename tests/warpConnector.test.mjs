@@ -344,7 +344,7 @@ test('DATOS 5: servicios curados Rifex 2027, sin módulos retirados, con reglas 
   assert.match(byId.warp_rent.pricing, /^Gratis/);
   assert.match(byId.contracts.pricing, /US\$12,90 al año/);
   assert.match(byId.contracts.pricing, /14 días/);
-  assert.match(byId.contracts.when_to_use, /Maquinaria y herramientas está en pruebas/);
+  assert.match(byId.contracts.when_to_use, /Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia/);
   assert.match(byId.warp_conversational.pricing, /\$29\.990 CLP/);
   assert.match(byId.hosting.pricing, /^No vendemos hosting/);
 });

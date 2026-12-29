@@ -522,7 +522,7 @@ export const WARP_RENT_STEPS = Object.freeze([
     tips: [
       'Rifex no cobra en rifex.pro: todas las compras se hacen desde tu panel de WordPress.',
       'La licencia de Contratos sirve para un solo sitio. Si tienes dos sitios, necesitas dos licencias.',
-      'Contratos tiene hoy un módulo a la venta: **Arriendo de vehículos**. El de Maquinaria sigue en pruebas y todavía no se vende.',
+      'Contratos tiene dos módulos a la venta: **Arriendo de vehículos** y **Arriendo de maquinaria**. Cada uno tiene su propia licencia de US$12,90 al año por sitio.',
     ],
   },
   {

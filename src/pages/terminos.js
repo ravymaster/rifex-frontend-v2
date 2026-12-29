@@ -12,7 +12,7 @@ export default function Terminos() {
     <>
       <main style={{maxWidth:900, margin:"0 auto", padding:"24px 16px"}}>
         <h1 style={{marginBottom:8}}>Términos y Condiciones</h1>
-        <p style={{color:"#6B7280"}}>Última actualización: 28/12/2026</p>
+        <p style={{color:"#6B7280"}}>Última actualización: 29/12/2026</p>
 
         <hr style={{margin:"16px 0"}}/>
 
@@ -53,7 +53,7 @@ export default function Terminos() {
             <li><strong>Contratos Universales.</strong> Es un complemento de pago: {LICENCIA.precio} {LICENCIA.periodo} ({LICENCIA.desglose}). {LICENCIA.unSitio} {LICENCIA.sinPrueba} {LICENCIA.devolucion}</li>
             <li><strong>Dónde se compra.</strong> {LICENCIA.dondeComprar}</li>
             <li><strong>Al vencer.</strong> {LICENCIA.alVencer}</li>
-            <li><strong>Módulos en pruebas.</strong> Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales, es Arriendo de vehículos. Un módulo en pruebas, como Maquinaria, no se vende ni se cobra.</li>
+            <li><strong>Módulos en pruebas.</strong> Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales, son Arriendo de vehículos y Arriendo de maquinaria, cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.</li>
             <li><strong>Uso del software.</strong> El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse.</li>
           </ol>
         </section>
