@@ -14,10 +14,10 @@
 //   entregarlo.
 // - Nunca un ZIP de trabajo ni un enlace ficticio.
 //
-// ZIP oficial actual (2026-12-28): warp-assistant 1.18.7 (huella 15f35886ab27,
+// ZIP oficial actual (2026-12-31): warp-assistant 1.18.8 (huella e74a08a4d77d,
 // entrega de Notebook). La URL es RELATIVA: cada entorno sirve su propio canal
 // (/api/warp-plugin/package), así DEV y PROD entregan exactamente lo que anuncia
-// su manifiesto. Antes de publicar en PROD, la 1.18.7 debe estar en el canal PROD.
+// su manifiesto. Antes de publicar en PROD, la 1.18.8 debe estar en el canal PROD.
 // Para cambiarla: publicar la versión nueva en el canal y cambiar url, version
 // y sha256 aquí.
 // ─────────────────────────────────────────────────────────────────────────
@@ -25,9 +25,9 @@
 // tests/wordpressLanding.test.mjs vía node:test.
 
 export const WORDPRESS_PLUGIN_DOWNLOAD = Object.freeze({
-  url: '/api/warp-plugin/package?v=1.18.7',
-  version: '1.18.7',
-  sha256: '15f35886ab2767b87541d387eec701124fbc4d434f65f4830feec59bf799e9bc',
+  url: '/api/warp-plugin/package?v=1.18.8',
+  version: '1.18.8',
+  sha256: 'e74a08a4d77db9d4ec3f8152c714b7477ff4cc949f4c536a5927ee627b13911c',
 });
 
 const CHANNEL_ORIGIN = 'https://rifex.pro';

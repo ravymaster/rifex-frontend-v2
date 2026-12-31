@@ -2,13 +2,13 @@
 // Documentación de referencia de Warp Rent y Contratos Universales (2026-12-29).
 // Fuente: armado y prueba real de un sitio de demostración de Maquinaria (marca ficticia «ProMaq Rental»)
 // entregados por Notebook en DOC_WARP_RENT_2026-12-29, contrastados con el código de las versiones vigentes:
-// tema Warp Rent 0.2.17, Warp Rent Core 0.2.19, Contratos Universales 0.9.2 y Asistente de IA 1.18.7.
+// tema Warp Rent 0.2.17, Warp Rent Core 0.2.19, Contratos Universales 0.9.2 y Asistente de IA 1.18.8.
 // Reglas: solo lo probado o leído en el código; lo que no está probado se dice; nada de funciones futuras
 // como disponibles (el «paquete de sitio» por ZIP NO existe); sin datos reales, claves ni documentos internos.
 // Mismo formato de bloques que docsContent.js. Import relativo y sin JSX.
 import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
-export const REFERENCE_VERSIONS = Object.freeze({ theme: '0.2.17', core: '0.2.19', contracts: '0.9.2', assistant: '1.18.7' });
+export const REFERENCE_VERSIONS = Object.freeze({ theme: '0.2.17', core: '0.2.19', contracts: '0.9.2', assistant: '1.18.8' });
 export const PROMPTS_DOWNLOAD = Object.freeze({
   href: '/descargas/rifex-hazlo-con-tu-ia.txt',
   fileName: 'rifex-hazlo-con-tu-ia.txt',
