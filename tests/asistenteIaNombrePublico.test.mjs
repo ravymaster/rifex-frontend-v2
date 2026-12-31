@@ -44,6 +44,9 @@ test('REFERENCIA 1: catálogo del chat, ayuda, conector, preguntas sugeridas y m
     'src/lib/warp/rifexConnector.js': 'RIFEX_CONNECTOR',
     'src/lib/warp/assistantPrefill.js': 'PREFILL',
     'src/lib/warp/site-map.json': 'SITE_MAP',
+    // Rifex 2027 (2026-12-28): también el soporte y los contextos de página.
+    'src/lib/warp/rifexSupport.js': 'RIFEX_SUPPORT',
+    'src/lib/warp/pageContexts.js': 'PAGE_CONTEXTS',
   };
   const pinned = JSON.parse(read('tests/fixtures/asistente-ia-referencia.json'));
   for (const f of Object.keys(expected)) assert.equal(sha(f), pinned[f], `${f} no debe cambiar`);

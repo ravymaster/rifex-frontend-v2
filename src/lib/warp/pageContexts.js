@@ -17,8 +17,7 @@
 //   - /admin y /panel/admin/*: administración (el asistente público no
 //     entrega datos administrativos);
 //   - Rifas: excluidas del asistente;
-//   - detalles de pago, callbacks y credenciales (Bancos & Pagos solo recibe
-//     un contexto genérico de sección);
+//   - detalles de pago, callbacks y credenciales;
 //   - detalles del panel con id de una iniciativa, perfiles de otras
 //     personas, enlaces con token y páginas de respuesta de Medidor QR:
 //     podrían sugerir datos privados o de terceros;
@@ -26,36 +25,19 @@
 
 const ctx = (pageId, module, area, guidance) => Object.freeze({ pageId, module, area, guidance });
 
+// RIFEX 2027 (2026-12-28): se retiraron los 14 contextos de Eventos, Campañas,
+// Inscripciones y Medidor QR (también quitados del motor por Notebook) y los de
+// Perfil, Difusión y Bancos & Pagos (esas rutas redirigen a /mi-cuenta o son
+// paneles de herramientas anteriores). /mi-cuenta reutiliza la combinación ya
+// autorizada `account-panel`. Los contextos nuevos de documentación y Warp Rent
+// se agregan solo cuando Notebook los declare en `allowedPageContexts`.
 export const PAGE_CONTEXTS = Object.freeze({
   '/': ctx('home', 'home', 'public', 'browse'),
-  '/eventos': ctx('events-home', 'events', 'public', 'browse'),
-  '/eventos/[id]': ctx('event-detail', 'events', 'public', 'view-details'),
-  '/crear-evento': ctx('event-create', 'events', 'account', 'create-or-learn'),
-  '/campanas': ctx('campaigns-home', 'campaigns', 'public', 'browse'),
-  '/colectas/[id]': ctx('campaign-detail', 'campaigns', 'public', 'view-details'),
-  '/crear-colecta': ctx('campaign-create', 'campaigns', 'account', 'create-or-learn'),
-  '/inscripciones': ctx('registrations-home', 'registrations', 'public', 'browse'),
-  '/inscripcion/[id]': ctx('registration-detail', 'registrations', 'public', 'view-details'),
-  '/crear-inscripcion': ctx('registration-create', 'registrations', 'account', 'create-or-learn'),
-  '/medidor-qr': ctx('qr-meter-home', 'qr-meter', 'public', 'create-or-learn'),
-  '/crear-medidor-qr': ctx('qr-meter-create', 'qr-meter', 'account', 'create-or-learn'),
   '/contacto': ctx('support-contact', 'support', 'public', 'get-help'),
   '/login': ctx('account-login', 'account', 'public', 'sign-in'),
   '/register': ctx('account-register', 'account', 'public', 'sign-up'),
-  // Menú interno (secciones generales; nunca su contenido). La combinación
-  // `account-panel` corresponde a /mis-iniciativas, el inicio real de la cuenta
-  // (/panel es el panel de Rifas y queda fuera).
-  '/mis-iniciativas': ctx('account-panel', 'account', 'account', 'account-orientation'),
-  '/perfil': ctx('account-profile', 'account', 'account', 'account-orientation'),
-  '/panel/eventos': ctx('account-events', 'events', 'account', 'account-orientation'),
-  '/panel/inscripciones': ctx('account-registrations', 'registrations', 'account', 'account-orientation'),
-  '/panel/medidor-qr': ctx('account-qr-meter', 'qr-meter', 'account', 'account-orientation'),
-  '/difusion': ctx('account-promotion', 'promotion', 'account', 'account-orientation'),
-  // Bancos & Pagos: solo la sección. Nunca indica si Mercado Pago está
-  // conectado ni banco, correo, RUT, cuenta, saldo o estado.
-  '/panel/bancos': ctx('banks-payments', 'account', 'account', 'payments-settings'),
-  // «Mis campañas» no tiene página propia: vive al final de /crear-colecta
-  // (contexto campaign-create de arriba), a la que lleva «Ir a mis campañas».
+  // Inicio de la cuenta (secciones generales; nunca su contenido).
+  '/mi-cuenta': ctx('account-panel', 'account', 'account', 'account-orientation'),
 });
 
 // Rutas visuales evaluadas y dejadas sin contexto, con su motivo (documentación
@@ -96,6 +78,25 @@ export const EXCLUDED_PAGE_CONTEXT_ROUTES = Object.freeze({
   '/reset-password': 'account-recovery',
   '/auth/callback': 'technical',
   '/piloto-warp': 'technical',
+  // Módulos retirados (2026-12-28): sin contexto; sus paneles quedan solo para quien tiene datos.
+  '/eventos': 'retired-module',
+  '/eventos/[id]': 'retired-module',
+  '/crear-evento': 'retired-module',
+  '/campanas': 'retired-module',
+  '/colectas/[id]': 'retired-module',
+  '/crear-colecta': 'retired-module',
+  '/inscripciones': 'retired-module',
+  '/inscripcion/[id]': 'retired-module',
+  '/crear-inscripcion': 'retired-module',
+  '/medidor-qr': 'retired-module',
+  '/crear-medidor-qr': 'retired-module',
+  '/mis-iniciativas': 'retired-module',
+  '/perfil': 'retired-module',
+  '/panel/eventos': 'retired-module',
+  '/panel/inscripciones': 'retired-module',
+  '/panel/medidor-qr': 'retired-module',
+  '/difusion': 'retired-module',
+  '/panel/bancos': 'retired-module',
 });
 
 export function pageContextFor(pathname) {

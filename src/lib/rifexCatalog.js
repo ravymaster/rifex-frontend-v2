@@ -7,6 +7,7 @@
 // comerciales ni nombres de proveedores. Import relativo y sin JSX: lo usa
 // node:test.
 import { LICENCIA } from './licenciaWarp.js';
+import { CONTRATOS_MODULOS } from './contratosModulos.js';
 
 export const SLOGAN = Object.freeze({
   title: 'Si lo puedes imaginar, lo podemos programar.',
@@ -60,8 +61,8 @@ export const CATEGORIES = [
         title: 'Contratos Universales',
         status: `Complemento de pago · ${LIC}`,
         statusTone: 'accent',
-        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados. A la venta: Arriendo de vehículos. Maquinaria sigue en pruebas.',
-        available: 'Arriendo de vehículos',
+        text: 'Convierte tu tienda en un sistema de gestión: contratos con firma en pantalla y PDF, flota o equipos, entregas, devoluciones, mantenciones y resultados. ' + CONTRATOS_MODULOS.ventaFrase,
+        available: CONTRATOS_MODULOS.chip,
         actions: [
           { label: 'Ver Contratos', href: '/contratos', primary: true },
           { label: 'Descargar plugin', href: '/contratos#descarga' },

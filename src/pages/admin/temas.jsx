@@ -59,7 +59,7 @@ export default function AdminTemas() {
       <div>
         <p style={{ margin: 0 }}><Link href="/admin/licencias">← Licencias</Link></p>
         <p style={{ margin: '0 0 16px', color: '#4B5563', fontSize: 14 }}>
-          Sitios registrados en el motor Warp con su licencia (US$12,90 al año por sitio). Solo lectura: la compra se hace en el panel de WordPress de cada sitio y Rifex no cobra.
+          Sitios registrados en el motor Warp con su licencia (US$12,90 al año por módulo y sitio). Solo lectura: la compra se hace en el panel de WordPress de cada sitio y Rifex no cobra.
         </p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
           {FILTERS.map((f) => (

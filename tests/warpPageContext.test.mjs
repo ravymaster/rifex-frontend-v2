@@ -52,38 +52,38 @@ test('CONTEXTO 1: cada contexto cumple el esquema cerrado del paquete y la tabla
   const ids = Object.values(PAGE_CONTEXTS).map((c) => c.pageId);
   assert.equal(new Set(ids).size, ids.length, 'pageId únicos');
   assert.deepEqual(PAGE_CONTEXT_ALLOWLIST, Object.values(PAGE_CONTEXTS).map((c) => ({ ...c })));
-  assert.equal(PAGE_CONTEXT_ALLOWLIST.length, 22);
+  // Rifex 2027 (2026-12-28): 5 contextos (portada, Contacto, Ingresar, Crear cuenta y Mi cuenta).
+  assert.equal(PAGE_CONTEXT_ALLOWLIST.length, 5);
 });
 
 test('CONTEXTO 2: pagos, scanner, administración, Rifas y datos privados quedan sin contexto', () => {
   const routes = pageRoutes();
   for (const [route, reason] of Object.entries(EXCLUDED_PAGE_CONTEXT_ROUTES)) {
-    // PROD no incluye la página piloto de DEV.
-    if (route !== '/piloto-warp') assert.ok(routes.has(route), `existe la página excluida ${route}`);
+    if (route === '/piloto-warp' && !routes.has(route)) continue; // página de comparación solo en DEV
+    assert.ok(routes.has(route), `existe la página excluida ${route}`);
     assert.equal(pageContextFor(route), null, route);
-    assert.ok(['payments', 'operations', 'administration', 'raffles', 'bank-data', 'private-data', 'third-party-respondent', 'account-recovery', 'technical'].includes(reason), route);
+    assert.ok(['payments', 'operations', 'administration', 'raffles', 'bank-data', 'private-data', 'third-party-respondent', 'account-recovery', 'technical', 'retired-module'].includes(reason), route);
   }
   for (const route of Object.keys(PAGE_CONTEXTS)) assert.ok(!(route in EXCLUDED_PAGE_CONTEXT_ROUTES), route);
-  // /panel es el panel de Rifas: sin contexto. El inicio de la cuenta es /mis-iniciativas.
+  // /panel es el panel de Rifas: sin contexto. El inicio de la cuenta es /mi-cuenta,
+  // con la combinación ya autorizada `account-panel`.
   assert.equal(EXCLUDED_PAGE_CONTEXT_ROUTES['/panel'], 'raffles');
   assert.equal(pageContextFor('/panel'), null);
-  assert.equal(pageContextFor('/mis-iniciativas').pageId, 'account-panel');
+  assert.deepEqual(pageContextFor('/mi-cuenta'), { pageId: 'account-panel', module: 'account', area: 'account', guidance: 'account-orientation' });
   assert.match(read('src/pages/panel/index.js'), /Crear rifa/);
-  // Bancos & Pagos: solo el contexto genérico de la sección.
-  assert.deepEqual(pageContextFor('/panel/bancos'), { pageId: 'banks-payments', module: 'account', area: 'account', guidance: 'payments-settings' });
-  // «Mis campañas» vive en /crear-colecta (sin página propia).
-  assert.equal(pageContextFor('/crear-colecta').pageId, 'campaign-create');
-  assert.match(read('src/pages/mis-iniciativas.jsx'), /key: 'campanas'[^}]*href: '\/crear-colecta'/);
+  // Módulos retirados, Perfil, Difusión y Bancos & Pagos: sin contexto.
+  for (const r of ['/eventos', '/eventos/[id]', '/crear-evento', '/campanas', '/colectas/[id]', '/crear-colecta', '/inscripciones', '/inscripcion/[id]', '/crear-inscripcion', '/medidor-qr', '/crear-medidor-qr', '/mis-iniciativas', '/perfil', '/panel/eventos', '/panel/inscripciones', '/panel/medidor-qr', '/difusion', '/panel/bancos']) {
+    assert.equal(EXCLUDED_PAGE_CONTEXT_ROUTES[r], 'retired-module', r);
+    assert.equal(pageContextFor(r), null, r);
+  }
   const mapped = JSON.stringify(PAGE_CONTEXTS);
   assert.doesNotMatch(mapped, /admin|administrative|checkout|pago|scanner|raffle|rifa|token|order/i);
-  const withPayment = Object.values(PAGE_CONTEXTS).filter((c) => /payment/.test(JSON.stringify(c)));
-  assert.deepEqual(withPayment.map((c) => c.pageId), ['banks-payments'], 'solo la sección Bancos & Pagos');
+  assert.doesNotMatch(mapped, /payment|events|campaigns|registrations|qr-meter|profile|promotion/);
 });
 
 test('CONTEXTO 3: solo plantillas exactas; la URL real, query, hash o slugs nunca producen contexto', () => {
-  assert.deepEqual(pageContextFor('/medidor-qr'), { pageId: 'qr-meter-home', module: 'qr-meter', area: 'public', guidance: 'create-or-learn' });
-  assert.equal(pageContextFor('/eventos/[id]').pageId, 'event-detail');
-  for (const bad of ['/eventos/noche-de-verano-rifex-live', '/medidor-qr?ref=x', '/medidor-qr#a', '/medidor-qr/', 'medidor-qr', '/MEDIDOR-QR', '__proto__', 'constructor', 'toString', '', null, undefined, 42]) {
+  assert.deepEqual(pageContextFor('/contacto'), { pageId: 'support-contact', module: 'support', area: 'public', guidance: 'get-help' });
+  for (const bad of ['/eventos/noche-de-verano-rifex-live', '/contacto?ref=x', '/contacto#a', '/contacto/', 'contacto', '/CONTACTO', '__proto__', 'constructor', 'toString', '', null, undefined, 42]) {
     assert.equal(pageContextFor(bad), null, String(bad));
   }
   for (const c of PAGE_CONTEXT_ALLOWLIST) {
@@ -133,10 +133,10 @@ async function post(route, body) {
 
 test('CONTEXTO 5: la ruta de Rifex reenvía a Warp solo un contexto válido, junto al mensaje y la conversación', async () => {
   const { route, calls, fake } = makeRoute();
-  const res = await post(route, { message: 'Ya estoy aquí, ¿qué hago?', conversationId: 'c1', pageContext: PAGE_CONTEXTS['/medidor-qr'] });
+  const res = await post(route, { message: 'Ya estoy aquí, ¿qué hago?', conversationId: 'c1', pageContext: PAGE_CONTEXTS['/contacto'] });
   assert.equal(res.statusCode, 200);
   assert.equal(calls.length, 1);
-  assert.deepEqual(JSON.parse(calls[0].init.body), { message: 'Ya estoy aquí, ¿qué hago?', conversationId: 'c1', pageContext: { pageId: 'qr-meter-home', module: 'qr-meter', area: 'public', guidance: 'create-or-learn' } });
+  assert.deepEqual(JSON.parse(calls[0].init.body), { message: 'Ya estoy aquí, ¿qué hago?', conversationId: 'c1', pageContext: { pageId: 'support-contact', module: 'support', area: 'public', guidance: 'get-help' } });
   assert.deepEqual(Object.keys(calls[0].init.headers).sort(), ['authorization', 'content-type', 'x-warp-client-ref']);
   assert.doesNotMatch(JSON.stringify(calls[0]), /secreto|192\.0\.2\.20/);
   assert.ok(!String(res.body).includes(fake));

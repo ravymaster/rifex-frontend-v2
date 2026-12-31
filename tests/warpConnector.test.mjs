@@ -11,6 +11,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRifexConnector, CAPABILITY_IDS, compact } from '../src/lib/warp/rifexConnector.js';
 import { listServices } from '../src/lib/warp/rifexServices.js';
+import { CONTRATOS_MODULOS } from '../src/lib/contratosModulos.js';
 import { readSupport, SUPPORT_FIELDS } from '../src/lib/warp/rifexSupport.js';
 import { readHelp } from '../src/lib/warp/rifexHelp.js';
 import { publicOrigin, CANONICAL_ORIGIN } from '../src/lib/warp/publicOrigin.js';
@@ -87,19 +88,16 @@ function walkSchemaFields(schema, visit, pathName = '$') {
 // ---------------------------------------------------------------------
 // Contrato Discovery
 // ---------------------------------------------------------------------
-test('DISCOVERY 1: manifiesto warp.discovery_manifest.v1 con las 9 capacidades de Rifex y las 2 de Warp Discovery, exactas', () => {
+test('DISCOVERY 1: manifiesto warp.discovery_manifest.v1 con las 3 capacidades de Rifex y las 2 de Warp Discovery, exactas', () => {
   assert.equal(manifest.contract, 'warp.discovery_manifest.v1');
   assert.equal(manifest.protocolVersion, '1.0');
   assert.deepEqual(manifest.platform, { type: 'external', id: 'rifex', name: 'Rifex', version: '1.0', locale: 'es-CL' });
   assert.deepEqual(manifest.connector, { id: '@warp-ai/connector', version: '0.4.0' });
-  // 9 de Rifex (sin cambios) + 2 genéricas de Warp Discovery, en ese orden.
+  // Rifex 2027 (2026-12-28): 3 de Rifex + 2 genéricas de Warp Discovery, en ese orden.
+  // Eventos, Campañas e Inscripciones (6 capacidades) se retiraron, igual que en el motor.
   assert.deepEqual(manifest.capabilities.map((c) => c.id), [...CAPABILITY_IDS, 'site.navigation.list', 'site.content.read']);
-  assert.equal(manifest.capabilities.length, 11);
-  assert.deepEqual([...CAPABILITY_IDS], [
-    'rifex.services.list', 'rifex.events.list', 'rifex.event.read', 'rifex.campaigns.list',
-    'rifex.campaign.read', 'rifex.registrations.list', 'rifex.registration.read', 'rifex.support.read',
-    'rifex.help.read',
-  ]);
+  assert.equal(manifest.capabilities.length, 5);
+  assert.deepEqual([...CAPABILITY_IDS], ['rifex.services.list', 'rifex.support.read', 'rifex.help.read']);
 });
 
 test('DISCOVERY 2: todas de lectura, sin efectos, públicas, riesgo bajo, GET', () => {
@@ -117,7 +115,8 @@ test('DISCOVERY 2: todas de lectura, sin efectos, públicas, riesgo bajo, GET', 
 test('DISCOVERY 3: sin Rifas, rutas privadas, secretos ni ids en el manifiesto', () => {
   const json = JSON.stringify(manifest);
   assert.doesNotMatch(json, /raffle|\/c\/|acceso-compartido|\/api\/chat|\/api\/rifas|\/api\/raffles/i);
-  assert.doesNotMatch(json.replace(/Rifas no se ofrece mediante el asistente/g, ''), /\brifas?\b/i);
+  // Rifex 2027: ninguna mención a Rifas (ni como módulo retirado).
+  assert.doesNotMatch(json, /\brifas?\b/i);
   assert.doesNotMatch(json, /supabase|service_role|SUPABASE|secret|password|api[_-]?key|Bearer|\.env/i);
   assert.doesNotMatch(json, UUID_RE);
 });
@@ -137,7 +136,7 @@ test('DISCOVERY 4: ningún campo de salida es identificador interno ni dato priv
   }
   // El servicio se identifica con un valor fijo del enum, nunca con un id de la base.
   const svc = manifest.capabilities[0].outputSchema.properties.items.items.properties.service;
-  assert.deepEqual(svc.enum, ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software']);
+  assert.deepEqual(svc.enum, ['warp_rent', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software', 'hosting', 'integrations']);
 });
 
 test('DISCOVERY 5: el SDK rechaza al registrar cualquier capacidad con forma de escritura', () => {
@@ -147,25 +146,8 @@ test('DISCOVERY 5: el SDK rechaza al registrar cualquier capacidad con forma de 
   }
 });
 
-test('DISCOVERY 6: las fechas declaran format date-time (RFC 3339) y ninguna x-timezone global', () => {
-  const DATE_FIELDS = new Set(['starts_at', 'ends_at', 'start_at', 'end_at', 'sales_start_at', 'sales_end_at']);
-  let dates = 0;
-  const visit = (schema) => {
-    if (schema?.type === 'object') {
-      for (const [k, child] of Object.entries(schema.properties || {})) {
-        if (DATE_FIELDS.has(k)) {
-          dates += 1;
-          assert.equal(child.format, 'date-time', k);
-          assert.equal(child['x-timezone'], undefined, k);
-        }
-        visit(child);
-      }
-    } else if (schema?.type === 'array') visit(schema.items);
-  };
-  for (const c of manifest.capabilities) visit(c.outputSchema);
-  assert.ok(dates >= 14, `campos de fecha declarados: ${dates}`);
+test('DISCOVERY 6: sin x-timezone global; el formato date-time del SDK sigue exigiendo RFC 3339 con zona', () => {
   assert.doesNotMatch(JSON.stringify(manifest), /x-timezone/);
-  // Los valores que entrega la base (con offset) cumplen RFC 3339; sin offset, no.
   const schema = { type: 'object', properties: { d: { type: 'string', format: 'date-time' } }, required: ['d'], additionalProperties: false };
   assert.equal(validateArguments({ d: '2026-12-21T02:00:00+00:00' }, schema).ok, true);
   assert.equal(validateArguments({ d: '2026-12-21T02:00:00.123+00:00' }, schema).ok, true);
@@ -176,7 +158,7 @@ test('DISCOVERY 6: las fechas declaran format date-time (RFC 3339) y ninguna x-t
 // Invocación y validación adversarial
 // ---------------------------------------------------------------------
 test('INVOCACIÓN 1: capacidades válidas responden success con su contrato', async () => {
-  for (const [id, qs] of [['rifex.services.list', ''], ['rifex.events.list', '?page=1&pageSize=5'], ['rifex.event.read', '?slug=noche-de-jazz'], ['rifex.campaigns.list', ''], ['rifex.campaign.read', '?slug=techo-para-la-sede'], ['rifex.registrations.list', '?modality=presencial'], ['rifex.registration.read', '?slug=taller-de-ceramica'], ['rifex.support.read', ''], ['rifex.help.read', '?topic=banks-payments']]) {
+  for (const [id, qs] of [['rifex.services.list', ''], ['rifex.support.read', ''], ['rifex.help.read', '?topic=elegir-producto']]) {
     const r = await call(id, qs);
     assert.equal(r.status, 200, id);
     assert.equal(r.body.success, true, id);
@@ -186,10 +168,11 @@ test('INVOCACIÓN 1: capacidades válidas responden success con su contrato', as
   }
 });
 
-test('INVOCACIÓN 2: inexistente → ok=false not_found (sin revelar más)', async () => {
-  for (const id of ['rifex.event.read', 'rifex.campaign.read', 'rifex.registration.read']) {
-    const r = await call(id, '?slug=no-existe');
-    assert.deepEqual(r.body, { success: true, data: { ok: false, reason: 'not_found' } }, id);
+test('INVOCACIÓN 2: las capacidades retiradas (Eventos, Campañas, Inscripciones) ya no existen', async () => {
+  for (const id of ['rifex.events.list', 'rifex.event.read', 'rifex.campaigns.list', 'rifex.campaign.read', 'rifex.registrations.list', 'rifex.registration.read']) {
+    const r = await call(id, '?slug=noche-de-jazz');
+    assert.equal(r.status, 404, id);
+    assert.equal(r.body.error.code, 'CAPABILITY_NOT_FOUND', id);
   }
 });
 
@@ -203,22 +186,17 @@ test('INVOCACIÓN 3: capacidades inexistentes, Rifas y mutaciones → CAPABILITY
 
 test('INVOCACIÓN 4: parámetros extra, tipos incorrectos, enum y obligatorios → INVALID_ARGUMENTS', async () => {
   const cases = [
-    ['rifex.events.list', '?select=*'],
-    ['rifex.events.list', '?organizer_id=1'],
-    ['rifex.events.list', '?page=abc'],
-    ['rifex.events.list', '?pageSize=1.5'],
-    ['rifex.registrations.list', '?modality=Presencial'],
-    ['rifex.registrations.list', '?modality=presencial%27%20or%201=1'],
-    ['rifex.event.read', ''],
-    ['rifex.event.read', '?slug='],
     ['rifex.services.list', '?fields=email'],
+    ['rifex.services.list', '?select=*'],
     ['rifex.support.read', '?email=x'],
     ['rifex.help.read', ''],
     ['rifex.help.read', '?topic=%2Fpanel%2Fbancos'],
     ['rifex.help.read', '?topic=admin'],
-    ['rifex.help.read', '?topic=profile&user=1'],
+    ['rifex.help.read', '?topic=mp-connect'],
+    ['rifex.help.read', '?topic=profile'],
+    ['rifex.help.read', '?topic=mi-cuenta&user=1'],
+    ['rifex.help.read', '?topic=elegir-producto%27%20or%201=1'],
     ['rifex.support.read', '?reason=pagos&include=phone'],
-    ['rifex.campaign.read', '?slug=x&include=contributions'],
   ];
   for (const [id, qs] of cases) {
     const r = await call(id, qs);
@@ -229,9 +207,9 @@ test('INVOCACIÓN 4: parámetros extra, tipos incorrectos, enum y obligatorios �
 });
 
 test('INVOCACIÓN 5: un fallo interno nunca expone su mensaje', async () => {
-  const boom = createRifexConnector({ ...fake, listEvents: async () => { throw new Error('relation "events" password=hunter2 at db.internal'); } });
+  const boom = createRifexConnector({ ...fake, listServices: () => { throw new Error('relation "events" password=hunter2 at db.internal'); } });
   const h = boom.createCapabilityRouteHandler();
-  const res = await h(new Request('http://x/api/warp/capabilities/rifex.events.list'), { params: { capabilityId: 'rifex.events.list' } });
+  const res = await h(new Request('http://x/api/warp/capabilities/rifex.services.list'), { params: { capabilityId: 'rifex.services.list' } });
   const body = await res.text();
   assert.equal(res.status, 500);
   assert.match(body, /HANDLER_FAILED/);
@@ -306,32 +284,7 @@ test('MONEDA 1: presentación CLP es-CL sin decimales; cero, ausente y rango dis
   assert.doesNotMatch(priceRangeLabel(5000, 20000), /,\d|\.\d{1,2}$|USD|CLP/, 'sin decimales ni código de moneda');
 });
 
-test('MONEDA 2: los importes numéricos se conservan y se ocultan en las tarjetas; se muestra la etiqueta', () => {
-  const props = (id, ...pathKeys) => {
-    let s = manifest.capabilities.find((c) => c.id === id).outputSchema;
-    for (const k of pathKeys) s = k === '[]' ? s.items : s.properties[k];
-    return s.properties;
-  };
-  const checks = [
-    [props('rifex.events.list', 'items', '[]'), ['price_from_clp', 'price_to_clp'], ['price_label']],
-    [props('rifex.event.read', 'event'), [], ['price_label']],
-    [props('rifex.event.read', 'event', 'ticket_types', '[]'), ['price_clp'], ['price_label']],
-    [props('rifex.campaigns.list', 'items', '[]'), ['goal_clp', 'raised_clp'], ['goal_label', 'raised_label']],
-    [props('rifex.campaign.read', 'campaign'), ['goal_clp', 'raised_clp'], ['goal_label', 'raised_label']],
-  ];
-  for (const [p, amounts, labels] of checks) {
-    for (const a of amounts) {
-      assert.equal(p[a].type, 'integer', a);
-      assert.equal(p[a]['x-presentation'], 'hidden', a);
-      assert.match(p[a].description, /CLP/, a);
-    }
-    for (const l of labels) {
-      assert.equal(p[l].type, 'string', l);
-      assert.equal(p[l]['x-presentation'], 'detail', l);
-      assert.ok(p[l].title, l);
-    }
-  }
-  // Nada en Warp: ningún metadato de moneda inventado en el contrato.
+test('MONEDA 2: el manifiesto no inventa metadatos de moneda', () => {
   assert.doesNotMatch(JSON.stringify(manifest), /x-currency|x-locale/);
 });
 
@@ -372,42 +325,54 @@ test('DATOS 3: solo iniciativas públicas por estado', () => {
 
 test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
   for (const p of ['src/lib/warp/publicCatalog.js', 'src/lib/warp/rifexConnector.js', 'src/lib/warp/rifexServices.js', 'src/lib/warp/rifexSupport.js', 'src/lib/warp/rifexHelp.js', 'src/lib/warp/publicOrigin.js', 'src/lib/warp/pagesRoute.js', 'src/pages/api/v1/discovery.js', 'src/pages/api/warp/capabilities/[capabilityId].js', 'src/pages/api/warp/health.js']) {
-    const src = code(p).replace(/Rifas no se ofrece mediante el asistente/g, '');
+    const src = code(p);
     assert.doesNotMatch(src, /raffle|rifas?\b|tickets'|raffleShareAccess|checkout|mercadopago|paymentReconcile|webhook/i, p);
     assert.doesNotMatch(src, /NEXT_PUBLIC_[A-Z_]*WARP|WARP_CONNECTOR_API_KEY/, p);
   }
 });
 
-test('DATOS 5: servicios curados sin Rifas, con reglas comerciales vigentes', () => {
+test('DATOS 5: servicios curados Rifex 2027, sin módulos retirados, con reglas comerciales vigentes', () => {
   const s = listServices();
-  assert.deepEqual(s.items.map((i) => i.service), ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software']);
-  assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle/i);
+  assert.deepEqual(s.items.map((i) => i.service), ['warp_rent', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software', 'hosting', 'integrations']);
+  assert.doesNotMatch(JSON.stringify(s), /\brifas?\b|raffle|Eventos|Campañas|Inscripciones|Medidor QR|Bancos & Pagos|comisión de lanzamiento|7 ?%/i);
+  assert.doesNotMatch(JSON.stringify(manifest), /Eventos|Campañas|Inscripciones|Medidor QR|Bancos & Pagos|Mis iniciativas|Difusión/);
   const byId = Object.fromEntries(s.items.map((i) => [i.service, i]));
-  assert.equal(byId.events.requires_mercado_pago, true);
-  assert.equal(byId.campaigns.requires_mercado_pago, true);
-  assert.equal(byId.registrations.requires_mercado_pago, false);
-  assert.equal(byId.qr_meter.requires_mercado_pago, false);
-  assert.equal(byId.warp_conversational.requires_mercado_pago, false);
-  assert.match(s.commission_note, /7%/);
-  assert.equal(byId.contracts.requires_mercado_pago, false);
-  for (const i of s.items) assert.equal(i.uses_qr, !['warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software'].includes(i.service), i.service);
+  for (const i of s.items) {
+    assert.equal(i.requires_mercado_pago, false, i.service);
+    assert.equal(i.uses_qr, false, i.service);
+  }
+  assert.match(s.commission_note, /no cobra comisión/);
+  assert.match(byId.warp_rent.pricing, /^Gratis/);
+  assert.match(byId.contracts.pricing, /US\$12,90 al año/);
+  assert.match(byId.contracts.pricing, /14 días/);
+  assert.ok(byId.contracts.when_to_use.endsWith(CONTRATOS_MODULOS.ventaFrase), 'Maquinaria según el interruptor central');
+  assert.match(byId.warp_conversational.pricing, /\$29\.990 CLP/);
+  assert.match(byId.hosting.pricing, /^No vendemos hosting/);
 });
 
-test('DATOS 6: cada servicio entrega la página donde crearlo (existente, con login), desde el origen configurado', () => {
+test('DATOS 6: cada servicio entrega su página y dónde descargarlo o solicitarlo, desde el origen configurado', () => {
   const prev = process.env.NEXT_PUBLIC_BASE_URL;
   process.env.NEXT_PUBLIC_BASE_URL = 'https://rifex-frontend-main.vercel.app';
   try {
     const byId = Object.fromEntries(listServices().items.map((i) => [i.service, i]));
-    const expected = { events: '/crear-evento', campaigns: '/crear-colecta', registrations: '/crear-inscripcion', qr_meter: '/crear-medidor-qr' };
-    for (const [service, p] of Object.entries(expected)) {
-      assert.equal(byId[service].create_url, `https://rifex-frontend-main.vercel.app${p}`, service);
-      assert.ok(fs.existsSync(path.join(ROOT, `src/pages${p}.jsx`)), `existe ${p}`);
+    const expected = {
+      warp_rent: ['/warp-rent', '/warp-rent#descarga'],
+      warp_conversational: ['/warp-conversacional', '/warp-conversacional#solicitar'],
+      wordpress_assistant: ['/wordpress', '/wordpress#descarga'],
+      contracts: ['/contratos', '/contratos#descarga'],
+      hosting: ['/hosting', '/hosting'],
+      integrations: ['/integraciones', '/integraciones'],
+    };
+    for (const [service, [url, create]] of Object.entries(expected)) {
+      assert.equal(byId[service].url, `https://rifex-frontend-main.vercel.app${url}`, service);
+      assert.equal(byId[service].create_url, `https://rifex-frontend-main.vercel.app${create}`, service);
+      const page = url.slice(1);
+      assert.ok(['jsx', 'js'].some((e) => fs.existsSync(path.join(ROOT, `src/pages/${page}.${e}`))), `existe ${url}`);
+      const anchor = create.split('#')[1];
+      if (anchor) assert.match(read(fs.existsSync(path.join(ROOT, `src/pages/${page}.jsx`)) ? `src/pages/${page}.jsx` : `src/pages/${page}.js`), new RegExp(`id="${anchor}"`), `${url} tiene #${anchor}`);
     }
-    // Warp Conversacional: se solicita (no se crea) en el formulario público de su landing.
-    assert.equal(byId.warp_conversational.url, 'https://rifex-frontend-main.vercel.app/warp-conversacional');
-    assert.equal(byId.warp_conversational.create_url, 'https://rifex-frontend-main.vercel.app/warp-conversacional#solicitar');
-    assert.ok(fs.existsSync(path.join(ROOT, 'src/pages/warp-conversacional.jsx')));
-    assert.doesNotMatch(JSON.stringify(byId), /crear-rifa|rifas/);
+    assert.match(byId.custom_software.create_url, /^https:\/\/wa\.me\//);
+    assert.doesNotMatch(JSON.stringify(byId), /crear-rifa|crear-evento|crear-colecta|crear-inscripcion|crear-medidor-qr|\/rifas/);
   } finally {
     if (prev === undefined) delete process.env.NEXT_PUBLIC_BASE_URL;
     else process.env.NEXT_PUBLIC_BASE_URL = prev;
@@ -455,9 +420,9 @@ test('ADAPTADOR 1: solo GET, límite de URL y límite de intentos', async () => 
 test('ADAPTADOR 2: respuesta del SDK, no-store, noindex y X-Request-Id', async () => {
   const route = createPagesRoute(() => http, { scope: 't', rateLimit: allow });
   const res = fakeRes();
-  await route({ method: 'GET', url: '/api/warp/capabilities/rifex.event.read?slug=noche-de-jazz', query: { capabilityId: 'rifex.event.read' }, headers: {}, socket: {} }, res);
+  await route({ method: 'GET', url: '/api/warp/capabilities/rifex.help.read?topic=support', query: { capabilityId: 'rifex.help.read' }, headers: {}, socket: {} }, res);
   assert.equal(res.statusCode, 200);
-  assert.equal(JSON.parse(res.body).data.event.slug, 'noche-de-jazz');
+  assert.equal(JSON.parse(res.body).data.title, 'Contacto y soporte');
   assert.equal(res.headers['cache-control'], 'no-store');
   assert.equal(res.headers['x-robots-tag'], 'noindex, nofollow');
   assert.match(res.headers['x-request-id'], /^[0-9a-f]{16}$/);
@@ -536,19 +501,19 @@ test('SOPORTE 2: responde solo los campos autorizados, con contenido público de
     assert.match(d.supported_reasons.join(' '), /Privacidad/);
     assert.match(d.supported_reasons.join(' '), /Seguridad/);
     assert.match(d.supported_reasons.join(' '), /[Rr]eportes/);
-    for (const w of [/contraseñas/, /códigos/, /claves/, /datos bancarios/, /credenciales de Mercado Pago/]) assert.match(d.safety_notice, w);
+    for (const w of [/contraseñas/, /códigos/, /claves/, /datos de pago/, /accesos a tu WordPress/]) assert.match(d.safety_notice, w);
   });
 });
 
 test('SOPORTE 3: la URL usa el origen configurado de cada ambiente (DEV y simulación PROD)', async () => {
   await withBaseUrl('https://rifex-frontend-main.vercel.app', async () => {
-    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
   });
   await withBaseUrl('https://rifex.pro', async () => {
-    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex.pro/contacto');
+    assert.equal((await callSupport(realConnector())).body.data.contact_url, 'https://rifex.pro/soporte');
   });
   await withBaseUrl('https://rifex-frontend-main.vercel.app/', async () => {
-    assert.equal(readSupport().contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal(readSupport().contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
   });
 });
 
@@ -568,7 +533,7 @@ test('SOPORTE 4: el origen sale solo de la configuración, nunca de cabeceras; v
     const res = fakeRes();
     await route({ method: 'GET', url: '/api/warp/capabilities/rifex.support.read', query: { capabilityId: 'rifex.support.read' }, headers: { host: 'evil.com', 'x-forwarded-host': 'evil.com' }, socket: {} }, res);
     assert.equal(res.statusCode, 200);
-    assert.equal(JSON.parse(res.body).data.contact_url, 'https://rifex-frontend-main.vercel.app/contacto');
+    assert.equal(JSON.parse(res.body).data.contact_url, 'https://rifex-frontend-main.vercel.app/soporte');
     assert.doesNotMatch(res.body, /evil/);
   });
 });

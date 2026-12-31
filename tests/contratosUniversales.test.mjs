@@ -178,9 +178,11 @@ test("CU 13: /contratos muestra el precio, el estado real de la compra y rotula 
   assert.match(page, /Descargar ZIP gratis/);
   assert.match(page, /Descargar versión de prueba/);
   assert.match(page, /Arriendo de vehículos/);
-  // 2026-12-28: solo Vehículos (a la venta) y Maquinaria (en pruebas); nada de «Próximamente».
-  assert.match(page, /Maquinaria y herramientas', desc: 'En pruebas\. Todavía no se vende\./);
-  for (const m of ["Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos", "Próximamente"]) assert.doesNotMatch(page, new RegExp(m));
+  // 2026-12-29 (Contratos 0.9.2): Maquinaria se anuncia según el interruptor central (src/lib/contratosModulos.js).
+  assert.match(page, /title: 'Arriendo de maquinaria', desc: `\$\{CONTRATOS_MODULOS\.maquinariaEstado\}/);
+  assert.match(page, /available: CONTRATOS_MODULOS\.alaVenta/);
+  assert.doesNotMatch(page, /En pruebas\. Todavía no se vende/);
+  for (const m of ["Bodegas y estacionamientos", "Locales y oficinas", "Equipos para eventos", "Próximamente"]) assert.doesNotMatch(page, new RegExp(m)); // «Próximamente» solo vive en contratosModulos.js
   assert.match(page, /Contratos Universales › Módulos/);
   assert.match(page, /Instalar módulo/);
   assert.match(page, /release\.packageUrl/);

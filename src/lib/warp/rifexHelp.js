@@ -1,196 +1,134 @@
 // src/lib/warp/rifexHelp.js
-// Fuente curada de `rifex.help.read` (Connector de Warp, Nivel 1): guía del
-// menú interno real de Rifex para personas con sesión, por tema cerrado.
+// Fuente curada de `rifex.help.read` (Connector de Warp, Nivel 1): guía de Rifex
+// por tema cerrado. RIFEX 2027 (2026-12-28): temas de los productos vigentes
+// (Warp Rent, Contratos Universales, Asistente de IA, hosting, integraciones).
+// CIERRE 2026-12-29: la web pública ya no tiene «Ingresar» ni cuentas de cliente (Centro de
+// operaciones): se retiraron los temas mi-cuenta, warp-requests y logout y toda mención a
+// Mi cuenta; se agregaron documentacion, descargas y maquinaria. Soporte sin cuenta en /soporte. Contenido entregado por
+// Notebook (RIFEX_2027_CONOCIMIENTO_2026-12-28/ayuda.rifex2027.json) y verificado
+// contra las páginas y la documentación publicadas. No consulta la base ni la
+// sesión: el asistente explica dónde está cada cosa y entrega el enlace, pero
+// nunca ve qué tiene la persona (licencias, saldo, solicitudes) ni actúa por ella.
 //
-// Tomado del código actual del menú de cuenta y de la navegación móvil
-// (src/components/Layout.jsx: `accountItems` + «Cerrar sesión»), de las
-// tarjetas de /mis-iniciativas, del pie (Contacto) y, para los temas de pagos
-// y perfil, de /panel/bancos, /api/checkout/mp, /api/profile/update,
-// /preguntas-frecuentes, /seguridad y la fuente de servicios (rifexServices). No consulta la base ni
-// la sesión: el asistente explica dónde está cada función y entrega el
-// enlace, pero nunca ve qué tiene la persona (iniciativas, estado de Mercado
-// Pago, perfil, pagos) ni actúa por ella.
-//
-// Fuera a propósito: administración, Rifas (su panel vive en /panel y queda
-// fuera del asistente), herramientas internas, rutas con identificadores
-// privados o tokens, y opciones que un usuario normal no ve.
+// Retirados (2026-12-28): Mis iniciativas, Perfil, Bancos & Pagos, Mercado Pago,
+// (2026-12-29) Mi cuenta, Mis solicitudes, Cerrar sesión e Ingresar,
+// Eventos, Campañas, Inscripciones, Medidor QR y Difusión. Fuera a propósito:
+// administración, herramientas internas y rutas con identificadores privados.
 import { publicOrigin } from './publicOrigin.js';
-import { publicCommission } from '../commissionPolicy.js';
+import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
-export const HELP_VERSION = '2026-11-24b';
+export const HELP_VERSION = '2026-12-29';
 export const HELP_FIELDS = Object.freeze(['title', 'summary', 'steps', 'url', 'requires_session', 'safety_notice']);
 
-const OPEN_ACCOUNT_MENU =
-  'Inicia sesión y abre el menú de tu cuenta: en computador, el botón con tu inicial arriba a la derecha; en el celular, el ícono de menú (☰) y luego la sección de tu cuenta.';
-const CREDENTIALS_NOTE =
-  'Nunca compartas tu clave de Mercado Pago, códigos de verificación ni datos bancarios por chat, correo ni formularios. El asistente no puede ver si tu cuenta está conectada.';
-const PRIVATE_DATA_NOTE =
-  'El asistente no puede ver tus datos ni el estado de tu cuenta: revísalos tú mismo en esa página.';
+const NO_SECRETS =
+  'Nunca envíes contraseñas, códigos de verificación, claves de licencia ni datos de pago por chat, formulario ni correo.';
 
-// Inventario del menú interno (también documenta lo que se ofrece por tema).
 const TOPICS = Object.freeze({
-  'account-panel': {
-    title: 'Mis iniciativas',
-    summary: 'Es el inicio de tu cuenta: desde aquí entras a Campañas, Eventos, Inscripciones y Medidor QR.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca la tarjeta del módulo que quieres administrar.'],
-    path: '/mis-iniciativas',
-    safety_notice: PRIVATE_DATA_NOTE,
-  },
-  profile: {
-    title: 'Perfil',
-    summary: 'Es tu perfil público de creador en Rifex: tu nombre, tu foto y la descripción «Sobre mí».',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Perfil».'],
-    path: '/perfil',
-    safety_notice: 'El asistente no puede ver ni cambiar tu perfil. Para cambios que no estén en Perfil, escribe al equipo desde Contacto.',
-  },
-  'profile-edit': {
-    title: 'Editar tu Perfil',
-    summary: 'En Perfil puedes cambiar tu nombre, la descripción «Sobre mí» y tu foto.',
-    steps: [
-      OPEN_ACCOUNT_MENU,
-      'Elige «Perfil».',
-      'Para el nombre o la descripción: pulsa «Editar perfil», cambia los textos y pulsa «Guardar».',
-      'Para la foto: toca tu foto o tu inicial (ícono ✎) y elige una imagen PNG, JPG o WebP.',
-    ],
-    path: '/perfil',
-    safety_notice: 'El asistente no puede ver ni cambiar tu perfil. Para cambios que no estén en Perfil, escribe al equipo desde Contacto.',
-  },
-  'profile-fields': {
-    title: 'Datos del Perfil',
-    summary:
-      'Ningún dato del Perfil es obligatorio: el nombre (hasta 80 caracteres), la descripción «Sobre mí» (se guarda hasta 280 caracteres) y la foto son opcionales.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Perfil» y revisa tú mismo qué datos tienes.'],
-    path: '/perfil',
-    safety_notice: 'El asistente no puede ver tu perfil ni saber si está completo.',
-  },
-  'banks-payments': {
-    title: 'Bancos & Pagos',
-    summary:
-      'Tiene dos secciones: «Ganancias» (lo vendido, la comisión de Rifex y lo que te queda neto) y «Proveedores de pago», donde conectas, verificas o desconectas Mercado Pago para recibir tus cobros. Stripe aparece como no disponible.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Bancos & Pagos».', 'Revisa «Ganancias» o ve a «Proveedores de pago» para Mercado Pago.'],
-    path: '/panel/bancos',
-    safety_notice:
-      `Conecta Mercado Pago solo desde Bancos & Pagos, dentro de tu sesión. ${CREDENTIALS_NOTE}`,
-  },
-  'mp-connect': {
-    title: 'Conectar Mercado Pago para recibir cobros',
-    summary:
-      'Para recibir los pagos de tus Eventos y los aportes de tus Campañas conectas tu propia cuenta de Mercado Pago. La conexión se autoriza en Mercado Pago y luego Rifex valida que la cuenta sea tuya.',
-    steps: [
-      OPEN_ACCOUNT_MENU,
-      'Elige «Bancos & Pagos».',
-      'Si Rifex te lo pide, primero indica en qué país operarás.',
-      'En «Proveedores de pago», pulsa «Conectar» en Mercado Pago y autoriza la conexión en la página de Mercado Pago; volverás a Rifex.',
-      'Si aparece que falta validar la titularidad, pulsa «Verificar cuenta». Cuando la cuenta esté validada verás «Cuenta de Mercado Pago validada».',
-      'Si no tienes cuenta, usa «Crear cuenta en Mercado Pago» y luego vuelve a «Conectar».',
-    ],
-    path: '/panel/bancos',
-    safety_notice: `Conecta solo con el botón «Conectar» de Bancos & Pagos. ${CREDENTIALS_NOTE}`,
-  },
-  'collect-vs-pay': {
+  'elegir-producto': {
     session: false,
-    title: 'Cobrar con Rifex y pagar una compra',
+    title: '¿Qué producto necesito?',
     summary:
-      'Cobrar: como organizador, recibes en tu propia cuenta de Mercado Pago, conectada en Bancos & Pagos, lo que pagan por tus entradas y lo que aportan a tus campañas; {{COMMISSION_COLLECT}} Pagar: quien compra una entrada o aporta paga en la página de Mercado Pago al momento de comprar o aportar, y no conecta nada en Bancos & Pagos.',
-    steps: ['Si vas a cobrar, conecta Mercado Pago en Bancos & Pagos con el botón «Conectar».', 'Si vas a pagar, sigue el botón de compra o aporte de la iniciativa: el pago se completa en Mercado Pago.'],
-    path: '/preguntas-frecuentes',
-    safety_notice: CREDENTIALS_NOTE,
-  },
-  'payment-methods': {
-    session: false,
-    title: 'Medios de pago',
-    summary:
-      'Los pagos de Rifex se procesan con Mercado Pago: quien paga lo hace en la página de Mercado Pago, con los medios que Mercado Pago ofrezca en ese momento. Para recibir cobros, el único proveedor disponible es Mercado Pago; no se conecta una cuenta bancaria directamente en Rifex.',
-    steps: ['Para pagar: sigue el botón de compra o aporte y elige el medio en la página de Mercado Pago.', 'Para cobrar: conecta tu cuenta de Mercado Pago en Bancos & Pagos.'],
-    path: '/preguntas-frecuentes',
-    safety_notice: CREDENTIALS_NOTE,
-  },
-  'payment-security': {
-    session: false,
-    title: 'Seguridad de pagos y credenciales',
-    summary:
-      'Los pagos se procesan mediante el proveedor de pagos conectado y se acreditan en la cuenta del organizador. La conexión con Mercado Pago se autoriza en la propia página de Mercado Pago, sin entregar tu clave a nadie.',
-    steps: ['Conecta o revisa Mercado Pago solo desde Bancos & Pagos.', 'Si algo no cuadra, escribe al equipo desde Contacto sin incluir claves ni códigos.', 'Para más detalle, revisa la página Seguridad.'],
-    path: '/seguridad',
-    safety_notice:
-      'Nunca envíes contraseñas, códigos de verificación, claves, datos bancarios ni credenciales de Mercado Pago, ni por chat, ni por el formulario, ni por correo.',
-  },
-  'mp-required': {
-    title: 'Por qué Eventos y Campañas requieren Mercado Pago',
-    summary:
-      'En Eventos y Campañas el dinero de cada venta o aporte se acredita directamente en tu propia cuenta de Mercado Pago, y la comisión de Rifex se descuenta en ese momento. Por eso, para crear iniciativas con cobro, tu cuenta de Mercado Pago debe estar conectada y validada en Bancos & Pagos.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Bancos & Pagos» y conecta y valida Mercado Pago.', 'Cuando veas «Tu cuenta ya está lista para crear iniciativas», continúa con tu Evento o Campaña.'],
-    path: '/panel/bancos',
-    safety_notice: CREDENTIALS_NOTE,
-  },
-  'mp-not-required': {
-    session: false,
-    title: 'Módulos que no necesitan Mercado Pago',
-    summary:
-      'Inscripciones (actividades gratuitas, nunca cobra a quien se inscribe) y Medidor QR (gratis) no necesitan Mercado Pago.',
-    steps: ['Para Inscripciones, entra a la página de Inscripciones.', 'Para Medidor QR, entra a la página de Medidor QR.'],
-    path: '/inscripciones',
+      'Negocio de arriendo de vehículos o maquinaria: Warp Rent (tema y core gratis). Contratos de arriendo con firma y PDF: Contratos Universales ' +
+      '(US$12,90 al año por módulo y sitio). Un asistente en tu sitio web: el Asistente de IA (plugin gratis para WordPress; la IA se paga con saldo prepago). ' +
+      'Algo distinto: desarrollo a medida.',
+    steps: ['Revisa Temas para Warp Rent.', 'Revisa Plugins para Contratos Universales y el Asistente de IA.', 'Para algo a medida, escríbenos por WhatsApp desde la portada.'],
+    path: '/plugins',
     safety_notice: null,
   },
-  events: {
-    title: 'Mis eventos',
-    summary: 'Lista de los eventos que creaste, para revisarlos y administrarlos.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca «Ir a mis eventos».'],
-    path: '/panel/eventos',
-    safety_notice: PRIVATE_DATA_NOTE,
-  },
-  campaigns: {
-    title: 'Mis campañas',
-    summary: 'En la página de Campañas creas una campaña nueva y, más abajo, ves «Mis campañas».',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca «Ir a mis campañas».'],
-    path: '/crear-colecta',
-    safety_notice: PRIVATE_DATA_NOTE,
-  },
-  registrations: {
-    title: 'Mis inscripciones',
-    summary: 'Lista de las actividades con inscripción que creaste, con su acceso por QR y la lista de asistentes.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca «Ir a mis inscripciones».'],
-    path: '/panel/inscripciones',
-    safety_notice: PRIVATE_DATA_NOTE,
-  },
-  'qr-meter': {
-    title: 'Mis Medidores QR',
-    summary: 'Lista de los Medidores QR que creaste, con sus métricas de escaneos y respuestas.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca «Ir a mis Medidores QR».'],
-    path: '/panel/medidor-qr',
-    safety_notice: PRIVATE_DATA_NOTE,
-  },
-  'warp-requests': {
-    title: 'Mis solicitudes del Asistente de IA',
+  'instalar-warp-rent': {
+    session: false,
+    title: 'Instalar Warp Rent',
     summary:
-      'Muestra el estado de tus solicitudes de piloto del Asistente de IA (Warp Conversacional), con su identificador y el siguiente paso. Para solicitar un piloto nuevo usa el formulario de la página del Asistente de IA.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Mis iniciativas».', 'Toca «Mis solicitudes del Asistente de IA».'],
-    path: '/panel/warp',
-    safety_notice:
-      'El asistente no puede ver tus solicitudes ni crearlas, cambiarlas o cancelarlas: revísalas tú mismo en esa página. Nunca envíes contraseñas ni claves de tu sitio por el formulario ni por chat.',
+      'Primero instala WordPress y WooCommerce; después sube el tema Warp Rent y el plugin Warp Rent Core (descarga gratuita en la página de Warp Rent) ' +
+      'y elige tu rubro en el menú Warp Rent. La guía paso a paso explica el logo, los datos del negocio, las categorías, cómo crear un vehículo y cómo probar una reserva.',
+    steps: [
+      'Instala WordPress y WooCommerce en tu hosting.',
+      'Descarga el tema y el core desde la página de Warp Rent (sección de descarga).',
+      'Sube el tema en Apariencia › Temas › Añadir nuevo y el core en Plugins › Añadir nuevo › Subir plugin, y actívalos.',
+      'En el menú Warp Rent, elige el rubro de tu negocio (Vehículos o Maquinaria).',
+      'Sigue la guía paso a paso de la documentación.',
+    ],
+    path: '/documentacion/warp-rent',
+    safety_notice: null,
   },
-  promotion: {
-    title: 'Difusión',
-    summary: 'Guía con recomendaciones para difundir tus Campañas, Eventos e Inscripciones.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Difusión».', 'Selecciona el tipo de iniciativa para ver sus recomendaciones.'],
-    path: '/difusion',
+  'licencias-y-pagos': {
+    session: false,
+    title: 'Licencias y pagos',
+    summary:
+      'Warp Rent es gratis. Contratos Universales cuesta US$12,90 al año por módulo y por sitio, sin prueba gratis y con garantía de devolución de 14 días. ' +
+      CONTRATOS_MODULOS.ventaFrase + ' Se compra ' +
+      'con PayPal desde el panel de WordPress, en Ajustes › Licencias Warp; rifex.pro no cobra. Si la licencia vence, el sitio sigue funcionando ' +
+      'y los contratos existentes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
+    steps: ['Instala Contratos Universales en tu WordPress.', 'Abre Ajustes › Licencias Warp y compra la licencia con PayPal.', 'Revisa la guía de licencias para el detalle.'],
+    path: '/documentacion/licencias',
+    safety_notice: NO_SECRETS,
+  },
+  'saldo-ia': {
+    session: false,
+    title: 'Saldo de IA',
+    summary:
+      'La conversación libre con IA del asistente se paga con saldo prepago en dólares (USD), sin mensualidad. La guía con botones y la vista previa privada ' +
+      'no gastan saldo. El saldo se recarga desde la pestaña «Saldo» del plugin en tu WordPress.',
+    steps: ['En tu WordPress, abre el menú del asistente y la pestaña «Saldo».', 'Elige el monto y paga.'],
+    path: '/wordpress',
+    safety_notice: NO_SECRETS,
+  },
+  'hosting-requisitos': {
+    session: false,
+    title: 'Requisitos de hosting',
+    summary:
+      'Rifex no vende hosting. Necesitas WordPress 6.0 o superior, PHP 7.4 o superior (recomendado 8.2), WooCommerce activo y HTTPS. Proveedores recomendados: próximamente.',
+    steps: ['Revisa la página de Hosting.', 'Confirma con tu proveedor la versión de PHP y que el sitio tenga HTTPS.'],
+    path: '/hosting',
+    safety_notice: null,
+  },
+  integraciones: {
+    session: false,
+    title: 'Integraciones',
+    summary:
+      'WooCommerce ya está integrado: Warp Rent y Contratos Universales leen productos, pedidos y reservas. El Asistente de IA se instala en sitios Next.js, ' +
+      'PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único. Módulos embebidos: próximamente.',
+    steps: ['Revisa la página de Integraciones.', 'Para la instalación asistida, usa el botón de solicitud de la página del Asistente de IA.'],
+    path: '/integraciones',
+    safety_notice: null,
+  },
+  documentacion: {
+    session: false,
+    title: 'Documentación',
+    summary:
+      'Guías públicas, sin cuenta: Warp Rent desde cero (18 pasos), Warp Rent para Maquinaria, identidad visual e imágenes, importar productos con CSV, ' +
+      'Contratos Universales, licencias, el Asistente de IA, solución de problemas y «Hazlo con tu IA», con prompts descargables.',
+    steps: ['Abre Documentación en el menú o en el pie de cualquier página.', 'Elige la guía de tu tema.'],
+    path: '/documentacion',
+    safety_notice: null,
+  },
+  descargas: {
+    session: false,
+    title: 'Descargas',
+    summary:
+      'Todo se descarga gratis y sin cuenta: el tema Warp Rent y Warp Rent Core en la página de Warp Rent; Contratos Universales en su página ' +
+      '(con la versión vigente y su SHA-256); el plugin del Asistente de IA en la página de WordPress. Las actualizaciones llegan a tu WordPress.',
+    steps: ['Abre la página del producto.', 'Baja a la sección de descarga y descarga el ZIP.', 'Súbelo en Plugins › Añadir nuevo › Subir plugin (o Apariencia › Temas › Añadir nuevo para el tema).'],
+    path: '/plugins',
+    safety_notice: 'Descarga los ZIP solo desde rifex.pro.',
+  },
+  maquinaria: {
+    session: false,
+    title: 'Arriendo de maquinaria',
+    summary:
+      'Warp Rent trae el rubro Maquinaria gratis: cobro por hora, día, jornada o monto fijo, un código por equipo (por ejemplo EXC-001) y disponibilidad por unidad. ' +
+      `Contratos para maquinaria (inventario, horómetro, entrega y devolución): ${CONTRATOS_MODULOS.maquinariaEstado}`,
+    steps: ['En el menú Warp Rent de tu WordPress, elige el rubro Maquinaria.', 'Carga tus equipos (puedes usar el importador CSV).', 'Sigue la guía Warp Rent para Maquinaria.'],
+    path: '/documentacion/maquinaria',
     safety_notice: null,
   },
   support: {
     session: false,
     title: 'Contacto y soporte',
-    summary: 'Formulario y correo del equipo de Rifex. Está en el pie de todas las páginas y no requiere sesión.',
-    steps: ['Baja hasta el pie de cualquier página.', 'En «Soporte», elige «Contacto».', 'Escribe tu consulta en el formulario o al correo publicado.'],
-    path: '/contacto',
-    safety_notice:
-      'Nunca envíes contraseñas, códigos de verificación, claves, datos bancarios ni credenciales de Mercado Pago, ni por el formulario ni por correo.',
-  },
-  logout: {
-    title: 'Cerrar sesión',
-    summary: 'La opción «Cerrar sesión» está al final del menú de tu cuenta. El asistente no puede cerrar tu sesión por ti.',
-    steps: [OPEN_ACCOUNT_MENU, 'Elige «Cerrar sesión» (al final del menú).'],
-    path: null,
-    safety_notice: 'Si usas un equipo compartido, cierra la sesión al terminar.',
+    summary: 'Soporte sin cuenta: en la página Soporte dejas tu nombre, correo, producto y consulta, y recibes por correo un número de caso. También están el correo y el WhatsApp oficiales en Contacto.',
+    steps: ['Abre Soporte en el menú principal.', 'Completa el formulario con tu consulta.', 'Guarda el número de caso que llega a tu correo.'],
+    path: '/soporte',
+    safety_notice: NO_SECRETS,
   },
 });
 
@@ -203,8 +141,7 @@ export function readHelp({ topic } = {}) {
   if (!t) return null;
   return {
     title: t.title,
-    // La comisión se toma de la fuente central (src/lib/commissionPolicy.js).
-    summary: t.summary.replace('{{COMMISSION_COLLECT}}', publicCommission().assistantCollect),
+    summary: t.summary,
     steps: [...t.steps],
     url: t.path ? `${publicOrigin()}${t.path}` : null,
     requires_session: t.session !== false,

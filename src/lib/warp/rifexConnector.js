@@ -7,8 +7,8 @@
 //   - Todas las capacidades son de lectura, `authentication: "public"` y
 //     `risk: "low"`; el SDK rechaza al registrar cualquier definición con
 //     forma de escritura.
-//   - Los handlers solo llaman a la capa de lectura pública de Rifex
-//     (src/lib/warp/publicCatalog.js y rifexServices.js): Warp nunca toca la
+//   - Los handlers solo llaman a fuentes estáticas de Rifex
+//     (rifexServices.js, rifexSupport.js y rifexHelp.js): Warp nunca toca la
 //     base, nunca recibe secretos y nunca ve ids internos.
 //   - Esquemas cerrados (`additionalProperties: false`). Los campos sin valor
 //     se omiten de la respuesta (el SDK no admite tipos anulables).
@@ -16,17 +16,16 @@
 //     estática rifexSupport.js), sin consultar la base.
 //   - `rifex.help.read` guía el menú interno por tema cerrado (fuente
 //     estática rifexHelp.js): nunca lee la sesión ni datos de la persona.
-//   - Rifas, Medidor QR (lectura), pagos, checkout, panel y administración
-//     quedan fuera.
+//   - Rifas, Eventos, Campañas, Inscripciones, Medidor QR, pagos, checkout,
+//     panel y administración quedan fuera (módulos retirados en Rifex 2027).
 //   - Autenticación servidor a servidor: mejora futura coordinada entre Warp
 //     AI Engine y el SDK; en V1 las capacidades son públicas, como Renacar.
 import { createConnector } from '@warp-ai/connector';
-import * as catalog from './publicCatalog.js';
 import { listServices } from './rifexServices.js';
 import { readSupport } from './rifexSupport.js';
 import { readHelp, HELP_TOPICS } from './rifexHelp.js';
 // Warp Discovery (solo `serve`: sin crawler ni red). El mapa aprobado vive
-// fuera de public/ y se genera con warp-discover y la aprobación humana (no se
+// fuera de public/ y se copia tal cual desde la entrega del Notebook (no se
 // edita a mano: la validación al arrancar rechaza cualquier entrada no
 // publicada, administrativa o con citas alteradas).
 import { registerSiteDiscoveryCapabilities, SITE_CAPABILITY_IDS } from '@warp-ai/discovery/serve';
@@ -34,22 +33,18 @@ import approvedSiteMap from './site-map.json' with { type: 'json' };
 
 export const RIFEX_PLATFORM = Object.freeze({ id: 'rifex', name: 'Rifex', version: '1.0', locale: 'es-CL' });
 export const CONNECTOR_INFO = Object.freeze({ id: '@warp-ai/connector', version: '0.4.0' });
+// RIFEX 2027 (2026-12-28): se retiraron las 6 capacidades de Eventos, Campañas e
+// Inscripciones (también quitadas del motor por Notebook). Quedan 3 de Rifex + 2 de Discovery.
 export const CAPABILITY_IDS = Object.freeze([
   'rifex.services.list',
-  'rifex.events.list',
-  'rifex.event.read',
-  'rifex.campaigns.list',
-  'rifex.campaign.read',
-  'rifex.registrations.list',
-  'rifex.registration.read',
   'rifex.support.read',
   'rifex.help.read',
 ]);
 
 // Quita claves nulas o indefinidas de los objetos (recursivo); los arreglos
 // conservan sus elementos.
-// Capacidades genéricas de Warp Discovery, registradas después de las 9 de
-// Rifex sin modificarlas. Origen fijo del mapa (PROD), nunca el Host de la
+// Capacidades genéricas de Warp Discovery, registradas después de las 3 de
+// Rifex sin modificarlas. Origen fijo del mapa (DEV), nunca el Host de la
 // petición.
 export const SITE_DISCOVERY_IDS = Object.freeze([SITE_CAPABILITY_IDS.NAVIGATION, SITE_CAPABILITY_IDS.CONTENT]);
 export const SITE_MAP_ORIGIN = 'https://rifex.pro';
@@ -68,146 +63,15 @@ export function compact(value) {
 }
 
 const str = (extra = {}) => ({ type: 'string', ...extra });
-const int = (extra = {}) => ({ type: 'integer', ...extra });
 const bool = (extra = {}) => ({ type: 'boolean', ...extra });
 const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const arr = (items, extra = {}) => ({ type: 'array', items, ...extra });
 
-const pagingInput = {
-  page: int({ description: 'Página a mostrar, desde 1. Valores fuera de rango se ajustan a 1.' }),
-  pageSize: int({ description: 'Resultados por página: 5 por defecto, máximo 20 (un valor mayor se ajusta a 20).' }),
-};
-const queryInput = str({ description: 'Búsqueda opcional por título (texto libre, hasta 60 caracteres; se ignoran símbolos especiales).' });
-const slugInput = obj({ slug: str({ description: 'Slug público tal como aparece en el listado (letras minúsculas, números y guiones).' }) }, ['slug']);
-const pageEnvelope = (itemSchema) =>
-  obj(
-    {
-      items: arr(itemSchema),
-      page: int(),
-      pageSize: int(),
-      total: int({ description: 'Cantidad total de resultados públicos que coinciden con la búsqueda.' }),
-      totalPages: int(),
-    },
-    ['items', 'page', 'pageSize', 'total', 'totalPages']
-  );
-const readEnvelope = (key, schema) =>
-  obj({ ok: bool(), [key]: schema, reason: str({ enum: ['not_found'], 'x-presentation': 'hidden' }) }, ['ok']);
-
-const organizerSchema = obj({ name: str({ title: 'Organizador' }) }, ['name']);
 const urlField = str({ title: 'Enlace', description: 'Página pública en Rifex.', 'x-presentation': 'detail' });
-// Fechas: `format: "date-time"` (RFC 3339 con zona, validado por el SDK). Sin
-// `x-timezone`: cada evento e inscripción declara su propia zona en el campo
-// `timezone` (hoy America/Santiago, pero las APIs aceptan otras), así que no
-// hay una zona única para todo el sitio.
-// Montos: el importe numérico original (entero en CLP) se entrega sin cambios
-// pero oculto en las tarjetas; lo que se muestra es la etiqueta formateada que
-// declara Rifex (es-CL, CLP, sin decimales, p. ej. "$5.000"), con cero,
-// ausencia y rango distinguidos. Mismo mecanismo que `priceLabel` en Renacar.
-const clpAmount = (description) => int({ 'x-presentation': 'hidden', description: `${description} Entero en pesos chilenos (CLP), sin decimales.` });
-const clpLabel = (title, description) => str({ title, 'x-presentation': 'detail', description: `${description} Texto ya formateado en es-CL (CLP, sin decimales), p. ej. "$5.000".` });
-
-const dateField = (title) => str({ title, format: 'date-time', description: 'Fecha y hora RFC 3339 con zona.' });
-
-const eventCard = {
-  slug: str({ 'x-presentation': 'hidden' }),
-  title: str({ 'x-presentation': 'title' }),
-  summary: str({ 'x-presentation': 'detail' }),
-  cover_image_url: str({ 'x-presentation': 'hidden' }),
-  starts_at: dateField('Inicio'),
-  ends_at: dateField('Término'),
-  timezone: str({ 'x-presentation': 'hidden' }),
-  venue_name: str({ title: 'Lugar', 'x-presentation': 'detail' }),
-  url: urlField,
-};
-const eventListItem = obj(
-  {
-    ...eventCard,
-    price_from_clp: clpAmount('Precio más bajo entre las entradas activas.'),
-    price_to_clp: clpAmount('Precio más alto entre las entradas activas.'),
-    price_label: clpLabel('Precio', 'Precio o rango de precios de las entradas activas ("Gratis ($0)" si es cero, "Precio no informado" si no hay).'),
-  },
-  ['slug', 'title', 'starts_at', 'price_label', 'url']
-);
-const ticketTypeSchema = obj(
-  {
-    name: str({ 'x-presentation': 'title' }),
-    price_clp: clpAmount('Precio de la entrada.'),
-    price_label: clpLabel('Precio', 'Precio de la entrada ("Gratis ($0)" si es cero, "Precio no informado" si no hay).'),
-    available: int({ title: 'Disponibles', description: 'Entradas aún disponibles de este tipo (aproximado; nunca reserva).' }),
-    max_per_order: int({ title: 'Máximo por compra' }),
-    sales_start_at: dateField('Inicio de venta'),
-    sales_end_at: dateField('Fin de venta'),
-  },
-  ['name', 'available', 'price_label']
-);
-const eventDetail = obj(
-  {
-    ...eventCard,
-    description: str({ title: 'Descripción' }),
-    address: str({ title: 'Dirección', 'x-presentation': 'detail' }),
-    capacity: int({ title: 'Aforo total' }),
-    terms_text: str({ title: 'Condiciones' }),
-    gallery_urls: arr(str(), { 'x-presentation': 'hidden' }),
-    sales_open: bool({ title: 'Venta abierta', description: 'Indica si hoy se pueden comprar entradas en Rifex. La compra siempre se hace en la página del evento.' }),
-    ticket_types: arr(ticketTypeSchema, { title: 'Tipos de entrada' }),
-    price_label: clpLabel('Precio', 'Precio o rango de precios de las entradas activas ("Gratis ($0)" si es cero, "Precio no informado" si no hay).'),
-    organizer: organizerSchema,
-  },
-  ['slug', 'title', 'starts_at', 'sales_open', 'ticket_types', 'price_label', 'gallery_urls', 'url']
-);
-
-const campaignCard = {
-  slug: str({ 'x-presentation': 'hidden' }),
-  title: str({ 'x-presentation': 'title' }),
-  summary: str({ 'x-presentation': 'detail' }),
-  cover_image_url: str({ 'x-presentation': 'hidden' }),
-  status: str({ enum: ['active', 'finished', 'closed'], title: 'Estado' }),
-  start_at: dateField('Inicio'),
-  end_at: dateField('Cierre'),
-  goal_clp: clpAmount('Meta de recaudación (sin valor si la campaña no tiene meta).'),
-  goal_label: clpLabel('Meta', 'Meta de recaudación ("Sin meta (aportes libres)" si no tiene).'),
-  raised_clp: clpAmount('Total agregado de aportes aprobados.'),
-  raised_label: clpLabel('Recaudado', 'Total agregado de aportes aprobados.'),
-  contributor_count: int({ title: 'Aportes', description: 'Cantidad agregada de aportes aprobados.' }),
-  organizer: organizerSchema,
-  url: urlField,
-};
-const campaignListItem = obj(campaignCard, ['slug', 'title', 'status', 'raised_clp', 'raised_label', 'goal_label', 'contributor_count', 'url']);
-const campaignDetail = obj(
-  { ...campaignCard, description: str({ title: 'Descripción' }), gallery_urls: arr(str(), { 'x-presentation': 'hidden' }) },
-  ['slug', 'title', 'status', 'raised_clp', 'raised_label', 'goal_label', 'contributor_count', 'gallery_urls', 'url']
-);
-
-const registrationCard = {
-  slug: str({ 'x-presentation': 'hidden' }),
-  title: str({ 'x-presentation': 'title' }),
-  summary: str({ 'x-presentation': 'detail' }),
-  cover_image_url: str({ 'x-presentation': 'hidden' }),
-  starts_at: dateField('Inicio'),
-  ends_at: dateField('Término'),
-  timezone: str({ 'x-presentation': 'hidden' }),
-  modality: str({ enum: [...catalog.REGISTRATION_MODALITIES], title: 'Modalidad' }),
-  venue_name: str({ title: 'Lugar', 'x-presentation': 'detail' }),
-  capacity: int({ title: 'Cupos totales' }),
-  available_slots: int({ title: 'Cupos disponibles' }),
-  status: str({ enum: ['active'], 'x-presentation': 'hidden' }),
-  organizer_name: str({ title: 'Organizador' }),
-  url: urlField,
-};
-const registrationListItem = obj(registrationCard, ['slug', 'title', 'starts_at', 'status', 'url']);
-const registrationDetail = obj(
-  {
-    ...registrationCard,
-    description: str({ title: 'Descripción' }),
-    address: str({ title: 'Dirección', 'x-presentation': 'detail' }),
-    instructions: str({ title: 'Indicaciones' }),
-  },
-  ['slug', 'title', 'starts_at', 'status', 'url']
-);
 
 const serviceItem = obj(
   {
-    service: str({ enum: ['events', 'campaigns', 'registrations', 'qr_meter', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software'], 'x-presentation': 'hidden' }),
+    service: str({ enum: ['warp_rent', 'warp_conversational', 'wordpress_assistant', 'contracts', 'custom_software', 'hosting', 'integrations'], 'x-presentation': 'hidden' }),
     name: str({ 'x-presentation': 'title' }),
     aliases: arr(str(), { title: 'También conocido como' }),
     summary: str({ 'x-presentation': 'detail' }),
@@ -216,7 +80,7 @@ const serviceItem = obj(
     requires_mercado_pago: bool({ title: 'Requiere Mercado Pago' }),
     mercado_pago_note: str({ title: 'Mercado Pago' }),
     uses_qr: bool({ title: 'Usa QR' }),
-    organizer_receives: str({ title: 'Qué recibe el organizador' }),
+    organizer_receives: str({ title: 'Qué recibe el cliente' }),
     url: urlField,
     create_url: str({
       title: 'Dónde crearlo o solicitarlo',
@@ -229,7 +93,7 @@ const serviceItem = obj(
 
 // `source` permite inyectar una capa de datos de prueba en los tests; en
 // ejecución real siempre es la capa pública de Rifex.
-export function createRifexConnector(source = { ...catalog, listServices, readSupport, readHelp }, siteMap = approvedSiteMap) {
+export function createRifexConnector(source = { listServices, readSupport, readHelp }, siteMap = approvedSiteMap) {
   const connector = createConnector({ platform: { ...RIFEX_PLATFORM }, connector: { ...CONNECTOR_INFO } });
   const common = { risk: 'low', authentication: 'public' };
 
@@ -237,8 +101,9 @@ export function createRifexConnector(source = { ...catalog, listServices, readSu
     ...common,
     id: 'rifex.services.list',
     description:
-      'Lista los servicios que Rifex ofrece mediante el asistente (Eventos, Campañas, Inscripciones, Medidor QR y Asistente de IA, también llamado Warp Conversacional): ' +
-      'para qué sirve cada uno, su costo, si requiere Mercado Pago, si usa QR y qué recibe el organizador. Rifas no se ofrece mediante el asistente. ' +
+      'Lista los productos y servicios vigentes de Rifex (Warp Rent, Contratos Universales, Asistente de IA para WordPress, Asistente de IA en otros sitios, ' +
+      'Desarrollo a medida, Hosting e Integraciones): para qué sirve cada uno, su costo, si requiere Mercado Pago, si usa QR y qué recibe el cliente. ' +
+      'Rifex no ofrece otros productos ni servicios: si preguntan por algo que no está en esta lista, dilo y orienta a estos productos. ' +
       'Sobre el Asistente de IA responde solo con lo que dice este resultado (precio, condiciones, compatibilidad y límites), ' +
       'sin inventar descuentos, prueba gratuita, plazos, instalación automática ni compatibilidad garantizada, y para instalarlo entrega create_url ' +
       '(la persona elige el plugin para WordPress o pide la instalación asistida por WhatsApp; el asistente nunca lo envía ni crea solicitudes).',
@@ -248,76 +113,6 @@ export function createRifexConnector(source = { ...catalog, listServices, readSu
       ['version', 'commission_note', 'items']
     ),
     handler: async () => compact(source.listServices()),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.events.list',
-    description:
-      'Lista eventos públicos vigentes (publicados y no terminados), del más próximo al más lejano, con paginación. ' +
-      'Incluye rango de precios de las entradas activas. Nunca reserva ni inicia compras.',
-    inputSchema: obj({ query: queryInput, ...pagingInput }),
-    outputSchema: pageEnvelope(eventListItem),
-    handler: async (args) => compact(await source.listEvents(args)),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.event.read',
-    description:
-      'Entrega el detalle público de un evento a partir de su slug: fechas, lugar, condiciones, tipos de entrada con precio y disponibilidad ' +
-      'aproximada, y si la venta está abierta. Si no existe o no es público responde ok=false con reason=not_found.',
-    inputSchema: slugInput,
-    outputSchema: readEnvelope('event', eventDetail),
-    handler: async (args) => compact(await source.readEvent(args)),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.campaigns.list',
-    description:
-      'Lista campañas de recaudación activas, de la más reciente a la más antigua, con paginación. Incluye meta y recaudación agregada; ' +
-      'nunca aportes individuales ni datos de quienes aportan.',
-    inputSchema: obj({ query: queryInput, ...pagingInput }),
-    outputSchema: pageEnvelope(campaignListItem),
-    handler: async (args) => compact(await source.listCampaigns(args)),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.campaign.read',
-    description:
-      'Entrega el detalle público de una campaña a partir de su slug, con meta, recaudación y cantidad de aportes agregadas. ' +
-      'Si no existe o no es pública responde ok=false con reason=not_found.',
-    inputSchema: slugInput,
-    outputSchema: readEnvelope('campaign', campaignDetail),
-    handler: async (args) => compact(await source.readCampaign(args)),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.registrations.list',
-    description:
-      'Lista actividades con inscripción abierta y vigentes, de la más próxima a la más lejana, con paginación y filtro opcional de modalidad. ' +
-      'Incluye cupos disponibles; nunca datos de inscritos.',
-    inputSchema: obj({
-      query: queryInput,
-      modality: str({ enum: [...catalog.REGISTRATION_MODALITIES], description: 'Modalidad exacta del enum.' }),
-      ...pagingInput,
-    }),
-    outputSchema: pageEnvelope(registrationListItem),
-    handler: async (args) => compact(await source.listRegistrations(args)),
-  });
-
-  connector.capability({
-    ...common,
-    id: 'rifex.registration.read',
-    description:
-      'Entrega el detalle público de una actividad con inscripción a partir de su slug: fechas, modalidad, lugar, indicaciones y cupos. ' +
-      'Si no existe o no está abierta responde ok=false con reason=not_found. Nunca inscribe a nadie.',
-    inputSchema: slugInput,
-    outputSchema: readEnvelope('registration', registrationDetail),
-    handler: async (args) => compact(await source.readRegistration(args)),
   });
 
   connector.capability({
@@ -344,15 +139,13 @@ export function createRifexConnector(source = { ...catalog, listServices, readSu
     ...common,
     id: 'rifex.help.read',
     description:
-      'Guía de Rifex para orientar sobre el menú interno, la cuenta y los pagos: dónde está cada función, cómo llegar y el enlace. ' +
-      'Un tema por consulta, de una lista cerrada: account-panel (Mis iniciativas, inicio de la cuenta), profile (qué es el Perfil), ' +
-      'profile-edit (cómo editarlo), profile-fields (qué datos pide), banks-payments (para qué sirve Bancos & Pagos), mp-connect ' +
-      '(conectar Mercado Pago para recibir cobros), collect-vs-pay (cobrar con Rifex vs pagar una compra), payment-methods (medios ' +
-      'de pago; no hay conexión bancaria directa), payment-security (seguridad de pagos y credenciales), mp-required (por qué Eventos y ' +
-      'Campañas requieren Mercado Pago), mp-not-required (módulos sin Mercado Pago), events, campaigns, registrations, qr-meter ' +
-      '(paneles propios), warp-requests (Mis solicitudes del Asistente de IA: estado de las solicitudes de piloto), promotion (Difusión), support (Contacto) y logout (dónde está Cerrar sesión). Solo orienta: no ve ni puede afirmar qué iniciativas, perfil, pagos o estado de Mercado Pago tiene la ' +
-      'persona, no actúa por ella, no cierra sesión y no muestra datos de otras cuentas. Ante una pregunta por un dato privado, indica ' +
-      'dónde revisarlo la propia persona y repite safety_notice cuando venga.',
+      'Guía de Rifex para orientar sobre los productos vigentes, las descargas, la documentación y las licencias: dónde está cada cosa, cómo llegar y el enlace. ' +
+      'Un tema por consulta, de una lista cerrada: elegir-producto (qué producto necesito), instalar-warp-rent (pasos y guía), licencias-y-pagos ' +
+      '(Warp Rent gratis; licencia de Contratos Universales por módulo y sitio), saldo-ia (saldo prepago de la IA; la guía con botones no gasta saldo), hosting-requisitos, ' +
+      'integraciones, documentacion (guías públicas), descargas (dónde bajar cada producto), maquinaria (rubro Maquinaria de Warp Rent y su módulo de Contratos) ' +
+      'y support (Soporte sin cuenta, con número de caso). La web pública no ofrece cuenta ni «Ingresar»: no mandes a nadie a Mi cuenta ni a iniciar sesión. ' +
+      'Fuera de estos temas no hay otras secciones para el cliente: no inventes menús ni pasos. ' +
+      'Solo orienta: no ve ni puede afirmar el estado de la licencia, el saldo ni los datos de la persona, no actúa por ella y no muestra datos de otras cuentas. Ante una pregunta por un dato privado, indica dónde revisarlo la propia persona y repite safety_notice cuando venga.',
     inputSchema: obj(
       { topic: str({ enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' }) },
       ['topic']
@@ -362,7 +155,7 @@ export function createRifexConnector(source = { ...catalog, listServices, readSu
         title: str({ 'x-presentation': 'title' }),
         summary: str({ 'x-presentation': 'detail' }),
         steps: arr(str(), { title: 'Cómo llegar' }),
-        url: str({ title: 'Enlace', description: 'Página de Rifex (requiere sesión salvo Contacto). Ausente si el tema no tiene página propia.', 'x-presentation': 'detail' }),
+        url: str({ title: 'Enlace', description: 'Página pública de Rifex. Ausente si el tema no tiene página propia.', 'x-presentation': 'detail' }),
         requires_session: bool({ title: 'Requiere iniciar sesión' }),
         safety_notice: str({ title: 'Importante' }),
       },
