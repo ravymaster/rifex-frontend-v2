@@ -52,7 +52,7 @@ test('LIMPIEZA 3: /planes y panel ya no cobran Warp Rent; la licencia solo aplic
 
 test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anteriores (Rifex 2027)', () => {
   const t = read('src/pages/terminos.js');
-  assert.match(t, /Última actualización: 29\/12\/2026/);
+  assert.match(t, /Última actualización: 30\/12\/2026/);
   for (const id of ['productos', 'ia', 'datos', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
   assert.doesNotMatch(t, /id="plataforma"|commission|Eventos|Campañas|Rifas|organizador|Mercado Pago/);
   assert.match(t, /Hoy, en Contratos Universales: \{CONTRATOS_MODULOS\.nombres\}, cada uno con su propia licencia\./);
@@ -62,7 +62,7 @@ test('LIMPIEZA 4: textos legales actualizados sin los módulos de prueba anterio
     assert.doesNotMatch(body, OLD_PUBLIC, f);
   }
   const p = read('src/pages/privacidad.js');
-  assert.match(p, /Versión 1\.2 · Actualizada 28\/12\/2026/);
+  assert.match(p, /Versión 1\.3 · Actualizada 30\/12\/2026/);
   assert.match(p, /Datos que quedan en tu sitio/);
   const r = read('src/pages/reembolsos.js');
   assert.match(r, /Licencias de software/);

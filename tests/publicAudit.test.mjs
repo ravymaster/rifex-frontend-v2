@@ -321,7 +321,7 @@ test("terminos.js (corporativo público): solo el modelo vigente, sin Eventos/Ca
   // Rifex 2027 (2026-12-28): sin la sección de módulos anteriores.
   assert.doesNotMatch(src, /id="plataforma"/);
   assert.match(src, /id="productos"/);
-  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias y saldo de IA\./);
+  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, Warp Assistant, licencias, saldo y recargas de IA\./);
   assert.doesNotMatch(src, /id="comprador"/);
   assert.doesNotMatch(src, /id="creador"/);
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);

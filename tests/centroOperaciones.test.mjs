@@ -316,7 +316,7 @@ test('OPS 15: totales — sin fuente no hay cifra; el rótulo dice qué fuentes 
 test('OPS 16: privacidad cubre Soporte; la IP del limitador se guarda solo como huella', () => {
   const pr = read('src/pages/privacidad.js');
   assert.match(pr, /<h2>Soporte y contacto<\/h2>/);
-  assert.match(pr, /Versión 1\.2/);
+  assert.match(pr, /Versión 1\.3/);
   assert.match(pr, /Resend/);
   const a = ipFingerprint('soporte', '1.2.3.4', { RIFEX_RATE_LIMIT_KEY_SECRET: 'k' });
   assert.match(a, /^[0-9a-f]{32}$/);
