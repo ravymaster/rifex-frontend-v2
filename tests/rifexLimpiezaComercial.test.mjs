@@ -4,6 +4,7 @@
 // Contratos Universales es el complemento de pago (Vehículos a la venta, Maquinaria en pruebas).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CONTRATOS_MODULOS } from '../src/lib/contratosModulos.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { defaultAccountPath } from '../src/lib/moduleVisibility.js';
 import { CATEGORIES } from '../src/lib/rifexCatalog.js';
@@ -37,8 +38,10 @@ test('LIMPIEZA 2: catálogo — Warp Rent gratis y multisector; Contratos comple
   assert.equal(wr.available, 'Vehículos · Maquinaria');
   const cu = items.find((i) => i.key === 'contratos');
   assert.match(cu.status, /^Complemento de pago · US\$12,90/);
-  assert.equal(cu.available, 'Arriendo de vehículos');
-  assert.match(cu.text, /Maquinaria sigue en pruebas/);
+  // PROD (2026-12-29): interruptor de Maquinaria apagado hasta que el motor PROD venda sus licencias.
+  assert.equal(cu.available, CONTRATOS_MODULOS.alaVenta ? 'Vehículos · Maquinaria' : 'Vehículos');
+  assert.ok(cu.text.endsWith(CONTRATOS_MODULOS.ventaFrase));
+  if (!CONTRATOS_MODULOS.alaVenta) assert.match(cu.text, /Arriendo de maquinaria llega pronto, con su propia licencia\./);
   for (const i of items) assert.doesNotMatch(`${i.title} ${i.text}`, OLD, i.key);
 });
 
@@ -53,7 +56,7 @@ test('LIMPIEZA 4: textos legales actualizados conservando las condiciones de los
   const t = read('src/pages/terminos.js');
   assert.match(t, /Última actualización: 30\/12\/2026/);
   for (const id of ['productos', 'ia', 'datos', 'plataforma', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
-  assert.match(t, /Un módulo en pruebas, como Maquinaria, no se vende ni se cobra\./);
+  assert.match(t, /Hoy, en Contratos Universales: \{CONTRATOS_MODULOS\.nombres\}, cada uno con su propia licencia\./);
   assert.match(t, /\{commission\.termsClause\}/, 'la comisión histórica sigue publicada');
   const p = read('src/pages/privacidad.js');
   assert.match(p, /Versión 1\.3 · Actualizada 30\/12\/2026/);

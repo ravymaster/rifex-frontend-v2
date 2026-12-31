@@ -6,11 +6,11 @@
 
 export const LICENCIA = Object.freeze({
   precio: 'US$12,90',
-  periodo: 'al año por sitio',
+  periodo: 'al año por módulo y sitio',
   desglose: 'US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00)',
   devolucion: 'Garantía de devolución de 14 días.',
   sinPrueba: 'Sin prueba gratis: se cobra al comprar.',
-  unSitio: 'Una licencia sirve para un solo sitio y dura un año.',
+  unSitio: 'Cada licencia sirve para un módulo en un solo sitio y dura un año.',
   alVencer: 'Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.',
   dondeComprar: 'La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.',
 });

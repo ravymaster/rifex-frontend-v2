@@ -5,6 +5,7 @@
 // Un sitio con pago confirmado y sin reporte del plugin (la 0.7.0 ya no reporta) aparece igual, con la
 // versión «sin informar». Imports relativos: se prueba con node:test.
 import { KNOWN_MODULES, statusView, siteHost } from "./contratosReport.js";
+import { HISTORICAL_MODULES } from "./contratosLicenseNotice.js";
 import { licensePaymentView, licenseEnds } from "./contratosLicenseNotice.js";
 
 function view(r, pays, now) {
@@ -39,6 +40,7 @@ function view(r, pays, now) {
 export function mergeSites(reports, payments, now = new Date()) {
   const byKey = new Map();
   for (const p of payments || []) {
+    if (HISTORICAL_MODULES.includes(p.module)) continue;   // p. ej. warp-rent histórico: no es un módulo de Contratos
     const k = `${p.site_host}|${p.module}`;
     if (!byKey.has(k)) byKey.set(k, []);
     byKey.get(k).push(p);

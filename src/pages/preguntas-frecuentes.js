@@ -7,6 +7,7 @@ import Head from "next/head";
 import Layout from "@/components/Layout";
 import { commissionStaticProps } from "@/lib/commissionPolicy";
 import { LICENCIA } from "@/lib/licenciaWarp";
+import { CONTRATOS_MODULOS } from "@/lib/contratosModulos";
 
 const HR = <hr style={{ margin: "24px 0" }} />;
 
@@ -49,7 +50,7 @@ export default function PreguntasFrecuentes({ commission }) {
         <section>
           <h2>¿Qué módulos de Contratos Universales están a la venta?</h2>
           <p>
-            Hoy, Arriendo de vehículos. El módulo de Maquinaria sigue en pruebas y todavía no se vende.
+            {CONTRATOS_MODULOS.ventaFrase} Cada licencia cuesta US$12,90 al año por módulo y sitio, sin prueba gratis y con garantía de devolución de 14 días.
           </p>
         </section>
 
