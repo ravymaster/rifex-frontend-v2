@@ -41,8 +41,12 @@ export default function AdminLicencias() {
   const fin = useAdminApi('/api/admin/ops/finanzas');
   const [filter, setFilter] = useState('todos');
   const filters = useMemo(() => [['todos', 'Todos'], ...[...new Set((lic.data?.rows || []).map((r) => r.module).filter(Boolean))].sort().map((m) => [m, MODULE_LABELS[m] || m])], [lic.data]);
+  const [showAll, setShowAll] = useState(false);
   const rows = useMemo(() => (lic.data ? lic.data.rows.filter((r) => filter === 'todos' || r.module === filter) : []), [lic.data, filter]);
   const counts = rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
+  // 2026-12-31: el motor lista cada sitio × cada producto del catálogo; por defecto solo las filas con licencia real.
+  const visible = useMemo(() => (showAll ? rows : rows.filter((r) => r.status && r.status !== 'none' && r.status !== 'sin_estado')), [rows, showAll]);
+  const hidden = rows.length - visible.length;
   const pays = fin.data?.license_payments || [];
   const sum = fin.data?.licenses;
   return (
@@ -61,7 +65,13 @@ export default function AdminLicencias() {
               <Kpi label="Sin licencia" value={fmtNum((counts.none || 0) + (counts.sin_estado || 0))} hint="Registradas sin plan de pago" />
             </div>
             <Card title="Licencias por sitio y módulo" note="Fuente: motor Warp (GET /api/v1/admin/licensing), leído en el servidor con el token de solo lectura.">
-              <TemasTable rows={rows} />
+              {!visible.length && <p className={s.empty}>Ningún sitio tiene licencia{filter !== 'todos' ? ' de este producto' : ''} todavía.</p>}
+              {visible.length > 0 && <TemasTable rows={visible} />}
+              {(hidden > 0 || showAll) && (
+                <button type="button" className={`${s.btn} ${s.btnGhost}`} style={{ marginTop: 12 }} onClick={() => setShowAll((v) => !v)}>
+                  {showAll ? 'Mostrar solo sitios con licencia' : `Mostrar todos (${hidden} sin licencia)`}
+                </button>
+              )}
             </Card>
           </>
         )}
