@@ -1,7 +1,7 @@
 // src/lib/docs/docsContent.js
 // Documentación pública de Rifex (/documentacion). Solo texto y enlaces.
 // Fuente de verdad del contenido: los plugins publicados en el canal de Rifex
-// (Asistente de IA para WordPress 1.18.7, verificado en su código; Contratos
+// (Asistente de IA para WordPress 1.18.8 —sin cambios de pantallas respecto de 1.18.7—, verificado en su código; Contratos
 // Universales 0.9.2: Vehículos y Maquinaria; la venta de Maquinaria sigue el interruptor de contratosModulos.js). 2026-12-28: se retiró de la
 // documentación pública el módulo Equipos para eventos (no está a la venta ni en el plan comercial). Las
 // etiquetas entre «» son las que muestra cada plugin. No inventar pantallas:
@@ -12,7 +12,7 @@ import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 import { REFERENCE_PAGES } from './docsReferencia.js';
 
 export const DOCS_BASE = '/documentacion';
-export const ASSISTANT_PLUGIN_VERSION = '1.18.7';
+export const ASSISTANT_PLUGIN_VERSION = '1.18.8';
 export const AGENTS_TAB_VERSION = '1.2.0';
 export const CONTRACTS_MACHINERY_NOTE = CONTRATOS_MODULOS.alaVenta
   ? 'A la venta desde Contratos Universales 0.9.1. Licencia propia: US$12,90 al año por módulo y sitio, sin prueba gratis, con garantía de devolución de 14 días. Es independiente de la licencia de Vehículos.'
