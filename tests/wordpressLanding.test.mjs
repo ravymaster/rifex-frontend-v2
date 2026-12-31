@@ -64,12 +64,12 @@ test('WP 5: sin precio, sin flujo de pago, sin API ni recarga automática', () =
   assert.match(page, /no es una venta confirmada/);
 });
 
-test('WP 6: descarga del ZIP oficial 1.18.7 desde el canal del propio entorno (ruta relativa)', () => {
-  const url = '/api/warp-plugin/package?v=1.18.7';
+test('WP 6: descarga del ZIP oficial 1.18.8 desde el canal del propio entorno (ruta relativa)', () => {
+  const url = '/api/warp-plugin/package?v=1.18.8';
   assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.url, url);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, '15f35886ab2767b87541d387eec701124fbc4d434f65f4830feec59bf799e9bc');
-  assert.deepEqual(resolvePluginDownload(), { url, version: '1.18.7' });
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.8');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.sha256, 'e74a08a4d77db9d4ec3f8152c714b7477ff4cc949f4c536a5927ee627b13911c');
+  assert.deepEqual(resolvePluginDownload(), { url, version: '1.18.8' });
   assert.equal(resolvePluginDownload({ url: '/api/warp-plugin/package?v=1.18.7-TEST' }), null);
   assert.equal(resolvePluginDownload({ url: '/otra/ruta?v=1.18.7' }), null);
   assert.equal(resolvePluginDownload({ url: '//otro.cl/api/warp-plugin/package?v=1.18.7' }), null);
@@ -99,9 +99,9 @@ test('WP 8: superficie pública: PUBLIC_INDEXABLE, en sitemap de producción y s
 
 test('WP 9: no toca el Asistente de IA existente ni el mapa de Warp', () => {
   assert.match(home, /key: 'warp-conversacional',[\s\S]{0,500}href: '\/warp-conversacional'/);
-  // Rescan 2026-12-15 (aprobado por Rodrigo): /wordpress entra al mapa como entrada propia del pie.
+  // Rescan 2026-12-31 (aprobado por Rodrigo): /wordpress es página pública del mapa.
   const wp = JSON.parse(read('src/lib/warp/site-map.json')).navigation.filter((e) => e.href === '/wordpress');
-  assert.deepEqual(wp.map((e) => [e.id, e.access, e.action]), [['footer-wordpress', 'public', 'browse']]);
+  assert.deepEqual(wp.map((e) => [e.id, e.access, e.action]), [['page-wordpress', 'public', 'browse']]);
 });
 
 test('WP 10: guía de instalación verificada con capturas reales y sin datos internos', async () => {

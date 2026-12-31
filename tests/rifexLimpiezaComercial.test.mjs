@@ -54,12 +54,12 @@ test('LIMPIEZA 3: /planes y panel ya no cobran Warp Rent; la licencia solo aplic
 
 test('LIMPIEZA 4: textos legales actualizados conservando las condiciones de los módulos anteriores', () => {
   const t = read('src/pages/terminos.js');
-  assert.match(t, /Última actualización: 28\/12\/2026/);
+  assert.match(t, /Última actualización: 30\/12\/2026/);
   for (const id of ['productos', 'ia', 'datos', 'plataforma', 'pagos']) assert.match(t, new RegExp(`id="${id}"`));
   assert.match(t, /Hoy, en Contratos Universales: \{CONTRATOS_MODULOS\.nombres\}, cada uno con su propia licencia\./);
   assert.match(t, /\{commission\.termsClause\}/, 'la comisión histórica sigue publicada');
   const p = read('src/pages/privacidad.js');
-  assert.match(p, /Versión 1\.2 · Actualizada 28\/12\/2026/);
+  assert.match(p, /Versión 1\.3 · Actualizada 30\/12\/2026/);
   assert.match(p, /Datos que quedan en tu sitio/);
   const r = read('src/pages/reembolsos.js');
   assert.match(r, /Licencias de software/);
@@ -77,14 +77,14 @@ test('LIMPIEZA 5: Contratos y su guía solo anuncian Vehículos (a la venta) y M
   assert.doesNotMatch(docs, /id: 'equipos-eventos'|«Próximamente»/);
 });
 
-test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.7 desde el canal del propio entorno', () => {
+test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.8 desde el canal del propio entorno', () => {
   const wr = read('src/pages/warp-rent.jsx');
   assert.match(wr, /planar-antiquewhite-cassowary-94\.hostingersite\.com/);
   const guide = read('src/lib/docs/warpRentGuide.js');
   assert.match(guide, /warp-rent-theme-0\.2\.17\.zip/);
   assert.match(guide, /warp-rent-core-0\.2\.19\.zip/);
   assert.doesNotMatch(guide, /Licencia de Warp Rent\*\* \(tema \+ core\)/);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.8');
   assert.ok(WORDPRESS_PLUGIN_DOWNLOAD.url.startsWith('/api/warp-plugin/package?v='));
   assert.doesNotMatch(read('src/pages/warp-rent.jsx') + guide, /cute-dodgerblue-trout-77|0\.1\.22|0\.1\.49/);
 });

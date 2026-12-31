@@ -26,18 +26,18 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa PROD del rescan 2026-12-15 sin editar (huella del build de warp-discover), 25 de navegación y 13 documentos', () => {
+test('SITE 0: mapa PROD del rescan de textos legales (2026-12-31, aprobado por Rodrigo Aguilera) sin editar, 43 de navegación y 15 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, 'ad4e486c53ac9ef7cb9b5cbe063369d38930820e04386ccc948052a631f6fc6b');
-  assert.equal(siteMap.mapHash, '39b130b32415e016543fad3a33cbaf24d13900badb6c97a6bb8b8ef0dfc2e3c0');
+  assert.equal(sha, '1168f28d771fbc3673852d12d4bf03d3ad78d947e4e9c4b736a2c293cf2b2b41');
+  assert.equal(siteMap.mapHash, 'b85cc0fd74cfcbb009039b31d66f510be9715518b125cdbec42944e0cf4aefe4');
   assert.equal(siteMap.origin, ORIGIN);
-  // Rescan: + portada, Campañas, Inscripciones, Medidor QR, Asistente de IA, WordPress, Contacto, Reportar y Confianza.
-  assert.equal(siteMap.navigation.length, 25);
+  // Rifex 2027: temas, plugins, Warp Rent (+17 pasos), Contratos, WordPress, documentación, legales y soporte;
+  // fuera Mi cuenta, Ingresar, Crear cuenta, Eventos, Campañas, Mis iniciativas y las políticas de Eventos y Campañas.
+  assert.equal(siteMap.navigation.length, 43);
   const contratos = siteMap.navigation.find((e) => e.href === '/contratos');
-  assert.deepEqual([contratos.id, contratos.label, contratos.access, contratos.action], ['page-contratos', 'Contratos Universales', 'public', 'browse']);
-  assert.equal(siteMap.content.length, 13);
+  assert.deepEqual([contratos.id, contratos.access, contratos.action], ['page-contratos', 'public', 'browse']);
+  assert.equal(siteMap.content.length, 15);
   assert.ok([...siteMap.navigation, ...siteMap.content].every((e) => e.status === 'published'));
-  // El mapa vive fuera de public/ y el origen es fijo.
   assert.ok(!MAP_PATH.startsWith('public/'));
   assert.equal(SITE_MAP_ORIGIN, ORIGIN);
 });
@@ -78,7 +78,7 @@ test('SITE 4 (contenido de Términos): lectura por id con título, URL, updated_
   const d = (await doc('?id=content-terminos')).body.data;
   assert.equal(d.title, 'Términos y Condiciones');
   assert.equal(d.url, `${ORIGIN}/terminos`);
-  assert.equal(d.updated_at, '2026-09-01');
+  assert.equal(d.updated_at, '2026-12-30');
   assert.ok(d.sections.length >= 1 && d.sections.length <= 6);
   assert.equal(d.page, 1);
   assert.ok(d.pages >= 2);
@@ -105,9 +105,9 @@ test('SITE 5 (mayoría de edad): citas textuales verificadas en Términos, Priva
   }
 });
 
-test('SITE 6 (login y registro): sign_in → solo /login; register → solo /register', async () => {
-  assert.deepEqual((await nav('?action=sign_in')).body.data.items.map((i) => i.url), [`${ORIGIN}/login`]);
-  assert.deepEqual((await nav('?action=register')).body.data.items.map((i) => i.url), [`${ORIGIN}/register`]);
+test('SITE 6 (sin cuenta pública): sign_in y register no ofrecen rutas', async () => {
+  assert.deepEqual((await nav('?action=sign_in')).body.data.items, []);
+  assert.deepEqual((await nav('?action=register')).body.data.items, []);
 });
 
 test('SITE 7 (recuperación): no hay ruta aprobada en el mapa → items vacío y una nota', async () => {
@@ -120,13 +120,9 @@ test('SITE 7 (recuperación): no hay ruta aprobada en el mapa → items vacío y
   assert.doesNotMatch(JSON.stringify((await nav('')).body), /reset-password/);
 });
 
-test('SITE 8 (Mis iniciativas): ruta correcta, requiere sesión y aviso; nunca responde a sign_in', async () => {
-  const [item] = (await nav('?id=account-mis-iniciativas')).body.data.items;
-  assert.equal(item.url, `${ORIGIN}/mis-iniciativas`);
-  assert.equal(item.requires_session, true);
-  assert.match(item.notice, /Requiere iniciar sesión/);
-  const signIn = (await nav('?action=sign_in')).body.data.items;
-  assert.ok(!signIn.some((i) => i.id === 'account-mis-iniciativas'));
+test('SITE 8 (Mis iniciativas): fuera del mapa público 2027', async () => {
+  assert.ok(!siteMap.navigation.some((e) => e.href === '/mis-iniciativas'));
+  assert.equal((await nav('?id=account-mis-iniciativas')).status, 400);
 });
 
 test('SITE 9 (Bancos & Pagos): rifex.help.read sin regresión', async () => {
@@ -149,23 +145,14 @@ test('SITE 10 (duplicado): /soluciones/eventos no aparece en el mapa ni en ningu
   for (const c of siteMap.content) assert.doesNotMatch(JSON.stringify((await doc(`?id=${c.id}`)).body), /soluciones\/eventos/);
 });
 
-test('SITE 11 (/eventos): destino preferido, una sola vez, navegación principal pública de browse y sin contenido duplicado', async () => {
+test('SITE 11 (Rifex 2027): sin Eventos ni Campañas en el mapa; rutas únicas; /soporte presente', async () => {
   const hrefs = siteMap.navigation.map((e) => e.href);
-  assert.equal(hrefs.filter((h) => h === '/eventos').length, 1);
   assert.equal(new Set(hrefs).size, hrefs.length);
-  assert.ok(!siteMap.content.some((c) => c.href === '/eventos'));
-  const e = siteMap.navigation.find((x) => x.href === '/eventos');
-  assert.deepEqual([e.id, e.area, e.access, e.action, e.contentId], ['nav-eventos', 'primary_navigation', 'public', 'browse', null]);
-  // Sin argumentos: 25 ítems, /eventos una vez, sin /soluciones/eventos ni /reset-password.
+  assert.ok(!hrefs.some((h) => /^\/(eventos|campanas|colectas|inscripciones|medidor-qr|politica-)/.test(h)));
   const all = (await nav('')).body.data.items;
-  assert.equal(all.length, 25);
-  assert.equal(all.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
-  assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password/.test(i.url)));
-  // browse: /eventos una sola vez, primero (destino preferido) y sin sesión.
-  const browse = (await nav('?action=browse')).body.data.items;
-  assert.equal(browse.filter((i) => i.url === `${ORIGIN}/eventos`).length, 1);
-  assert.deepEqual(browse.find((i) => i.id === 'nav-eventos'), { id: 'nav-eventos', label: 'Eventos', url: `${ORIGIN}/eventos`, area: 'primary_navigation', action: 'browse', requires_session: false });
-  assert.ok(!browse.some((i) => /soluciones/.test(i.url)));
+  assert.equal(all.length, 40); // tope MAX_ITEMS de @warp-ai/discovery (el mapa tiene 43)
+  assert.equal((await nav('?id=support-soporte')).body.data.items[0].url, `${ORIGIN}/soporte`);
+  assert.ok(!all.some((i) => /\/soluciones\/eventos|\/reset-password|\/eventos/.test(i.url)));
 });
 
 test('SITE 12 (Reembolsos): solo lectura e informativo; no existe acción de devolución', async () => {
@@ -215,12 +202,13 @@ test('SITE 14: ninguna ruta del mapa ni de las respuestas expone admin, Rifas, p
     assert.doesNotMatch(u, FORBIDDEN, u);
   }
   // Solo la cuenta propia requiere sesión; ninguna ruta concede permisos.
-  assert.deepEqual(siteMap.navigation.filter((e) => e.access !== 'public').map((e) => e.href), ['/mis-iniciativas']);
+  // Rifex 2027: toda la navegación del mapa es pública.
+  assert.deepEqual(siteMap.navigation.filter((e) => e.access !== 'public').map((e) => e.href), []);
 });
 
 test('SITE 15: el origen de los enlaces es fijo, nunca el Host de la petición', async () => {
-  const r = await nav('?action=sign_in', { host: 'evil.example', 'x-forwarded-host': 'evil.example' });
-  assert.deepEqual(r.body.data.items.map((i) => i.url), [`${ORIGIN}/login`]);
+  const r = await nav('?id=support-soporte', { host: 'evil.example', 'x-forwarded-host': 'evil.example' });
+  assert.deepEqual(r.body.data.items.map((i) => i.url), [`${ORIGIN}/soporte`]);
 });
 
 test('SITE 16: los 22 contextos de página siguen intactos', () => {
