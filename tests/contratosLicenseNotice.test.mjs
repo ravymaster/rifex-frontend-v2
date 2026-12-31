@@ -46,7 +46,7 @@ test("AVISO 3: validación del cuerpo y del idempotency-key", () => {
   assert.equal(ok.ok, true);
   assert.deepEqual(ok.notice, {
     payment_ref: KEY, checkout_id: "co_8f2k1x", installation_id: "inst_4c9d2e",
-    site_url: "https://rentadora-ejemplo.cl", site_host: "rentadora-ejemplo.cl", site_name: "Rentadora Ejemplo",
+    site_url: "https://rentadora-ejemplo.cl", site_host: "rentadora-ejemplo.cl", site_name: "Rentadora Ejemplo", product_name: "",
     module: "vehiculos", service_module: "arriendo-vehiculos", state: "active",
     expires_at: "2027-12-09T15:04:05.000Z", amount_usd: "49.00", currency: "USD", confirmed_at: "2026-12-09T15:04:05.000Z",
   });
@@ -69,7 +69,7 @@ test("AVISO 3: validación del cuerpo y del idempotency-key", () => {
     currency_invalida: { currency: "CLP" },
     payment_ref_invalido: { paymentRef: "stripe:123456" },
     site_url_invalido: { siteUrl: "http://rentadora-ejemplo.cl" },
-    module_desconocido: { module: "bodegas" },
+    module_invalido: { module: "Bodegas!" },
     amount_invalido: { amountUsd: "49" },
     fecha_invalida: { expiresAt: "09-12-2027" },
     checkout_id_invalido: { checkoutId: "x" },

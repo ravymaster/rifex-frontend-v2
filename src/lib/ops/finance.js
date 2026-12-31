@@ -18,7 +18,9 @@ const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : (v !== null 
 const round2 = (v) => Math.round(v * 100) / 100;
 
 // Une los pagos de licencias de ambas fuentes por paymentRef.
-export function mergeLicensePayments(enginePayments = [], noticePayments = []) {
+// 2026-12-31 (Warp License Universal): `refunds` (Map paymentRef → 'refund' | 'chargeback', de los avisos
+// license.revoked) marca el pago como devuelto: sigue listado pero NO suma al bruto.
+export function mergeLicensePayments(enginePayments = [], noticePayments = [], refunds = new Map()) {
   const map = new Map();
   for (const p of enginePayments) {
     const k = refKey(p?.payment_ref);
@@ -41,15 +43,20 @@ export function mergeLicensePayments(enginePayments = [], noticePayments = []) {
       map.set(k, { payment_ref: a.payment_ref, module: a.service_module || a.module || null, amount_usd: amount, confirmed_at: a.confirmed_at || null, origin: a.site_url || null, motor: false, aviso: true, discrepancia: false });
     }
   }
+  const refundBy = new Map([...(refunds || new Map())].map(([k, v]) => [refKey(k), v]));
+  for (const p of map.values()) p.devuelto = refundBy.get(refKey(p.payment_ref)) || null;
   return [...map.values()].sort((x, y) => String(y.confirmed_at || '').localeCompare(String(x.confirmed_at || '')));
 }
 
 export function summarizeLicenses(payments, { engineAvailable = true, noticeAvailable = true } = {}) {
-  const withAmount = payments.filter((p) => p.amount_usd !== null);
+  const withAmount = payments.filter((p) => p.amount_usd !== null && !p.devuelto);
   const gross = withAmount.reduce((s, p) => s + p.amount_usd, 0);
+  const refunded = payments.filter((p) => p.devuelto);
   return {
     pagos: payments.length,
-    sin_monto: payments.length - withAmount.length,
+    devueltos: refunded.length,
+    monto_devuelto: refunded.length ? [{ currency: 'USD', amount: round2(refunded.reduce((s, p) => s + (p.amount_usd || 0), 0)) }] : [],
+    sin_monto: payments.filter((p) => p.amount_usd === null).length,
     bruto: payments.length ? [{ currency: 'USD', amount: round2(gross) }] : [],
     en_ambas_fuentes: payments.filter((p) => p.motor && p.aviso).length,
     solo_motor: payments.filter((p) => p.motor && !p.aviso).length,

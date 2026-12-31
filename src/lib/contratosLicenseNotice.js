@@ -21,6 +21,18 @@ export const MIN_SECRET_LENGTH = 32;
 // Warp Rent: el pago solo queda para Finanzas/Licencias del Centro de Operaciones y el panel de Contratos lo ignora.
 export const SERVICE_MODULES = Object.freeze({ "arriendo-vehiculos": "vehiculos", "arriendo-maquinaria": "maquinaria", "warp-rent": "warprent" });
 export const HISTORICAL_MODULES = Object.freeze(["warprent"]);
+// 2026-12-31 (Warp License Universal): sin lista fija. Cualquier producto del catálogo dinámico del motor se acepta
+// por su id (mismo formato que valida el motor); los tres integrados conservan su código histórico. Los módulos de
+// Contratos Universales son SOLO vehiculos y maquinaria: el resto (warprent, productos nuevos) va a Licencias.
+export const MODULE_ID_RE = /^[a-z0-9][a-z0-9-]{2,39}$/;
+export const CONTRACTS_MODULES = Object.freeze(["vehiculos", "maquinaria"]);
+export function internalModule(serviceModule) {
+  const s = String(serviceModule || "");
+  if (Object.prototype.hasOwnProperty.call(SERVICE_MODULES, s)) return SERVICE_MODULES[s];
+  return MODULE_ID_RE.test(s) ? s : null;
+}
+export const REVOCATION_STATES = Object.freeze(["revoked", "expired", "active", "trial", "none"]);
+const EVENT_REF_RE = /^[A-Za-z0-9][A-Za-z0-9_:.-]{3,99}$/;
 
 const PAYMENT_REF_RE = /^paypal:[A-Za-z0-9-]{4,64}$/;
 const CHECKOUT_RE = /^co_[A-Za-z0-9]{4,64}$/;
@@ -81,8 +93,8 @@ export function validateNotice(body, idempotencyKey) {
   const site = httpsOrigin(body.siteUrl);
   if (!site) return { ok: false, error: "site_url_invalido" };
   const serviceModule = String(body.module || "");
-  const module = SERVICE_MODULES[serviceModule];
-  if (!module) return { ok: false, error: "module_desconocido" };
+  const module = internalModule(serviceModule);
+  if (!module) return { ok: false, error: "module_invalido" };
   const checkoutId = String(body.checkoutId || "");
   if (!CHECKOUT_RE.test(checkoutId)) return { ok: false, error: "checkout_id_invalido" };
   const installationId = String(body.installationId || "");
@@ -93,6 +105,7 @@ export function validateNotice(body, idempotencyKey) {
   const confirmedAt = isoDate(body.confirmedAt);
   if (!expiresAt || !confirmedAt) return { ok: false, error: "fecha_invalida" };
   const siteName = typeof body.siteName === "string" ? body.siteName.slice(0, 200) : "";
+  const productName = typeof body.productName === "string" ? body.productName.trim().slice(0, 120) : "";
   return {
     ok: true,
     notice: {
@@ -102,6 +115,7 @@ export function validateNotice(body, idempotencyKey) {
       site_url: site.url,
       site_host: site.host,
       site_name: siteName,
+      product_name: productName,
       module,
       service_module: serviceModule,
       state: "active",
@@ -142,4 +156,85 @@ export function licenseEnds(payments) {
   let max = null;
   for (const p of payments || []) if (!max || Date.parse(p.expires_at) > Date.parse(max)) max = p.expires_at;
   return max;
+}
+
+// ── license.revoked (Warp License Universal, 2026-12-31) ─────────────────────────────────────────────
+// Reembolso, contracargo o revocación manual. idempotency-key = eventRef. expiresAt puede ser null (sin vigencia)
+// o la nueva fecha si el motor solo quitó el período de un pago. paymentRef puede ser null (revocación manual).
+export function validateRevocation(body, idempotencyKey) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return { ok: false, error: "cuerpo_invalido" };
+  if (body.event !== "license.revoked") return { ok: false, error: "event_invalido" };
+  const eventRef = String(body.eventRef || "");
+  if (!EVENT_REF_RE.test(eventRef)) return { ok: false, error: "event_ref_invalido" };
+  if (String(idempotencyKey || "").trim() !== eventRef) return { ok: false, error: "idempotency_key_no_coincide" };
+  const site = httpsOrigin(body.siteUrl);
+  if (!site) return { ok: false, error: "site_url_invalido" };
+  const serviceModule = String(body.module || "");
+  const module = internalModule(serviceModule);
+  if (!module) return { ok: false, error: "module_invalido" };
+  const installationId = String(body.installationId || "");
+  if (!INSTALLATION_RE.test(installationId)) return { ok: false, error: "installation_id_invalido" };
+  const state = String(body.state || "");
+  if (!REVOCATION_STATES.includes(state)) return { ok: false, error: "state_invalido" };
+  let expiresAt = null;
+  if (body.expiresAt !== null && body.expiresAt !== undefined) {
+    expiresAt = isoDate(body.expiresAt);
+    if (!expiresAt) return { ok: false, error: "fecha_invalida" };
+  }
+  const revokedAt = isoDate(body.revokedAt);
+  if (!revokedAt) return { ok: false, error: "fecha_invalida" };
+  let paymentRef = null;
+  if (body.paymentRef !== null && body.paymentRef !== undefined) {
+    paymentRef = String(body.paymentRef);
+    if (!PAYMENT_REF_RE.test(paymentRef)) return { ok: false, error: "payment_ref_invalido" };
+  }
+  const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
+  if (!reason) return { ok: false, error: "reason_invalido" };
+  return {
+    ok: true,
+    revocation: {
+      event_ref: eventRef,
+      reason,
+      installation_id: installationId,
+      site_url: site.url,
+      site_host: site.host,
+      module,
+      service_module: serviceModule,
+      state,
+      expires_at: expiresAt,
+      payment_ref: paymentRef,
+      revoked_at: revokedAt,
+    },
+  };
+}
+
+// Estado vigente de un par (sitio, módulo) con eventos que pueden llegar fuera de orden: manda el evento con la
+// fecha de negocio más reciente (confirmedAt de un pago o revokedAt de una revocación), no el orden de llegada.
+// El motor envía en cada evento el resultado ya calculado (expiresAt y state), así que el último evento es la verdad.
+// Empate exacto: gana la revocación (criterio conservador). Devuelve null si no hay eventos.
+export function effectiveLicense(payments, revocations, now = new Date()) {
+  const events = [];
+  for (const p of payments || []) events.push({ kind: "confirmed", at: Date.parse(p.confirmed_at), state: "active", expires_at: p.expires_at, ref: p.payment_ref });
+  for (const r of revocations || []) events.push({ kind: "revoked", at: Date.parse(r.revoked_at), state: r.state, expires_at: r.expires_at, ref: r.event_ref, reason: r.reason, payment_ref: r.payment_ref });
+  const valid = events.filter((e) => Number.isFinite(e.at));
+  if (!valid.length) return null;
+  valid.sort((a, b) => a.at - b.at || (a.kind === b.kind ? 0 : a.kind === "revoked" ? 1 : -1));
+  const last = valid[valid.length - 1];
+  const exp = last.expires_at ? Date.parse(last.expires_at) : null;
+  let status;
+  if (last.kind === "confirmed") status = exp && exp > now.getTime() ? "active" : "expired";
+  else if (last.state === "active" || last.state === "trial") status = exp && exp > now.getTime() ? last.state : "expired";
+  else status = last.state === "none" ? "revoked" : last.state;
+  return { status, expires_at: last.expires_at || null, source: last.kind, ref: last.ref, reason: last.reason || null, at: new Date(last.at).toISOString() };
+}
+
+// Pagos devueltos (reembolso o contracargo informado por el motor), por paymentRef.
+export function refundedPaymentRefs(revocations) {
+  const out = new Map();
+  for (const r of revocations || []) {
+    if (!r.payment_ref) continue;
+    const reason = String(r.reason || "").toLowerCase();
+    if (reason === "refund" || reason === "chargeback") out.set(r.payment_ref, reason);
+  }
+  return out;
 }

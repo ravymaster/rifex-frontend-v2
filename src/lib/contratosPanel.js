@@ -5,17 +5,19 @@
 // Un sitio con pago confirmado y sin reporte del plugin (la 0.7.0 ya no reporta) aparece igual, con la
 // versión «sin informar». Imports relativos: se prueba con node:test.
 import { KNOWN_MODULES, statusView, siteHost } from "./contratosReport.js";
-import { HISTORICAL_MODULES } from "./contratosLicenseNotice.js";
-import { licensePaymentView, licenseEnds } from "./contratosLicenseNotice.js";
+import { CONTRACTS_MODULES } from "./contratosLicenseNotice.js";
+import { licensePaymentView, effectiveLicense } from "./contratosLicenseNotice.js";
 
-function view(r, pays, now) {
+// 2026-12-31: el estado vigente sale de effectiveLicense (pagos + revocaciones por fecha de negocio). Una licencia
+// revocada (reembolso, contracargo o revocación manual) se muestra «revocada» aunque su pago siga registrado.
+function view(r, pays, revs, now) {
   const payment = licensePaymentView(pays);
-  const paidUntil = licenseEnds(pays);
+  const eff = effectiveLicense(pays, revs, now);
   let status = r.status;
   let status_view = statusView(r, now);
-  if (paidUntil) {
-    status = Date.parse(paidUntil) > now.getTime() ? "active" : "expired";
-    status_view = statusView({ status, license_ends_at: paidUntil }, now);
+  if (eff) {
+    status = eff.status;
+    status_view = statusView({ status, license_ends_at: eff.expires_at }, now);
   }
   const lastPay = pays.reduce((m, p) => (!m || Date.parse(p.last_received_at) > Date.parse(m) ? p.last_received_at : m), null);
   return {
@@ -33,29 +35,38 @@ function view(r, pays, now) {
     reported_at: r.reported_at,
     first_seen_at: r.first_seen_at,
     received_at: r.received_at,
+    revocation: eff && eff.source === "revoked" ? { reason: eff.reason, at: eff.at, expires_at: eff.expires_at } : null,
     last_activity: [r.received_at, lastPay].filter(Boolean).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() || null,
   };
 }
 
-export function mergeSites(reports, payments, now = new Date()) {
+export function mergeSites(reports, payments, now = new Date(), revocations = []) {
   const byKey = new Map();
   for (const p of payments || []) {
-    if (HISTORICAL_MODULES.includes(p.module)) continue;   // p. ej. warp-rent histórico: no es un módulo de Contratos
+    if (!CONTRACTS_MODULES.includes(p.module)) continue;   // warp-rent histórico y productos del catálogo: van a Licencias
     const k = `${p.site_host}|${p.module}`;
     if (!byKey.has(k)) byKey.set(k, []);
     byKey.get(k).push(p);
+  }
+  const revByKey = new Map();
+  for (const r of revocations || []) {
+    if (!CONTRACTS_MODULES.includes(r.module)) continue;
+    const k = `${r.site_host}|${r.module}`;
+    if (!revByKey.has(k)) revByKey.set(k, []);
+    revByKey.get(k).push(r);
   }
   const out = [];
   const used = new Set();
   for (const r of reports || []) {
     const k = `${siteHost(r.site_url)}|${r.module}`;
     used.add(k);
-    out.push(view(r, byKey.get(k) || [], now));
+    out.push(view(r, byKey.get(k) || [], revByKey.get(k) || [], now));
   }
   for (const [k, pays] of byKey) {
     if (used.has(k)) continue;
+    used.add(k);
     const p = pays[0];
-    out.push(view({ site_id: null, site_url: p.site_url, module: p.module, plugin_version: null, status: "sin_estado", simulated: false, reported_at: null, first_seen_at: null, received_at: null }, pays, now));
+    out.push(view({ site_id: null, site_url: p.site_url, module: p.module, plugin_version: null, status: "sin_estado", simulated: false, reported_at: null, first_seen_at: null, received_at: null }, pays, revByKey.get(k) || [], now));
   }
   return out.sort((a, b) => (Date.parse(b.last_activity) || 0) - (Date.parse(a.last_activity) || 0));
 }

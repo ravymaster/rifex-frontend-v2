@@ -40,7 +40,7 @@ export function statusOf(r, now = new Date()) {
   const paid = iso(pick(r, ['paidUntil', 'paid_until', 'licenseEndsAt', 'license_ends_at', 'validUntil']));
   const trial = iso(pick(r, ['trialEndsAt', 'trial_ends_at', 'trialUntil']) || (r && typeof r.trial === 'object' && r.trial ? r.trial.endsAt : null));
   const expires = iso(pick(r, ['expiresAt', 'expires_at']));
-  const explicit = /^(active|paid|activa)$/.test(raw) ? 'active' : /^(trial|prueba)$/.test(raw) ? 'trial' : /^(expired|vencida)$/.test(raw) ? 'expired' : /^(none|pending|unpaid|registered)$/.test(raw) ? 'none' : null;
+  const explicit = /^(active|paid|activa)$/.test(raw) ? 'active' : /^(trial|prueba)$/.test(raw) ? 'trial' : /^(expired|vencida)$/.test(raw) ? 'expired' : /^(revoked|revocada)$/.test(raw) ? 'revoked' : /^(none|pending|unpaid|registered)$/.test(raw) ? 'none' : null;
   const ends = explicit === 'trial' ? (trial || expires || paid) : (paid || expires || trial);
   const days = ends ? Math.ceil((new Date(ends) - now) / 86400000) : null;
   let status = 'sin_estado';
