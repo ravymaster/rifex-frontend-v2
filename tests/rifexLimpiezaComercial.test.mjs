@@ -74,14 +74,14 @@ test('LIMPIEZA 5: Contratos y su guía solo anuncian Vehículos (a la venta) y M
   assert.doesNotMatch(docs, /id: 'equipos-eventos'|«Próximamente»/);
 });
 
-test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.7 desde el canal del propio entorno', () => {
+test('LIMPIEZA 6: demo AndesRent, descargas nuevas y asistente 1.18.8 desde el canal del propio entorno', () => {
   const wr = read('src/pages/warp-rent.jsx');
   assert.match(wr, /planar-antiquewhite-cassowary-94\.hostingersite\.com/);
   const guide = read('src/lib/docs/warpRentGuide.js');
   assert.match(guide, /warp-rent-theme-0\.2\.17\.zip/);
   assert.match(guide, /warp-rent-core-0\.2\.19\.zip/);
   assert.doesNotMatch(guide, /Licencia de Warp Rent\*\* \(tema \+ core\)/);
-  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.7');
+  assert.equal(WORDPRESS_PLUGIN_DOWNLOAD.version, '1.18.8');
   assert.ok(WORDPRESS_PLUGIN_DOWNLOAD.url.startsWith('/api/warp-plugin/package?v='));
   assert.doesNotMatch(read('src/pages/warp-rent.jsx') + guide, /cute-dodgerblue-trout-77|0\.1\.22|0\.1\.49/);
 });
