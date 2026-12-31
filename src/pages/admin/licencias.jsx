@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import AdminShell from '@/components/admin/AdminShell';
 import { useAdminApi, Card, Kpi, Loading, RefreshButton, Badge, NA, fmtDate, fmtNum, errorText, adminStyles as s } from '@/components/admin/ui';
 import TemasTable from '@/components/admin/TemasTable';
+import LicenseCatalog from '@/components/admin/LicenseCatalog';
 import { MODULE_LABELS } from '@/lib/warpLicensingPanel';
 import { getSupabaseServer } from '@/lib/supabaseServer';
 
@@ -28,12 +29,13 @@ export async function getServerSideProps(ctx) {
   return { props: {} };
 }
 
-const FILTERS = [['todos', 'Todos'], ['warp-rent', 'Warp Rent'], ['arriendo-vehiculos', 'Contratos · Arriendo de vehículos']];
+// 2026-12-31: pestañas dinámicas según los productos que traen las licencias (catálogo sin lista fija).
 
 export default function AdminLicencias() {
   const lic = useAdminApi('/api/admin/temas/licencias');
   const fin = useAdminApi('/api/admin/ops/finanzas');
   const [filter, setFilter] = useState('todos');
+  const filters = useMemo(() => [['todos', 'Todos'], ...[...new Set((lic.data?.rows || []).map((r) => r.module).filter(Boolean))].sort().map((m) => [m, MODULE_LABELS[m] || m])], [lic.data]);
   const rows = useMemo(() => (lic.data ? lic.data.rows.filter((r) => filter === 'todos' || r.module === filter) : []), [lic.data, filter]);
   const counts = rows.reduce((a, r) => { a[r.status] = (a[r.status] || 0) + 1; return a; }, {});
   const pays = fin.data?.license_payments || [];
@@ -41,7 +43,7 @@ export default function AdminLicencias() {
   return (
     <AdminShell title="Licencias" subtitle="Licencias por sitio y módulo (US$12,90 al año por sitio), tal como las registra el motor Warp. La compra se hace en el WordPress del cliente; Rifex no cobra." actions={<><RefreshButton state={lic} /><Link href="/admin/contratos" className={`${s.btn} ${s.btnGhost}`}>Reporte de Contratos (histórico)</Link></>}>
       <div className={s.tabs}>
-        {FILTERS.map(([k, l]) => <button key={k} type="button" className={s.tab} data-active={filter === k ? 'true' : 'false'} onClick={() => setFilter(k)}>{l}</button>)}
+        {filters.map(([k, l]) => <button key={k} type="button" className={s.tab} data-active={filter === k ? 'true' : 'false'} onClick={() => setFilter(k)}>{l}</button>)}
       </div>
       <Loading state={lic}>
         {lic.data && (
@@ -50,6 +52,7 @@ export default function AdminLicencias() {
               <Kpi label="Activas" value={fmtNum(counts.active || 0)} tone="ok" />
               <Kpi label="En prueba" value={fmtNum(counts.trial || 0)} />
               <Kpi label="Vencidas" value={fmtNum(counts.expired || 0)} tone={counts.expired ? 'bad' : undefined} />
+              <Kpi label="Revocadas" value={fmtNum(counts.revoked || 0)} tone={counts.revoked ? 'bad' : undefined} hint="Reembolso, contracargo o revocación manual" />
               <Kpi label="Sin licencia" value={fmtNum((counts.none || 0) + (counts.sin_estado || 0))} hint="Registradas sin plan de pago" />
             </div>
             <Card title="Licencias por sitio y módulo" note="Fuente: motor Warp (GET /api/v1/admin/licensing), leído en el servidor con el token de solo lectura.">
@@ -58,7 +61,8 @@ export default function AdminLicencias() {
           </>
         )}
       </Loading>
-      <Card title="Pagos de licencias" actions={<RefreshButton state={fin} />} note="Cada pago se cuenta una vez: se unen por su referencia el registro del motor y el aviso firmado que recibe Rifex. Montos brutos; el motor no informa comisión ni reembolsos de licencias.">
+ <LicenseCatalog />
+      <Card title="Pagos de licencias" actions={<RefreshButton state={fin} />} note="Cada pago se cuenta una vez: se unen por su referencia el registro del motor y el aviso firmado que recibe Rifex. Montos brutos; los reembolsos y contracargos que informa el motor (license.revoked) se marcan y no suman al bruto.">
         <Loading state={fin}>
           {fin.data && (
             <>
@@ -70,6 +74,7 @@ export default function AdminLicencias() {
                   <Badge>Solo motor: {sum.solo_motor}</Badge>
                   <Badge>Solo aviso: {sum.solo_aviso}</Badge>
                   {sum.discrepancias > 0 && <Badge tone="bad">Montos distintos: {sum.discrepancias}</Badge>}
+                  {sum.devueltos > 0 && <Badge tone="bad">Devueltos (no suman al bruto): {sum.devueltos}</Badge>}
                 </div>
               ) : <NA />}
               {!pays.length ? <p className={s.empty}>Sin pagos de licencias registrados.</p> : (
@@ -82,7 +87,7 @@ export default function AdminLicencias() {
                           <td className={s.mono}>{p.payment_ref}</td>
                           <td title={p.module || undefined}>{p.module ? MODULE_LABELS[p.module] || p.module : '—'}</td>
                           <td>{p.origin || '—'}</td>
-                          <td>{typeof p.amount_usd === 'number' ? `USD ${p.amount_usd.toFixed(2)}` : <NA />}{p.discrepancia && <> <Badge tone="bad">difiere</Badge></>}</td>
+                          <td>{typeof p.amount_usd === 'number' ? `USD ${p.amount_usd.toFixed(2)}` : <NA />}{p.discrepancia && <> <Badge tone="bad">difiere</Badge></>}{p.devuelto && <> <Badge tone="bad">{p.devuelto === 'chargeback' ? 'contracargo' : 'reembolsado'}</Badge></>}</td>
                           <td>{fmtDate(p.confirmed_at)}</td>
                           <td>{p.motor && <Badge tone="info">Motor</Badge>} {p.aviso && <Badge tone="ok">Aviso firmado</Badge>}</td>
                         </tr>

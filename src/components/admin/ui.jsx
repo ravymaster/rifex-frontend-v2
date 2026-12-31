@@ -202,8 +202,8 @@ export function HBars({ items, tone }) {
   );
 }
 
-export const LICENSE_TONES = { active: 'ok', trial: 'info', expired: 'bad', none: undefined, sin_estado: undefined };
-export const LICENSE_LABELS = { active: 'Licencia activa', trial: 'En prueba', expired: 'Vencida', none: 'Sin licencia', sin_estado: 'Sin informar' };
+export const LICENSE_TONES = { active: 'ok', trial: 'info', expired: 'bad', revoked: 'bad', none: undefined, sin_estado: undefined };
+export const LICENSE_LABELS = { active: 'Licencia activa', trial: 'En prueba', expired: 'Vencida', revoked: 'Revocada', none: 'Sin licencia', sin_estado: 'Sin informar' };
 export const SERVICE_TONES = { ok: 'ok', error: 'bad', sin_configurar: 'warn' };
 export const SERVICE_LABELS = { ok: 'Operativo', error: 'Con problemas', sin_configurar: 'Sin configurar' };
 

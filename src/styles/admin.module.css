@@ -184,3 +184,11 @@ a.kpi:hover { border-color: #cfd6e6; }
   .split { grid-template-columns: 1fr; }
   .hbar { grid-template-columns: 110px 1fr 44px; }
 }
+
+/* Catálogo de licencias (2026-12-31) */
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 16px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfd; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.form input[type="text"], .form input:not([type]), .form input[type="number"] { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; color: inherit; }
+.form label:has(input[type="checkbox"]) { flex-direction: row; align-items: center; gap: 8px; }
+.notice[data-tone="ok"] { background: #ecfdf3; border-color: #b7ebc6; color: #14532d; }
+.notice[data-tone="bad"] { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }

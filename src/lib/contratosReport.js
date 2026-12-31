@@ -28,6 +28,7 @@ export const STATUS_LABEL = Object.freeze({
   trial: "Prueba",
   active: "Licencia activa",
   expired: "Vencida",
+  revoked: "Revocada",
   none: "Sin prueba",
   sin_estado: "Sin estado",
 });
