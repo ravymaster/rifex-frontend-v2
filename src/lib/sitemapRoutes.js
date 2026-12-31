@@ -27,6 +27,8 @@ const ROUTES = [
   ['/documentacion/licencias', null],
   ['/documentacion/solucion-de-problemas', null],
   ['/documentacion/hazlo-con-tu-ia', null],
+  ['/documentacion/warp-tickets', null],
+  ['/documentacion/warp-tickets-pro', null],
   ...WARP_RENT_STEPS.map((s) => [warpRentStepPath(s.slug), null]),
   ['/eventos', 'eventos'],
   ['/campanas', 'campanas'],

@@ -51,7 +51,7 @@ test('AYUDA 1: la web pública no ofrece cuenta; cada tema enlaza a una página 
 });
 
 test('AYUDA 2: temas cerrados Rifex 2027; sin administración, módulos retirados, tokens ni rutas privadas', () => {
-  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'documentacion', 'descargas', 'maquinaria', 'support']);
+  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'documentacion', 'descargas', 'maquinaria', 'warp-tickets', 'support']);
   for (const t of RETIRED_TOPICS) assert.equal(readHelp({ topic: t }), null, `tema retirado ${t}`);
   assert.deepEqual(cap.inputSchema, { type: 'object', properties: { topic: { type: 'string', enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' } }, required: ['topic'], additionalProperties: false });
   const all = JSON.stringify(HELP_TOPIC_PATHS) + JSON.stringify(HELP_TOPICS.map((t) => readHelp({ topic: t })));
@@ -131,4 +131,9 @@ test('AYUDA 7: cada afirmación comercial está respaldada por las páginas púb
   assert.match(getTopic('hosting-requisitos').summary, /Rifex no vende hosting/);
   assert.match(getTopic('saldo-ia').summary, /no gastan saldo/);
   for (const t of HELP_TOPICS) assert.doesNotMatch(String(getTopic(t).url || ''), /logout|signout|\/api\/|callback|oauth|\?/i, t);
+  // CIERRE 2026: Warp Tickets remite a su guía y no se anuncia como descargable.
+  assert.equal(getTopic('warp-tickets').url, `${DEV}/documentacion/warp-tickets`);
+  assert.match(getTopic('warp-tickets').summary, /todavía no se descarga desde Rifex/);
+  const wt = read('src/lib/docs/docsWarpTickets.js');
+  for (const s of ['no cobra comisión', 'número impreso', 'solo lectura']) assert.ok(wt.includes(s), s);
 });

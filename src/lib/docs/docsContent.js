@@ -10,6 +10,7 @@
 import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE_DISPLAY, CONTACT_TEL, WHATSAPP_URL_BASE } from '../contactoOficial.js';
 import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 import { REFERENCE_PAGES } from './docsReferencia.js';
+import { WARP_TICKETS_PAGES } from './docsWarpTickets.js';
 
 export const DOCS_BASE = '/documentacion';
 export const ASSISTANT_PLUGIN_VERSION = '1.18.8';
@@ -437,6 +438,8 @@ export const DOCS_PAGES = Object.freeze([
     ],
   },
   ...REFERENCE_PAGES.map((p) => ({ ...p, sections: [...p.sections, ASSISTED_SECTION] })),
+  // CIERRE 2026 (2026-12-31): Warp Tickets y Warp Tickets Pro. Sin la sección de instalación asistida del Asistente de IA.
+  ...WARP_TICKETS_PAGES,
 ]);
 
 export function docsPath(slug) {
