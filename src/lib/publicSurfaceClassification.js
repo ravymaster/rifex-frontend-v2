@@ -123,6 +123,20 @@ export const PSCG_REGISTRY = [
     notes: "DOCUMENTACIÓN DE REFERENCIA (2026-12-29) — Warp Rent para Maquinaria (rubro, cobro, códigos, reservas, contratos, entrega y devolución). Contenido en src/lib/docs/docsReferencia.js, contrastado con tema 0.2.17, core 0.2.19 y Contratos 0.9.2; datos ficticios.",
   },
   {
+    path: "/documentacion/warp-tickets",
+    file: "src/pages/documentacion/warp-tickets.jsx",
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN (CIERRE 2026, 2026-12-31) — Warp Tickets 1.1.1 gratis: requisitos, asistente, eventos, compra, pagos de prueba, control de acceso y actualización. Aún sin descarga pública. Contenido en src/lib/docs/docsWarpTickets.js.",
+  },
+  {
+    path: "/documentacion/warp-tickets-pro",
+    file: "src/pages/documentacion/warp-tickets-pro.jsx",
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
+    robotsDisallow: false,
+    notes: "DOCUMENTACIÓN (CIERRE 2026, 2026-12-31) — Warp Tickets Pro 1.0.0: qué incluye, instalar, licencia vencida en solo lectura. Aún sin descarga pública. Contenido en src/lib/docs/docsWarpTickets.js.",
+  },
+  {
     path: "/documentacion/imagenes-y-fotos",
     file: "src/pages/documentacion/imagenes-y-fotos.jsx",
     category: PSCG_CATEGORY.PUBLIC_INDEXABLE,

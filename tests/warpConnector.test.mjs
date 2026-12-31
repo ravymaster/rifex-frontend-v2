@@ -326,7 +326,8 @@ test('DATOS 3: solo iniciativas públicas por estado', () => {
 test('DATOS 4: el Connector no toca Rifas, pagos ni otras rutas', () => {
   for (const p of ['src/lib/warp/publicCatalog.js', 'src/lib/warp/rifexConnector.js', 'src/lib/warp/rifexServices.js', 'src/lib/warp/rifexSupport.js', 'src/lib/warp/rifexHelp.js', 'src/lib/warp/publicOrigin.js', 'src/lib/warp/pagesRoute.js', 'src/pages/api/v1/discovery.js', 'src/pages/api/warp/capabilities/[capabilityId].js', 'src/pages/api/warp/health.js']) {
     const src = code(p);
-    assert.doesNotMatch(src, /raffle|rifas?\b|tickets'|raffleShareAccess|checkout|mercadopago|paymentReconcile|webhook/i, p);
+    // (?<!warp-): la tabla `tickets` de Rifas sigue prohibida; la guía pública /documentacion/warp-tickets (CIERRE 2026) no es esa tabla.
+    assert.doesNotMatch(src, /raffle|rifas?\b|(?<!warp-)tickets'|raffleShareAccess|checkout|mercadopago|paymentReconcile|webhook/i, p);
     assert.doesNotMatch(src, /NEXT_PUBLIC_[A-Z_]*WARP|WARP_CONNECTOR_API_KEY/, p);
   }
 });

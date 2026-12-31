@@ -1,4 +1,5 @@
 // src/lib/warp/rifexHelp.js
+// CIERRE 2026 (2026-12-31): tema warp-tickets, remite a /documentacion/warp-tickets (docsWarpTickets.js).
 // Fuente curada de `rifex.help.read` (Connector de Warp, Nivel 1): guía de Rifex
 // por tema cerrado. RIFEX 2027 (2026-12-28): temas de los productos vigentes
 // (Warp Rent, Contratos Universales, Asistente de IA, hosting, integraciones).
@@ -17,7 +18,7 @@
 import { publicOrigin } from './publicOrigin.js';
 import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
-export const HELP_VERSION = '2026-12-29';
+export const HELP_VERSION = '2026-12-31';
 export const HELP_FIELDS = Object.freeze(['title', 'summary', 'steps', 'url', 'requires_session', 'safety_notice']);
 
 const NO_SECRETS =
@@ -97,7 +98,7 @@ const TOPICS = Object.freeze({
     title: 'Documentación',
     summary:
       'Guías públicas, sin cuenta: Warp Rent desde cero (18 pasos), Warp Rent para Maquinaria, identidad visual e imágenes, importar productos con CSV, ' +
-      'Contratos Universales, licencias, el Asistente de IA, solución de problemas y «Hazlo con tu IA», con prompts descargables.',
+      'Contratos Universales, licencias, el Asistente de IA, Warp Tickets y Warp Tickets Pro, solución de problemas y «Hazlo con tu IA», con prompts descargables.',
     steps: ['Abre Documentación en el menú o en el pie de cualquier página.', 'Elige la guía de tu tema.'],
     path: '/documentacion',
     safety_notice: null,
@@ -121,6 +122,18 @@ const TOPICS = Object.freeze({
     steps: ['En el menú Warp Rent de tu WordPress, elige el rubro Maquinaria.', 'Carga tus equipos (puedes usar el importador CSV).', 'Sigue la guía Warp Rent para Maquinaria.'],
     path: '/documentacion/maquinaria',
     safety_notice: null,
+  },
+  'warp-tickets': {
+    session: false,
+    title: 'Warp Tickets (venta de entradas)',
+    summary:
+      'Warp Tickets es un plugin gratis para WordPress con WooCommerce: funciones, tipos de entrada, compra con selector de cantidad, entradas con QR por correo en PDF ' +
+      'y control de acceso desde el celular (también por el número impreso). El dinero llega directo a tu medio de pago, sin comisión por entrada. ' +
+      'Warp Tickets Pro agrega finanzas por espectáculo, artistas, proveedores, salas, operadores, informes y auditoría con licencia Warp; si la licencia vence queda en solo lectura ' +
+      'y la venta gratuita sigue. Está en auditoría final y todavía no se descarga desde Rifex.',
+    steps: ['Lee la guía Warp Tickets en Documentación.', 'Para la parte de administración, lee la guía Warp Tickets Pro.', 'Si quieres usarlo antes de la descarga pública, escríbenos desde Soporte.'],
+    path: '/documentacion/warp-tickets',
+    safety_notice: 'Haz compras de prueba solo con el modo de prueba de tu medio de pago. Nunca envíes claves de pago ni de licencia por chat.',
   },
   support: {
     session: false,
