@@ -1,4 +1,14 @@
 // src/pages/index.js
+// HOME RIFEX 2027 (2026-12-31) — primera pantalla con la foto de fondo de
+// Doris (public/images/home/01-hero-rifex.webp; la maqueta JPG fue solo
+// referencia) y, debajo, la vitrina de soluciones: Warp Assistant destacado
+// y una tarjeta uniforme por producto (PRODUCTS). Los que aún no se venden
+// llevan «Próximamente» y no enlazan a nada. Sin directorio ni secciones por
+// área: el menú ya lleva a Temas, Plugins, Integraciones y Hosting.
+// Si algún módulo anterior se vuelve a encender (moduleVisibility), se
+// muestra el directorio por áreas de la versión anterior bajo la misma
+// primera pantalla.
+//
 // HOME EDITORIAL (2026-12-09) — Rifex como empresa de software.
 // 1. Primera pantalla compacta de ancho completo en azul tinta (título
 //    blanco, botón naranjo «Explorar productos» → #directorio).
@@ -24,6 +34,7 @@
 //   canonical no cambia.
 import Head from 'next/head';
 import Link from 'next/link';
+import Image from 'next/image';
 import Layout from '@/components/Layout';
 import { Arrow, Check, Actions, ProductTile } from '@/components/CatalogTiles';
 import styles from '@/styles/index.module.css';
@@ -248,6 +259,144 @@ export function visibleAreas(dev, visible = isModuleVisible) {
     .filter((a) => a.items.length > 0);
 }
 
+
+// VITRINA 2027 — productos de Rifex en el orden aprobado. `href` solo en los
+// que tienen página pública; `soon` = Próximamente (sin enlace). Imágenes de
+// Doris (ilustraciones generadas para el proyecto, no clientes reales).
+export const FEATURED = {
+  key: 'warp-assistant',
+  name: 'Warp Assistant',
+  kicker: 'Producto estrella · Asistente de IA',
+  title: 'Incorpora inteligencia artificial a tu negocio.',
+  text: 'Un asistente que atiende a los visitantes de tu sitio con la información que tu negocio autoriza y los lleva al producto, al formulario o al WhatsApp correcto.',
+  points: ['Plugin gratis para WordPress', 'Instalación asistida en otros sitios', 'IA con saldo prepago: pagas solo lo que usas'],
+  image: '/images/home/02-warp-assistant.webp',
+  alt: 'Ilustración de un asistente de inteligencia artificial conversando en un sitio web',
+  actions: [
+    { label: 'Conocer Warp Assistant', href: '/warp-conversacional', primary: true },
+    { label: 'Plugin para WordPress', href: '/wordpress' },
+  ],
+};
+
+export const PRODUCTS = [
+  {
+    key: 'warp-rent',
+    name: 'Warp Rent',
+    wide: true,
+    text: 'Sistema universal de reservas y arriendos para WordPress: catálogo, disponibilidad por fechas, reservas y cuenta del cliente.',
+    image: '/images/home/03-warp-rent.webp',
+    alt: 'Collage de rubros de arriendo: vehículos, maquinaria, herramientas, alojamientos, eventos y bodegas',
+    rubros: [
+      { name: 'Vehículos', ready: true },
+      { name: 'Maquinaria', ready: true },
+      { name: 'Herramientas' },
+      { name: 'Alojamientos' },
+      { name: 'Eventos' },
+      { name: 'Bodegas' },
+    ],
+    href: '/warp-rent',
+    cta: 'Ver Warp Rent',
+  },
+  {
+    key: 'contratos',
+    name: 'Contratos Universales',
+    text: 'Contratos, inventario, operaciones y finanzas para tu negocio de arriendo, desde WordPress.',
+    image: '/images/home/04-contratos-universales.webp',
+    alt: 'Ilustración de contratos y gestión de arriendos',
+    href: '/contratos',
+    cta: 'Ver Contratos',
+  },
+  {
+    key: 'warp-tickets',
+    name: 'Warp Tickets',
+    text: 'Venta de entradas, códigos QR, control de acceso y gestión de espectáculos.',
+    image: '/images/home/05-warp-tickets.webp',
+    alt: 'Ilustración de entradas con código QR y control de acceso',
+    soon: true,
+  },
+  {
+    key: 'warp-delivery',
+    name: 'Warp Delivery',
+    text: 'Gestión de pedidos y despachos.',
+    image: '/images/home/06-warp-delivery.webp',
+    alt: 'Ilustración de gestión de pedidos y despachos',
+    soon: true,
+  },
+  {
+    key: 'warp-agenda',
+    name: 'Warp Agenda',
+    text: 'Agendamiento de horas, citas y servicios.',
+    image: '/images/home/07-warp-agenda.webp',
+    alt: 'Ilustración de agendamiento de citas y servicios',
+    soon: true,
+  },
+];
+
+const CARD_SIZES = '(max-width: 720px) 100vw, (max-width: 1023px) 50vw, 400px';
+
+function ProductCard({ p }) {
+  const body = (
+    <>
+      <div className={styles.pcMedia}>
+        <Image src={p.image} alt={p.alt} fill sizes={p.wide ? '(max-width: 720px) 100vw, (max-width: 1023px) 100vw, 800px' : CARD_SIZES} className={styles.pcImg} />
+        {p.soon && <span className={styles.pcSoon}>Próximamente</span>}
+      </div>
+      <div className={styles.pcBody}>
+        <h3 className={styles.pcName}>{p.name}</h3>
+        <p className={styles.pcText}>{p.text}</p>
+        {p.rubros && (
+          <ul className={styles.pcRubros} aria-label="Rubros de Warp Rent">
+            {p.rubros.map((r) => (
+              <li key={r.name} className={r.ready ? styles.rubroReady : styles.rubroSoon}>
+                {r.name}{!r.ready && <span className={styles.srOnly}> (próximamente)</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {p.rubros && <p className={styles.pcLegend}><span className={styles.dotReady} aria-hidden="true" /> Disponible <span className={styles.dotSoon} aria-hidden="true" /> Próximamente</p>}
+        {p.href ? <span className={styles.pcCta}>{p.cta} <Arrow /></span> : <span className={styles.pcCtaSoon}>En desarrollo</span>}
+      </div>
+    </>
+  );
+  const cls = `${styles.pc} ${p.wide ? styles.pcWide : ''} ${p.soon ? styles.pcIsSoon : ''}`;
+  return p.href
+    ? <Link href={p.href} className={cls}>{body}</Link>
+    : <article className={cls}>{body}</article>;
+}
+
+function ProductShowcase() {
+  const f = FEATURED;
+  return (
+    <section id="productos" className={styles.showroom} aria-labelledby="productos-title">
+      <div className={styles.wrap}>
+        <h2 id="productos-title" className={styles.showTitle}>Nuestras soluciones</h2>
+        <article className={styles.star}>
+          <div className={styles.starMedia}>
+            <Image src={f.image} alt={f.alt} fill sizes="(max-width: 1023px) 100vw, 600px" className={styles.pcImg} />
+          </div>
+          <div className={styles.starBody}>
+            <span className={styles.starKicker}>{f.kicker}</span>
+            <h3 className={styles.starName}>{f.name}</h3>
+            <p className={styles.starTitle}>{f.title}</p>
+            <p className={styles.starText}>{f.text}</p>
+            <ul className={styles.starPoints}>
+              {f.points.map((pt) => <li key={pt}><Check />{pt}</li>)}
+            </ul>
+            <div className={styles.starActions}>
+              {f.actions.map((a) => (
+                <Link key={a.href} href={a.href} className={a.primary ? styles.btnPrimary : styles.btnGhost}>{a.label}</Link>
+              ))}
+            </div>
+          </div>
+        </article>
+        <div className={styles.pcGrid}>
+          {PRODUCTS.map((p) => <ProductCard key={p.key} p={p} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Vista del asistente: reproduce el widget real (encabezado «Asistente de
 // IA», mismo saludo inicial, campo y botón «Enviar») con una conversación
 // rotulada como ejemplo.
@@ -322,7 +471,8 @@ function AreaSection({ area }) {
 }
 
 export default function Home({ dev = false }) {
-  const areas = visibleAreas(dev);
+  const legacy = LEGACY_MODULE_KEYS.some((k) => isModuleVisible(k));
+  const areas = legacy ? visibleAreas(dev) : [];
   return (
     <div className={styles.page}>
       <Head>
@@ -338,29 +488,30 @@ export default function Home({ dev = false }) {
         />
       </Head>
 
-      {/* PRIMERA PANTALLA — ancho completo, azul tinta. */}
-      <section className={styles.hero} aria-labelledby="home-title">
-        <div className={styles.wrap}>
-          <h1 id="home-title" className={styles.title}>
+      {/* PRIMERA PANTALLA — foto de fondo a todo el ancho (01-hero-rifex.webp). */}
+      <section className={`${styles.hero} ${styles.heroPhoto}`} aria-labelledby="home-title">
+        <Image src="/images/home/01-hero-rifex.webp" alt="" fill priority sizes="100vw" className={styles.heroBg} />
+        <div className={styles.heroShade} aria-hidden="true" />
+        <div className={`${styles.wrap} ${styles.heroContent}`}>
+          <h1 id="home-title" className={`${styles.title} ${styles.titlePhoto}`}>
             <span className={styles.titleLine}>{SLOGAN.titleLines[0]}</span>{' '}
             <span className={styles.titleLine}>{SLOGAN.titleLines[1]}<span className={styles.titleDot}>.</span></span>
           </h1>
-          <div className={styles.heroFoot}>
-            <div>
-              <p className={styles.lead}>{HERO_LEAD}</p>
-              <p className={styles.signature}>{SLOGAN.signature}</p>
-            </div>
-            <div className={styles.heroActions}>
-              <a href="#directorio" className={styles.btnPrimary}>
-                Explorar productos <span aria-hidden="true" className={styles.btnArrow}>↓</span>
-              </a>
-              <a href={WHATSAPP_URL} className={styles.btnGhost} target="_blank" rel="noopener noreferrer">Cuéntanos tu idea</a>
-            </div>
+          <p className={`${styles.lead} ${styles.leadPhoto}`}>{HERO_LEAD}</p>
+          <p className={styles.signature}>{SLOGAN.signature}</p>
+          <div className={`${styles.heroActions} ${styles.heroActionsPhoto}`}>
+            <a href={legacy ? '#directorio' : '#productos'} className={styles.btnPrimary}>
+              Explorar productos <span aria-hidden="true" className={styles.btnArrow}>↓</span>
+            </a>
+            <a href={WHATSAPP_URL} className={styles.btnGhost} target="_blank" rel="noopener noreferrer">Cuéntanos tu idea</a>
           </div>
         </div>
       </section>
 
-      {/* DIRECTORIO — dos columnas con líneas divisorias; filas en móvil. */}
+      {!legacy && <ProductShowcase />}
+
+      {/* DIRECTORIO (solo con módulos anteriores encendidos). */}
+      {legacy && (
       <section id="directorio" className={styles.directory} aria-labelledby="directorio-title">
         <div className={styles.wrap}>
           <h2 id="directorio-title" className={styles.dirTitle}>Productos</h2>
@@ -380,8 +531,9 @@ export default function Home({ dev = false }) {
           </ul>
         </div>
       </section>
+      )}
 
-      {areas.map((a) => <AreaSection key={a.id} area={a} />)}
+      {legacy && areas.map((a) => <AreaSection key={a.id} area={a} />)}
 
       {/* DESARROLLO A MEDIDA — banda azul tinta a todo el ancho. */}
       <section id="a-medida" className={styles.custom} aria-labelledby="a-medida-title">
