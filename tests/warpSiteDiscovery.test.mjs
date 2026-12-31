@@ -26,10 +26,10 @@ const call = async (id, qs = '', headers = {}) => {
 const nav = (qs) => call('site.navigation.list', qs);
 const doc = (qs) => call('site.content.read', qs);
 
-test('SITE 0: mapa aprobado del rescan de cierre Rifex 2027 (2026-12-29, sin cuenta pública) sin editar (huella del build de warp-discover), 49 de navegación y 14 documentos', () => {
+test('SITE 0: mapa aprobado del rescan de textos legales (2026-12-30, sin cuenta pública) sin editar (huella del build de warp-discover), 49 de navegación y 14 documentos', () => {
   const sha = createHash('sha256').update(readFileSync(MAP_PATH)).digest('hex');
-  assert.equal(sha, '3c63ab619d7ec8827a65795ebb3cf7decbaa6870f093892dd1eebaff6996d624');
-  assert.equal(siteMap.mapHash, '6ff9ece2f4b4b4254b07a348ebb0224ff51d2ff49da23b83ee51baacb815f864');
+  assert.equal(sha, '5cc5c8780740dba7d745f99c31b9dd0181b1025389a7bee7aa4b73eca5e5259c');
+  assert.equal(siteMap.mapHash, 'f603c560e4ee4f0b165f1c7305ca2105bb2b805181b5eddaa7285feb92a03ee1');
   assert.equal(siteMap.origin, ORIGIN);
   // Rescan Rifex 2027: Temas, Plugins, Warp Rent (+ guía y 17 pasos), Contratos, WordPress, Hosting,
   // Integraciones, Documentación (+ 6 guías de Referencia y prompts) y Soporte; fuera Mi cuenta, Ingresar, Crear cuenta, Eventos, Campañas, Inscripciones, Medidor QR,

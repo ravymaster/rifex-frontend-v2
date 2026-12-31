@@ -1,7 +1,7 @@
 {
   "contract": "warp.site_map.v1",
   "origin": "https://rifex-frontend-main.vercel.app",
-  "generatedAt": "2026-12-29T12:42:27.263Z",
+  "generatedAt": "2026-12-31T02:30:45.530Z",
   "navigation": [
     {
       "kind": "navigation",
@@ -30,7 +30,7 @@
         "privacidad"
       ],
       "contentId": "content-privacidad",
-      "contentHash": "43c8922e73f1d2ec50bad60fafa1345b567b9bfb62477061d0cb849c9cf35b35",
+      "contentHash": "82bf8aa02a87bdb1d1411cb4191475493c9011e2857acfee1f4a82c49938de9d",
       "status": "published"
     },
     {
@@ -47,7 +47,7 @@
         "cancelaciones"
       ],
       "contentId": "content-reembolsos",
-      "contentHash": "0cd993a5cf3b09f350876b13cffbaa09b92ccc711c05cd6423694fd74bf931de",
+      "contentHash": "5e371dc3a3f3c4eb73666eff615b248da9eb24f36c82afa07ca7b3c3f2256f5d",
       "status": "published"
     },
     {
@@ -62,7 +62,7 @@
         "términos"
       ],
       "contentId": "content-terminos",
-      "contentHash": "38833068e38b366891007e2acc97a448ca8f23ac31d36246c5335cc40905c1a3",
+      "contentHash": "102776d28a8639bd9871a9a3a91286d8bf2d80d5c8ea7a4f267c9f4decd7203d",
       "status": "published"
     },
     {
@@ -816,7 +816,7 @@
       "contentHash": "e92478d45fca507bb482b2b9c51a90cd953d8636d677e4c7fd7dd8cbead1d976",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -836,7 +836,7 @@
       "contentHash": "ae7bff5de53f4f4c3775a19e408416fc29fb3ca6928f32a50886545281f8f7b1",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -861,7 +861,7 @@
       "contentHash": "48b3dbc0d5255c8b8780a318671df87ed59175c5871220b061d65a8217c06591",
       "effectiveDate": "2026-08-31",
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -906,7 +906,7 @@
       "contentHash": "78fa380c086c55ff6001699120ea18381881119167602cf3b776392efb792fc8",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -951,7 +951,7 @@
       "contentHash": "9cf1ffbd2dc610ede46d5c7ebbe17a29c4dc0901d29e67c20b35264175595a88",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -981,7 +981,7 @@
       "contentHash": "2a700bf904853305c6a725c9380faa69397b0eafe7c2518f61e932ef1b0df732",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -1016,7 +1016,7 @@
       "contentHash": "5b6c91fdd4addb67cf24dde7a85f5c8313b60b442867f2a7c717a770d66cc900",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -1063,15 +1063,15 @@
       "href": "/privacidad",
       "area": "legal",
       "access": "public",
-      "contentHash": "43c8922e73f1d2ec50bad60fafa1345b567b9bfb62477061d0cb849c9cf35b35",
+      "contentHash": "82bf8aa02a87bdb1d1411cb4191475493c9011e2857acfee1f4a82c49938de9d",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "keyFacts": [
         {
           "id": "edad-minima-titular",
           "label": "Menores de edad",
-          "sectionId": "s11",
+          "sectionId": "s20",
           "quote": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años"
         }
       ],
@@ -1079,7 +1079,7 @@
         {
           "id": "s1",
           "heading": "Política de Privacidad",
-          "text": "Versión 1.2 · Actualizada 28/12/2026: se agrega Soporte (versión 1.0 publicada el 01/09/2026)"
+          "text": "Versión 1.3 · Actualizada 30/12/2026: se agregan Warp Assistant y el procesamiento con IA (versión 1.0 publicada el 01/09/2026)"
         },
         {
           "id": "s2",
@@ -1093,56 +1093,101 @@
         },
         {
           "id": "s4",
+          "heading": "Warp Assistant y procesamiento con inteligencia artificial",
+          "text": "Warp Assistant es el plugin de Rifex que conecta un sitio WordPress con Warp, el servicio de asistente de IA que opera Rifex. Para generar cada respuesta, Warp envía la consulta y la información necesaria para responderla a OpenAI, proveedor del modelo de inteligencia artificial."
+        },
+        {
+          "id": "s5",
+          "heading": "Quién decide y quién responde",
+          "text": "En el sitio de un cliente, el dueño del sitio decide usar el asistente y qué información comparte. Es el responsable frente a sus visitantes y clientes; Rifex trata esos datos por su cuenta, para prestarle el servicio.\nEn rifex.pro, Rifex es el responsable de los datos del asistente que usamos en nuestro propio sitio."
+        },
+        {
+          "id": "s6",
+          "heading": "Cuándo se envían datos",
+          "text": "Instalar y activar el plugin no envía datos. El envío comienza cuando un administrador presiona «Conectar con Warp», y se detiene al apagar el chat o desconectar el sitio."
+        },
+        {
+          "id": "s7",
+          "heading": "Asistente público: información pública",
+          "text": "Cuando un visitante escribe en el chat público (solo si el dueño lo encendió), se transmiten:\nEl texto del mensaje. Si el visitante escribe datos personales en él, esos datos viajan con el mensaje.\nUn identificador de conversación sin datos personales.\nUna referencia del visitante para los límites de uso: un código irreversible calculado a partir de la IP y el navegador con una clave propia del sitio. La IP no se envía.\nEl contenido público que el dueño habilitó (páginas, navegación, catálogo, precios o stock) que sea necesario para responder."
+        },
+        {
+          "id": "s8",
+          "heading": "Consultor privado: información empresarial autorizada",
+          "text": "El consultor es opcional y viene apagado. Solo responde a las cuentas o roles que el dueño autoriza, con su sesión iniciada. Cuando una de esas cuentas hace una consulta, se transmiten:\nEl texto del mensaje y un permiso temporal (90 segundos) que permite a Warp leer las fuentes que esa cuenta puede ver.\nLa información de las fuentes internas habilitadas que sea necesaria para responder. Puede incluir contenido de páginas privadas o pantallas protegidas y datos de la tienda, como número, fecha, estado, nombre del cliente, ciudad, total, medio de pago y productos de los pedidos, además de productos, inventario, conteos y totales.\nEn su configuración estándar, el lector de la tienda no entrega correos, teléfonos ni direcciones completas de los clientes. Las fuentes que aporten otros plugins o el tema transmiten lo que el dueño habilite en ellas. El dueño elige qué fuentes y qué cuentas habilita, y puede retirarlas en cualquier momento."
+        },
+        {
+          "id": "s9",
+          "heading": "Datos de administración del servicio",
+          "text": "Al conectar o verificar el sitio: dirección y nombre del sitio, dirección de su API y versión del plugin.\nSaldo, recargas y consumo de IA de cada sitio, y los topes de uso configurados.\nEl correo de la persona que el administrador invite a gestionar el saldo, para enviarle la invitación.\nCuando esa persona inicia sesión desde el chat para gestionar el saldo, su dirección IP, para limitar los intentos fallidos de acceso.\nLas recargas se pagan en PayPal: Rifex no recibe ni guarda datos de tarjetas."
+        },
+        {
+          "id": "s10",
+          "heading": "Conservación de las conversaciones",
+          "text": "En Warp: el estado de cada conversación se mantiene en memoria y se descarta tras un período de inactividad (30 minutos por defecto). No se guarda en una base de datos permanente.\nEn la infraestructura y en el proveedor del modelo: el servidor donde funciona Warp (Railway) y OpenAI pueden generar y conservar registros técnicos según sus propias políticas. Rifex no puede garantizar que esos registros se eliminen en un plazo determinado.\nEn el sitio del cliente: el registro de conversaciones está apagado por defecto. Si el dueño lo enciende, los mensajes se guardan en la base de datos de su sitio durante 7 días y luego se borran, y el chat muestra un aviso al visitante.\nLos datos de registro del sitio, saldo, recargas y consumo se conservan mientras el sitio siga registrado y por los plazos que exijan obligaciones legales, contables o de resolución de disputas."
+        },
+        {
+          "id": "s11",
+          "heading": "Transferencia internacional",
+          "text": "OpenAI y la infraestructura de Warp pueden procesar los datos en servidores ubicados fuera de Chile. Usamos esos proveedores solo para prestar el servicio del asistente."
+        },
+        {
+          "id": "s12",
+          "heading": "Consentimiento",
+          "text": "El dueño del sitio consiente el tratamiento al conectar su sitio y lo puede retirar apagando el chat, retirando fuentes o desconectando.\nEl dueño debe informar a sus visitantes que el chat usa inteligencia artificial y que sus mensajes se envían a Warp para generar una respuesta, por ejemplo en su propia política de privacidad.\nAl escribir en el chat, el visitante envía su mensaje para obtener una respuesta. No escribas contraseñas, datos de tarjetas ni datos sensibles en el chat."
+        },
+        {
+          "id": "s13",
           "heading": "Soporte y contacto",
           "text": "Para escribirnos desde Soporte o Contacto no necesitas una cuenta. Con cada solicitud guardamos:\nTu nombre, tu correo, la categoría, el asunto, el mensaje y, si lo indicas, la dirección de tu sitio.\nUn código de caso, la fecha, el estado de la solicitud y el historial de atención (quién del equipo la tomó, notas internas y las respuestas que te enviamos).\nUsamos estos datos solo para atender tu solicitud y responderte por correo. Enviamos un acuse de recibo y las respuestas a través de nuestro proveedor de correo (Resend). Para limitar envíos abusivos usamos tu dirección IP de forma temporal: solo guardamos una huella codificada de ella en un registro técnico de control de envíos, nunca en la solicitud. No pidas ni envíes contraseñas, claves de licencia ni datos de pago por este medio.\nLas descargas de temas y plugins se cuentan de forma anónima (producto, versión y día): no guardamos quién descarga."
         },
         {
-          "id": "s5",
+          "id": "s14",
           "heading": "Verificación y seguridad de la cuenta",
           "text": "Rifex puede aplicar controles de identidad y titularidad para proteger las cuentas, reducir usos indebidos y determinar la habilitación de determinadas operaciones. Los resultados de estas verificaciones se utilizan para fines operativos y de seguridad y no se muestran públicamente."
         },
         {
-          "id": "s6",
+          "id": "s15",
           "heading": "Finalidades",
-          "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas y saldo de IA.\nProcesar pagos de licencias y saldo de IA a través de proveedores de pago.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
+          "text": "Operar la plataforma: cuentas, registro de sitios, licencias, descargas y saldo de IA.\nPrestar el servicio de Warp Assistant: generar respuestas, aplicar topes y límites de uso, y cobrar el consumo de IA.\nProcesar pagos de licencias y saldo de IA a través de proveedores de pago.\nSeguridad, prevención de usos indebidos y controles de identidad y titularidad.\nSoporte, comunicaciones operativas y cumplimiento legal."
         },
         {
-          "id": "s7",
+          "id": "s16",
           "heading": "Proveedores técnicos y de pagos",
-          "text": "Supabase (base de datos y autenticación), Resend (envío de correos, incluidas las respuestas de soporte), PayPal (pago de licencias desde el panel de WordPress), el motor Warp (licencias y asistente de IA), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
+          "text": "Supabase (base de datos y autenticación), Resend (envío de correos, incluidas las respuestas de soporte), PayPal (pago de licencias y recargas de saldo de IA desde el panel de WordPress), el motor Warp (licencias y asistente de IA, operado por Rifex), Railway (servidores del motor Warp), OpenAI (modelo de inteligencia artificial que genera las respuestas del asistente), Vercel (hosting) y, cuando el usuario acepta el aviso de cookies, Meta Pixel (medición de marketing). Ver Cookies ."
         },
         {
-          "id": "s8",
+          "id": "s17",
           "heading": "Datos que quedan en tu sitio",
           "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins se guardan en el WordPress de cada cliente, no en Rifex. Cada cliente es responsable de esos datos ante sus propios clientes."
         },
         {
-          "id": "s9",
+          "id": "s18",
           "heading": "Conservación",
           "text": "Los datos se conservan mientras exista la cuenta o la licencia asociada; las solicitudes de soporte, mientras sean útiles para atenderte y dar seguimiento. En ambos casos, además, por los plazos adicionales que exijan obligaciones legales, de auditoría o de resolución de disputas."
         },
         {
-          "id": "s10",
+          "id": "s19",
           "heading": "Tus derechos",
-          "text": "Puedes solicitar acceso, corrección o eliminación de tus datos personales, sujeto a las obligaciones legales y de auditoría que Rifex deba conservar. Escribe a [dato omitido] ."
+          "text": "Puedes solicitar acceso, corrección o eliminación de tus datos personales, oponerte a su tratamiento o retirar tu consentimiento, sujeto a las obligaciones legales y de auditoría que Rifex deba conservar. Si usaste el asistente en el sitio de un cliente de Rifex, dirige primero tu solicitud al dueño de ese sitio; Rifex lo apoyará para responderla. Escribe a [dato omitido] ."
         },
         {
-          "id": "s11",
+          "id": "s20",
           "heading": "Menores de edad",
           "text": "Rifex requiere que todo titular de una cuenta declare ser mayor de 18 años. No está dirigido a la creación de cuentas por menores de edad."
         },
         {
-          "id": "s12",
+          "id": "s21",
           "heading": "Cookies y analítica",
           "text": "Ver la Política de Cookies para el detalle de qué tecnologías usamos y cómo controlarlas."
         },
         {
-          "id": "s13",
+          "id": "s22",
           "heading": "Incidentes y contacto",
           "text": "Ante un incidente de seguridad o una consulta de privacidad, escribe a [dato omitido] ."
         },
         {
-          "id": "s14",
+          "id": "s23",
           "heading": "Actualizaciones de esta política",
           "text": "Rifex puede actualizar esta política para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página."
         }
@@ -1156,30 +1201,35 @@
       "href": "/reembolsos",
       "area": "legal",
       "access": "public",
-      "contentHash": "0cd993a5cf3b09f350876b13cffbaa09b92ccc711c05cd6423694fd74bf931de",
+      "contentHash": "5e371dc3a3f3c4eb73666eff615b248da9eb24f36c82afa07ca7b3c3f2256f5d",
       "effectiveDate": "2026-09-01",
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
           "heading": "Cancelaciones y devoluciones",
-          "text": "Versión 1.1 · Actualizada 28/12/2026 (versión 1.0 publicada el 01/09/2026)"
+          "text": "Versión 1.2 · Actualizada 30/12/2026: saldo de IA (versión 1.0 publicada el 01/09/2026)"
         },
         {
           "id": "s2",
           "heading": "Licencias de software",
-          "text": "La licencia de Contratos Universales tiene garantía de devolución de 14 días desde la compra. Pídela desde Contacto o a [dato omitido] , indicando el sitio donde la compraste. Warp Rent y el plugin del Asistente de IA son gratis: no hay cobro que devolver."
+          "text": "La licencia de Contratos Universales tiene garantía de devolución de 14 días desde la compra. Pídela desde Contacto o a [dato omitido] , indicando el sitio donde la compraste. Warp Rent y el plugin Warp Assistant son gratis: no hay cobro que devolver."
         },
         {
           "id": "s3",
           "heading": "Saldo de IA",
-          "text": "Si tienes un problema con una recarga de saldo de IA, escríbenos desde Contacto con la fecha y el monto. Cada caso se revisa individualmente."
+          "text": "No vence. El saldo prepago que recargas en Warp Assistant mediante PayPal no tiene fecha de vencimiento.\nSaldo no usado. Como no vence, el saldo no usado no se devuelve en dinero, salvo en estos casos: un cobro duplicado o erróneo, una recarga que no pudiste usar por una falla del servicio atribuible a Rifex, o cuando la ley aplicable lo exija.\nSaldo consumido. El saldo ya consumido en respuestas del asistente no se devuelve, salvo que el consumo se deba a un error del servicio.\nCómo pedirlo. Escríbenos desde Contacto o a [dato omitido] con la fecha, el monto, el sitio y el número de operación de PayPal. Cada caso se revisa individualmente y, si corresponde la devolución, se hace por el mismo medio de pago."
         },
         {
           "id": "s4",
           "heading": "Pago rechazado o cobro duplicado",
           "text": "Si un pago fue rechazado o quedó pendiente, no se te cobra. Ante un cobro duplicado o un error de pago, escríbenos con evidencia (comprobante, fecha y monto) a través de Reportar o a [dato omitido] . Cada caso se revisa individualmente."
+        },
+        {
+          "id": "s5",
+          "heading": "Tus derechos como consumidor",
+          "text": "Esta política no limita ni excluye los derechos irrenunciables que te reconoce la legislación de protección de los derechos de los consumidores aplicable, incluida, en Chile, la Ley N° 19.496."
         }
       ],
       "status": "published"
@@ -1194,7 +1244,7 @@
       "contentHash": "19cbb490a63ffcca4846e2093c2ee765e583236b1e64b0645aab3a6ec5ef62a9",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -1214,7 +1264,7 @@
       "contentHash": "819091b25ec86953bd2293b40f11afa2100a63b45de19389be04a47f8bf3c8e9",
       "effectiveDate": null,
       "updatedAt": "2026-12-28",
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "keyFacts": [
         {
           "id": "edad-minima-titular",
@@ -1287,7 +1337,7 @@
       "contentHash": "cb98913b06c1c6a0489ab1a9ee7986f92fed946854b02cab41b28b09dfa67880",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -1314,21 +1364,21 @@
       "href": "/terminos",
       "area": "legal",
       "access": "public",
-      "contentHash": "38833068e38b366891007e2acc97a448ca8f23ac31d36246c5335cc40905c1a3",
+      "contentHash": "102776d28a8639bd9871a9a3a91286d8bf2d80d5c8ea7a4f267c9f4decd7203d",
       "effectiveDate": null,
-      "updatedAt": "2026-12-29",
-      "scannedAt": "2026-12-29",
+      "updatedAt": "2026-12-30",
+      "scannedAt": "2026-12-31",
       "keyFacts": [
         {
           "id": "edad-minima-cuenta",
           "label": "Edad mínima para tener cuenta",
-          "sectionId": "s6",
+          "sectionId": "s8",
           "quote": "declaración de ser mayor de 18 años"
         },
         {
           "id": "edad-minima-usuario",
           "label": "Edad mínima del usuario",
-          "sectionId": "s8",
+          "sectionId": "s10",
           "quote": "Ser mayor de 18 años"
         }
       ],
@@ -1336,7 +1386,7 @@
         {
           "id": "s1",
           "heading": "Términos y Condiciones",
-          "text": "Última actualización: 29/12/2026"
+          "text": "Última actualización: 30/12/2026 — se incorporan Warp Assistant, el procesamiento con IA, el saldo y las recargas"
         },
         {
           "id": "s2",
@@ -1346,50 +1396,65 @@
         {
           "id": "s3",
           "heading": "Productos, licencias y módulos",
-          "text": "Productos gratuitos. El tema Warp Rent, el plugin Warp Rent Core y el plugin del Asistente de IA se descargan y usan sin costo.\nContratos Universales. Es un complemento de pago: US$12,90 al año por módulo y sitio ( US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00) ). Cada licencia sirve para un módulo en un solo sitio y dura un año. Sin prueba gratis: se cobra al comprar. Garantía de devolución de 14 días.\nDónde se compra. La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.\nAl vencer. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.\nMódulos en pruebas. Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales: Arriendo de vehículos y Arriendo de maquinaria , cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.\nUso del software. El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse."
+          "text": "Productos gratuitos. El tema Warp Rent, el plugin Warp Rent Core y el plugin Warp Assistant (Asistente de IA) se descargan y usan sin costo. Las respuestas generadas por IA se pagan con saldo prepago, como se indica en Saldo y recargas de IA .\nContratos Universales. Es un complemento de pago: US$12,90 al año por módulo y sitio ( US$10 + IVA 19 % (US$1,90) + comisión de pago (≈US$1,00) ). Cada licencia sirve para un módulo en un solo sitio y dura un año. Sin prueba gratis: se cobra al comprar. Garantía de devolución de 14 días.\nDónde se compra. La compra se hace desde el panel de WordPress, en Ajustes › Licencias Warp, después de instalar el plugin. Rifex.pro no cobra.\nAl vencer. Si la licencia vence, el sitio sigue funcionando y los contratos que ya tienes quedan para consulta y descarga; para emitir contratos nuevos hay que renovarla.\nMódulos en pruebas. Solo se venden los módulos marcados como disponibles. Hoy, en Contratos Universales: Arriendo de vehículos y Arriendo de maquinaria , cada uno con su propia licencia. Un módulo en pruebas no se vende ni se cobra.\nUso del software. El cliente instala y configura los productos en su propio hosting y es responsable de su sitio, de sus respaldos y de los textos legales que muestra a sus clientes. Los contratos y textos de ejemplo deben revisarse con un profesional antes de usarse."
         },
         {
           "id": "s4",
-          "heading": "Saldo de inteligencia artificial",
-          "text": "El asistente responde sin costo en modo guía. Las respuestas del modelo de IA se pagan con saldo prepago, que se recarga desde la cuenta de Rifex y se descuenta según el uso. No hay mensualidad."
+          "heading": "Warp Assistant y respuestas generadas por IA",
+          "text": "Qué es. Warp Assistant es un plugin gratuito de Rifex que conecta un sitio WordPress con Warp, el servicio de asistente de inteligencia artificial que opera Rifex. Las respuestas las genera un modelo de inteligencia artificial de OpenAI, al que Warp envía cada consulta.\nActivación y consentimiento. Instalar y activar el plugin no envía datos a Warp. El envío comienza solo cuando un administrador del sitio presiona «Conectar con Warp». Al conectar, el dueño del sitio acepta estos Términos y la Política de Privacidad , y autoriza el tratamiento de datos que allí se describe. Puede dejar de compartir datos en cualquier momento apagando el chat o desconectando el sitio.\nAsistente público. Responde a los visitantes del sitio usando solo la información pública que el dueño habilitó (por ejemplo, páginas, navegación, catálogo, precios o stock). El chat público está apagado hasta que el dueño lo enciende.\nConsultor privado. Es opcional y viene apagado. Responde solo a las cuentas o roles que el dueño autorice, con su sesión iniciada, y solo sobre las fuentes internas que el dueño habilite, como páginas privadas, pantallas protegidas o datos de la tienda (pedidos, productos vendidos e inventario). Al habilitar una fuente interna, el dueño autoriza que la información empresarial necesaria para responder cada consulta se transmita a Warp y al proveedor del modelo de IA. El dueño decide qué fuentes y qué cuentas habilita, y debe contar con autorización para compartir esa"
         },
         {
           "id": "s5",
-          "heading": "Datos de tu sitio",
-          "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins quedan en el sitio de cada cliente. Rifex guarda la cuenta, los sitios registrados, las licencias y el saldo de IA. Más detalle en la Política de Privacidad ."
+          "heading": "Warp Assistant y respuestas generadas por IA (cont.)",
+          "text": "información.\nLimitaciones de las respuestas. Las respuestas se generan de forma automática y pueden ser incompletas, desactualizadas o incorrectas, aunque la información de origen sea correcta. No constituyen asesoría legal, tributaria, financiera, médica ni profesional, ni una oferta o compromiso del dueño del sitio o de Rifex. Verifica la información importante antes de tomar decisiones. El servicio puede no estar disponible en algunos momentos; si Warp no responde, el chat lo indica y el resto del sitio sigue funcionando.\nResponsabilidad del dueño del sitio. El dueño del sitio decide usar el asistente frente a sus visitantes. Le corresponde informarles que el chat usa inteligencia artificial, publicar su propia política de privacidad, cumplir la normativa aplicable en su país y no habilitar información que no esté autorizado a compartir.\nUso del chat. No escribas contraseñas, datos de tarjetas ni datos sensibles en el chat. El asistente es de solo lectura: no modifica contenidos, pedidos, pagos ni configuraciones del sitio."
         },
         {
           "id": "s6",
+          "heading": "Saldo y recargas de inteligencia artificial",
+          "text": "Qué consume saldo. Conectar el sitio, escanearlo, usar la vista previa privada y el modo guía no consumen saldo. Cada respuesta real del modelo de IA descuenta saldo prepago según el uso. No hay mensualidad. Los precios se muestran en el plugin antes de pagar.\nRecargas. El saldo se recarga desde la pestaña «Saldo» del plugin Warp Assistant mediante PayPal, en dólares (USD) y en montos enteros de US$5 a US$500 por recarga. El saldo se acredita cuando PayPal confirma el pago. PayPal aplica sus propias condiciones y puede cobrar sus propias tarifas.\nSin vencimiento. El saldo prepago no tiene fecha de vencimiento.\nTopes y límites. Para proteger el saldo, el servicio aplica topes de consumo diario y mensual por sitio y límites de mensajes por visitante y por sitio. Recargar no modifica esos topes. Si se alcanza un tope o se agota el saldo, el chat deja de responder y muestra un aviso; el resto del sitio sigue funcionando.\nDevoluciones. Ver la Política de Cancelaciones y devoluciones ."
+        },
+        {
+          "id": "s7",
+          "heading": "Datos de tu sitio",
+          "text": "Las reservas, contratos, firmas, documentos y finanzas que generan los plugins quedan en el sitio de cada cliente. Rifex guarda la cuenta, los sitios registrados, las licencias y el saldo de IA. Lo que el asistente transmite a Warp y a OpenAI se describe en la Política de Privacidad ."
+        },
+        {
+          "id": "s8",
           "heading": "Cuentas y usuarios",
           "text": "Registro. Para usar la cuenta de Rifex es necesario completar un registro: nombre (persona natural o empresa/organización), RUT válido, teléfono de contacto, declaración de ser mayor de 18 años, y la aceptación de estos Términos y de la Política de Privacidad.\nCuenta y acceso. Mantén tus credenciales seguras; Rifex puede suspender el acceso ante una violación de estas condiciones.\nVeracidad de los datos. Eres responsable de que los datos que declares sean veraces y estén actualizados."
         },
         {
-          "id": "s7",
+          "id": "s9",
           "heading": "Pagos",
-          "text": "Productos de software. Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.\nSaldo de IA. Se paga por adelantado y se descuenta según el uso, como se indica en Saldo de inteligencia artificial .\nTarifas del medio de pago. El medio de pago puede aplicar sus propias tarifas, independientes de Rifex."
+          "text": "Productos de software. Las licencias se cobran desde el panel de WordPress con el medio de pago que allí se indica. Rifex no cobra comisión por las ventas o reservas que cada cliente haga en su propio sitio.\nSaldo de IA. Se paga por adelantado mediante PayPal desde el plugin Warp Assistant y se descuenta según el uso, como se indica en Saldo y recargas de inteligencia artificial .\nTarifas del medio de pago. El medio de pago puede aplicar sus propias tarifas, independientes de Rifex."
         },
         {
-          "id": "s8",
+          "id": "s10",
           "heading": "Responsabilidades",
           "text": "Del usuario. Ser mayor de 18 años, proporcionar datos veraces, y no usar medios de pago ajenos sin autorización.\nDel cliente de software. Usar los productos conforme a la ley, mantener su sitio y sus respaldos, y revisar los textos legales que publica.\nDe la plataforma. Rifex provee el software y la infraestructura técnica; no es responsable por el contenido de los sitios de sus clientes ni por las ventas, reservas o contratos que cada cliente haga en su sitio, más allá de los controles descritos en Seguridad . En la medida permitida por la normativa aplicable, Rifex no será responsable por daños indirectos o lucro cesante."
         },
         {
-          "id": "s9",
+          "id": "s11",
           "heading": "Cancelaciones, reembolsos y disputas",
           "text": "Ver la Política de Reembolsos para el detalle real de qué es posible hoy en la plataforma — Rifex no inventa mecanismos que el sistema no soporta. Ante un cargo duplicado o un error de cobro, contacta primero al proveedor de pagos y notifica a Rifex. Ante un incumplimiento de estas condiciones, puedes reportarlo ."
         },
         {
-          "id": "s10",
+          "id": "s12",
+          "heading": "Derechos del consumidor",
+          "text": "Nada en estos Términos limita ni excluye los derechos irrenunciables que te reconoce la legislación de protección de los derechos de los consumidores aplicable, incluida, en Chile, la Ley N° 19.496. Las limitaciones de responsabilidad de estos Términos se aplican solo en la medida en que esa legislación lo permita."
+        },
+        {
+          "id": "s13",
           "heading": "Suspensión",
           "text": "Un incumplimiento verificado de estos Términos, de la Política de Uso Aceptable o de la normativa aplicable puede derivar en la suspensión de una cuenta y el bloqueo para usar los productos, de forma proporcional a la gravedad. Rifex no determina por sí sola si un incumplimiento constituye un delito — eso corresponde exclusivamente a la autoridad competente."
         },
         {
-          "id": "s11",
+          "id": "s14",
           "heading": "Contacto",
           "text": "[dato omitido] — también puedes escribirnos desde Contacto ."
         },
         {
-          "id": "s12",
+          "id": "s15",
           "heading": "Modificaciones de las condiciones",
           "text": "Rifex puede actualizar estos Términos para reflejar cambios en la plataforma, sus proveedores y los requisitos aplicables en los países donde se encuentre disponible. La fecha de la versión vigente se indica al comienzo de esta página. Las operaciones, cobros y datos generados antes de una actualización se rigen por la versión de estos Términos vigente a la fecha en que se realizaron."
         }
@@ -1406,7 +1471,7 @@
       "contentHash": "bdd4bc8119b4443c14e8f05c6902f1d3397e3ca7ebbee151fd06d32dab989a73",
       "effectiveDate": null,
       "updatedAt": null,
-      "scannedAt": "2026-12-29",
+      "scannedAt": "2026-12-31",
       "sections": [
         {
           "id": "s1",
@@ -1427,5 +1492,5 @@
       "status": "published"
     }
   ],
-  "mapHash": "6ff9ece2f4b4b4254b07a348ebb0224ff51d2ff49da23b83ee51baacb815f864"
+  "mapHash": "f603c560e4ee4f0b165f1c7305ca2105bb2b805181b5eddaa7285feb92a03ee1"
 }
