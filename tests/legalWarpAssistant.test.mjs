@@ -39,6 +39,7 @@ test('LEGAL IA 3: privacidad separa información pública del consultor privado 
   assert.doesNotMatch(P, /solo (se )?(envía|transmite|transmiten)n? (el|los) mensajes?/i);
   assert.match(P, /OpenAI/);
   assert.match(P, /Railway/);
+  assert.match(P, /su dirección IP, para limitar los intentos fallidos/);
   assert.match(P, /fuera de Chile/);
 });
 

@@ -74,6 +74,7 @@ export default function Privacidad() {
           <li>Al conectar o verificar el sitio: dirección y nombre del sitio, dirección de su API y versión del plugin.</li>
           <li>Saldo, recargas y consumo de IA de cada sitio, y los topes de uso configurados.</li>
           <li>El correo de la persona que el administrador invite a gestionar el saldo, para enviarle la invitación.</li>
+          <li>Cuando esa persona inicia sesión desde el chat para gestionar el saldo, su dirección IP, para limitar los intentos fallidos de acceso.</li>
           <li>Las recargas se pagan en PayPal: Rifex no recibe ni guarda datos de tarjetas.</li>
         </ul>
         <h3>Conservación de las conversaciones</h3>
