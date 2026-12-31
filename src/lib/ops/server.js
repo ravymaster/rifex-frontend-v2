@@ -9,6 +9,7 @@
 //   - Caché en memoria de 5 minutos por ruta (cada instancia del servidor). «Actualizar» la salta.
 //   - Un dato que no responde queda «No disponible» con su motivo; nunca se reemplaza por cero.
 //   - Sin escrituras en el motor y sin telemetría nueva.
+import { refundedPaymentRefs } from '../contratosLicenseNotice.js';
 import { normalizeSite, normalizeConsumption, normalizeRecharge, fetchWarpIaView, resolveSourceEnv, SITE_ID_RE } from '../warpIaPanel.js';
 import { sourceModeOf, defaultSourceFor } from '../warpIaSourceMode.js';
 import { normalizeLicensingInstallations, normalizeEnrollmentSites, crossInstallations, installationCountersOps, licenseCounters } from './installations.js';
@@ -185,16 +186,17 @@ export async function loadDownloads(supabase, { days = 30 } = {}) {
 
 // ---------- Finanzas ----------
 export async function loadFinance(supabase, opts = {}) {
-  const [lic, notice, rec, fin, assisted] = await Promise.all([
+  const [lic, notice, rec, fin, assisted, revs] = await Promise.all([
     readWarp(ROUTES.licensing, {}, opts),
     supabase.from('contracts_license_payments').select('payment_ref, amount_usd, confirmed_at, module, service_module, site_url').order('confirmed_at', { ascending: false }).limit(2000),
     iaView('recargas', opts),
     iaView('finanzas', opts),
     supabase.from('warp_pilot_requests').select('id', { count: 'exact', head: true }),
+    supabase.from('contracts_license_revocations').select('payment_ref, reason').not('payment_ref', 'is', null).limit(2000),
   ]);
   const enginePayments = lic.ok ? normalizeLicensingInstallations(lic.json).flatMap((i) => i.payments) : [];
   const noticeRows = notice.error ? [] : notice.data || [];
-  const merged = mergeLicensePayments(enginePayments, noticeRows);
+  const merged = mergeLicensePayments(enginePayments, noticeRows, refundedPaymentRefs(revs?.error ? [] : revs?.data || []));
   const licenses = lic.ok || !notice.error ? summarizeLicenses(merged, { engineAvailable: lic.ok, noticeAvailable: !notice.error }) : null;
   const ia = rec.ok ? summarizeIa(rec.items, fin.ok ? fin.meta?.totals : null) : null;
   const assistedCount = assisted.error ? null : assisted.count;

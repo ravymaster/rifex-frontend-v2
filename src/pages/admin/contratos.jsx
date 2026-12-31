@@ -30,7 +30,7 @@ const th = { textAlign: 'left', padding: '10px 12px', fontSize: 12, color: '#6B7
 const td = { padding: '10px 12px', fontSize: 13, borderBottom: '1px solid #F3F4F6', verticalAlign: 'top' };
 const btn = { minHeight: 40, padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0f766e', color: '#fff', fontWeight: 700, cursor: 'pointer' };
 const badge = (bg, fg) => ({ display: 'inline-block', padding: '2px 8px', borderRadius: 999, background: bg, color: fg, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' });
-const STATUS_COLORS = { trial: ['#E0F2FE', '#075985'], active: ['#DCFCE7', '#166534'], expired: ['#FEE2E2', '#991B1B'], none: ['#F3F4F6', '#374151'], sin_estado: ['#F3F4F6', '#374151'] };
+const STATUS_COLORS = { trial: ['#E0F2FE', '#075985'], active: ['#DCFCE7', '#166534'], expired: ['#FEE2E2', '#991B1B'], revoked: ['#FEE2E2', '#991B1B'], none: ['#F3F4F6', '#374151'], sin_estado: ['#F3F4F6', '#374151'] };
 
 export function fmtDate(iso, withTime = true) {
   if (!iso) return '—';
@@ -89,7 +89,7 @@ export function ContratosTable({ sites }) {
                 </td>
                 <td style={td}>{s.plugin_version || <span style={{ color: '#6B7280' }}>Sin informar</span>}</td>
                 <td style={td}>{s.module_label}</td>
-                <td style={td}><span style={badge(bg, fg)}>{s.status_view.label}</span></td>
+                <td style={td}><span style={badge(bg, fg)}>{s.status_view.label}</span>{s.revocation?.reason && <div style={{ fontSize: 12, color: '#6B7280' }}>Motivo: {s.revocation.reason}</div>}</td>
                 <td style={td}>
                   {fmtDate(s.status_view.ends, false)}
                   {s.status_view.ends && <div style={{ fontSize: 12, color: '#6B7280' }}>{daysLabel(s.status_view.days)}</div>}
