@@ -149,7 +149,9 @@ test('MAPA 1: si incluye Warp, solo la landing pública y el enlace de cuenta, s
   const entries = [...siteMap.navigation, ...siteMap.content];
   const warpEntries = entries.filter((e) => /warp/.test(e.href || ''));
   for (const e of warpEntries) {
-    assert.ok(['/warp-conversacional', '/panel/warp'].includes(e.href), e.href);
+    // Rifex 2027: también Warp Rent (tema público) y su documentación.
+    assert.ok(['/warp-conversacional', '/panel/warp'].includes(e.href) || /^\/(warp-rent|documentacion\/warp-rent)(\/|$)/.test(e.href), e.href);
+    if (/warp-rent/.test(e.href)) assert.equal(e.access, 'public');
     if (e.href === '/panel/warp') assert.equal(e.access, 'account');
     if (e.href === '/warp-conversacional') assert.equal(e.access, 'public');
   }
