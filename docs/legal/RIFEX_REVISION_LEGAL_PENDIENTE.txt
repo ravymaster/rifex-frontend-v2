@@ -184,3 +184,31 @@ Estado: MODIFICAR
 Observación del abogado:
 Redacción recomendada:
 Norma o fundamento, si corresponde:
+
+------------------------------------------------------------
+WARP ASSISTANT E IA — Términos #asistente/#ia/#consumidores, Privacidad 1.3 #asistente-ia, Reembolsos 1.2
+(agregado 2026-12-30; textos aprobados por Rodrigo para publicar, sujetos a esta revisión)
+------------------------------------------------------------
+A. Identidad del responsable: las políticas dicen «Rifex (rifex.pro)» sin razón social, RUT ni domicilio.
+   La Ley 21.719 (vigente desde el 01/12/2026) exige identificar al responsable.
+B. Rol de Rifex frente a los visitantes de los sitios de clientes: el texto dice que Rifex trata «por cuenta» del
+   dueño (encargado). No existe hoy un contrato de encargo de tratamiento con los clientes; revisar si se requiere.
+C. Transferencia internacional: OpenAI y Railway procesan fuera de Chile; la región no está confirmada y no se
+   describen garantías. Revisar requisitos de la Ley 21.719.
+D. Conservación en OpenAI: el texto no afirma borrado (correcto). Confirmar con la cuenta OpenAI de Rodrigo la
+   política de retención aplicable a la API para poder informarla con precisión.
+E. Saldo no usado no reembolsable salvo cobro erróneo, falla atribuible a Rifex o exigencia legal (política
+   comercial aprobada por Rodrigo): validar frente a la Ley 19.496 (retracto art. 3 bis y cláusulas abusivas art. 16).
+F. Limitación de responsabilidad por respuestas de IA y daños indirectos: validar alcance frente al art. 16 de la
+   Ley 19.496 (el texto ya dice «en la medida permitida»).
+G. Consentimiento del visitante: el widget no muestra un aviso general de IA (Notebook lo anotó para 1.19); hoy la
+   obligación de informar recae en el dueño del sitio. Revisar si basta.
+H. Ley 21.719: revisar derechos adicionales (portabilidad, oposición a decisiones automatizadas) y deber de informar.
+I. Readme de Warp Assistant 1.18.8 (e74a08a4…): corrige los datos del Consultor; no menciona la IP del encargado del
+   saldo al iniciar sesión (Privacidad 1.3 sí la declara). Corrección menor para la próxima versión.
+J. Recargas en USD por PayPal: revisar la documentación tributaria (boleta/factura) que corresponde emitir.
+
+Estado: PUBLICAR CON GO DE RODRIGO; REVISIÓN PROFESIONAL PENDIENTE
+Observación del abogado:
+Redacción recomendada:
+Norma o fundamento, si corresponde:
