@@ -43,7 +43,8 @@ test('EDITORIAL 2: primera pantalla de software: texto aprobado, botón «Explor
   assert.match(CATALOG_SRC, /signature: 'Rifex — De tu idea a la realidad\.'/);
   assert.match(HOME_SRC, /\{SLOGAN\.titleLines\[0\]\}/);
   assert.doesNotMatch(HOME_SRC + LAYOUT, /Tecnología que trabaja/);
-  assert.match(HOME_SRC, /<a href="#directorio" className=\{styles\.btnPrimary\}>\s*Explorar productos/);
+  // HOME RIFEX 2027 (2026-12-31): «Explorar productos» lleva a la vitrina (#productos), o al directorio si vuelven los módulos anteriores.
+  assert.match(HOME_SRC, /<a href=\{legacy \? '#directorio' : '#productos'\} className=\{styles\.btnPrimary\}>\s*Explorar productos/);
   assert.doesNotMatch(HOME_SRC, /TicketSample|entrada-ejemplo-qr|heroVisual|heroGrid/);
   assert.equal(exists('public/images/home/entrada-ejemplo-qr.svg'), false);
   assert.match(HOME_CSS, /\.hero \{\s*background: var\(--ink\);\s*color: #fff;/);
@@ -67,7 +68,8 @@ test('EDITORIAL 2b: directorio de dos columnas (filas en móvil) con las cuatro 
 });
 
 test('EDITORIAL 3: sin brillos, gradientes, gráficos flotantes ni fondos oscuros en la portada', () => {
-  const css = stripComments(HOME_CSS);
+  // HOME RIFEX 2027 (2026-12-31): la única capa degradada permitida es la que oscurece la foto de la primera pantalla (.heroShade).
+  const css = stripComments(HOME_CSS).replace(/\.heroShade \{[^}]*\}/g, '');
   assert.doesNotMatch(css, /gradient|box-shadow|backdrop-filter|filter:\s*blur|animation|@keyframes/);
   assert.doesNotMatch(css, /capCard|capGrid|homeNavy/);
   assert.match(css, /\.page \{[\s\S]*?background: #fff;/);
@@ -98,7 +100,7 @@ test('EDITORIAL 6: Asistente IA usa el nombre público «Asistente de IA», menc
 });
 
 test('EDITORIAL 7: Integraciones: WordPress disponible, sin Contratos en producción, embebidos según disponibilidad real', () => {
-  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"));
+  const area = HOME_SRC.slice(HOME_SRC.indexOf("id: 'integraciones'"), HOME_SRC.indexOf('export const FEATURED'));
   assert.match(area, /label: 'Instalar en WordPress', href: '\/wordpress#instalacion'/);
   // Contratos Universales publicado en PROD (2026-12-10): tarjeta entre el plugin de WordPress y «Otros sitios web».
   const keys = [...area.matchAll(/key: '([^']+)'/g)].map((m) => m[1]);

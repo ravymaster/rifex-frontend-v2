@@ -394,3 +394,137 @@
 .titleCompact { font-size: clamp(44px, 6vw, 80px); }
 .leadCompact { margin-top: 22px; max-width: 60ch; }
 .areaFirst { padding-top: 56px; border-top: none; }
+
+/* ---------- HOME RIFEX 2027 (2026-12-31): primera pantalla con foto y vitrina ---------- */
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.heroPhoto {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: clamp(460px, 40vw, 600px);
+  display: flex;
+  align-items: center;
+  padding: 72px 0;
+  background: #0a1633;
+}
+.heroBg { object-fit: cover; object-position: center right; z-index: -2; }
+/* Capa azul a la izquierda para que el título se lea siempre; la foto ya viene oscurecida. */
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(8, 18, 44, 0.86) 0%, rgba(8, 18, 44, 0.6) 42%, rgba(8, 18, 44, 0.08) 75%);
+}
+.heroContent { position: relative; width: 100%; }
+.titlePhoto { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -0.035em; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35); }
+.leadPhoto { margin-top: 24px; max-width: 56ch; font-size: 19px; color: rgba(255, 255, 255, 0.9); }
+.heroActionsPhoto { margin-top: 28px; }
+
+/* Vitrina */
+.showroom { padding: 72px 0 88px; background: var(--soft); scroll-margin-top: 64px; }
+.showTitle {
+  margin: 0 0 28px;
+  font-size: clamp(28px, 3.2vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.star {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--ink);
+  color: #fff;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.starMedia { position: relative; min-height: 360px; }
+.starBody { display: flex; flex-direction: column; gap: 14px; padding: 40px 44px; }
+.starKicker {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.starName { margin: 4px 0 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.starTitle { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 700; color: #fff; }
+.starText { margin: 0; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, 0.8); max-width: 52ch; }
+.starPoints { list-style: none; margin: 2px 0 0; padding: 0; display: grid; gap: 8px; }
+.starPoints li { display: flex; gap: 10px; font-size: 15.5px; color: rgba(255, 255, 255, 0.92); }
+.starActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.starActions > a { min-height: 50px; padding: 0 22px; font-size: 16px; }
+
+.pcGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.pc {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+a.pc:hover { border-color: #9aa5bd; transform: translateY(-2px); }
+a.pc:hover .arrow { transform: translateX(4px); }
+a.pc:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.pcWide { grid-column: span 2; }
+.pcMedia { position: relative; aspect-ratio: 3 / 2; background: #e6eaf2; }
+.pcWide .pcMedia { aspect-ratio: auto; min-height: 260px; flex: 1 1 auto; }
+.pcImg { object-fit: cover; }
+.pcIsSoon .pcImg { filter: saturate(0.75); }
+.pcSoon {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(11, 27, 63, 0.9);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pcBody { display: flex; flex-direction: column; gap: 10px; padding: 22px 24px 24px; flex: 1; }
+.pcWide .pcBody { flex: 0 0 auto; }
+.pcName { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; }
+.pcText { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--ink2); }
+.pcRubros { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.pcRubros li { padding: 5px 11px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+.rubroReady { background: #e6f4ea; color: #14532d; }
+.rubroSoon { background: #eef0f5; color: #5d6781; }
+.pcLegend { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.dotReady, .dotSoon { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.dotReady { background: #22a05a; }
+.dotSoon { background: #b9c0d1; margin-left: 10px; }
+.pcCta { margin-top: auto; padding-top: 6px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15.5px; }
+.pcCtaSoon { margin-top: auto; padding-top: 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
+
+@media (max-width: 1023px) {
+  .star { grid-template-columns: minmax(0, 1fr); }
+  .starMedia { min-height: 0; aspect-ratio: 3 / 2; }
+  .pcGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .heroPhoto { min-height: 0; padding: 56px 0 48px; }
+  .heroBg { object-position: 70% center; }
+  /* En móvil el texto ocupa todo el ancho: capa más pareja. */
+  .heroShade { background: linear-gradient(180deg, rgba(8, 18, 44, 0.78) 0%, rgba(8, 18, 44, 0.72) 60%, rgba(8, 18, 44, 0.55) 100%); }
+  .titlePhoto { font-size: clamp(34px, 10vw, 48px); }
+  .leadPhoto { font-size: 16.5px; }
+  .heroActionsPhoto .btnGhost { width: 100%; justify-content: center; }
+  .showroom { padding: 48px 0 56px; }
+  .starBody { padding: 26px 22px 28px; }
+  .starTitle { font-size: 19px; }
+  .starActions > * { width: 100%; justify-content: center; }
+  .pcGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pcWide { grid-column: auto; }
+  .pcWide .pcMedia { aspect-ratio: 3 / 2; min-height: 0; }
+}
