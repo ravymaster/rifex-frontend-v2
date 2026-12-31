@@ -321,7 +321,7 @@ test("terminos.js (corporativo público): sección Eventos/Campañas/plataforma 
   assert.match(src, /Módulos anteriores: Eventos, entradas digitales y Campañas de recaudación/);
   // 2026-12-28 (cierre comercial): modelo vigente primero; condiciones históricas conservadas.
   assert.match(src, /id="productos"/);
-  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, licencias, saldo de IA y las condiciones que se mantienen para los módulos anteriores\./);
+  assert.match(src, /Condiciones de uso de Rifex: temas y plugins para WordPress, Warp Assistant, licencias, saldo y recargas de IA y las condiciones que se mantienen para los módulos anteriores\./);
   assert.doesNotMatch(src, /id="comprador"/);
   assert.doesNotMatch(src, /id="creador"/);
   assert.doesNotMatch(src, /href="\/reglas-iniciativas-premio"/);
