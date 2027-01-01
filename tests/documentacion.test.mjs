@@ -93,11 +93,11 @@ test('DOC 7: referencia 2026-12-29 — contrastada con versiones vigentes, sin f
   assert.doesNotMatch(txt, /@gmail|hostingersite|ProMaq|sandbox/i);
 });
 
-test('DOC 8: Warp Tickets (CIERRE 2026) — probado, sin descarga anunciada como disponible, sin precios inventados ni datos internos', async () => {
+test('DOC 8: Warp Tickets (2027-01-01) — probado, gratis descargable en /warp-tickets, Pro sin descarga, sin precios inventados ni datos internos', async () => {
   const { WARP_TICKETS_PAGES, WARP_TICKETS_VERSIONS } = await import('../src/lib/docs/docsWarpTickets.js');
   assert.deepEqual({ ...WARP_TICKETS_VERSIONS }, { free: '1.1.1', pro: '1.0.0' });
   const t = JSON.stringify(WARP_TICKETS_PAGES);
-  for (const s of ['todavía no se descarga desde Rifex', 'sin comisión', 'WT-7K2M-QX9P', 'Esta entrada ya fue usada', 'solo lectura', 'Ajustes › Licencias Warp', 'Todas las funciones', 'Reemplazar el actual con el subido']) assert.ok(t.includes(s) || t.includes(s.replace('sin comisión', 'no cobra comisión')), s);
+  for (const s of ['Pro todavía no se descarga desde Rifex', '/warp-tickets#descarga', 'sin comisión', 'WT-7K2M-QX9P', 'Esta entrada ya fue usada', 'solo lectura', 'Ajustes › Licencias Warp', 'Todas las funciones', 'Reemplazar el actual con el subido']) assert.ok(t.includes(s) || t.includes(s.replace('sin comisión', 'no cobra comisión')), s);
   assert.doesNotMatch(t, /\$\s?\d|US\$|CLP|descarga gratis|descárgalo/i);
   assert.doesNotMatch(t, /@gmail|hostingersite|CREDENCIALES|PRIVADO|sandbox|Teatro Doris/i);
   for (const p of WARP_TICKETS_PAGES) assert.equal(p.group, 'Warp Tickets');

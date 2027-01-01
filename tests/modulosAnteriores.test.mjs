@@ -82,8 +82,8 @@ test('SITEMAP 1: oculto sin landings ni políticas de módulos; "all" igual al a
   for (const p of ['/', '/warp-conversacional', '/wordpress', '/planes', '/contacto']) assert.ok(hidden.includes(p), p);
   // 21 rutas de antes + /temas, /plugins, /integraciones, /hosting y /warp-rent, más /contratos,
   // 3 páginas de documentación y los 18 pasos de la guía Warp Rent (2026-12-28), y 6 páginas de referencia (2026-12-29),
-  // y las 2 guías de Warp Tickets (CIERRE 2026, 2026-12-31).
-  assert.equal(sitemapPaths('all').length, 57);
+  // las 2 guías de Warp Tickets (CIERRE 2026, 2026-12-31) y la página /warp-tickets (2027-01-01).
+  assert.equal(sitemapPaths('all').length, 58);
   for (const p of ['/temas', '/plugins', '/integraciones', '/hosting']) assert.ok(hidden.includes(p), p);
   assert.match(sitemapXml(''), /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<urlset/);
   assert.ok(!fs.existsSync('public/sitemap.xml'), 'el archivo estático ganaría a la página');

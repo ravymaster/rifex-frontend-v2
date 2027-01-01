@@ -1,0 +1,5 @@
+/* Warp Tickets: grilla de 3 capturas (las tarjetas reutilizan warpRent.module.css). */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.shotMedia { background: #0b1020; }
+.shotImg { object-fit: contain; }
+@media (max-width: 860px) { .shots { grid-template-columns: minmax(0, 1fr); gap: 16px; } }

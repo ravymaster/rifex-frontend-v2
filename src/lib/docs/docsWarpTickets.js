@@ -2,15 +2,19 @@
 // Documentación pública de Warp Tickets (gratis) y Warp Tickets Pro (CIERRE 2026, 2026-12-31).
 // Fuente: manuales entregados con Warp Tickets 1.1.0 (WARP_TICKETS/v1.1.0/DOCUMENTACION) y la segunda
 // auditoría de la 1.1.1 (laboratorio WordPress 7.2, PHP 8.2, WooCommerce con HPOS, CLP). Pro 1.0.0.
-// Reglas: solo lo probado; el producto aún no se descarga desde Rifex y se dice; sin precios que no
-// estén publicados; sin claves, datos reales ni documentos internos.
+// Reglas: solo lo probado; el plugin gratuito se descarga en /warp-tickets (2027-01-01, DEV) y Pro todavía no se
+// vende (falta su producto de licencia) y se dice; sin precios que no estén publicados; sin claves, datos reales ni documentos internos.
 // Mismo formato de bloques que docsContent.js. Import relativo y sin JSX.
 
 export const WARP_TICKETS_VERSIONS = Object.freeze({ free: '1.1.1', pro: '1.0.0' });
 
 const V = WARP_TICKETS_VERSIONS;
 const AVAILABILITY = {
-  note: 'Warp Tickets está en su auditoría final y todavía no se descarga desde Rifex. Cuando esté disponible lo anunciaremos en la portada. Si quieres usarlo antes, escríbenos desde Soporte.',
+  note: `Warp Tickets ${V.free} (gratis) se descarga en la página Warp Tickets, con su huella SHA-256 para verificar el archivo.`,
+  tone: 'info',
+};
+const AVAILABILITY_PRO = {
+  note: 'Warp Tickets Pro todavía no se descarga desde Rifex: su licencia aún no está a la venta. Cuando esté disponible lo anunciaremos en la página Warp Tickets. Si quieres usarlo antes, escríbenos desde Soporte.',
   tone: 'info',
 };
 
@@ -26,7 +30,7 @@ export const WARP_TICKETS_PAGES = Object.freeze([
       {
         id: 'disponibilidad',
         title: 'Disponibilidad',
-        blocks: [AVAILABILITY, { links: [{ label: 'Soporte', href: '/soporte' }] }],
+        blocks: [AVAILABILITY, { links: [{ label: 'Ir a la descarga', href: '/warp-tickets#descarga' }, { label: 'Soporte', href: '/soporte' }] }],
       },
       {
         id: 'requisitos',
@@ -131,7 +135,7 @@ export const WARP_TICKETS_PAGES = Object.freeze([
       {
         id: 'disponibilidad',
         title: 'Disponibilidad',
-        blocks: [AVAILABILITY, { links: [{ label: 'Licencias Warp', href: '/documentacion/licencias' }] }],
+        blocks: [AVAILABILITY_PRO, { links: [{ label: 'Licencias Warp', href: '/documentacion/licencias' }, { label: 'Soporte', href: '/soporte' }] }],
       },
       {
         id: 'que-incluye',

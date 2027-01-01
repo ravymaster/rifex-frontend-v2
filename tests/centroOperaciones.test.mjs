@@ -128,7 +128,7 @@ test('OPS 6: contador de descargas sin identificación: canal por agente, produc
   assert.ok(isValidCount({ product: 'warp-assistant', version: '1.18.7', channel: 'web' }));
   assert.ok(!isValidCount({ product: 'warp-assistant', version: '../x', channel: 'web' }));
   assert.ok(!isValidCount({ product: 'rifas', version: '1.0.0', channel: 'web' }));
-  assert.deepEqual(PRODUCT_KEYS, ['warp-rent-theme', 'warp-rent-core', 'warp-assistant', 'contratos-universales']);
+  assert.deepEqual(PRODUCT_KEYS, ['warp-rent-theme', 'warp-rent-core', 'warp-assistant', 'contratos-universales', 'warp-tickets']);
   const range = dayRange(3, NOW);
   const agg = aggregateDownloads([
     { product: 'warp-assistant', version: '1.18.7', day: range[2], channel: 'actualizacion', count: 4 },
@@ -142,7 +142,7 @@ test('OPS 6: contador de descargas sin identificación: canal por agente, produc
   assert.equal(wa.actualizacion, 4);
   assert.deepEqual(wa.versiones[0], { version: '1.18.7', count: 4 });
   // Las tres rutas de descarga cuentan solo tras entregar el ZIP (200) y sin guardar quién descarga.
-  for (const f of ['src/pages/api/warp-plugin/package.js', 'src/pages/api/contratos-universales/package.js', 'src/pages/api/warp-rent/descarga.js']) {
+  for (const f of ['src/pages/api/warp-plugin/package.js', 'src/pages/api/contratos-universales/package.js', 'src/pages/api/warp-rent/descarga.js', 'src/pages/api/warp-tickets/descarga.js']) {
     const src = read(f);
     assert.match(src, /if \(r\.status === 200[^)]*\) await countDownload\(/, f);
   }
