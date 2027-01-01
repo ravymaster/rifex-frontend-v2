@@ -300,7 +300,7 @@ export const PRODUCTS = [
   {
     key: 'contratos',
     name: 'Contratos Universales',
-    text: 'Contratos, inventario, operaciones y finanzas para tu negocio de arriendo, desde WordPress.',
+    text: 'Mini ERP para tu negocio de arriendo en WordPress: reservas, inventario, contratos con PDF, entregas, devoluciones, mantención y finanzas.',
     image: '/images/home/04-contratos-universales.webp',
     alt: 'Ilustración de contratos y gestión de arriendos',
     href: '/contratos',

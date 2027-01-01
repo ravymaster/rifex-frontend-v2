@@ -5,8 +5,11 @@
 // responde con el motor de Warp sin llamar al modelo (0 tokens); el saldo prepago es opcional.
 // PSCG: PUBLIC_INDEXABLE (2026-12-28). Tema y core GRATIS (core 0.2.15+: Vehículos y Maquinaria sin licencia). El único
 // pago es Contratos Universales (complemento opcional, src/lib/licenciaWarp.js). Descargas desde Storage vía
-// src/lib/warpRentDownloads.js; Contratos baja de su canal en /contratos. Demo: AndesRent.
+// src/lib/warpRentDownloads.js; Contratos baja de su canal en /contratos. Demos (2027-01-01): AndesRent
+// (vehículos) y ProMaq Rental (maquinaria), tarjetas con foto y la misma importancia; los demás rubros
+// van como «Próximamente». Fotos: public/images/warp-rent/ (catálogo de la demo y foto de Rodrigo).
 import Link from 'next/link';
+import Image from 'next/image';
 import Layout from '@/components/Layout';
 import { ProductPage, ProductHero, ProductFeatureGrid, ProductSteps, ProductFaq } from '@/components/product/ProductSections';
 import { WHATSAPP_NUMBER } from '@/lib/contactoOficial';
@@ -21,6 +24,32 @@ export const PAGE_TITLE = 'Warp Rent: tema gratis para negocios de arriendo en W
 export const PAGE_DESCRIPTION = 'Tema y motor de reservas gratis para WordPress y WooCommerce: arriendo de vehículos y de maquinaria, con catálogo, reservas por fechas y guía de IA sin consumo de tokens.';
 export const CANONICAL_PATH = '/warp-rent';
 export const DEMO_URL = 'https://planar-antiquewhite-cassowary-94.hostingersite.com/';
+export const DEMO_MAQ_URL = 'https://bustling-forestgreen-emu-65.hostingersite.com/';
+
+// Demos operativas con la misma importancia visual (mismo componente y tamaño).
+export const DEMOS = [
+  {
+    key: 'andesrent',
+    name: 'AndesRent',
+    rubro: 'Arriendo de vehículos',
+    desc: 'Autos y camionetas para la montaña: busca fechas, revisa el catálogo, reserva y abre el asistente de IA.',
+    url: DEMO_URL,
+    image: '/images/warp-rent/demo-andesrent.webp',
+    alt: 'Jeep en la montaña, foto del catálogo de la demo AndesRent',
+  },
+  {
+    key: 'promaq',
+    name: 'ProMaq Rental',
+    rubro: 'Arriendo de maquinaria',
+    desc: 'Maquinaria para obras con tarifa por hora, día o jornada: revisa los equipos, elige fechas y reserva.',
+    url: DEMO_MAQ_URL,
+    image: '/images/warp-rent/demo-promaq.webp',
+    alt: 'Galpón con camiones y maquinaria pesada junto a un escritorio de gestión',
+  },
+];
+
+export const SOON_SECTORS = ['Herramientas', 'Alojamientos', 'Eventos', 'Bodegas'];
+
 export const WHATSAPP_MESSAGE = 'Hola, vi Warp Rent en Rifex y quiero el sitio para mi negocio de arriendo.';
 export const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
@@ -77,19 +106,20 @@ export const FAQ = [
   { q: '¿Qué se paga?', a: `Solo Contratos Universales, si lo quieres: ${LICENCIA.precio} ${LICENCIA.periodo}. ${LICENCIA.dondeComprar}` },
 ];
 
-function SitePreview() {
+function DemoCard({ d }) {
   return (
-    <div className={styles.preview} aria-hidden="true">
-      <div className={styles.previewBar}><span /><span /><span /></div>
-      <div className={styles.previewNav}><b>Tu negocio</b><em>Inicio · Catálogo · Reservar · Contacto</em></div>
-      <div className={styles.previewHero}>Arriendo de vehículos y maquinaria</div>
-      <div className={styles.previewSearch}><i>Oficina de retiro</i><i>Retiro</i><i>Devolución</i><b>Buscar</b></div>
-      <div className={styles.previewCars}>
-        {['Camioneta 4x4', 'Retroexcavadora', 'Van 12 pasajeros'].map((t) => (
-          <div key={t} className={styles.previewCar}><div /><p>{t}</p><small>Desde $35.000 por día</small></div>
-        ))}
+    <article className={styles.demoCard} data-testid={`warp-rent-demo-${d.key}`}>
+      <div className={styles.demoMedia}>
+        <Image src={d.image} alt={d.alt} fill sizes="(max-width: 860px) 100vw, 560px" className={styles.demoImg} />
+        <span className={styles.demoBadge}>Demo en vivo</span>
       </div>
-    </div>
+      <div className={styles.demoBody}>
+        <p className={styles.demoRubro}>{d.rubro}</p>
+        <h3 className={styles.demoName}>{d.name}</h3>
+        <p className={styles.demoDesc}>{d.desc}</p>
+        <a href={d.url} className={landing.btnPrimary} target="_blank" rel="noopener noreferrer">Ver demo</a>
+      </div>
+    </article>
   );
 }
 
@@ -102,7 +132,7 @@ export default function WarpRentLanding() {
           title="Warp Rent: tu negocio de arriendo en línea"
           subtitle="Tema y motor de reservas gratis para WordPress. Instalas, eliges tu rubro y tienes sitio con catálogo, reservas por fechas y un asistente de IA que no consume tokens."
           primaryCta={{ label: 'Descargar gratis', href: '#descarga' }}
-          secondaryCta={{ label: 'Ver la demo en vivo', href: '#demo' }}
+          secondaryCta={{ label: 'Ver las demos en vivo', href: '#demo' }}
           chips={[
             { value: 'Gratis', label: 'Tema y core' },
             { value: '2 rubros', label: 'Vehículos y Maquinaria' },
@@ -110,16 +140,21 @@ export default function WarpRentLanding() {
           ]}
         />
 
-        <section id="demo" className={`${landing.section} ${styles.demo}`} aria-labelledby="demo-title">
-          <div>
+        <section id="demo" className={landing.section} aria-labelledby="demo-title">
+          <div className={landing.sectionHead}>
             <h2 id="demo-title" className={landing.sectionTitle}>Míralo funcionando</h2>
-            <p className={landing.sectionSubtitle}>AndesRent, sitio de demostración con datos de ejemplo: busca fechas, revisa el catálogo y abre el asistente de IA.</p>
-            <div className={styles.demoActions}>
-              <a href={DEMO_URL} className={landing.btnPrimary} target="_blank" rel="noopener noreferrer" data-testid="warp-rent-demo">Abrir la demo</a>
-              <a href={WHATSAPP_URL} className={landing.btnSecondary} target="_blank" rel="noopener noreferrer">Lo quiero para mi negocio</a>
-            </div>
+            <p className={landing.sectionSubtitle}>Dos sitios de demostración con datos de ejemplo, uno por rubro.</p>
           </div>
-          <SitePreview />
+          <div className={styles.demoGrid} data-testid="warp-rent-demo">
+            {DEMOS.map((d) => <DemoCard key={d.key} d={d} />)}
+          </div>
+          <div className={styles.soonRow}>
+            <span className={styles.soonLabel}>Otros rubros:</span>
+            {SOON_SECTORS.map((t) => <span key={t} className={styles.soonChip}>{t} · Próximamente</span>)}
+          </div>
+          <div className={styles.demoActions}>
+            <a href={WHATSAPP_URL} className={landing.btnSecondary} target="_blank" rel="noopener noreferrer">Lo quiero para mi negocio</a>
+          </div>
         </section>
 
         <section id="descarga" className={landing.section} aria-labelledby="descarga-title" data-testid="warp-rent-descarga">
