@@ -51,7 +51,7 @@ test('AYUDA 1: la web pública no ofrece cuenta; cada tema enlaza a una página 
 });
 
 test('AYUDA 2: temas cerrados Rifex 2027; sin administración, módulos retirados, tokens ni rutas privadas', () => {
-  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'documentacion', 'descargas', 'maquinaria', 'warp-tickets', 'support']);
+  assert.deepEqual([...HELP_TOPICS], ['elegir-producto', 'instalar-warp-rent', 'demos-warp-rent', 'licencias-y-pagos', 'saldo-ia', 'hosting-requisitos', 'integraciones', 'documentacion', 'descargas', 'maquinaria', 'warp-tickets', 'support']);
   for (const t of RETIRED_TOPICS) assert.equal(readHelp({ topic: t }), null, `tema retirado ${t}`);
   assert.deepEqual(cap.inputSchema, { type: 'object', properties: { topic: { type: 'string', enum: [...HELP_TOPICS], description: 'Tema exacto del menú, de la lista cerrada.' } }, required: ['topic'], additionalProperties: false });
   const all = JSON.stringify(HELP_TOPIC_PATHS) + JSON.stringify(HELP_TOPICS.map((t) => readHelp({ topic: t })));
