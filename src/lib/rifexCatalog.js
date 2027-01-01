@@ -69,6 +69,16 @@ export const CATEGORIES = [
         ],
       },
       {
+        key: 'warp-tickets',
+        title: 'Warp Tickets',
+        status: 'Plugin gratis · Pro próximamente',
+        text: 'Vende entradas desde tu WordPress con WooCommerce: funciones, tipos de entrada, entradas con QR en PDF por correo y control de acceso desde el celular. Sin comisión por entrada.',
+        actions: [
+          { label: 'Ver Warp Tickets', href: '/warp-tickets', primary: true },
+          { label: 'Descargar', href: '/warp-tickets#descarga' },
+        ],
+      },
+      {
         key: 'asistente-wp',
         title: 'Asistente de IA para WordPress',
         status: 'Plugin gratis · IA prepago',

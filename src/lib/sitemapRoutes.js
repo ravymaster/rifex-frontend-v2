@@ -17,6 +17,7 @@ const ROUTES = [
   ['/integraciones', null],
   ['/hosting', null],
   ['/warp-rent', null],
+  ['/warp-tickets', null],
   ['/contratos', null],
   ['/documentacion', null],
   ['/documentacion/asistente-ia', null],

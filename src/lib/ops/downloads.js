@@ -13,6 +13,7 @@ export const PRODUCTS = Object.freeze([
   { key: 'warp-rent-core', label: 'Warp Rent Core', kind: 'Plugin', source: 'warp-rent' },
   { key: 'warp-assistant', label: 'Warp Assistant (Asistente de IA)', kind: 'Plugin', source: 'warp_plugin_releases' },
   { key: 'contratos-universales', label: 'Contratos Universales', kind: 'Plugin', source: 'contratos_plugin_releases' },
+  { key: 'warp-tickets', label: 'Warp Tickets', kind: 'Plugin', source: 'warp-tickets' },
 ]);
 export const PRODUCT_KEYS = Object.freeze(PRODUCTS.map((p) => p.key));
 export const productLabel = (k) => PRODUCTS.find((p) => p.key === k)?.label || k;

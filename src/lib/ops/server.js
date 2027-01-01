@@ -16,6 +16,7 @@ import { mergeLicensePayments, summarizeLicenses, summarizeIa, consolidate } fro
 import { aggregateDownloads, PRODUCTS } from './downloads.js';
 import { countByStatus } from './support.js';
 import { DOWNLOADS as WARP_RENT_DOWNLOADS } from '../warpRentDownloads.js';
+import { TICKETS_DOWNLOADS } from '../warpTicketsDownloads.js';
 import { compareVersions } from '../warpPluginChannel.js';
 
 export const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -160,6 +161,7 @@ export async function loadProducts(supabase) {
     let versions;
     if (p.key === 'warp-assistant') versions = withCounts(p.key, wa);
     else if (p.key === 'contratos-universales') versions = withCounts(p.key, cu);
+    else if (p.key === 'warp-tickets') versions = TICKETS_DOWNLOADS.map((d) => ({ version: d.version, size: d.size, published: true, created_at: null, file: d.file, downloads: dl.ok ? counts[`${p.key}@${d.version}`] || 0 : null }));
     else versions = warpRent(p.key === 'warp-rent-theme' ? 'warp-rent-theme-' : 'warp-rent-core-', p.key);
     // Vigente = la versión publicada más alta (igual que el manifest del canal), no la última registrada.
     const published = versions ? versions.filter((v) => v.published).sort((a, b) => compareVersions(b.version, a.version)) : null;
@@ -170,7 +172,7 @@ export async function loadProducts(supabase) {
       published_count: published ? published.length : null,
       total_downloads: versions && dl.ok ? versions.reduce((s, v) => s + (v.downloads || 0), 0) : null,
       channel: p.key === 'warp-assistant' || p.key === 'contratos-universales' ? 'Actualizaciones automáticas desde rifex.pro' : 'Descarga manual desde rifex.pro (sin canal de actualización)',
-      wordpress_org: p.source === 'warp-rent' ? 'En preparación (no enviado)' : 'No aplica',
+      wordpress_org: p.source === 'warp-rent' || p.key === 'warp-tickets' ? 'En preparación (no enviado)' : 'No aplica',
     };
   });
   return { products, downloads_ok: dl.ok };

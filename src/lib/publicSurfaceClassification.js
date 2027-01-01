@@ -200,6 +200,13 @@ export const PSCG_REGISTRY = [
     notes: "WARP RENT (2026-12-25; 2026-12-28 cierre comercial) — tema + Warp Rent Core GRATIS, rubros Vehículos y Maquinaria; Contratos Universales como complemento de pago. Descargas verificadas por SHA-256 (tema 0.2.17, core 0.2.19) y demo AndesRent. Indexable y en sitemap.",
   },
   {
+    path: "/warp-tickets",
+    file: "src/pages/warp-tickets.jsx",
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
+    robotsDisallow: false,
+    notes: "WARP TICKETS (2027-01-01, preparado en DEV) — plugin gratuito 1.1.1 para vender entradas con WooCommerce; descarga verificada por SHA-256 (/api/warp-tickets/descarga). Warp Tickets Pro 1.0.0 presentado sin venta ni descarga (falta su producto de licencia). Indexable y en sitemap.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
