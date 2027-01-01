@@ -12,7 +12,8 @@ test('ASISTENTE 1: ficha de Contratos Universales con para qué sirve y enlace a
   const c = s.items.find((i) => i.service === 'contracts');
   assert.ok(c, 'existe');
   assert.equal(c.name, 'Contratos Universales');
-  assert.match(c.summary, /Plugin de WordPress para emitir contratos de arriendo/);
+  assert.match(c.summary, /Mini ERP para WordPress especializado en la gestión integral de negocios de arriendo/);
+  assert.match(c.summary, /contratos con folio correlativo/);
   assert.match(c.summary, /Arriendo de vehículos/);
   assert.ok(c.url.endsWith('/contratos'), c.url);
   assert.ok(c.create_url.endsWith('/contratos#descarga'), c.create_url);

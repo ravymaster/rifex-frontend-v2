@@ -18,7 +18,7 @@
 import { publicOrigin } from './publicOrigin.js';
 import { CONTRATOS_MODULOS } from '../contratosModulos.js';
 
-export const HELP_VERSION = '2026-12-31';
+export const HELP_VERSION = '2027-01-01';
 export const HELP_FIELDS = Object.freeze(['title', 'summary', 'steps', 'url', 'requires_session', 'safety_notice']);
 
 const NO_SECRETS =
@@ -29,8 +29,8 @@ const TOPICS = Object.freeze({
     session: false,
     title: '¿Qué producto necesito?',
     summary:
-      'Negocio de arriendo de vehículos o maquinaria: Warp Rent (tema y core gratis). Contratos de arriendo con firma y PDF: Contratos Universales ' +
-      '(US$12,90 al año por módulo y sitio). Un asistente en tu sitio web: el Asistente de IA (plugin gratis para WordPress; la IA se paga con saldo prepago). ' +
+      'Negocio de arriendo de vehículos o maquinaria: Warp Rent (tema y core gratis). Gestión completa del arriendo (reservas, inventario, ' +
+      'contratos con PDF, entregas, devoluciones, mantención y finanzas): Contratos Universales, un mini ERP para WordPress (US$12,90 al año por módulo y sitio). Un asistente en tu sitio web: el Asistente de IA (plugin gratis para WordPress; la IA se paga con saldo prepago). ' +
       'Algo distinto: desarrollo a medida.',
     steps: ['Revisa Temas para Warp Rent.', 'Revisa Plugins para Contratos Universales y el Asistente de IA.', 'Para algo a medida, escríbenos por WhatsApp desde la portada.'],
     path: '/plugins',
@@ -51,6 +51,17 @@ const TOPICS = Object.freeze({
     ],
     path: '/documentacion/warp-rent',
     safety_notice: null,
+  },
+  'demos-warp-rent': {
+    session: false,
+    title: 'Demos en vivo de Warp Rent',
+    summary:
+      'Hay dos sitios de demostración con datos de ejemplo, en la sección «Míralo funcionando» de la página de Warp Rent: AndesRent, arriendo de vehículos ' +
+      '(catálogo, reservas por fechas y asistente de IA), y ProMaq Rental, arriendo de maquinaria con cobro por hora, día o jornada. ' +
+      'Otros rubros, como Herramientas, Alojamientos y Bodegas, están próximamente.',
+    steps: ['Abre la página de Warp Rent.', 'En «Míralo funcionando», pulsa «Ver demo» en AndesRent (vehículos) o en ProMaq Rental (maquinaria).', 'Las demos usan datos de ejemplo: no hagas pagos reales.'],
+    path: '/warp-rent',
+    safety_notice: 'Las demos son de prueba: no ingreses datos de pago reales.',
   },
   'licencias-y-pagos': {
     session: false,
@@ -118,7 +129,8 @@ const TOPICS = Object.freeze({
     title: 'Arriendo de maquinaria',
     summary:
       'Warp Rent trae el rubro Maquinaria gratis: cobro por hora, día, jornada o monto fijo, un código por equipo (por ejemplo EXC-001) y disponibilidad por unidad. ' +
-      `Contratos para maquinaria (inventario, horómetro, entrega y devolución): ${CONTRATOS_MODULOS.maquinariaEstado}`,
+      `Contratos para maquinaria (inventario, horómetro, entrega y devolución): ${CONTRATOS_MODULOS.maquinariaEstado} ` +
+      'Demo en vivo: ProMaq Rental, en la página de Warp Rent.',
     steps: ['En el menú Warp Rent de tu WordPress, elige el rubro Maquinaria.', 'Carga tus equipos (puedes usar el importador CSV).', 'Sigue la guía Warp Rent para Maquinaria.'],
     path: '/documentacion/maquinaria',
     safety_notice: null,

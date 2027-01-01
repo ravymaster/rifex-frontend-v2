@@ -1,5 +1,8 @@
 // src/pages/contratos.jsx
-// CONTRATOS UNIVERSALES — página pública del plugin de WordPress para contratos de arriendo.
+// CONTRATOS UNIVERSALES — página pública del plugin de WordPress para negocios de arriendo.
+// 2027-01-01: reposicionado como mini ERP de arriendo (solo capacidades que el plugin ya tiene, verificadas
+// en ~/contratos-universales 0.9.2: reservas, inventario, disponibilidad, contratos/PDF/firma, entregas,
+// devoluciones, mantención y horómetro, Finanzas, integración con Warp Rent y Warp Assistant).
 // PSCG: PUBLIC_NOINDEX hasta que Rodrigo decida indexarla. No hay checkout ni cobros en Rifex: la
 // compra de la licencia (US$12,90/año, sin prueba gratis, src/lib/licenciaWarp.js; es el único producto de pago,
 // Warp Rent es gratis desde 2026-12-28) ocurre en el panel de
@@ -21,7 +24,7 @@ import styles from '@/styles/wordpressPlugin.module.css';
 const ACCENT = '#0f766e';
 
 export const PAGE_TITLE = 'Contratos Universales para WordPress | Rifex';
-export const PAGE_DESCRIPTION = `Complemento de pago para WordPress: contratos de arriendo con PDF y firma. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}. US$12,90 al año por módulo y sitio.`;
+export const PAGE_DESCRIPTION = `Mini ERP para negocios de arriendo en WordPress: reservas, inventario, contratos con PDF y firma, entregas, devoluciones, mantención y finanzas. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}. US$12,90 al año por módulo y sitio.`;
 export const CANONICAL_PATH = '/contratos';
 export const PRICE_TEXT = PRECIO_LINEA;
 export const TEST_NOTICE = 'Versión de prueba. No la instales en un sitio en producción.';
@@ -33,9 +36,15 @@ export const MODULES = [
 ];
 
 export const FEATURES = [
-  { icon: '📝', title: 'Contratos con folio', desc: 'Emite contratos de arriendo desde la administración de WordPress, con folio correlativo y PDF.' },
-  { icon: '✍️', title: 'Firma', desc: 'El cliente firma y el PDF queda guardado junto al contrato.' },
-  { icon: '🔒', title: 'Tus datos quedan en tu sitio', desc: 'Contratos, documentos, firmas, flota y Finanzas se guardan en tu WordPress. Rifex no los recibe.' },
+  { icon: '📅', title: 'Reservas e inventario', desc: 'Las reservas pagadas en WooCommerce llegan listas para pasar a contrato. Tu flota o tus equipos quedan en un inventario propio.' },
+  { icon: '🟢', title: 'Disponibilidad de unidades', desc: 'Sabes qué unidad está libre, arrendada o bloqueada (taller, uso interno) en cada fecha, y no deja arrendar dos veces la misma.' },
+  { icon: '👤', title: 'Clientes', desc: 'Los datos del cliente viajan de la reserva al contrato, y buscas por nombre, RUT o teléfono.' },
+  { icon: '📝', title: 'Contratos y documentos PDF', desc: 'Contratos con folio correlativo, versiones, firma del cliente y PDF guardado junto al contrato.' },
+  { icon: '🔄', title: 'Entregas y devoluciones', desc: 'Registra la entrega y la devolución de cada unidad, con su informe de devolución.' },
+  { icon: '🛠️', title: 'Mantención y horómetro', desc: 'Mantención de unidades; en maquinaria, horómetro y mantención por horas o por fecha.' },
+  { icon: '💲', title: 'Gestión financiera', desc: 'Ingresos por mes desde los contratos y gastos por categoría (la mantención con costo y las multas entran solas), con acceso restringido por código al correo.' },
+  { icon: '🔗', title: 'Integrado con Warp', desc: 'Toma los productos y reservas de Warp Rent, y publica datos del negocio que Warp Assistant puede leer.' },
+  { icon: '🔒', title: 'Tus datos quedan en tu sitio', desc: 'Contratos, documentos, firmas, inventario y Finanzas se guardan en tu WordPress. Rifex no los recibe.' },
 ];
 
 export const INSTALL_STEPS = [
@@ -117,9 +126,9 @@ export default function ContratosLanding({ release }) {
     <Layout title={PAGE_TITLE} description={PAGE_DESCRIPTION} canonicalPath={CANONICAL_PATH}>
       <ProductPage accent={ACCENT}>
         <ProductHero
-          eyebrow="RIFEX · COMPLEMENTO DE PAGO PARA WORDPRESS"
+          eyebrow="RIFEX · MINI ERP DE ARRIENDO PARA WORDPRESS"
           title="Contratos Universales"
-          subtitle={`Emite contratos de arriendo desde tu WordPress, con folio, PDF y firma. Se suma a Warp Rent (gratis) o a tu WooCommerce; la licencia se paga por sitio y por módulo. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}.`}
+          subtitle={`Gestiona tu negocio de arriendo completo desde WordPress: reservas, inventario, clientes, contratos con PDF y firma, entregas, devoluciones, mantención y finanzas. Se suma a Warp Rent (gratis) o a tu WooCommerce; la licencia se paga por sitio y por módulo. Módulos a la venta: ${CONTRATOS_MODULOS.nombres}.`}
           primaryCta={{ label: 'Ir a la descarga', href: '#descarga' }}
           secondaryCta={{ label: 'Ver cómo se instala', href: '#instalacion' }}
           chips={[
@@ -133,7 +142,7 @@ export default function ContratosLanding({ release }) {
 
         <ProductFeatureGrid title="Módulos" subtitle="Un solo plugin. Eliges e instalas el módulo desde Contratos Universales › Módulos." items={MODULES} columns={2} />
 
-        <ProductFeatureGrid title="Qué hace" items={FEATURES} columns={3} />
+        <ProductFeatureGrid title="Qué gestiona" subtitle="Todo el ciclo del arriendo, en un solo plugin." items={FEATURES} columns={3} />
 
         <div id="instalacion" />
         <ProductSteps title="Descargar, instalar y activar el módulo" subtitle="En la administración de tu WordPress." steps={INSTALL_STEPS} />

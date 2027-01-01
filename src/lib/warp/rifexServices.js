@@ -28,11 +28,12 @@ const SERVICES = Object.freeze([
   {
     service: 'warp_rent',
     name: 'Warp Rent (tema + core)',
-    aliases: ['Warp Rent', 'Warp Rent Core', 'tema de arriendo', 'tema para rent a car', 'motor de reservas para WooCommerce'],
+    aliases: ['Warp Rent', 'Warp Rent Core', 'tema de arriendo', 'tema para rent a car', 'motor de reservas para WooCommerce', 'AndesRent', 'ProMaq Rental'],
     summary:
       'Tema y motor de reservas gratis para WordPress y WooCommerce, para negocios de arriendo: catálogo, buscador por fechas, ' +
       'disponibilidad por unidad (patente, chasis o número de serie), extras, reservas pagadas con WooCommerce y «Mis reservas» para el cliente. ' +
-      'Rubros disponibles: Vehículos y Maquinaria; más rubros sobre el mismo motor están en desarrollo. Incluye la guía del asistente, que no gasta saldo.',
+      'Rubros disponibles: Vehículos y Maquinaria; otros rubros, como Herramientas, Alojamientos y Bodegas, están próximamente. Incluye la guía del asistente, que no gasta saldo. ' +
+      'Demos en vivo con datos de ejemplo en la página (sección «Míralo funcionando»): AndesRent (vehículos) y ProMaq Rental (maquinaria).',
     when_to_use:
       'Negocios de arriendo de vehículos o maquinaria que quieren su propio sitio de reservas en WordPress. Requisitos: WordPress 6.0 o superior, ' +
       'PHP 7.4 o superior (recomendado 8.2), WooCommerce activo y HTTPS.',
@@ -93,9 +94,13 @@ const SERVICES = Object.freeze([
   {
     service: 'contracts',
     name: 'Contratos Universales',
-    aliases: ['plugin de contratos', 'contratos de arriendo'],
+    aliases: ['plugin de contratos', 'contratos de arriendo', 'mini ERP de arriendo', 'ERP para arriendos', 'gestión de arriendos'],
     summary:
-      'Plugin de WordPress para emitir contratos de arriendo desde la administración del sitio, con folio correlativo, PDF y firma del cliente. ' + (CONTRATOS_MODULOS.alaVenta ? 'Módulos disponibles: Arriendo de vehículos (flota) y Arriendo de maquinaria (equipos con horómetro), ambos con Finanzas.' : 'Módulo disponible: Arriendo de vehículos (flota), con Finanzas. Arriendo de maquinaria está en preparación y todavía no se vende.') + ' Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
+      'Mini ERP para WordPress especializado en la gestión integral de negocios de arriendo. Reúne reservas (las reservas pagadas en WooCommerce pasan a contrato sin volver a escribir los datos), ' +
+      'inventario de flota o equipos y su disponibilidad por unidad, datos del cliente en cada reserva y contrato (búsqueda por nombre, RUT o teléfono), contratos con folio correlativo, ' +
+      'PDF y firma del cliente, entregas y devoluciones (con informe de devolución), mantención de unidades y Finanzas de control de gestión (ingresos por mes desde los contratos y gastos por categoría). ' +
+      (CONTRATOS_MODULOS.alaVenta ? 'Módulos disponibles: Arriendo de vehículos (flota) y Arriendo de maquinaria (equipos con código interno, horómetro y mantención por horas o por fecha).' : 'Módulo disponible: Arriendo de vehículos (flota). Arriendo de maquinaria (horómetro y mantención por horas) está en preparación y todavía no se vende.') +
+      ' Se integra con Warp Rent (toma sus productos y reservas) y con Warp Assistant (publica datos del negocio que el asistente puede leer). Los contratos, firmas, PDF y datos de Finanzas quedan en el WordPress del negocio; Rifex no los recibe.',
     when_to_use:
       'Negocios de arriendo que usan WordPress (con Warp Rent o con su propio WooCommerce) y quieren emitir y firmar sus contratos en su propio sitio. ' +
       CONTRATOS_MODULOS.ventaFrase,
