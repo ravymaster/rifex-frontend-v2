@@ -6,10 +6,14 @@ import styles from "../../styles/buyerForm.module.css";
 export default function BuyerForm({
   open,
   onClose,
-  selected = [],
+  quantity = 0,
   priceCLP = 0,          // cents
   termsVersion = "v1.0",
   onSubmit,
+  // RIFEX CLOSURE PASS (2026-08-29): lista corta de avisos de costo
+  // adicional a cargo del ganador (envío, transferencia/trámites) — se
+  // muestra en el resumen, inmediatamente antes de pagar.
+  extraCostNotices = [],
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -20,7 +24,7 @@ export default function BuyerForm({
     setAccepted(false);
   }, [open]);
 
-  const qty = selected.length;
+  const qty = quantity;
   const total = useMemo(() => {
     const n = (Number(priceCLP || 0) / 100) * qty;
     return n.toLocaleString("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
@@ -38,8 +42,15 @@ export default function BuyerForm({
 
         <div className={styles.body}>
           <div className={styles.summary}>
-            <div><b>Números:</b> {selected.join(", ") || "—"}</div>
+            <div><b>Cantidad:</b> {qty} {qty === 1 ? "número" : "números"}</div>
             <div><b>Total:</b> {total}</div>
+            {extraCostNotices.length > 0 && (
+              <div className={styles.extraCosts}>
+                {extraCostNotices.map((notice, i) => (
+                  <div key={i}>⚠️ {notice}</div>
+                ))}
+              </div>
+            )}
           </div>
 
           <label className={styles.label}>Nombre</label>
@@ -66,7 +77,7 @@ export default function BuyerForm({
             />
             <span>
               Declaro que leí y acepto los{" "}
-              <a href="/terminos" target="_blank" rel="noreferrer">Términos de la rifa</a>.
+              <a href="/terminos-rifas" target="_blank" rel="noreferrer">Términos de la rifa</a>.
             </span>
           </label>
           <div className={styles.termsVersion}>Versión: {termsVersion}</div>

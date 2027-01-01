@@ -1,0 +1,224 @@
+/* ASISTENTE IA PARA WORDPRESS — complementos de la landing /wordpress.
+   Reutiliza la paleta global (--oscuro/--gris/--borde/--fondo/--white) y el
+   acento de la página (--pl-accent, definido por ProductPage). Mobile-first. */
+
+.anchor { scroll-margin-top: 80px; }
+
+/* ---------- Bloque de descarga ---------- */
+.download {
+  scroll-margin-top: 80px;
+  max-width: 960px;
+  margin: 0 auto 8px;
+  padding: 22px 20px;
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--pl-accent) 35%, var(--borde));
+  background: color-mix(in srgb, var(--pl-accent) 6%, white);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 760px) {
+  .download { flex-direction: row; align-items: center; justify-content: space-between; padding: 24px 28px; }
+}
+.downloadTitle { margin: 0 0 6px; font-size: 20px; font-weight: 900; color: var(--oscuro); }
+.downloadText { margin: 0; font-size: 15px; line-height: 1.55; color: var(--gris); max-width: 560px; }
+.downloadActions { flex-shrink: 0; display: flex; }
+.downloadActions a { width: 100%; text-align: center; }
+@media (min-width: 760px) {
+  .downloadActions a { width: auto; }
+}
+
+/* ---------- Secciones con ilustración ---------- */
+.split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 1040px;
+  margin: 0 auto;
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .split { grid-template-columns: 1.1fr 1fr; gap: 28px; }
+}
+.splitList { display: grid; gap: 14px; }
+
+/* ---------- Conversación de ejemplo ---------- */
+.mock {
+  margin: 0;
+  background: var(--white);
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  min-width: 0;
+}
+.mockBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--pl-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.mockDot { width: 9px; height: 9px; border-radius: 50%; background: #7ee2a8; }
+.mockBody { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--fondo); }
+.mockCaption { padding: 8px 16px 12px; font-size: 12px; color: var(--gris); background: var(--fondo); text-align: right; }
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--oscuro);
+  overflow-wrap: anywhere;
+}
+.bubbleWho { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gris); }
+.bubbleVisitor { align-self: flex-end; background: color-mix(in srgb, var(--pl-accent) 14%, white); border-bottom-right-radius: 6px; }
+.bubbleBot { align-self: flex-start; background: var(--white); border: 1px solid var(--borde); border-bottom-left-radius: 6px; }
+
+.productRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.productChip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--pl-accent) 40%, var(--borde));
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pl-accent);
+}
+.whatsappButton {
+  align-self: flex-start;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: #1f9d55;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* ---------- Métricas ---------- */
+.metrics {
+  background: var(--white);
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.metricsTitle { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gris); }
+.metricItem { padding-bottom: 12px; border-bottom: 1px solid var(--borde); }
+.metricItem p { margin: 0; }
+.metricItem p + p { margin-top: 4px; }
+.metricsNote {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff7e6;
+  border: 1px solid #f5d48a;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--oscuro);
+  font-weight: 600;
+}
+
+/* ---------- Instalación asistida y saldo ---------- */
+.assisted,
+.balance {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--white);
+  border: 1.5px solid color-mix(in srgb, var(--pl-accent) 35%, var(--borde));
+  border-radius: 24px;
+  padding: 28px 22px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.assisted { text-align: center; align-items: center; }
+.assisted .checkList { text-align: left; }
+.checkList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--oscuro);
+}
+.checkList li { padding-left: 24px; position: relative; }
+.checkList li::before { content: '✓'; position: absolute; left: 0; color: var(--pl-accent); font-weight: 900; }
+.secondaryNote { margin: 0; font-size: 13px; color: var(--gris); }
+
+.related { margin: 8px auto 40px; text-align: center; font-size: 14px; color: var(--gris); }
+.related a { color: var(--pl-accent); font-weight: 700; }
+
+/* ---------- Guía de instalación con capturas reales ---------- */
+.requirements {
+  max-width: 1040px;
+  margin: 0 auto 18px;
+  font-size: 14px;
+  color: var(--gris);
+  text-align: center;
+}
+.guide { list-style: none; margin: 0 auto; padding: 0; max-width: 1040px; display: grid; gap: 22px; }
+.guideStep {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 20px;
+  background: var(--white);
+  border: 1px solid var(--borde);
+  border-radius: 22px;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .guideStep { grid-template-columns: 0.85fr 1.15fr; gap: 26px; align-items: start; padding: 24px; }
+}
+.guideText { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.guideNum {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pl-accent);
+  color: #fff;
+  font-weight: 900;
+  font-size: 15px;
+}
+.guideTitle { margin: 4px 0 6px; font-size: 18px; font-weight: 800; color: var(--oscuro); }
+.guideDesc { margin: 0; font-size: 15px; line-height: 1.55; color: var(--gris); }
+.guideNote {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fondo);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--oscuro);
+}
+.guideShots { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; min-width: 0; }
+
+/* ---------- Captura real ---------- */
+.shot { margin: 0; flex: 1 1 100%; min-width: 0; }
+.shotNarrow { flex: 0 1 260px; }
+.shot a { display: block; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; background: #f0f0f1; }
+.shot img { display: block; width: 100%; height: auto; }
+.shotCaption { margin-top: 6px; font-size: 12px; color: var(--gris); }
+
+.conversions {
+  max-width: 1040px;
+  margin: 22px auto 0;
+  display: grid;
+  gap: 16px;
+}
