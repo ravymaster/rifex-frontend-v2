@@ -207,6 +207,13 @@ export const PSCG_REGISTRY = [
     notes: "WARP TICKETS (2027-01-01, preparado en DEV) — plugin gratuito 1.1.1 para vender entradas con WooCommerce; descarga verificada por SHA-256 (/api/warp-tickets/descarga). Warp Tickets Pro 1.0.0 presentado sin venta ni descarga (falta su producto de licencia). Indexable y en sitemap.",
   },
   {
+    path: "/warp-delivery",
+    file: "src/pages/warp-delivery.jsx",
+    category: PSCG_CATEGORY.PUBLIC_INDEXABLE,
+    robotsDisallow: false,
+    notes: "WARP DELIVERY (2027-01-01, solo DEV) — plugin de despacho y retiro para WooCommerce EN DESARROLLO; presentado como «próximamente», sin descarga, sin venta y sin precio. Capturas reales del laboratorio (datos ficticios). Indexable y en sitemap.",
+  },
+  {
     path: "/contratos",
     file: "src/pages/contratos.jsx",
     category: PSCG_CATEGORY.PUBLIC_INDEXABLE,

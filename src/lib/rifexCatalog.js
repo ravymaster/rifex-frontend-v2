@@ -79,6 +79,15 @@ export const CATEGORIES = [
         ],
       },
       {
+        key: 'warp-delivery',
+        title: 'Warp Delivery',
+        status: 'Próximamente · en desarrollo',
+        text: 'Despacho a domicilio y retiro en tienda para WooCommerce: zonas y tarifas, estados de entrega, avisos y seguimiento para tus clientes.',
+        actions: [
+          { label: 'Ver Warp Delivery', href: '/warp-delivery', primary: true },
+        ],
+      },
+      {
         key: 'asistente-wp',
         title: 'Asistente de IA para WordPress',
         status: 'Plugin gratis · IA prepago',
