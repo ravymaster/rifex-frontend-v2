@@ -81,7 +81,7 @@ export default function MisSolicitudesWarp() {
           <div className={styles.emptyState}>
             <p style={{ margin: '0 0 12px' }}>Todavía no tienes solicitudes.</p>
             <p style={{ margin: '0 0 12px' }}>
-              En WordPress, el plugin es gratis. En otros sitios, la instalación asistida cuesta $29.990 CLP en un pago único. La IA se paga con saldo prepago.
+              En WordPress, el plugin es gratis. En otros sitios, la integración personalizada cuesta desde $150.000 CLP para sitios básicos. La IA se paga con saldo prepago.
             </p>
             <Link href="/warp-conversacional#solicitar" className={styles.btnInline}>Ver cómo instalar el asistente</Link>
           </div>

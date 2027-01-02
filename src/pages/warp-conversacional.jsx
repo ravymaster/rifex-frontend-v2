@@ -6,7 +6,8 @@
 //   solas (src/lib/warp/assistantPrefill.js).
 // - Oferta (aprobada por Rodrigo, 2026-12-16): en WordPress el plugin se
 //   descarga gratis (/wordpress#descarga); en sitios sin WordPress la
-//   instalación asistida cuesta $29.990 CLP en un único pago y se solicita por
+//   integración personalizada cuesta desde $150.000 CLP (sitios básicos; complejos a cotizar;
+//   precios 2027-01-01, antes $29.990) y se solicita por
 //   el WhatsApp oficial (src/lib/contactoOficial.js). En ambos casos el uso de
 //   IA se paga con saldo prepago. Reemplaza el plan piloto de instalación +
 //   mensualidad. La sección de instalación conserva id="solicitar" para los
@@ -77,9 +78,9 @@ export const SECURITY = [
 
 export const COMPATIBILITY = [
   { icon: '🧩', title: 'WordPress', desc: 'Plugin gratuito: lo descargas y lo instalas tú.' },
-  { icon: '⚛️', title: 'Next.js / React', desc: 'Instalación asistida por $29.990 CLP, pago único.' },
-  { icon: '🐘', title: 'PHP y sitios tradicionales', desc: 'Instalación asistida por $29.990 CLP, pago único.' },
-  { icon: '🧪', title: 'Plataformas personalizadas', desc: 'Instalación asistida, previa evaluación técnica.' },
+  { icon: '⚛️', title: 'Next.js / React', desc: 'Integración personalizada desde $150.000 CLP.' },
+  { icon: '🐘', title: 'PHP y sitios tradicionales', desc: 'Integración personalizada desde $150.000 CLP.' },
+  { icon: '🧪', title: 'Plataformas personalizadas', desc: 'Proyectos complejos: cotización personalizada.' },
 ];
 
 export const WORDPRESS_DOWNLOAD_PATH = '/wordpress#descarga';
@@ -90,14 +91,14 @@ export const INSTALL_OPTIONS = {
   wordpress: {
     label: 'WordPress',
     price: 'Gratis',
-    text: 'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago.',
+    text: 'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago. Si prefieres que lo instalemos nosotros: desde $100.000 CLP.',
     cta: 'Descargar plugin para WordPress',
   },
   assisted: {
     label: 'Sitios sin WordPress',
-    price: '$29.990 CLP',
-    priceNote: 'Pago único',
-    text: 'Si tu sitio usa otra tecnología, solicita la instalación asistida por $29.990 CLP en un único pago. El uso de IA se paga con saldo prepago.',
+    price: 'Desde $150.000 CLP',
+    priceNote: 'Sitios básicos',
+    text: 'Si tu sitio usa otra tecnología, la integración personalizada cuesta desde $150.000 CLP para sitios básicos. Los proyectos complejos se cotizan. El uso de IA se paga con saldo prepago.',
     cta: 'Solicitar instalación por WhatsApp',
   },
 };
@@ -111,9 +112,9 @@ export const LIMITS = [
 export const FAQ = [
   { q: '¿Qué es el Asistente de IA?', a: 'Es un asistente de inteligencia artificial para sitios web que responde con la información autorizada de tu negocio y orienta a tus visitantes, con consumo y costos controlados.' },
   { q: '¿El asistente de Rifex es una demostración real?', a: 'Sí. El asistente que ves en Rifex funciona con Warp. Puedes probarlo con las preguntas sugeridas de esta página.' },
-  { q: '¿Cuánto cuesta?', a: 'En WordPress, el plugin se descarga gratis. En sitios con otra tecnología, la instalación asistida cuesta $29.990 CLP en un único pago. En ambos casos, el uso de la IA se paga con saldo prepago.' },
+  { q: '¿Cuánto cuesta?', a: 'En WordPress, el plugin se descarga gratis. Instalarlo tú mismo no cuesta nada; la instalación asistida en WordPress cuesta desde $100.000 CLP. En sitios con otra tecnología, la integración personalizada cuesta desde $150.000 CLP para sitios básicos. Los proyectos complejos (más de 10 páginas, integraciones especiales o asistencia presencial) se cotizan. En todos los casos, el uso de la IA se paga con saldo prepago.' },
   { q: '¿Cómo se paga el uso de la IA?', a: 'Con saldo prepago: recargas saldo y el consumo de la IA se descuenta de él.' },
-  { q: '¿Cómo solicito la instalación asistida?', a: 'Escríbenos por el WhatsApp oficial de Rifex con el botón «Solicitar instalación por WhatsApp». La instalación asistida cuesta $29.990 CLP en un único pago.' },
+  { q: '¿Cómo solicito la instalación asistida?', a: 'Escríbenos por el WhatsApp oficial de Rifex con el botón «Solicitar instalación por WhatsApp». En WordPress cuesta desde $100.000 CLP; en sitios con otra tecnología, desde $150.000 CLP para sitios básicos. Los proyectos complejos se cotizan.' },
   { q: '¿Puede comprar, reservar o cambiar datos de mi sitio?', a: 'No. Comienza en solo lectura. Cualquier acción adicional requiere una integración acordada.' },
   { q: '¿Funciona con WordPress?', a: 'Sí. Descargas el plugin gratis y lo instalas tú. Para Next.js/React, PHP y sitios tradicionales ofrecemos la instalación asistida; las plataformas personalizadas se evalúan caso a caso.' },
 ];
@@ -193,7 +194,7 @@ export default function WarpConversacionalLanding() {
           secondaryCta={{ label: 'Instalar en mi sitio', href: '#solicitar' }}
           chips={[
             { value: 'Gratis', label: 'Plugin para WordPress' },
-            { value: '$29.990', label: 'Instalación asistida, pago único' },
+            { value: 'Desde $150.000', label: 'Integración en otros sitios' },
             { value: 'Prepago', label: 'Uso de IA' },
           ]}
         />

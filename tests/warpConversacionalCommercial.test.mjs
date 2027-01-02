@@ -65,7 +65,7 @@ test('MÓDULO 1: el Asistente de IA está en la portada con nombre, estado, desc
   for (const s of [
     "key: 'warp-conversacional'", "title: 'Asistente de IA'", "status: 'Plugin gratis · IA prepago'",
     "'Responde solo con la información que tu negocio autoriza.'",
-    "'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.'",
+    "'WordPress: plugin gratis. Otros sitios: integración personalizada desde $150.000 CLP para sitios básicos. La IA se paga con saldo prepago.'",
     "{ label: 'Ver el asistente', href: '/warp-conversacional', primary: true }", "href: '/warp-conversacional'",
     "{ label: 'Ver cómo instalarlo', href: '/warp-conversacional#solicitar' }",
   ]) assert.ok(home.includes(s), s);
@@ -83,7 +83,7 @@ test('PÁGINA 1: secciones obligatorias, hero exacto y oferta de instalación', 
   }
   for (const s of [
     'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago.',
-    'Si tu sitio usa otra tecnología, solicita la instalación asistida por $29.990 CLP en un único pago. El uso de IA se paga con saldo prepago.',
+    'Si tu sitio usa otra tecnología, la integración personalizada cuesta desde $150.000 CLP para sitios básicos. Los proyectos complejos se cotizan. El uso de IA se paga con saldo prepago.',
     "cta: 'Descargar plugin para WordPress'", "cta: 'Solicitar instalación por WhatsApp'",
     'Token Guard', 'Next.js / React', 'WordPress', 'PHP y sitios tradicionales', 'Plataformas personalizadas', 'solo lectura', 'No compra, no reserva ni modifica datos', 'verificación del dominio',
   ]) {

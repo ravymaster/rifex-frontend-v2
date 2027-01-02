@@ -126,8 +126,8 @@ test('AYUDA 7: cada afirmación comercial está respaldada por las páginas púb
   assert.match(getTopic('maquinaria').summary, /hora, día, jornada o monto fijo/);
   for (const slug of ['maquinaria', 'licencias']) assert.ok(pageExists(`/documentacion/${slug}`), slug);
   assert.match(read('src/pages/contratos.jsx') + read('src/lib/licenciaWarp.js'), /12,90/);
-  assert.match(getTopic('integraciones').summary, /\$29\.990 CLP/);
-  assert.match(read('src/lib/rifexCatalog.js'), /\$29\.990 CLP/);
+  assert.match(getTopic('integraciones').summary, /desde \$150\.000 CLP/);
+  assert.match(read('src/lib/rifexCatalog.js'), /desde \$150\.000 CLP/);
   assert.match(getTopic('hosting-requisitos').summary, /Rifex no vende hosting/);
   assert.match(getTopic('saldo-ia').summary, /no gastan saldo/);
   for (const t of HELP_TOPICS) assert.doesNotMatch(String(getTopic(t).url || ''), /logout|signout|\/api\/|callback|oauth|\?/i, t);

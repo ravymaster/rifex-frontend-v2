@@ -99,7 +99,7 @@ const TOPICS = Object.freeze({
     title: 'Integraciones',
     summary:
       'WooCommerce ya está integrado: Warp Rent y Contratos Universales leen productos, pedidos y reservas. El Asistente de IA se instala en sitios Next.js, ' +
-      'PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único. Módulos embebidos: próximamente.',
+      'PHP y otras plataformas con integración personalizada desde $150.000 CLP para sitios básicos; los proyectos complejos y los módulos embebidos personalizados se cotizan. En WordPress, la instalación asistida cuesta desde $100.000 CLP.',
     steps: ['Revisa la página de Integraciones.', 'Para la instalación asistida, usa el botón de solicitud de la página del Asistente de IA.'],
     path: '/integraciones',
     safety_notice: null,

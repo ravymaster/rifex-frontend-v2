@@ -120,8 +120,8 @@ export const CATEGORIES = [
       {
         key: 'asistente-otros',
         title: 'Asistente de IA en otros sitios',
-        status: 'Instalación asistida',
-        text: 'Instalamos el Asistente de IA en sitios Next.js, PHP y otras plataformas por $29.990 CLP en un pago único. La IA se paga con saldo prepago.',
+        status: 'Integración personalizada',
+        text: 'Integramos el Asistente de IA en sitios Next.js, PHP y otras plataformas desde $150.000 CLP para sitios básicos; los proyectos complejos se cotizan. La IA se paga con saldo prepago.',
         actions: [
           { label: 'Ver el asistente', href: '/warp-conversacional', primary: true },
           { label: 'Solicitar instalación', href: '/warp-conversacional#solicitar' },
@@ -139,8 +139,8 @@ export const CATEGORIES = [
       {
         key: 'embebidos',
         title: 'Módulos embebidos',
-        status: 'Próximamente',
-        text: 'Módulos que se pegan en tu sitio y cobran directo a tu pasarela de pago. Los anunciaremos aquí cuando estén listos.',
+        status: 'A cotizar',
+        text: 'Módulos a la medida que se integran en tu sitio y cobran directo a tu pasarela de pago. Se cotizan según lo que necesites.',
         actions: [
           { label: 'Cuéntanos qué necesitas', href: '/contacto', primary: true },
         ],

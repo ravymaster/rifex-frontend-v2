@@ -46,7 +46,7 @@ test('UNI 4: portada y /panel/warp con la oferta vigente, sin «piloto», enlaza
   const panel = read('src/pages/panel/warp.jsx');
   for (const s of [home, panel]) {
     assert.doesNotMatch(s.split('\n').filter((l) => !l.trimStart().startsWith('//')).join('\n'), /[Pp]iloto|79[.\s]?990|mensualidad/);
-    assert.match(s, /\$29\.990 CLP en un pago único/);
+    assert.match(s, /desde \$150\.000 CLP para sitios básicos/); // precios 2027-01-01
     assert.match(s, /saldo prepago/);
   }
   assert.match(home, /status: 'Plugin gratis · IA prepago'/);

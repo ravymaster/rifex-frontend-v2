@@ -347,7 +347,8 @@ test('DATOS 5: servicios curados Rifex 2027, sin módulos retirados, con reglas 
   assert.match(byId.contracts.pricing, /US\$12,90 al año/);
   assert.match(byId.contracts.pricing, /14 días/);
   assert.ok(byId.contracts.when_to_use.endsWith(CONTRATOS_MODULOS.ventaFrase), 'Maquinaria según el interruptor central');
-  assert.match(byId.warp_conversational.pricing, /\$29\.990 CLP/);
+  assert.match(byId.warp_conversational.pricing, /desde \$150\.000 CLP para sitios básicos/);
+  assert.match(byId.integrations.pricing, /desde \$100\.000 CLP[\s\S]*cotización/);
   assert.match(byId.hosting.pricing, /^No vendemos hosting/);
 });
 

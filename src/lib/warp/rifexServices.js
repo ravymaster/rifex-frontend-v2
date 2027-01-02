@@ -48,8 +48,8 @@ const SERVICES = Object.freeze([
     create_path: '/warp-rent#descarga',
   },
   // WARP CONVERSACIONAL: mismo texto que /warp-conversacional (oferta 2026-12-16:
-  // WordPress = plugin gratis; sin WordPress = instalación asistida $29.990 CLP pago
-  // único por WhatsApp; IA con saldo prepago). El asistente explica y enlaza; nunca
+  // WordPress = plugin gratis (instalación asistida desde $100.000 CLP); sin WordPress = integración personalizada
+  // desde $150.000 CLP sitios básicos, complejos a cotizar (precios 2027-01-01) por WhatsApp; IA con saldo prepago). El asistente explica y enlaza; nunca
   // envía nada. create_path lleva a la sección con ambos botones (#solicitar).
   {
     service: 'warp_conversational',
@@ -60,12 +60,12 @@ const SERVICES = Object.freeze([
     when_to_use:
       'Negocios que quieren un asistente en su propio sitio web. En WordPress se usa el plugin gratuito, que el negocio descarga e instala. Para Next.js/React, PHP y sitios tradicionales se ofrece instalación asistida; las plataformas personalizadas se evalúan caso a caso. La activación queda sujeta a la verificación del dominio.',
     pricing:
-      'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago. Si tu sitio usa otra tecnología, solicita la instalación asistida por $29.990 CLP en un único pago. El uso de IA se paga con saldo prepago. Los $29.990 CLP corresponden solo a la instalación asistida, que se solicita por el WhatsApp oficial de Rifex; el uso de IA se paga aparte.',
+      'Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago. Si prefieres que lo instalemos nosotros: desde $100.000 CLP. Si tu sitio usa otra tecnología, la integración personalizada cuesta desde $150.000 CLP para sitios básicos. Los proyectos complejos se cotizan. El uso de IA se paga con saldo prepago. Son proyectos complejos los de más de 10 páginas, con integraciones especiales o con asistencia presencial. Estos servicios se solicitan por el WhatsApp oficial de Rifex; el uso de IA se paga aparte.',
     requires_mercado_pago: false,
     mercado_pago_note: 'No necesitas Mercado Pago para usar el asistente en tu sitio.',
     uses_qr: false,
     organizer_receives:
-      'En WordPress: el plugin gratuito, que se descarga con el botón «Descargar plugin para WordPress» (página /wordpress, sección de descarga) y se instala en el propio sitio. En sitios sin WordPress: la instalación asistida por $29.990 CLP en un único pago, que se solicita por el WhatsApp oficial de Rifex con el botón «Solicitar instalación por WhatsApp». En ambos casos se define la información autorizada, se prueba antes de abrirlo al público y el uso de IA se paga con saldo prepago.',
+      'En WordPress: el plugin gratuito, que se descarga con el botón «Descargar plugin para WordPress» (página /wordpress, sección de descarga) y se instala en el propio sitio. En sitios sin WordPress: la integración personalizada desde $150.000 CLP para sitios básicos, que se solicita por el WhatsApp oficial de Rifex con el botón «Solicitar instalación por WhatsApp». En ambos casos se define la información autorizada, se prueba antes de abrirlo al público y el uso de IA se paga con saldo prepago.',
     url_path: '/warp-conversacional',
     create_path: '/warp-conversacional#solicitar',
   },
@@ -157,9 +157,9 @@ const SERVICES = Object.freeze([
     aliases: ['integración con WooCommerce', 'asistente en Next.js', 'instalación asistida'],
     summary:
       'Integrado hoy: WooCommerce (Warp Rent y Contratos Universales leen productos, pedidos y reservas sin ingresarlos dos veces) e instalación asistida ' +
-      'del Asistente de IA en sitios Next.js, PHP y otras plataformas. Módulos embebidos con cobro a tu propia pasarela: próximamente.',
+      'del Asistente de IA en sitios Next.js, PHP y otras plataformas. Módulos embebidos personalizados con cobro a tu propia pasarela: se cotizan.',
     when_to_use: 'Para conectar los productos de Rifex con tu tienda o instalar el asistente en un sitio que no es WordPress.',
-    pricing: 'La integración con WooCommerce viene incluida. La instalación asistida del asistente cuesta $29.990 CLP en un pago único; la IA se paga con saldo prepago.',
+    pricing: 'La integración con WooCommerce viene incluida. Instalación asistida en WordPress: desde $100.000 CLP. Integración personalizada en sitios sin WordPress: desde $150.000 CLP para sitios básicos. Proyectos complejos (más de 10 páginas, integraciones especiales o asistencia presencial) y módulos embebidos personalizados: cotización. La IA se paga con saldo prepago.',
     requires_mercado_pago: false,
     mercado_pago_note: NO_MP,
     uses_qr: false,

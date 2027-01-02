@@ -30,7 +30,7 @@ test('NOMBRE 1: menú, pie, tarjeta, encabezado y panel usan «Asistente de IA»
   assert.ok(landing.includes("{ q: '¿Qué es el Asistente de IA?', a:"));
   assert.ok(landing.includes("buildServiceJsonLd({ name: 'Asistente de IA para tu sitio web',"));
   assert.ok(landing.includes('funciona con Warp'), 'referencia secundaria a la tecnología');
-  assert.ok(landing.includes("price: '$29.990 CLP'") && landing.includes("price: 'Gratis'"));
+  assert.ok(landing.includes("price: 'Desde $150.000 CLP'") && landing.includes("price: 'Gratis'"));
   const panel = read('src/pages/panel/warp.jsx');
   assert.match(panel, /<h1 className=\{styles\.accountTitle\}>Mis solicitudes del Asistente de IA<\/h1>/);
   assert.doesNotMatch(panel, /Mis solicitudes de Warp|Warp Conversacional\./);

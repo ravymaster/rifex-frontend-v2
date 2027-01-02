@@ -167,7 +167,7 @@ export const AREAS = [
           'Responde solo con la información que tu negocio autoriza.',
           'Orienta a cada visitante hacia la página, el producto o el servicio correcto.',
           'Lleva a tus formularios de contacto, cotización o reserva.',
-          'WordPress: plugin gratis. Otros sitios: instalación asistida por $29.990 CLP en un pago único. La IA se paga con saldo prepago.',
+          'WordPress: plugin gratis. Otros sitios: integración personalizada desde $150.000 CLP para sitios básicos. La IA se paga con saldo prepago.',
         ],
         actions: [
           { label: 'Ver el asistente', href: '/warp-conversacional', primary: true },
@@ -219,10 +219,10 @@ export const AREAS = [
       {
         key: 'embebidos',
         title: 'Otros sitios web',
-        status: 'Instalación asistida',
-        text: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único; la IA se paga con saldo prepago. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
+        status: 'Integración personalizada',
+        text: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con integración personalizada desde $150.000 CLP para sitios básicos; la IA se paga con saldo prepago. Los widgets de eventos y colectas para otros sitios todavía no están disponibles.',
         // Con Eventos y Campañas ocultos no se anuncian sus widgets.
-        textHidden: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con instalación asistida por $29.990 CLP en un pago único; la IA se paga con saldo prepago.',
+        textHidden: 'El Asistente de IA se instala en sitios Next.js, PHP y otras plataformas con integración personalizada desde $150.000 CLP para sitios básicos; la IA se paga con saldo prepago.',
         actions: [
           { label: 'Ver compatibilidad', href: '/warp-conversacional' },
         ],
