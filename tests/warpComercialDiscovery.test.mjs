@@ -56,8 +56,8 @@ test('CONTRATO 2: respuestas obligatorias presentes y textuales', () => {
   const w = warp();
   const all = JSON.stringify(w);
   for (const fact of [
-    'descarga el plugin gratis y usa la IA con saldo prepago', '$29.990 CLP en un único pago', 'El uso de IA se paga con saldo prepago',
-    'corresponden solo a la instalación asistida', 'WhatsApp oficial de Rifex', 'el uso de IA se paga aparte',
+    'descarga el plugin gratis y usa la IA con saldo prepago', 'desde $100.000 CLP', 'desde $150.000 CLP para sitios básicos', 'Los proyectos complejos se cotizan', 'El uso de IA se paga con saldo prepago',
+    'más de 10 páginas, con integraciones especiales o con asistencia presencial', 'WhatsApp oficial de Rifex', 'el uso de IA se paga aparte',
     '«Descargar plugin para WordPress»', '«Solicitar instalación por WhatsApp»',
     'modo de solo lectura', 'no compra, no reserva ni modifica datos', 'verificación del dominio', 'Next.js/React',
     'PHP y sitios tradicionales', 'plataformas personalizadas se evalúan caso a caso', 'se define la información autorizada',
@@ -81,7 +81,7 @@ test('CONTRATO 3: precio y condiciones de la ficha coinciden con la landing (sin
   const asis = field('assisted');
   assert.ok(w.pricing.startsWith(`${wp.text} ${asis.text}`), 'la ficha empieza con los textos de ambas opciones de la landing');
   assert.ok(w.organizer_receives.includes(`«${wp.cta}»`) && w.organizer_receives.includes(`«${asis.cta}»`), 'nombra los mismos botones');
-  assert.ok(page.includes("price: '$29.990 CLP'") && w.pricing.includes('$29.990 CLP en un único pago'));
+  assert.ok(page.includes("price: 'Desde $150.000 CLP'") && w.pricing.includes('desde $150.000 CLP para sitios básicos'));
   for (const s of ['Comienza en modo de solo lectura: informa, orienta y deriva.', 'La activación queda sujeta a la verificación del dominio.']) {
     assert.ok(page.includes(s), `landing: ${s}`);
   }
@@ -176,7 +176,7 @@ test('ENTREGA 1: la capacidad existente rifex.services.list devuelve la ficha de
   assert.equal(f.name, 'Asistente de IA');
   assert.deepEqual(f.aliases, ['Warp Conversacional']);
   assert.match(f.summary, /^Asistente de inteligencia artificial para sitios web/);
-  assert.match(f.pricing, /^Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago\. Si tu sitio usa otra tecnología, solicita la instalación asistida por \$29\.990 CLP en un único pago\./);
+  assert.match(f.pricing, /^Si usas WordPress, descarga el plugin gratis y usa la IA con saldo prepago\. Si prefieres que lo instalemos nosotros: desde \$100\.000 CLP\. Si tu sitio usa otra tecnología, la integración personalizada cuesta desde \$150\.000 CLP para sitios básicos\./);
   assert.doesNotMatch(JSON.stringify(f), /79\.990|mensualidad|piloto/i);
   assert.equal(f.create_url, 'https://rifex-frontend-main.vercel.app/warp-conversacional#solicitar');
 });

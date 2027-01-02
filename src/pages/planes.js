@@ -35,7 +35,7 @@ export const PRICES = [
   {
     name: 'Asistente de IA',
     price: 'Plugin gratis · IA con saldo prepago',
-    desc: 'En WordPress el plugin es gratis. En otros sitios, instalación asistida por $29.990 CLP en un pago único.',
+    desc: 'En WordPress el plugin es gratis. En otros sitios, integración personalizada desde $150.000 CLP para sitios básicos.',
     href: '/warp-conversacional',
   },
 ];

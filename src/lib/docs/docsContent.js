@@ -46,7 +46,7 @@ const ASSISTED_SECTION = {
   blocks: [
     { p: 'Si tu sitio no usa WordPress (por ejemplo, JavaScript, Next.js o React, PHP, Java u otra plataforma), la instalación se hace con nuestro equipo. Solicítala por cualquiera de estos canales:' },
     { links: ASSISTED_CHANNELS },
-    { note: 'Para el Asistente de IA, la instalación asistida cuesta $29.990 CLP en un pago único. El uso de la IA se paga aparte, con saldo prepago.', tone: 'info' },
+    { note: 'Integración personalizada en sitios sin WordPress: desde $150.000 CLP para sitios básicos. Los proyectos complejos (más de 10 páginas, integraciones especiales o asistencia presencial) se cotizan. En WordPress, instalar tú mismo el plugin gratuito no tiene costo; si prefieres que lo hagamos nosotros, la instalación asistida cuesta desde $100.000 CLP. El uso de la IA se paga aparte, con saldo prepago.', tone: 'info' },
   ],
 };
 
